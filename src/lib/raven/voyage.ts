@@ -6,12 +6,14 @@
  * the network, peers or a wallet.
  *
  * Ownership for the parallel tracks:
- * - task 2 (rewards.ts, crew.ts) extends `finish` with Silver milestones and
- *   implements the "split" and "chooseCourse" actions.
+ * - task 2: `finish` awards Silver milestones (counting in rewards.ts),
+ *   `splitGoal` and `chooseCourse` back the "split" and "chooseCourse"
+ *   actions, and crew.ts holds dialogue, labels and scene cues.
  * - task 3 (save.ts, useVoyage.ts) persists `Voyage` as-is.
  * - task 4 (cabin) and task 5 (ship log) consume `RavenCabinProps` and
  *   `RavenPanelProps` and dispatch `VoyageAction`.
  */
+import { awardMilestones, progress } from "./rewards"
 
 export const VOYAGE_VERSION = 1 as const
 
@@ -142,8 +144,20 @@ export function goalFor(v: Voyage, id: string): Goal | undefined {
   return v.goals.find((g) => g.id === id || (g.steps ?? []).includes(id))
 }
 
+/** Record a goal's occurrence for today and award any Silver milestone it reaches. */
+function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage {
+  const occurrence = occurrenceId(v.day, goal.id)
+  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null }
+  return awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] })
+}
+
+const allStepsDone = (steps: string[], done: string[], occurrence: string) =>
+  steps.length > 0 && steps.every((s) => done.includes(`${occurrence}:${s}`))
+
 /**
  * Tick a goal (or one step of a split goal) for today's occurrence.
+ * Every tick earns a Green Star; the parent occurrence counts once towards
+ * milestones however many steps it has.
  * Idempotent: a double tap or a replayed action returns the same voyage object.
  */
 export function finish(v: Voyage, id: string): Voyage {
@@ -151,24 +165,52 @@ export function finish(v: Voyage, id: string): Voyage {
   if (!goal || isComplete(v, goal.id)) return v
   const occurrence = occurrenceId(v.day, goal.id)
   const steps = goal.steps ?? []
-  let nextSteps = v.steps
-  const stars = [...v.stars]
 
   if (steps.length) {
     if (id === goal.id) return v // a split goal is finished through its steps
     const key = `${occurrence}:${id}`
     if (v.steps.includes(key)) return v
-    nextSteps = [...v.steps, key]
-    stars.push({ source: key, colour: "green", occurrence })
-    if (!steps.every((s) => nextSteps.includes(`${occurrence}:${s}`))) {
-      return { ...v, steps: nextSteps, stars }
-    }
-  } else {
-    stars.push({ source: occurrence, colour: "green", occurrence })
+    const nextSteps = [...v.steps, key]
+    const stars: Star[] = [...v.stars, { source: key, colour: "green", occurrence }]
+    if (!allStepsDone(steps, nextSteps, occurrence)) return { ...v, steps: nextSteps, stars }
+    return complete(v, goal, stars, nextSteps)
   }
 
-  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null }
-  return { ...v, steps: nextSteps, stars, completed: [...v.completed, completion] }
+  return complete(v, goal, [...v.stars, { source: occurrence, colour: "green", occurrence }], v.steps)
+}
+
+/**
+ * Break a goal into small jobs. Each step earns its own Green Star; finishing
+ * every step completes the parent once. An empty list joins the goal back up.
+ *
+ * Unchanged when the goal is already done today, or when a step id clashes
+ * with a goal id or another goal's step. Steps already logged today keep
+ * their stars, and if every remaining step is already logged the parent
+ * completes straight away.
+ */
+export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
+  const goal = v.goals.find((g) => g.id === id)
+  if (!goal || isComplete(v, id)) return v
+  const clean = [...new Set(steps.map((s) => s.trim()).filter(Boolean))]
+  const taken = new Set(v.goals.flatMap((g) => [g.id, ...(g.id === id ? [] : g.steps ?? [])]))
+  if (clean.some((s) => taken.has(s))) return v
+  if (clean.join("\n") === (goal.steps ?? []).join("\n")) return v
+  const { steps: _old, ...rest } = goal
+  const next: Goal = clean.length ? { ...rest, steps: clean } : rest
+  const split = { ...v, goals: v.goals.map((g) => (g.id === id ? next : g)) }
+  const occurrence = occurrenceId(v.day, id)
+  return allStepsDone(clean, v.steps, occurrence) ? complete(split, next, v.stars, v.steps) : split
+}
+
+/**
+ * Captain Otto's choice after the first Silver Star: follow the paw prints to
+ * the tavern, or ask DAn to plant the flower. Only offered once a milestone is
+ * reached, and set once per save so the chosen story persists.
+ */
+export function chooseCourse(v: Voyage, course: Course): Voyage {
+  if (v.course || progress(v).milestones < 1) return v
+  if (course !== "tavern" && course !== "flower") return v
+  return { ...v, course }
 }
 
 /** The first goal in the player's order still open today, or null when the morning is logged. */
@@ -246,8 +288,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "defer": return deferGoal(v, a.id)
     case "markGold": return markGold(v, a.occurrence)
     case "setIntention": return setIntention(v, a.text)
-    // Implemented by task 2 (rewards.ts): splitGoal and chooseCourse.
-    case "split": return v
-    case "chooseCourse": return v
+    case "split": return splitGoal(v, a.id, a.steps)
+    case "chooseCourse": return chooseCourse(v, a.course)
   }
 }
