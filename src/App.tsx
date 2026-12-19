@@ -12,7 +12,7 @@ export function App() {
   return (
     <main style={{ fontFamily: "system-ui", padding: 24 }}>
       <h1>The Raven</h1>
-      <p>{voyage.intention}</p>
+      <p>{voyage.mainGoal}</p>
       {goal ? (
         <button onClick={() => dispatch({ type: "finish", id: goal.id })}>{labelFor(goal)}</button>
       ) : (

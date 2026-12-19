@@ -59,7 +59,8 @@ export interface Voyage {
   version: typeof VOYAGE_VERSION
   day: LocalDay
   goals: Goal[]
-  intention: string
+  /** The player's main goal for the voyage, e.g. "Start my day". Changeable any time. */
+  mainGoal: string
   completed: Completion[]
   /** Finished step keys for split goals: `${occurrence}:${step}`. */
   steps: string[]
@@ -76,7 +77,7 @@ export type VoyageAction =
   | { type: "replace"; id: GoalId; route: Route | null }
   | { type: "defer"; id: GoalId }
   | { type: "markGold"; occurrence: string }
-  | { type: "setIntention"; text: string }
+  | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
 
 /** Shared props for the HTML ship log (task 5). */
@@ -90,7 +91,7 @@ export interface RavenCabinProps {
   voyage: Voyage
 }
 
-export const DEFAULT_INTENTION = "Start my day"
+export const DEFAULT_MAIN_GOAL = "Start my day"
 
 export const DEFAULT_GOALS: ReadonlyArray<{ id: GoalId; label: string } & Record<Route, string>> = [
   { id: "bed", label: "Get out of bed", smaller: "Sit up and put one foot on the floor", alt: "Roll to the edge and stretch first", stretch: "Get up and open the blind" },
@@ -126,7 +127,7 @@ export function startVoyage(day: LocalDay): Voyage {
     version: VOYAGE_VERSION,
     day,
     goals: DEFAULT_GOALS.map(({ id }) => ({ id })),
-    intention: DEFAULT_INTENTION,
+    mainGoal: DEFAULT_MAIN_GOAL,
     completed: [],
     steps: [],
     stars: [],
@@ -273,9 +274,9 @@ export function markGold(v: Voyage, occurrence: string): Voyage {
   }
 }
 
-export function setIntention(v: Voyage, text: string): Voyage {
-  const intention = text.trim().slice(0, 80) || DEFAULT_INTENTION
-  return intention === v.intention ? v : { ...v, intention }
+export function setMainGoal(v: Voyage, text: string): Voyage {
+  const mainGoal = text.trim().slice(0, 80) || DEFAULT_MAIN_GOAL
+  return mainGoal === v.mainGoal ? v : { ...v, mainGoal }
 }
 
 /** Single entry point for UI dispatch. Usable directly as a React reducer. */
@@ -287,7 +288,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "replace": return replaceRoute(v, a.id, a.route)
     case "defer": return deferGoal(v, a.id)
     case "markGold": return markGold(v, a.occurrence)
-    case "setIntention": return setIntention(v, a.text)
+    case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)
   }

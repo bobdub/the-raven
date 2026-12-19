@@ -19,7 +19,7 @@ npm run build   # typecheck + build
 `src/lib/raven/voyage.ts` owns the serialisable `Voyage` type, the `VoyageAction` union,
 `RavenPanelProps`, `RavenCabinProps` and the core rules: `startVoyage`, `finish`,
 `nextGoal`, `rollDay`, `applyAction` (usable as a React reducer), plus reorder, defer,
-route changes, edit, Gold and intention. Dispatch every UI change through `applyAction`.
+route changes, edit, Gold and the main goal (`setMainGoal`). Dispatch every UI change through `applyAction`.
 
 ## Parallel tracks (Voyage 1)
 

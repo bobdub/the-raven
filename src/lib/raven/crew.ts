@@ -166,7 +166,7 @@ export function routeOptions(id: GoalId): Record<Route, string> | null {
 
 /** A printable morning list: one line per goal in the player's order, steps indented. */
 export function printableList(v: Voyage): string[] {
-  const out = [v.intention]
+  const out = [v.mainGoal]
   for (const g of v.goals) {
     const tick = isComplete(v, g.id) ? "[x]" : "[ ]"
     out.push(`${tick} ${labelFor(g)} · ${giverFor(g.id)}`)
