@@ -37,3 +37,13 @@ Track 4 has no Brain village here: mount `RavenDock` in a small stand-in scene.
 
 `docs/prototype/index.html` is a single-file playable sketch of the whole first morning
 (cabin art, dialogue, stars, course choice). Use it as a design reference, not as code to port.
+
+## Crew portraits
+
+`src/lib/raven/portraits.ts` maps crew names (as `crew.ts` writes them) to a still and short silent
+clips in `public/raven/crew/<look>/`. Mike (the dragon), Bob the Green Cat and Captain Otto (the elder)
+are in. `CrewPortrait` shows them in the ship log and cabin HUD; the cabin's intercom screen plays the
+next quest giver's clip, or the bridge view (`public/raven/ship/vortex`) for crew without a portrait yet.
+Reduced-motion systems get stills. To add a character, drop `<n>.webp` + `<n>.mp4` (640×360, H.264,
+no audio) into a new folder and add one entry to `PORTRAITS`. Copy `public/raven/` along with
+`src/lib/raven/` when moving to Swarm Space.

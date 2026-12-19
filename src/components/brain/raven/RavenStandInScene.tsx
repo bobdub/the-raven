@@ -12,6 +12,8 @@ import { Canvas, useFrame } from "@react-three/fiber"
 import { Vector3, type Mesh } from "three"
 import { RavenDock } from "./RavenDock"
 import { RavenAboard, RavenCabin } from "./RavenCabin"
+import { CrewPortrait } from "./CrewPortrait"
+import { askLines, giverFor } from "../../../lib/raven/crew"
 import { INITIAL_BOARDING, boardingReducer, type Anchor, type BoardingContext } from "../../../lib/raven/boarding"
 import { applyAction, labelFor, localDay, nextGoal, startVoyage } from "../../../lib/raven/voyage"
 
@@ -130,6 +132,19 @@ export function RavenStandInScene() {
         >
           {/* Task 5's RavenPanel goes here: <RavenPanel voyage={voyage} onAction={dispatch} /> */}
           <p style={{ margin: "0 0 8px" }}>Goal: <strong>{voyage.mainGoal}</strong></p>
+          {goal && (
+            <div style={{ display: "flex", gap: 10, alignItems: "center", margin: "0 0 8px" }}>
+              <CrewPortrait who={giverFor(goal.id)} clipKey={goal.id} size={3.5} />
+              <div>
+                <div style={{ color: "#b3a9cf" }}>From {giverFor(goal.id)}</div>
+                {askLines(goal.id).map((l) => (
+                  <div key={l.text} style={{ fontStyle: "italic" }}>
+                    <strong>{l.speaker}</strong> · {l.text}
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
           {goal ? (
             <button type="button" style={actionStyle} onClick={() => dispatch({ type: "finish", id: goal.id })}>
               {labelFor(goal)}

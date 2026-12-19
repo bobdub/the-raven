@@ -11,17 +11,20 @@
  * reaching world tools, keeps call status visible with a mute toggle, and
  * hosts the ship log (RavenPanel, task 5) as its children.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import { Hud, PerspectiveCamera } from "@react-three/drei"
-import { Shape, type Group, type Quaternion, type Vector3 } from "three"
+import { SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
 import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boarding"
-import type { RavenCabinProps, StarColour } from "../../../lib/raven/voyage"
+import { giverFor } from "../../../lib/raven/crew"
+import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
+import { nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 
 const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#c9d1dc", gold: "#e9b949" }
 
 export function RavenCabin({ voyage }: RavenCabinProps) {
   const scene = useMemo(() => cabinScene(voyage), [voyage])
+  const next = nextGoal(voyage)
   useRestoreCamera()
   // Widen the view on portrait phones so the bunk, desk and hatch stay in frame.
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
@@ -30,6 +33,7 @@ export function RavenCabin({ voyage }: RavenCabinProps) {
     <Hud renderPriority={1}>
       <PerspectiveCamera makeDefault position={[0, 1.55, 3.4]} fov={fov} rotation={[-0.08, 0, 0]} />
       <CabinRoom scene={scene} />
+      <CrewScreen who={next ? giverFor(next) : "Captain Otto"} clipKey={next ?? "done"} />
     </Hud>
   )
 }
@@ -302,6 +306,82 @@ function Porthole({ view, letter }: { view: CabinScene["porthole"]; letter: bool
       )}
     </group>
   )
+}
+
+/**
+ * The intercom screen on the back wall: whoever gives the next task, playing
+ * their clip (or their still with reduced motion). Crew without a portrait yet
+ * show the view from the bridge. If media cannot load the screen stays dark;
+ * it never throws, so a missing file cannot push the player off the ship.
+ */
+function CrewScreen({ who, clipKey }: { who: string; clipKey: string }) {
+  const portrait = portraitFor(who)
+  const clip = portrait ? clipFor(portrait, clipKey) : SHIP_VIEW
+  const texture = useClipTexture(clip, !usePrefersReducedMotion())
+  return (
+    <group position={[-1.75, 1.6, -1.95]} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
+      <mesh position={[0, 0, -0.01]}>
+        <boxGeometry args={[0.92, 0.56, 0.03]} />
+        <meshStandardMaterial color="#3a2a14" metalness={0.6} roughness={0.4} emissive="#e0a64a" emissiveIntensity={0.15} />
+      </mesh>
+      <mesh position={[0, 0, 0.01]}>
+        <planeGeometry args={[0.8, 0.45]} />
+        {texture ? <meshBasicMaterial map={texture} toneMapped={false} /> : <meshBasicMaterial color="#07051a" />}
+      </mesh>
+      <pointLight position={[0, 0, 0.4]} intensity={0.8} distance={1.6} color="#ffcf8a" />
+    </group>
+  )
+}
+
+/** A texture for a clip: the playing video, or the still. Null until loaded or if loading fails. */
+function useClipTexture(clip: PortraitClip, animate: boolean): Texture | null {
+  const [texture, setTexture] = useState<Texture | null>(null)
+  useEffect(() => {
+    let live = true
+    let tex: Texture | null = null
+    let video: HTMLVideoElement | null = null
+    const ready = (t: Texture) => {
+      if (!live || tex) return t.dispose()
+      t.colorSpace = SRGBColorSpace
+      tex = t
+      setTexture(t)
+    }
+    if (animate) {
+      video = document.createElement("video")
+      video.muted = true
+      video.loop = true
+      video.playsInline = true
+      video.setAttribute("playsinline", "")
+      video.crossOrigin = "anonymous"
+      video.preload = "auto"
+      video.src = clip.video
+      const v = video
+      v.addEventListener("loadeddata", () => ready(new VideoTexture(v)), { once: true })
+      v.play().catch(() => {
+        // Autoplay refused: fall back to the still.
+        if (live && !tex) new TextureLoader().load(clip.still, ready, undefined, () => {})
+      })
+    } else {
+      new TextureLoader().load(clip.still, ready, undefined, () => {})
+    }
+    return () => {
+      live = false
+      setTexture(null)
+      tex?.dispose()
+      if (video) {
+        video.pause()
+        video.removeAttribute("src")
+        video.load()
+      }
+    }
+  }, [clip.video, clip.still, animate])
+  return texture
+}
+
+function usePrefersReducedMotion(): boolean {
+  const query = "(prefers-reduced-motion: reduce)"
+  const [reduced] = useState(() => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches)
+  return reduced
 }
 
 export interface CallStatus {

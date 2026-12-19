@@ -20,6 +20,8 @@ import {
   type Star,
   type Voyage,
 } from "../../../lib/raven/voyage"
+import { askLines } from "../../../lib/raven/crew"
+import { CrewPortrait } from "./CrewPortrait"
 import "./RavenPanel.css"
 
 /**
@@ -101,7 +103,10 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
             <p>Course set. Your choice steers The Raven’s next voyage. The wallet remains missing.</p>
           ) : (
             <>
-              <p>Captain Otto offers a choice.</p>
+              <div className="raven-panel__crew">
+                <CrewPortrait who="Captain Otto" clipKey="course" />
+                <p>Captain Otto offers a choice.</p>
+              </div>
               <div className="raven-panel__row">
                 {COURSES.map((c) => (
                   <button key={c.course} type="button" onClick={() => onAction({ type: "chooseCourse", course: c.course })}>
@@ -127,7 +132,7 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
         next ? (
           <section aria-labelledby="raven-next" className="raven-panel__card">
             <h3 id="raven-next">Next</h3>
-            {CLUES[next.id] && <p className="raven-panel__giver">From {CLUES[next.id].giver}</p>}
+            {CLUES[next.id] && <CrewAsk goal={next.id} giver={CLUES[next.id].giver} />}
             <GoalControls key={next.id} voyage={voyage} goal={next} index={voyage.goals.indexOf(next)} onAction={onAction} onFinish={finish} />
           </section>
         ) : (
@@ -143,6 +148,24 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
         </ol>
       )}
     </section>
+  )
+}
+
+/** The quest giver's portrait, name and what they say about the next task. */
+function CrewAsk({ goal, giver }: { goal: GoalId; giver: string }) {
+  const lines = askLines(goal)
+  return (
+    <div className="raven-panel__crew">
+      <CrewPortrait who={giver} clipKey={goal} />
+      <div>
+        <p className="raven-panel__giver">From {giver}</p>
+        {lines.map((l) => (
+          <p key={l.text} className="raven-panel__say">
+            <strong>{l.speaker}</strong> · {l.text}
+          </p>
+        ))}
+      </div>
+    </div>
   )
 }
 
