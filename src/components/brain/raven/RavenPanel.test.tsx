@@ -27,6 +27,14 @@ describe("RavenPanel", () => {
     expect(document.querySelector("canvas")).toBeNull()
   })
 
+  it("shows the quest giver's portrait and line, then the next crew member's", async () => {
+    render(<Harness />)
+    expect(screen.getByRole("img", { name: /^Mike, a dragon/ })).toBeInTheDocument()
+    expect(screen.getByText(/The floor is right there/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Get out of bed" }))
+    expect(screen.getByRole("img", { name: /^Bob the Green Cat/ })).toBeInTheDocument()
+  })
+
   it("clicks the bunk action, shows the star and offers the shower next", async () => {
     const user = userEvent.setup()
     render(<Harness />)
