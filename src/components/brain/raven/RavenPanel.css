@@ -1,0 +1,87 @@
+/* The Raven · ship log. Sized in rem so 200% text reflows; wraps down to 360px. */
+.raven-panel {
+  --raven-bg: #1b1730;
+  --raven-card: #262043;
+  --raven-ink: #f3eefe;
+  --raven-muted: #c9bfe6;
+  --raven-accent: #7ee0a1;
+  --raven-focus: #ffd166;
+  box-sizing: border-box;
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+  color: var(--raven-ink);
+  background: var(--raven-bg);
+  font: 1rem/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.raven-panel *, .raven-panel *::before, .raven-panel *::after { box-sizing: inherit; }
+.raven-panel h2, .raven-panel h3 { margin: 0 0 0.5rem; line-height: 1.25; }
+.raven-panel h2 { font-size: 1.5rem; }
+.raven-panel h3 { font-size: 1.125rem; }
+.raven-panel p { margin: 0 0 0.5rem; }
+.raven-panel__card {
+  background: var(--raven-card);
+  border-radius: 0.75rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 0.75rem;
+}
+.raven-panel__card--milestone { border: 2px solid #d9dde8; }
+.raven-panel__row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin: 0 0 0.5rem; }
+.raven-panel__giver, .raven-panel__said { color: var(--raven-muted); }
+.raven-panel__said { min-height: 1.5em; }
+.raven-panel__clues { margin: 0; padding-left: 1.25rem; }
+.raven-panel__list { list-style: none; margin: 0; padding: 0; }
+.raven-panel__steps { border: 0; margin: 0 0 0.5rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.raven-panel__steps legend { padding: 0; margin-bottom: 0.25rem; font-weight: 600; }
+.raven-panel button {
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.5rem 0.875rem;
+  border-radius: 0.5rem;
+  border: 1px solid #5d5390;
+  background: #332b57;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.raven-panel button[aria-pressed="true"] { background: #4b3f80; border-color: var(--raven-muted); }
+.raven-panel button:disabled { opacity: 0.5; cursor: default; }
+.raven-panel .raven-panel__primary {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.5rem;
+  background: var(--raven-accent);
+  border-color: var(--raven-accent);
+  color: #10251a;
+  font-weight: 700;
+  font-size: 1.125rem;
+}
+.raven-panel__steps .raven-panel__primary { width: auto; margin: 0; }
+.raven-panel input {
+  min-height: 2.75rem;
+  flex: 1 1 12rem;
+  padding: 0.5rem;
+  border-radius: 0.5rem;
+  border: 1px solid #5d5390;
+  background: #fff;
+  color: #111;
+  font: inherit;
+}
+.raven-panel :focus-visible { outline: 3px solid var(--raven-focus); outline-offset: 2px; }
+.raven-panel__stars { display: flex; flex-wrap: wrap; gap: 0.25rem; list-style: none; margin: 0; padding: 0; font-size: 1.5rem; }
+.raven-star--green { color: #4cd07d; }
+.raven-star--silver { color: #d9dde8; }
+.raven-star--gold { color: #ffcf4a; }
+.raven-star { animation: raven-pop 300ms ease-out; }
+@keyframes raven-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .raven-star { animation: none; } }
+.raven-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
