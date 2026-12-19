@@ -20,10 +20,10 @@ describe("morning trail", () => {
     expect(rollDay(a, "2027-01-19").completed).toEqual(a.completed)
   })
 
-  it("starts in the default order with the default intention", () => {
+  it("starts in the default order with the default main goal", () => {
     const v = startVoyage("2026-12-19")
     expect(v.goals.map((g) => g.id)).toEqual(["bed", "wash", "galley", "work", "greeting"])
-    expect(v.intention).toBe("Start my day")
+    expect(v.mainGoal).toBe("Start my day")
     expect(nextGoal(v)).toBe("bed")
   })
 
@@ -91,12 +91,12 @@ describe("player choices", () => {
     expect(v.stars).toHaveLength(1)
   })
 
-  it("lets the player rename a task and change the intention any time", () => {
+  it("lets the player rename a task and change the main goal any time", () => {
     let v = applyAction(startVoyage("2026-12-19"), { type: "edit", id: "work", label: "Open the laptop" })
-    v = applyAction(v, { type: "setIntention", text: "Be gentle with myself" })
+    v = applyAction(v, { type: "setMainGoal", text: "Be gentle with myself" })
     expect(labelFor(v.goals[3])).toBe("Open the laptop")
-    expect(v.intention).toBe("Be gentle with myself")
-    expect(applyAction(v, { type: "setIntention", text: "  " }).intention).toBe("Start my day")
+    expect(v.mainGoal).toBe("Be gentle with myself")
+    expect(applyAction(v, { type: "setMainGoal", text: "  " }).mainGoal).toBe("Start my day")
   })
 
   it("marks Gold, including the first action, without changing the count", () => {

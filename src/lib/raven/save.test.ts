@@ -1,6 +1,6 @@
 import { IDBFactory } from "fake-indexeddb"
 import { act, renderHook, waitFor } from "@testing-library/react"
-import { finish, localDay, setIntention, startVoyage, type Voyage } from "./voyage"
+import { finish, localDay, setMainGoal, startVoyage, type Voyage } from "./voyage"
 import { configureSaves, hashOwner, readVoyage, SaveError, writeVoyage, type KeySource } from "./save"
 import { PlayerStore, resetPlayers, standInOwner, useVoyage, type VoyageState } from "./useVoyage"
 
@@ -84,12 +84,12 @@ describe("private saves", () => {
     expect(await readVoyage("alice")).toEqual({ revision: 2, value: winner })
   })
 
-  it("keeps no plaintext goal, intention or member id in the raw stored payload", async () => {
-    let v = setIntention(startVoyage("2026-12-19"), "Walk the dog before the meeting")
+  it("keeps no plaintext goal, main goal or member id in the raw stored payload", async () => {
+    let v = setMainGoal(startVoyage("2026-12-19"), "Walk the dog before the meeting")
     v = finish(finish(v, "bed"), "wash")
     await writeVoyage("alice@example.test", v, 0)
     const { keys, text } = await rawStore()
-    for (const secret of ["bed", "wash", "galley", "Get out of bed", "Walk the dog", "2026-12-19", "alice", "intention", "green"]) {
+    for (const secret of ["bed", "wash", "galley", "Get out of bed", "Walk the dog", "2026-12-19", "alice", "mainGoal", "green"]) {
       expect(text).not.toContain(secret)
       expect(keys.join("|")).not.toContain(secret)
     }

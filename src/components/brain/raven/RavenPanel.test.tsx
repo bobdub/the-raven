@@ -50,7 +50,7 @@ describe("RavenPanel", () => {
       button.focus()
       await user.keyboard("{Enter}")
     }
-    expect(screen.getByText(/5 stars: 5 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/6 stars: 5 Green, 1 Silver/)).toBeInTheDocument()
     expect(screen.getByText(/That’s the morning logged/)).toBeInTheDocument()
     const aboard = screen.getByRole("region", { name: "Aboard The Raven" })
     expect(within(aboard).getAllByRole("listitem")).toHaveLength(5)

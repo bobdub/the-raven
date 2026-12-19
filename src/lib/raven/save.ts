@@ -174,7 +174,7 @@ function isVoyage(x: unknown): x is Voyage {
   return (
     !!v && typeof v === "object" && v.version === VOYAGE_VERSION && typeof v.day === "string" &&
     Array.isArray(v.goals) && Array.isArray(v.completed) && Array.isArray(v.stars) && Array.isArray(v.steps) &&
-    typeof v.intention === "string"
+    typeof v.mainGoal === "string"
   )
 }
 

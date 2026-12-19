@@ -146,21 +146,21 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
   )
 }
 
-/** The player-facing word is "goal" (bobdub's choice); voyage.ts still calls the field `intention`. */
+/** The player-facing word is "goal" (bobdub's choice); voyage.ts stores it as `mainGoal`. */
 function DayGoal({ voyage, onAction }: RavenPanelProps) {
   const [editing, setEditing] = useState(false)
   const id = useId()
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     const text = new FormData(e.currentTarget).get("goal")
-    onAction({ type: "setIntention", text: String(text ?? "") })
+    onAction({ type: "setMainGoal", text: String(text ?? "") })
     setEditing(false)
   }
   if (!editing) {
     return (
       <p className="raven-panel__row">
         <span>
-          Goal: <strong>{voyage.intention}</strong>
+          Goal: <strong>{voyage.mainGoal}</strong>
         </span>
         <button type="button" onClick={() => setEditing(true)}>
           Change goal
@@ -171,7 +171,7 @@ function DayGoal({ voyage, onAction }: RavenPanelProps) {
   return (
     <form onSubmit={submit} className="raven-panel__row">
       <label htmlFor={id}>Goal</label>
-      <input id={id} name="goal" defaultValue={voyage.intention} maxLength={80} autoFocus />
+      <input id={id} name="goal" defaultValue={voyage.mainGoal} maxLength={80} autoFocus />
       <button type="submit">Save goal</button>
       <button type="button" onClick={() => setEditing(false)}>
         Cancel

@@ -93,7 +93,7 @@ describe("stars and milestones", () => {
     const v = run(startVoyage("2026-12-19"), MORNING)
     expect(practiceRewards(v)).toEqual([{ source: "milestone:1", label: PRACTICE_REWARD_LABEL, amount: 1, unit: "demo token", simulated: true }])
     expect(PRACTICE_REWARD_LABEL).toBe("Practice reward · 1 demo token · no value")
-    expect(Object.keys(v).sort()).toEqual(["completed", "course", "day", "goals", "intention", "stars", "steps", "version"])
+    expect(Object.keys(v).sort()).toEqual(["completed", "course", "day", "goals", "mainGoal", "stars", "steps", "version"])
   })
 })
 
