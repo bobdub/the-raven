@@ -129,7 +129,7 @@ export function RavenStandInScene() {
           call={{ label: "In call with 2 crew (simulated)", muted, onToggleMute: () => setMuted((m) => !m) }}
         >
           {/* Task 5's RavenPanel goes here: <RavenPanel voyage={voyage} onAction={dispatch} /> */}
-          <p style={{ margin: "0 0 8px" }}>{voyage.intention}</p>
+          <p style={{ margin: "0 0 8px" }}>{voyage.mainGoal}</p>
           {goal ? (
             <button type="button" style={actionStyle} onClick={() => dispatch({ type: "finish", id: goal.id })}>
               {labelFor(goal)}
