@@ -78,28 +78,43 @@ describe("boardingReducer", () => {
 })
 
 describe("cabinScene", () => {
-  it("starts with an unmade bunk and the dock in the porthole", () => {
+  it("starts with the bunk dark, Bob on the only clean towel and the village in the porthole", () => {
     expect(cabinScene(startVoyage("2026-12-19"))).toEqual({
-      bunkMade: false,
-      hatchOpen: false,
-      cleanCup: false,
-      deskLit: false,
-      letterSent: false,
+      bunkLight: false,
+      bobMoved: false,
+      pawPrints: false,
+      galleyOpen: false,
+      listRolled: false,
+      slipperUnderBunk: false,
+      slipperOnDesk: false,
+      flower: null,
       chart: [],
-      porthole: "dock",
+      porthole: "orbit",
+      pawTrail: false,
     })
   })
 
   it("derives props from completed actions and course", () => {
     let v = startVoyage("2026-12-19")
-    for (const id of ["bed", "galley"]) v = finish(v, id)
+    for (const id of ["bed", "galley", "greeting"]) v = finish(v, id)
     const scene = cabinScene({ ...v, course: "flower" })
-    expect(scene).toMatchObject({ bunkMade: true, hatchOpen: false, cleanCup: true, porthole: "flower" })
-    expect(scene.chart).toEqual(["green", "green"])
+    expect(scene).toMatchObject({ bunkLight: true, galleyOpen: true, bobMoved: false, slipperUnderBunk: true, flower: "bunk", porthole: "flower" })
+    expect(scene.chart).toEqual(["green", "green", "green"])
   })
 
-  it("resets the props on a new day but keeps the stars", () => {
-    const v = rollDay(finish(startVoyage("2026-12-19"), "bed"), "2026-12-20")
-    expect(cabinScene(v)).toMatchObject({ bunkMade: false, chart: ["green"] })
+  it("starts the routine fresh on a new day but keeps the stars and the slippers", () => {
+    const v = rollDay(finish(finish(startVoyage("2026-12-19"), "bed"), "work"), "2026-12-20")
+    expect(cabinScene(v)).toMatchObject({ bunkLight: false, listRolled: false, slipperUnderBunk: true, slipperOnDesk: true, chart: ["green", "green"] })
+  })
+
+  it("puts the flower in the desk slipper when that is the only one found", () => {
+    let v = startVoyage("2026-12-19")
+    for (const id of ["greeting", "work"]) v = finish(v, id)
+    expect(cabinScene(v).flower).toBe("desk")
+    expect(cabinScene(finish(startVoyage("2026-12-19"), "greeting")).flower).toBeNull()
+  })
+
+  it("lays a paw-print trail for the tavern course", () => {
+    expect(cabinScene({ ...startVoyage("2026-12-19"), course: "tavern" })).toMatchObject({ porthole: "tavern", pawTrail: true })
   })
 })

@@ -1,5 +1,5 @@
 /**
- * The Raven · private 3D cabin (Voyage 1, task 4).
+ * The Raven · private 3D cabin (Voyage 1).
  *
  * `RavenCabin` renders inside the current Canvas as a private HUD layer with
  * its own camera, so there is still one renderer and the shared village keeps
@@ -7,35 +7,113 @@
  * public body is never moved. The main camera is snapshotted on mount and
  * restored on unmount, which covers leaving, errors and route changes.
  *
+ * Look: dark curved metal, overlapping plates and amber instrument light,
+ * after the bridge and hull references in The-Raven-DWMW-Game-Art pack. The
+ * props follow the slipper story: Bob asleep on the only clean towel, one
+ * slipper under the bunk, Edworthy's list unrolled across the floor, the other
+ * slipper under his flask, DAn's flower, the star chart on the cabin door.
+ * Every prop can be clicked; the ship log offers the same looks as buttons.
+ *
  * `RavenAboard` is the HTML layer shown while aboard: it blocks clicks from
  * reaching world tools, keeps call status visible with a mute toggle, and
- * hosts the ship log (RavenPanel, task 5) as its children.
+ * hosts the ship log as its children.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react"
-import { useFrame, useThree } from "@react-three/fiber"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
+import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Hud, PerspectiveCamera } from "@react-three/drei"
-import { SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
+import { CanvasTexture, SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
 import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boarding"
 import { giverFor } from "../../../lib/raven/crew"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
+import type { CrewId, LookTarget } from "../../../lib/raven/talk"
 import { nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 
-const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#c9d1dc", gold: "#e9b949" }
+const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a" }
 
-export function RavenCabin({ voyage }: RavenCabinProps) {
+const AMBER = "#e9a94c"
+const METAL = "#1d1813"
+const PLATE = "#2a221a"
+const RIB = "#3a2e22"
+
+export type CabinPick = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId }
+
+export interface RavenCabinViewProps extends RavenCabinProps {
+  /** A prop or crew member was clicked. The ship log shows what was found. */
+  onPick?: (pick: CabinPick) => void
+  /** Player's motion setting. Off: props jump to their new state, nothing loops. */
+  motion?: boolean
+}
+
+export function RavenCabin({ voyage, onPick, motion = true }: RavenCabinViewProps) {
   const scene = useMemo(() => cabinScene(voyage), [voyage])
   const next = nextGoal(voyage)
+  const animate = motion && !usePrefersReducedMotion()
   useRestoreCamera()
   // Widen the view on portrait phones so the bunk, desk and hatch stay in frame.
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
-  const fov = aspect >= 1.2 ? 60 : Math.min(95, 72 / aspect)
+  const fov = aspect >= 1.2 ? 62 : Math.min(100, 72 / aspect)
+  const size = useThree((s) => s.size)
+  const inset = aboardInset(size.width, size.height, useBarHeight())
+  const pick = onPick ?? (() => {})
+  const giver = next ? giverFor(next) : "Captain Otto"
+  const giverId = (portraitFor(giver)?.id ?? "otto") as CrewId
   return (
     <Hud renderPriority={1}>
-      <PerspectiveCamera makeDefault position={[0, 1.55, 3.4]} fov={fov} rotation={[-0.08, 0, 0]} />
-      <CabinRoom scene={scene} />
-      <CrewScreen who={next ? giverFor(next) : "Captain Otto"} clipKey={next ?? "done"} />
+      <OffsetCamera fov={fov} inset={inset} width={size.width} height={size.height} />
+      <CabinRoom scene={scene} animate={animate} pick={pick} />
+      <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
+        <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
+      </Pickable>
     </Hud>
   )
+}
+
+/**
+ * Space the ship log takes over the canvas while aboard: a column on the right
+ * on wide screens, a sheet at the bottom on phones. Shared with RavenAboard's
+ * layout so the cabin's centre always sits in the part you can see.
+ */
+export function aboardInset(width: number, height: number, top = 0): { right: number; bottom: number; top: number } {
+  if (width >= WIDE) return { right: Math.min(SIDE_MAX, Math.round(width * 0.4)), bottom: 0, top }
+  return { right: 0, bottom: Math.round(height * SHEET), top }
+}
+
+/** Height of the "Aboard The Raven" bar, measured by RavenAboard and read by the cabin camera. */
+const barHeight = {
+  value: 64,
+  listeners: new Set<() => void>(),
+  set(h: number) {
+    if (Math.abs(h - this.value) < 1) return
+    this.value = h
+    this.listeners.forEach((fn) => fn())
+  },
+}
+function useBarHeight() {
+  return useSyncExternalStore(
+    (fn) => {
+      barHeight.listeners.add(fn)
+      return () => barHeight.listeners.delete(fn)
+    },
+    () => barHeight.value,
+  )
+}
+const WIDE = 900
+const SIDE_MAX = 440
+const SHEET = 0.5
+
+/** The cabin camera, shifted with a view offset so the room is centred in the visible area. */
+function OffsetCamera({ fov, inset, width, height }: { fov: number; inset: { right: number; bottom: number; top: number }; width: number; height: number }) {
+  const ref = useRef<import("three").PerspectiveCamera>(null)
+  useLayoutEffect(() => {
+    const cam = ref.current
+    if (!cam) return
+    // A virtual image bigger by the inset, of which we draw the part that is not covered.
+    // Covered at the top by the bar and at the bottom by the sheet: centre on what is left.
+    const extraY = inset.bottom - inset.top
+    cam.setViewOffset(width + inset.right, height + Math.abs(extraY), inset.right, Math.max(0, extraY), width, height)
+    cam.updateProjectionMatrix()
+  }, [width, height, inset.right, inset.bottom, inset.top, fov])
+  return <PerspectiveCamera ref={ref} makeDefault position={[0, 1.85, 5.3]} fov={fov} rotation={[-0.16, 0, 0]} />
 }
 
 /** Snapshot the shared camera on boarding and put it back exactly on exit. */
@@ -55,146 +133,232 @@ function useRestoreCamera() {
   }, [camera])
 }
 
-function CabinRoom({ scene }: { scene: CabinScene }) {
+/** A clickable part of the cabin. Shows a pointer and never lets the click fall through. */
+function Pickable({ onPick, children }: { onPick: () => void; children: ReactNode }) {
+  const over = (e: ThreeEvent<PointerEvent>) => {
+    e.stopPropagation()
+    document.body.style.cursor = "pointer"
+  }
+  const out = () => {
+    document.body.style.cursor = ""
+  }
+  useEffect(() => out, [])
+  return (
+    <group
+      onClick={(e) => {
+        e.stopPropagation()
+        onPick()
+      }}
+      onPointerOver={over}
+      onPointerOut={out}
+    >
+      {children}
+    </group>
+  )
+}
+
+/** Moves a group towards a target position: eased with motion on, in one step with it off. */
+function Ease({ to, animate, children, speed = 3 }: { to: [number, number, number]; animate: boolean; children: ReactNode; speed?: number }) {
+  const ref = useRef<Group>(null)
+  const first = useRef(true)
+  useFrame((_, dt) => {
+    const g = ref.current
+    if (!g) return
+    if (first.current || !animate) {
+      g.position.set(...to)
+      first.current = false
+      return
+    }
+    const k = 1 - Math.exp(-speed * dt)
+    g.position.x += (to[0] - g.position.x) * k
+    g.position.y += (to[1] - g.position.y) * k
+    g.position.z += (to[2] - g.position.z) * k
+  })
+  return <group ref={ref}>{children}</group>
+}
+
+function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
+  const look = (target: LookTarget) => () => pick({ kind: "look", target })
   return (
     <group name="raven-cabin">
-      <color attach="background" args={["#0e0a1a"]} />
-      <ambientLight intensity={0.35} color="#b3a9cf" />
-      <pointLight position={[0, 2.7, 1]} intensity={6} distance={8} color="#ffe9c4" />
-      {/* Shell: floor, ceiling, walls */}
-      <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0]}>
-        <planeGeometry args={[6, 6]} />
-        <meshStandardMaterial color="#151026" />
+      <color attach="background" args={["#0a0806"]} />
+      <ambientLight intensity={0.9} color="#f0d9b5" />
+      <hemisphereLight args={["#ffe2b0", "#2a1c10", 0.6]} />
+      <pointLight position={[0, 2.7, 0.4]} intensity={10} distance={10} decay={1.6} color="#ffd9a0" />
+      <pointLight position={[0, 1.4, 2.8]} intensity={4} distance={7} decay={1.6} color="#ffe6c0" />
+      <Shell />
+      <Pickable onPick={look("bunk")}>
+        <Bunk lit={scene.bunkLight} />
+      </Pickable>
+      <Pickable onPick={look("slipper")}>
+        {scene.slipperUnderBunk && <Slipper position={[-0.85, 0.05, -0.2]} rotation={0.6} flower={scene.flower === "bunk"} animate={animate} />}
+      </Pickable>
+      <Pickable onPick={look("chart")}>
+        <CabinDoor stars={scene.chart} />
+      </Pickable>
+      <Pickable onPick={look("porthole")}>
+        <Porthole view={scene.porthole} animate={animate} />
+      </Pickable>
+      <Pickable onPick={look("desk")}>
+        <Desk listRolled={scene.listRolled} animate={animate} />
+      </Pickable>
+      <Pickable onPick={look("slipper")}>
+        {scene.slipperOnDesk && <Slipper position={[1.25, 0.88, -1.3]} rotation={-0.4} flower={scene.flower === "desk"} animate={animate} />}
+      </Pickable>
+      <Pickable onPick={look("hatch")}>
+        <GalleyHatch open={scene.galleyOpen} animate={animate} />
+      </Pickable>
+      <Pickable onPick={look("towel")}>
+        <TowelBench />
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "bob" })}>
+        <Ease to={scene.bobMoved ? [-1.75, 0.6, 1.1] : [-1.75, 0.6, 0.4]} animate={animate} speed={1.5}>
+          <Bob animate={animate} />
+        </Ease>
+      </Pickable>
+      {scene.pawPrints && <PawTrail from={[-1.4, 0.012, 1.1]} to={[-0.25, 0.012, -1.6]} colour="#3d6b4a" />}
+      {scene.pawTrail && <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />}
+    </group>
+  )
+}
+
+/** Dark metal walls with overlapping plates, curved ribs and amber strip lights. */
+function Shell() {
+  return (
+    <group name="shell">
+      <mesh rotation-x={-Math.PI / 2}>
+        <planeGeometry args={[5, 10]} />
+        <meshStandardMaterial color="#2a2018" roughness={0.85} />
       </mesh>
-      <mesh rotation-x={Math.PI / 2} position={[0, 3, 0]}>
-        <planeGeometry args={[6, 6]} />
-        <meshStandardMaterial color="#1a1430" />
-      </mesh>
-      <mesh position={[0, 1.5, -2]}>
-        <planeGeometry args={[6, 3]} />
-        <meshStandardMaterial color="#1d1733" />
-      </mesh>
-      <mesh position={[-3, 1.5, 0]} rotation-y={Math.PI / 2}>
-        <planeGeometry args={[6, 3]} />
-        <meshStandardMaterial color="#231c3e" />
-      </mesh>
-      <mesh position={[3, 1.5, 0]} rotation-y={-Math.PI / 2}>
-        <planeGeometry args={[6, 3]} />
-        <meshStandardMaterial color="#231c3e" />
-      </mesh>
-      {/* Wall ribs */}
+      {/* Floor plates */}
       {[-2, -1, 0, 1, 2].map((x) => (
-        <mesh key={x} position={[x, 1.5, -1.98]}>
-          <boxGeometry args={[0.06, 3, 0.04]} />
-          <meshStandardMaterial color="#2c2450" />
+        <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.004, 0.5]}>
+          <planeGeometry args={[0.03, 6]} />
+          <meshBasicMaterial color="#2c241b" />
         </mesh>
       ))}
-      <Bunk made={scene.bunkMade} />
-      <Hatch open={scene.hatchOpen} />
-      <Desk lit={scene.deskLit} cup={scene.cleanCup} />
-      <Chart stars={scene.chart} />
-      <Porthole view={scene.porthole} letter={scene.letterSent} />
+      {/* Enclosure: the cabin is a closed room, so nothing of the village shows through */}
+      <mesh position={[0, 1.6, 1.8]}>
+        <boxGeometry args={[5, 3.4, 10]} />
+        <meshStandardMaterial color={METAL} side={1} metalness={0.4} roughness={0.7} />
+      </mesh>
+      <mesh position={[0, 1.6, -2]}>
+        <planeGeometry args={[5, 3.4]} />
+        <meshStandardMaterial color={METAL} metalness={0.45} roughness={0.6} />
+      </mesh>
+      {/* Overlapping wall plates, like flight feathers */}
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={i} position={[-2.1 + i * 0.84, 1.3, -1.985]} rotation-z={0.05}>
+          <planeGeometry args={[0.9, 2.4]} />
+          <meshStandardMaterial color={i % 2 ? PLATE : "#241d16"} metalness={0.5} roughness={0.55} />
+        </mesh>
+      ))}
+      {[-2.48, 2.48].map((x) => (
+        <mesh key={x} position={[x, 1.5, 0.5]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
+          <planeGeometry args={[7, 3]} />
+          <meshStandardMaterial color="#211b15" metalness={0.45} roughness={0.6} />
+        </mesh>
+      ))}
+      {/* Ribs arching over the cabin */}
+      {[-1.9, -0.2, 1.5].map((z) => (
+        <mesh key={z} position={[0, 0.9, z]} scale={[1, 0.8, 1]}>
+          <torusGeometry args={[2.45, 0.07, 6, 40, Math.PI]} />
+          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      {/* Amber strip lights along the walls */}
+      {[-2.46, 2.46].map((x) => (
+        <mesh key={x} position={[x, 0.35, 1.5]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
+          <planeGeometry args={[6.5, 0.04]} />
+          <meshBasicMaterial color={AMBER} toneMapped={false} />
+        </mesh>
+      ))}
+      <mesh position={[0, 2.95, -1.97]}>
+        <planeGeometry args={[4.8, 0.04]} />
+        <meshBasicMaterial color={AMBER} toneMapped={false} />
+      </mesh>
+      {/* Small amber instrument lights on the back wall */}
+      {Array.from({ length: 9 }, (_, i) => (
+        <mesh key={i} position={[-2.2 + i * 0.55, 0.6 + (i % 3) * 0.05, -1.96]}>
+          <circleGeometry args={[0.025, 8]} />
+          <meshBasicMaterial color={i % 4 === 0 ? "#ff6b4a" : AMBER} toneMapped={false} />
+        </mesh>
+      ))}
     </group>
   )
 }
 
-function Bunk({ made }: { made: boolean }) {
+function Bunk({ lit }: { lit: boolean }) {
   return (
-    <group position={[-2.1, 0, -1.2]} name="bunk">
-      <mesh position={[0, 0.45, 0]}>
-        <boxGeometry args={[1.6, 0.3, 1.4]} />
-        <meshStandardMaterial color="#3a3066" />
+    <group position={[-1.72, 0, -1.2]} name="bunk">
+      <mesh position={[0, 0.25, 0]}>
+        <boxGeometry args={[1.45, 0.5, 1.5]} />
+        <meshStandardMaterial color="#2b231b" metalness={0.5} roughness={0.5} />
       </mesh>
-      <mesh position={[0, 0.66, 0]}>
-        <boxGeometry args={[1.5, 0.14, 1.3]} />
-        <meshStandardMaterial color={made ? "#7d74b0" : "#5a5390"} />
+      <mesh position={[0, 0.58, 0]}>
+        <boxGeometry args={[1.38, 0.16, 1.4]} />
+        <meshStandardMaterial color="#6b4a3a" roughness={0.9} />
       </mesh>
-      {made ? (
-        <mesh position={[0, 0.79, -0.45]}>
-          <boxGeometry args={[1.0, 0.12, 0.3]} />
-          <meshStandardMaterial color="#d8d2f0" />
-        </mesh>
-      ) : (
-        <mesh position={[0.1, 0.82, 0.1]} rotation-z={0.2}>
-          <sphereGeometry args={[0.45, 16, 10]} />
-          <meshStandardMaterial color="#6a62a0" />
-        </mesh>
-      )}
+      {/* Pillow */}
+      <mesh position={[-0.42, 0.72, -0.1]}>
+        <boxGeometry args={[0.45, 0.14, 0.9]} />
+        <meshStandardMaterial color="#e8dcc4" roughness={0.9} />
+      </mesh>
+      {/* Blanket: over the bunk until the player is up, then thrown back */}
+      <mesh position={lit ? [0.45, 0.7, 0] : [0.12, 0.74, 0]} rotation-z={lit ? 0.12 : 0}>
+        <boxGeometry args={lit ? [0.45, 0.12, 1.42] : [1.0, 0.14, 1.42]} />
+        <meshStandardMaterial color="#8c2f2a" roughness={0.95} />
+      </mesh>
       {/* Bunk light */}
-      <mesh position={[0, 2.2, -0.6]}>
-        <boxGeometry args={[0.4, 0.12, 0.1]} />
-        <meshStandardMaterial color={made ? "#ffd98a" : "#4a426e"} emissive={made ? "#ffb347" : "#000000"} emissiveIntensity={made ? 1.5 : 0} />
+      <mesh position={[0, 1.95, -0.7]}>
+        <boxGeometry args={[0.5, 0.1, 0.12]} />
+        <meshStandardMaterial color={lit ? "#ffd98a" : "#3a2e22"} emissive={lit ? "#ffb347" : "#000000"} emissiveIntensity={lit ? 2 : 0} />
       </mesh>
-      {made && <pointLight position={[0, 2, -0.3]} intensity={2} distance={3} color="#ffd98a" />}
-      {/* One slipper, found once the player is up */}
-      {made && (
-        <mesh position={[0.9, 0.06, 0.9]} scale={[1, 0.4, 0.6]}>
-          <sphereGeometry args={[0.14, 12, 8]} />
-          <meshStandardMaterial color="#e56b6f" />
-        </mesh>
-      )}
+      {lit && <pointLight position={[0, 1.7, -0.3]} intensity={3} distance={3} color="#ffc773" />}
     </group>
   )
 }
 
-function Hatch({ open }: { open: boolean }) {
+/** A slipper: maroon sole, cream lining. With the flower story, a stem and petals grow out of it. */
+function Slipper({ position, rotation, flower, animate }: { position: [number, number, number]; rotation: number; flower: boolean; animate: boolean }) {
+  const bloom = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (bloom.current && animate) bloom.current.rotation.y = Math.sin(clock.getElapsedTime() * 0.8) * 0.25
+  })
   return (
-    <group position={[2.98, 0, -0.9]} rotation-y={-Math.PI / 2} name="hatch">
-      <mesh position={[0, 1.1, 0]}>
-        <boxGeometry args={[1.1, 2.2, 0.06]} />
-        <meshStandardMaterial color={open ? "#07051a" : "#2c2450"} />
+    <group position={position} rotation-y={rotation} name="slipper">
+      <mesh scale={[1.6, 0.35, 0.8]}>
+        <sphereGeometry args={[0.1, 16, 10]} />
+        <meshStandardMaterial color="#8e2d3a" roughness={0.8} />
       </mesh>
-      {/* Door leaf slides aside when open */}
-      <mesh position={[open ? 0.95 : 0, 1.1, 0.05]}>
-        <boxGeometry args={[1.0, 2.1, 0.05]} />
-        <meshStandardMaterial color="#4a426e" metalness={0.3} />
+      <mesh position={[0.07, 0.03, 0]} scale={[1, 0.6, 0.85]}>
+        <sphereGeometry args={[0.075, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2]} />
+        <meshStandardMaterial color="#b23a48" roughness={0.8} />
       </mesh>
-      {open && <pointLight position={[0, 1.4, -0.6]} intensity={1.5} distance={3} color="#7fd6ff" />}
-      {/* Clean clothes on a hook */}
-      {open && (
-        <mesh position={[-0.8, 1.4, 0.1]}>
-          <boxGeometry args={[0.35, 0.5, 0.06]} />
-          <meshStandardMaterial color="#a7c4e0" />
-        </mesh>
-      )}
-    </group>
-  )
-}
-
-function Desk({ lit, cup }: { lit: boolean; cup: boolean }) {
-  return (
-    <group position={[1.6, 0, -1.5]} name="desk">
-      <mesh position={[0, 0.8, 0]}>
-        <boxGeometry args={[1.4, 0.08, 0.7]} />
-        <meshStandardMaterial color="#5a4632" />
+      <mesh position={[-0.05, 0.03, 0]} rotation-x={-Math.PI / 2}>
+        <circleGeometry args={[0.055, 14]} />
+        <meshStandardMaterial color="#f1e4c8" />
       </mesh>
-      {[-0.62, 0.62].map((x) => (
-        <mesh key={x} position={[x, 0.4, 0]}>
-          <boxGeometry args={[0.06, 0.8, 0.6]} />
-          <meshStandardMaterial color="#3d2f22" />
-        </mesh>
-      ))}
-      {/* Logbook: closed until work starts */}
-      <mesh position={[-0.15, 0.86, 0.05]}>
-        <boxGeometry args={lit ? [0.6, 0.02, 0.4] : [0.3, 0.06, 0.4]} />
-        <meshStandardMaterial color={lit ? "#efe6cf" : "#6b2f3a"} />
-      </mesh>
-      {/* Lamp */}
-      <mesh position={[0.5, 1.05, -0.15]}>
-        <coneGeometry args={[0.14, 0.2, 12, 1, true]} />
-        <meshStandardMaterial color="#8b84ad" emissive={lit ? "#ffd98a" : "#000000"} emissiveIntensity={lit ? 1.2 : 0} />
-      </mesh>
-      <mesh position={[0.5, 0.92, -0.15]}>
-        <cylinderGeometry args={[0.015, 0.015, 0.2, 6]} />
-        <meshStandardMaterial color="#8b84ad" />
-      </mesh>
-      {lit && <pointLight position={[0.4, 1.0, 0]} intensity={2.5} distance={2.5} color="#ffd98a" />}
-      {/* Clean cup once the galley is done */}
-      {cup && (
-        <mesh position={[0.25, 0.92, 0.18]}>
-          <cylinderGeometry args={[0.06, 0.05, 0.13, 12]} />
-          <meshStandardMaterial color="#e8f3ff" />
-        </mesh>
+      {flower && (
+        <group ref={bloom} position={[-0.04, 0.03, 0]} name="flower">
+          <mesh position={[0, 0.14, 0]}>
+            <cylinderGeometry args={[0.008, 0.01, 0.28, 6]} />
+            <meshStandardMaterial color="#3f8a3a" />
+          </mesh>
+          {Array.from({ length: 6 }, (_, i) => {
+            const a = (i * Math.PI) / 3
+            return (
+              <mesh key={i} position={[Math.cos(a) * 0.045, 0.29, Math.sin(a) * 0.045]} rotation-x={-Math.PI / 2}>
+                <circleGeometry args={[0.035, 10]} />
+                <meshStandardMaterial color={i % 2 ? "#f28fb5" : "#ffb347"} side={2} emissive="#ff9a5a" emissiveIntensity={0.25} />
+              </mesh>
+            )
+          })}
+          <mesh position={[0, 0.295, 0]}>
+            <sphereGeometry args={[0.022, 10, 8]} />
+            <meshStandardMaterial color="#ffd166" emissive="#ffb347" emissiveIntensity={0.6} />
+          </mesh>
+        </group>
       )}
     </group>
   )
@@ -214,96 +378,389 @@ function starShape(r: number) {
   return s
 }
 
-function Chart({ stars }: { stars: StarColour[] }) {
-  const shape = useMemo(() => starShape(0.09), [])
+/** The cabin door, covered in paper star charts. The new chart hangs at eye level. */
+function CabinDoor({ stars }: { stars: StarColour[] }) {
+  const shape = useMemo(() => starShape(0.07), [])
   return (
-    <group position={[-0.5, 1.75, -1.96]} name="chart">
-      <mesh>
-        <planeGeometry args={[1.1, 1.3]} />
-        <meshStandardMaterial color="#efe6cf" />
+    <group position={[-0.25, 0, -1.97]} name="chart">
+      {/* Door frame and leaf */}
+      <mesh position={[0, 1.1, 0]}>
+        <boxGeometry args={[1.2, 2.25, 0.04]} />
+        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
       </mesh>
-      {Array.from({ length: CHART_SLOTS }, (_, i) => {
-        const colour = stars[i]
-        const x = -0.3 + (i % 3) * 0.3
-        const y = 0.45 - Math.floor(i / 3) * 0.3
-        return (
-          <mesh key={i} position={[x, y, 0.01]}>
-            <shapeGeometry args={[shape]} />
-            <meshStandardMaterial
-              color={colour ? STAR_COLOURS[colour] : "#d6cbb0"}
-              emissive={colour ? STAR_COLOURS[colour] : "#000000"}
-              emissiveIntensity={colour ? 0.6 : 0}
-            />
-          </mesh>
-        )
-      })}
+      <mesh position={[0, 1.08, 0.025]}>
+        <planeGeometry args={[1.05, 2.1]} />
+        <meshStandardMaterial color="#2f261d" metalness={0.4} roughness={0.6} />
+      </mesh>
+      {/* Older charts pinned around the edges, slightly crooked */}
+      {[[-0.32, 0.55, 0.08], [0.33, 0.6, -0.06], [-0.3, 1.95, -0.05]].map(([x, y, r], i) => (
+        <mesh key={i} position={[x, y, 0.03]} rotation-z={r}>
+          <planeGeometry args={[0.36, 0.44]} />
+          <meshStandardMaterial color="#d8c9a6" />
+        </mesh>
+      ))}
+      {/* Today's chart at eye level */}
+      <group position={[0.05, 1.35, 0.035]}>
+        <mesh>
+          <planeGeometry args={[0.86, 0.86]} />
+          <meshStandardMaterial color="#efe3c6" />
+        </mesh>
+        {Array.from({ length: CHART_SLOTS }, (_, i) => {
+          const colour = stars[i]
+          const x = -0.3 + (i % 5) * 0.15
+          const y = 0.25 - Math.floor(i / 5) * 0.22
+          return (
+            <mesh key={i} position={[x, y, 0.005]}>
+              <shapeGeometry args={[shape]} />
+              <meshStandardMaterial
+                color={colour ? STAR_COLOURS[colour] : "#d3c4a0"}
+                emissive={colour ? STAR_COLOURS[colour] : "#000000"}
+                emissiveIntensity={colour ? 0.7 : 0}
+              />
+            </mesh>
+          )
+        })}
+      </group>
+      {/* Handle */}
+      <mesh position={[0.42, 1.0, 0.05]}>
+        <boxGeometry args={[0.04, 0.22, 0.04]} />
+        <meshStandardMaterial color={AMBER} metalness={0.8} roughness={0.3} />
+      </mesh>
     </group>
   )
 }
 
-function Porthole({ view, letter }: { view: CabinScene["porthole"]; letter: boolean }) {
-  const planet = useRef<Group>(null)
-  useFrame((_, dt) => {
-    if (planet.current) planet.current.rotation.z += dt * 0.05
-  })
+/** Porthole: the village far below while in orbit; the course chosen changes it for good. */
+function Porthole({ view }: { view: CabinScene["porthole"]; animate: boolean }) {
+  const orbitSky = useMemo(() => portholeSky(false), [])
+  const tavernSky = useMemo(() => portholeSky(true), [])
+  useEffect(() => () => {
+    orbitSky.dispose()
+    tavernSky.dispose()
+  }, [orbitSky, tavernSky])
   return (
-    <group position={[0.95, 2.15, -1.97]} scale={0.8} name="porthole">
+    <group position={[0.95, 1.95, -1.96]} name="porthole">
       <mesh>
-        <circleGeometry args={[0.55, 32]} />
-        <meshBasicMaterial color={view === "dock" ? "#2a3b5c" : "#07051a"} />
+        <circleGeometry args={[0.42, 40]} />
+        <meshBasicMaterial color="#05040a" />
       </mesh>
-      <mesh position={[0, 0, 0.01]}>
-        <ringGeometry args={[0.55, 0.68, 32]} />
-        <meshStandardMaterial color="#8b84ad" metalness={0.5} />
+      <mesh position={[0, 0, 0.005]} rotation-z={0}>
+        <circleGeometry args={[0.42, 48]} />
+        <meshBasicMaterial map={view === "tavern" ? tavernSky : orbitSky} toneMapped={false} />
       </mesh>
-      <group ref={planet} position={[0, 0, 0.02]}>
-        {view === "dock" && (
-          // Village lights on the dock
-          [[-0.2, -0.25], [0.05, -0.3], [0.25, -0.2]].map(([x, y]) => (
-            <mesh key={x} position={[x, y, 0]}>
-              <circleGeometry args={[0.04, 8]} />
-              <meshBasicMaterial color="#ffd98a" />
-            </mesh>
-          ))
-        )}
-        {view === "tavern" && (
-          <mesh position={[0.15, -0.15, 0]}>
-            <circleGeometry args={[0.25, 24]} />
-            <meshBasicMaterial color="#c97b3b" />
+      {/* Frame: riveted amber-brass ring */}
+      <mesh position={[0, 0, 0.012]}>
+        <ringGeometry args={[0.42, 0.53, 40]} />
+        <meshStandardMaterial color="#6b5230" metalness={0.8} roughness={0.35} />
+      </mesh>
+      {Array.from({ length: 12 }, (_, i) => {
+        const a = (i * Math.PI) / 6
+        return (
+          <mesh key={i} position={[Math.cos(a) * 0.475, Math.sin(a) * 0.475, 0.016]}>
+            <circleGeometry args={[0.012, 6]} />
+            <meshBasicMaterial color={AMBER} />
           </mesh>
-        )}
-        {view === "flower" && (
-          <mesh position={[0.15, -0.15, 0]}>
-            <circleGeometry args={[0.25, 24]} />
-            <meshBasicMaterial color="#3b7bd6" />
-          </mesh>
-        )}
-      </group>
-      {/* Flower course: blooms around the rim */}
+        )
+      })}
+      {/* Flower course: blooms ring the porthole */}
       {view === "flower" &&
-        Array.from({ length: 10 }, (_, i) => {
-          const a = (i * Math.PI) / 5
+        Array.from({ length: 14 }, (_, i) => {
+          const a = (i * Math.PI) / 7
           return (
-            <mesh key={i} position={[Math.cos(a) * 0.74, Math.sin(a) * 0.74, 0.03]}>
-              <circleGeometry args={[0.07, 10]} />
-              <meshBasicMaterial color={i % 2 ? "#f28fb5" : "#ffd166"} />
+            <group key={i} position={[Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0.03]}>
+              <mesh>
+                <circleGeometry args={[0.055, 10]} />
+                <meshStandardMaterial color={["#f28fb5", "#ffb347", "#e64a6b", "#ffd166"][i % 4]} emissive="#ff9a5a" emissiveIntensity={0.2} />
+              </mesh>
+              <mesh position={[0, 0, 0.002]}>
+                <circleGeometry args={[0.018, 8]} />
+                <meshBasicMaterial color="#5a3a10" />
+              </mesh>
+            </group>
+          )
+        })}
+      {view === "flower" &&
+        Array.from({ length: 7 }, (_, i) => {
+          const a = (i * Math.PI * 2) / 7 + 0.2
+          return (
+            <mesh key={`leaf${i}`} position={[Math.cos(a) * 0.66, Math.sin(a) * 0.66, 0.025]} rotation-z={a}>
+              <circleGeometry args={[0.04, 3]} />
+              <meshStandardMaterial color="#3f8a3a" />
             </mesh>
           )
         })}
-      {/* Tavern course: a warm lantern hangs by the porthole */}
-      {view === "tavern" && (
-        <mesh position={[0.85, -0.2, 0.08]}>
-          <sphereGeometry args={[0.08, 12, 8]} />
-          <meshStandardMaterial color="#ffb347" emissive="#ffb347" emissiveIntensity={2} />
+    </group>
+  )
+}
+
+/**
+ * The view out of the porthole, painted once: deep space with amber stars, the
+ * curve of the planet below and the village lights. Drawn in 2D so it is
+ * clipped to the round glass. The tavern course picks out its warm light.
+ */
+function portholeSky(tavern: boolean): CanvasTexture {
+  const c = document.createElement("canvas")
+  c.width = c.height = 256
+  const g = c.getContext("2d")
+  if (g) {
+    const bg = g.createRadialGradient(150, 70, 10, 128, 128, 180)
+    bg.addColorStop(0, "#2a1a3a")
+    bg.addColorStop(1, "#05040a")
+    g.fillStyle = bg
+    g.fillRect(0, 0, 256, 256)
+    for (let i = 0; i < 70; i++) {
+      const x = (i * 97) % 256
+      const y = (i * 61) % 170
+      g.fillStyle = i % 5 ? "#fff1d6" : "#ffb347"
+      g.fillRect(x, y, i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5)
+    }
+    const planet = g.createLinearGradient(0, 170, 0, 256)
+    planet.addColorStop(0, "#2f6a8f")
+    planet.addColorStop(1, "#0d2234")
+    g.fillStyle = planet
+    g.beginPath()
+    g.arc(128, 470, 300, 0, Math.PI * 2)
+    g.fill()
+    g.strokeStyle = "rgba(160,210,255,0.5)"
+    g.lineWidth = 3
+    g.stroke()
+    const lights = [[100, 186], [118, 182], [132, 180], [146, 183], [160, 188]]
+    lights.forEach(([x, y], i) => {
+      g.fillStyle = tavern && i === 2 ? "#ff8a2a" : "#ffd98a"
+      g.beginPath()
+      g.arc(x, y, tavern && i === 2 ? 5 : 2.5, 0, Math.PI * 2)
+      g.fill()
+    })
+  }
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
+/** Desk with Edworthy's flask and his list: unrolled across the floor, or rolled up once work starts. */
+function Desk({ listRolled, animate }: { listRolled: boolean; animate: boolean }) {
+  const scroll = useRef<Group>(null)
+  const unroll = useRef(listRolled ? 0 : 1)
+  useFrame((_, dt) => {
+    const target = listRolled ? 0 : 1
+    unroll.current = animate ? unroll.current + (target - unroll.current) * (1 - Math.exp(-2 * dt)) : target
+    if (scroll.current) {
+      const u = Math.max(0.001, unroll.current)
+      scroll.current.scale.set(1, u, u)
+      scroll.current.visible = u > 0.02
+    }
+  })
+  return (
+    <group position={[1.68, 0, -1.45]} name="desk">
+      <mesh position={[0, 0.8, 0]}>
+        <boxGeometry args={[1.3, 0.08, 0.75]} />
+        <meshStandardMaterial color="#4a3324" roughness={0.7} />
+      </mesh>
+      {[-0.58, 0.58].map((x) => (
+        <mesh key={x} position={[x, 0.4, 0]}>
+          <boxGeometry args={[0.07, 0.8, 0.65]} />
+          <meshStandardMaterial color="#2e2017" />
         </mesh>
-      )}
-      {/* Greeting sent: a letter pinned by the porthole */}
-      {letter && (
-        <mesh position={[0.1, -0.98, 0.02]} rotation-z={0.08}>
-          <planeGeometry args={[0.36, 0.24]} />
-          <meshStandardMaterial color="#f4ecd8" />
+      ))}
+      {/* Lamp */}
+      <mesh position={[0.5, 1.05, -0.2]}>
+        <coneGeometry args={[0.14, 0.2, 14, 1, true]} />
+        <meshStandardMaterial color="#6b5230" emissive="#ffb347" emissiveIntensity={0.9} side={2} />
+      </mesh>
+      <mesh position={[0.5, 0.92, -0.2]}>
+        <cylinderGeometry args={[0.015, 0.015, 0.22, 6]} />
+        <meshStandardMaterial color="#6b5230" />
+      </mesh>
+      <pointLight position={[0.45, 1.0, -0.05]} intensity={2} distance={2.4} color="#ffc773" />
+      {/* Edworthy's flask */}
+      <mesh position={[-0.45, 0.93, -0.15]}>
+        <cylinderGeometry args={[0.06, 0.06, 0.18, 14]} />
+        <meshStandardMaterial color="#c9ccd4" metalness={0.9} roughness={0.2} />
+      </mesh>
+      {/* The list, rolled */}
+      <mesh position={[-0.05, 0.88, 0.2]} rotation-z={Math.PI / 2}>
+        <cylinderGeometry args={[listRolled ? 0.06 : 0.035, listRolled ? 0.06 : 0.035, 0.5, 14]} />
+        <meshStandardMaterial color="#efe3c6" />
+      </mesh>
+      {/* The list, unrolled: over the desk edge, down and across the floor towards you */}
+      <group ref={scroll} position={[-0.05, 0, 0.38]}>
+        <mesh position={[0, 0.42, 0]}>
+          <planeGeometry args={[0.3, 0.84]} />
+          <meshStandardMaterial color="#efe3c6" side={2} />
         </mesh>
-      )}
+        <mesh position={[-0.1, 0.006, 0.8]} rotation-x={-Math.PI / 2} rotation-z={0.15}>
+          <planeGeometry args={[0.3, 1.6]} />
+          <meshStandardMaterial color="#efe3c6" side={2} />
+        </mesh>
+        {/* Lines of handwriting */}
+        {Array.from({ length: 12 }, (_, i) => (
+          <mesh key={i} position={[(i % 2) * 0.02 - 0.02 - i * 0.017, 0.008, 0.1 + i * 0.13]} rotation-x={-Math.PI / 2} rotation-z={0.15}>
+            <planeGeometry args={[0.2 - (i % 3) * 0.04, 0.01]} />
+            <meshBasicMaterial color="#5a4632" />
+          </mesh>
+        ))}
+      </group>
+    </group>
+  )
+}
+
+/** The galley hatch on the right wall. Robert's spell briefly brings back yesterday's washing-up. */
+function GalleyHatch({ open, animate }: { open: boolean; animate: boolean }) {
+  const [flicker, setFlicker] = useState(false)
+  const was = useRef(open)
+  useEffect(() => {
+    if (open && !was.current && animate) {
+      setFlicker(true)
+      const t = setTimeout(() => setFlicker(false), 2600)
+      was.current = open
+      return () => clearTimeout(t)
+    }
+    was.current = open
+  }, [open, animate])
+  const plates = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (plates.current) plates.current.visible = flicker && Math.sin(clock.getElapsedTime() * 18) > -0.3
+  })
+  return (
+    <group position={[2.25, 0, -0.35]} rotation-y={-Math.PI / 3.2} name="hatch">
+      <mesh position={[0, 1.1, 0]}>
+        <boxGeometry args={[1.2, 2.25, 0.05]} />
+        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 1.08, 0.02]}>
+        <planeGeometry args={[1.0, 2.05]} />
+        <meshBasicMaterial color={open ? "#2a1a0c" : "#0c0a08"} />
+      </mesh>
+      {open && <pointLight position={[0, 1.4, -0.5]} intensity={2.5} distance={3.5} color="#ffb347" />}
+      <Ease to={open ? [0.98, 1.08, 0.05] : [0, 1.08, 0.05]} animate={animate} speed={2.5}>
+        <mesh>
+          <boxGeometry args={[0.98, 2.04, 0.05]} />
+          <meshStandardMaterial color="#3d3126" metalness={0.55} roughness={0.45} />
+        </mesh>
+        <mesh position={[-0.32, 0, 0.03]}>
+          <boxGeometry args={[0.05, 0.3, 0.03]} />
+          <meshStandardMaterial color={AMBER} metalness={0.8} roughness={0.3} />
+        </mesh>
+        {!open && (
+          <mesh position={[0, 0.5, 0.03]} rotation-z={0.5}>
+            <planeGeometry args={[0.5, 0.06]} />
+            <meshBasicMaterial color="#c0532f" />
+          </mesh>
+        )}
+      </Ease>
+      {/* Yesterday's washing-up, back for a moment */}
+      <group ref={plates} position={[0, 0, 0.5]} visible={false}>
+        {Array.from({ length: 6 }, (_, i) => (
+          <mesh key={i} position={[(i % 2) * 0.05, 0.06 + i * 0.05, 0]}>
+            <cylinderGeometry args={[0.18, 0.16, 0.03, 20]} />
+            <meshStandardMaterial color="#d9d3c2" />
+          </mesh>
+        ))}
+        <mesh position={[0.3, 0.12, 0.05]}>
+          <cylinderGeometry args={[0.06, 0.05, 0.14, 12]} />
+          <meshStandardMaterial color="#8d6a4a" />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+/** A bench with the only clean towel and, underneath it all along, a second towel. */
+function TowelBench() {
+  return (
+    <group position={[-1.75, 0, 0.75]} name="towels">
+      <mesh position={[0, 0.25, 0]}>
+        <boxGeometry args={[0.7, 0.5, 1.6]} />
+        <meshStandardMaterial color="#2b231b" metalness={0.5} roughness={0.5} />
+      </mesh>
+      <mesh position={[0, 0.53, -0.35]}>
+        <boxGeometry args={[0.55, 0.06, 0.6]} />
+        <meshStandardMaterial color="#f3ecdf" roughness={1} />
+      </mesh>
+      <mesh position={[0, 0.53, 0.35]}>
+        <boxGeometry args={[0.55, 0.06, 0.6]} />
+        <meshStandardMaterial color="#c7dbe8" roughness={1} />
+      </mesh>
+    </group>
+  )
+}
+
+/** Bob the Green Cat, curled up. Ears, tail and the direction of her stare carry the joke. */
+function Bob({ animate }: { animate: boolean }) {
+  const body = useRef<Group>(null)
+  const tail = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (!animate) return
+    const t = clock.getElapsedTime()
+    if (body.current) body.current.scale.y = 1 + Math.sin(t * 1.6) * 0.04
+    if (tail.current) tail.current.rotation.y = Math.sin(t * 0.9) * 0.25
+  })
+  const fur = "#5fae3a"
+  return (
+    <group name="bob" rotation-y={Math.PI / 5}>
+      <group ref={body}>
+        <mesh position={[0, 0.12, 0]} scale={[1.25, 0.75, 1]}>
+          <sphereGeometry args={[0.2, 18, 14]} />
+          <meshStandardMaterial color={fur} roughness={1} />
+        </mesh>
+      </group>
+      <mesh position={[0.2, 0.2, 0.08]}>
+        <sphereGeometry args={[0.12, 16, 12]} />
+        <meshStandardMaterial color={fur} roughness={1} />
+      </mesh>
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[0.22, 0.32, 0.08 + s * 0.065]} rotation-x={s * 0.25}>
+          <coneGeometry args={[0.04, 0.09, 4]} />
+          <meshStandardMaterial color="#4c9430" roughness={1} />
+        </mesh>
+      ))}
+      {/* Closed eyes: two short dark arcs */}
+      {[-1, 1].map((s) => (
+        <mesh key={`eye${s}`} position={[0.31, 0.22, 0.08 + s * 0.045]} rotation-y={Math.PI / 2}>
+          <planeGeometry args={[0.035, 0.008]} />
+          <meshBasicMaterial color="#1a2a10" />
+        </mesh>
+      ))}
+      <mesh position={[0.315, 0.19, 0.08]}>
+        <sphereGeometry args={[0.012, 8, 6]} />
+        <meshStandardMaterial color="#e8879a" />
+      </mesh>
+      <group ref={tail} position={[-0.22, 0.08, 0]}>
+        <mesh rotation-x={Math.PI / 2} position={[0.05, 0, 0.12]}>
+          <torusGeometry args={[0.16, 0.035, 8, 16, Math.PI]} />
+          <meshStandardMaterial color="#4c9430" roughness={1} />
+        </mesh>
+      </group>
+    </group>
+  )
+}
+
+/** A line of small paw prints across the floor. */
+function PawTrail({ from, to, colour, glow = false }: { from: [number, number, number]; to: [number, number, number]; colour: string; glow?: boolean }) {
+  const steps = 9
+  const angle = Math.atan2(to[0] - from[0], to[2] - from[2])
+  return (
+    <group name="paw-prints">
+      {Array.from({ length: steps }, (_, i) => {
+        const t = (i + 0.5) / steps
+        const side = i % 2 ? 0.06 : -0.06
+        const x = from[0] + (to[0] - from[0]) * t + Math.cos(angle) * side
+        const z = from[2] + (to[2] - from[2]) * t - Math.sin(angle) * side
+        return (
+          <group key={i} position={[x, from[1], z]} rotation-y={angle}>
+            <mesh rotation-x={-Math.PI / 2}>
+              <circleGeometry args={[0.04, 10]} />
+              <meshBasicMaterial color={colour} toneMapped={!glow} transparent opacity={glow ? 0.95 : 0.7} />
+            </mesh>
+            {[-0.035, 0, 0.035].map((dx) => (
+              <mesh key={dx} rotation-x={-Math.PI / 2} position={[dx, 0, 0.055]}>
+                <circleGeometry args={[0.014, 8]} />
+                <meshBasicMaterial color={colour} toneMapped={!glow} transparent opacity={glow ? 0.95 : 0.7} />
+              </mesh>
+            ))}
+          </group>
+        )
+      })}
     </group>
   )
 }
@@ -314,12 +771,12 @@ function Porthole({ view, letter }: { view: CabinScene["porthole"]; letter: bool
  * show the view from the bridge. If media cannot load the screen stays dark;
  * it never throws, so a missing file cannot push the player off the ship.
  */
-function CrewScreen({ who, clipKey }: { who: string; clipKey: string }) {
+function CrewScreen({ who, clipKey, animate }: { who: string; clipKey: string; animate: boolean }) {
   const portrait = portraitFor(who)
   const clip = portrait ? clipFor(portrait, clipKey) : SHIP_VIEW
-  const texture = useClipTexture(clip, !usePrefersReducedMotion())
+  const texture = useClipTexture(clip, animate)
   return (
-    <group position={[-1.75, 1.6, -1.95]} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
+    <group position={[-1.72, 1.55, -1.95]} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
       <mesh position={[0, 0, -0.01]}>
         <boxGeometry args={[0.92, 0.56, 0.03]} />
         <meshStandardMaterial color="#3a2a14" metalness={0.6} roughness={0.4} emissive="#e0a64a" emissiveIntensity={0.15} />
@@ -346,7 +803,7 @@ function useClipTexture(clip: PortraitClip, animate: boolean): Texture | null {
       tex = t
       setTexture(t)
     }
-    if (animate) {
+    if (animate && clip.video) {
       video = document.createElement("video")
       video.muted = true
       video.loop = true
@@ -417,20 +874,31 @@ export function RavenAboard({ onLeave, call, children }: RavenAboardProps) {
   }, [])
 
   const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
+  const view = useWindowSize()
+  const bar = useRef<HTMLDivElement>(null)
+  const top = useBarHeight()
+  useLayoutEffect(() => {
+    const el = bar.current
+    if (!el) return
+    const measure = () => barHeight.set(el.getBoundingClientRect().height)
+    measure()
+    if (typeof ResizeObserver === "undefined") return
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const inset = aboardInset(view.width, view.height, top)
+  const panelPlace: CSSProperties = inset.right
+    ? { top, right: 0, bottom: 0, width: inset.right, borderRadius: "12px 0 0 0" }
+    : { left: 0, right: 0, bottom: 0, height: inset.bottom, borderRadius: "12px 12px 0 0" }
+  const block = { onPointerDown: stop, onPointerUp: stop, onClick: stop, onWheel: stop, onContextMenu: stop }
 
+  // The overlay itself lets pointer events through to the cabin (its props are
+  // clickable); only the bar and the log catch them, so nothing reaches world tools.
   return (
-    <div
-      role="region"
-      aria-label="Aboard The Raven"
-      style={overlayStyle}
-      onPointerDown={stop}
-      onPointerUp={stop}
-      onClick={stop}
-      onWheel={stop}
-      onContextMenu={stop}
-    >
-      <div style={barStyle}>
-        <strong style={{ fontSize: 17 }}>Aboard The Raven</strong>
+    <div role="region" aria-label="Aboard The Raven" style={overlayStyle}>
+      <div ref={bar} style={barStyle} {...block}>
+        <strong style={{ fontSize: 17, color: "#e9a94c" }}>Aboard The Raven</strong>
         <span style={{ flex: 1 }} />
         {call && (
           <span style={callStyle} role="status" aria-live="polite">
@@ -445,8 +913,11 @@ export function RavenAboard({ onLeave, call, children }: RavenAboardProps) {
           Leave the ship
         </button>
       </div>
-      <div style={{ flex: 1, pointerEvents: "none" }} />
-      {children && <div style={panelStyle}>{children}</div>}
+      {children && (
+        <div style={{ ...panelStyle, ...panelPlace }} {...block}>
+          {children}
+        </div>
+      )}
     </div>
   )
 }
@@ -459,7 +930,7 @@ const overlayStyle: CSSProperties = {
   font: "15px system-ui, sans-serif",
   color: "#ece8f7",
   zIndex: 30,
-  touchAction: "none",
+  pointerEvents: "none",
 }
 
 const barStyle: CSSProperties = {
@@ -468,11 +939,15 @@ const barStyle: CSSProperties = {
   alignItems: "center",
   gap: 8,
   padding: "10px 12px",
-  background: "rgba(14,10,26,0.88)",
-  borderBottom: "1px solid #332a52",
+  minHeight: 64,
+  boxSizing: "border-box",
+  background: "rgba(18,14,11,0.92)",
+  borderBottom: "1px solid #4a3a26",
+  color: "#f6ecd9",
+  pointerEvents: "auto",
 }
 
-const callStyle: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, color: "#b3a9cf" }
+const callStyle: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, color: "#d2bf9f" }
 
 const buttonStyle: CSSProperties = {
   font: "inherit",
@@ -480,21 +955,35 @@ const buttonStyle: CSSProperties = {
   minWidth: 44,
   padding: "8px 14px",
   borderRadius: 8,
-  border: "1px solid #332a52",
-  background: "#1a1430",
-  color: "#ece8f7",
+  border: "1px solid #6b5230",
+  background: "#2d241a",
+  color: "#f6ecd9",
   cursor: "pointer",
 }
 
 const leaveStyle: CSSProperties = { background: "#5fe08a", color: "#0b2414", border: "none", fontWeight: 600 }
 
 const panelStyle: CSSProperties = {
-  margin: 12,
+  position: "absolute",
+  boxSizing: "border-box",
   padding: 12,
-  maxHeight: "45%",
   overflow: "auto",
-  background: "rgba(26,20,48,0.94)",
-  border: "1px solid #332a52",
-  borderRadius: 12,
+  overscrollBehavior: "contain",
+  background: "rgba(18,14,11,0.94)",
+  borderTop: "1px solid #4a3a26",
+  borderLeft: "1px solid #4a3a26",
+  color: "#f6ecd9",
+  pointerEvents: "auto",
   touchAction: "auto",
+}
+
+function useWindowSize() {
+  const get = () => ({ width: typeof window === "undefined" ? 1280 : window.innerWidth, height: typeof window === "undefined" ? 800 : window.innerHeight })
+  const [size, setSize] = useState(get)
+  useEffect(() => {
+    const on = () => setSize(get())
+    window.addEventListener("resize", on)
+    return () => window.removeEventListener("resize", on)
+  }, [])
+  return size
 }

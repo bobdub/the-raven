@@ -2,11 +2,14 @@
 import { lazy, Suspense } from "react"
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom"
 
+import { ravenEnabled } from "./lib/raven/feature"
+
 /**
- * Reversible feature switch for the ship log route. Set VITE_RAVEN_LOG=off
- * at build time to remove /raven (it then redirects home).
+ * Reversible feature switch (src/lib/raven/feature.ts). `VITE_RAVEN=off` at
+ * build time, or `?raven=off` in this browser, removes /raven and the dock.
+ * Saves are untouched, so switching back on restores every star.
  */
-export const RAVEN_LOG_ENABLED = import.meta.env.VITE_RAVEN_LOG !== "off"
+export const RAVEN_LOG_ENABLED = ravenEnabled()
 
 // Lazy so the log never pulls in a scene, canvas or peer code from the rest of the app.
 const RavenLog = lazy(() => import("./pages/RavenLog"))
@@ -16,14 +19,31 @@ const RavenLog = lazy(() => import("./pages/RavenLog"))
  * this with the stand-in scene; keep a link to the log from its failure screen.
  */
 function Home() {
+  const link = { color: "#ffd166", fontWeight: 600 } as const
   return (
-    <main style={{ fontFamily: "system-ui", padding: 24 }}>
-      <h1>The Raven</h1>
-      {RAVEN_LOG_ENABLED && (
-        <p>
-          <Link to="/raven">Open the ship log</Link>
-        </p>
-      )}
+    <main style={{ fontFamily: "system-ui, sans-serif", padding: 24, minHeight: "100vh", boxSizing: "border-box", background: "#120e0b", color: "#f6ecd9" }}>
+      <div style={{ maxWidth: "40rem", margin: "0 auto" }}>
+        <img src="/raven/scenes/raven-hull.webp" alt="The Raven, a dark battleship with a hooked prow and an amber eye, among the stars." style={{ width: "100%", borderRadius: 12 }} />
+        <h1 style={{ color: "#e9a94c", marginBottom: 4 }}>The Raven</h1>
+        <p style={{ marginTop: 0, color: "#d2bf9f" }}>The ship that carries us. Voyage 1 · Dude, Where’s My Other Slipper?</p>
+        {RAVEN_LOG_ENABLED ? (
+          <ul style={{ lineHeight: 2, paddingLeft: "1.25rem" }}>
+            <li>
+              <a href="/dock.html" style={link}>
+                Walk through the village and board The Raven (3D)
+              </a>
+            </li>
+            <li>
+              <Link to="/raven" style={link}>
+                Open the ship log (works without 3D and offline)
+              </Link>
+            </li>
+          </ul>
+        ) : (
+          <p>The Raven is switched off in this browser. Add ?raven=on to the address to switch it back on. Your saved stars are untouched.</p>
+        )}
+        <p style={{ color: "#d2bf9f", fontSize: 14 }}>Playtest build. Rewards are simulated and nothing leaves this device.</p>
+      </div>
     </main>
   )
 }

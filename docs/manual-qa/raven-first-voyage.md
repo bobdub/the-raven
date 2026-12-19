@@ -1,4 +1,17 @@
-# The Raven · first voyage manual QA (task 5: ship log without WebGL)
+# The Raven · first voyage manual QA
+
+## Voyage 1 playable build (19 December 2026, branch `claude/project-thread-un61w4`)
+
+Automated: `npm test` (110 tests) and `node scripts/voyage1-check.cjs` against `npx vite preview --port 4173` (24 browser checks, all passing in a cloud Chromium with SwiftShader WebGL). See the Checks section of `docs/raven-development.md`.
+
+Resolved from the earlier notes below: the ship log now uses the private save (`useVoyage`), the cabin renders the same `RavenPanel`, a tick in the log is visible when boarding, crew text lives in `crew.ts`, and a cold offline launch works in production builds through `public/raven-sw.js`.
+
+Not yet tested: real phones and tablets (only emulated Pixel 7 sizes), Safari and Firefox, screen readers beyond accessible-name checks, and real GPUs.
+
+---
+
+## Earlier record (task 5: ship log without WebGL)
+
 
 Branch `claude/project-thread-cz5wjj`, based on `main` at `76217a2`. Checked 19 December 2026 in a cloud container.
 

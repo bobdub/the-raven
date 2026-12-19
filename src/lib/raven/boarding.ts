@@ -99,37 +99,57 @@ export function boardingReducer(s: BoardingSession, e: BoardingEvent): BoardingS
   }
 }
 
-/** What the porthole shows. */
-export type PortholeView = "dock" | Course
+/** What the porthole shows: the village far below while in orbit, or the chosen course. */
+export type PortholeView = "orbit" | Course
 
-/** Cabin props derived only from completed actions and course. */
+/**
+ * Cabin props derived only from the voyage. Today's routine (bunk light,
+ * towels, hatch, Edworthy's list) starts fresh each morning with no mess left
+ * over; story discoveries (slippers, flower) and the course persist.
+ */
 export interface CabinScene {
-  /** bed: the bunk light is on and the blanket is made. */
-  bunkMade: boolean
-  /** wash: clean clothes hang by the hatch and the hatch is open to the corridor. */
-  hatchOpen: boolean
-  /** galley: a clean cup sits on the desk. */
-  cleanCup: boolean
-  /** work: the desk lamp is lit and the logbook is open. */
-  deskLit: boolean
-  /** greeting: a sent letter is pinned by the porthole. */
-  letterSent: boolean
-  /** Star colours pinned to the chart, oldest first, at most 12. */
+  /** bed today: the bunk light is on and the blanket is thrown back. */
+  bunkLight: boolean
+  /** wash today: Bob has moved to the second towel. */
+  bobMoved: boolean
+  /** wash today: damp paw prints cross the floor to the chart. */
+  pawPrints: boolean
+  /** galley today: the galley hatch is open. */
+  galleyOpen: boolean
+  /** work today: Edworthy's list is rolled up. Otherwise it unrolls across the floor. */
+  listRolled: boolean
+  /** bed, ever: the first slipper is under the bunk. */
+  slipperUnderBunk: boolean
+  /** work, ever: the other slipper is on the desk. */
+  slipperOnDesk: boolean
+  /** Where DAn's flower grows, once there is a slipper to grow in. */
+  flower: "bunk" | "desk" | null
+  /** Star colours pinned to the chart, oldest first, at most CHART_SLOTS. */
   chart: StarColour[]
   porthole: PortholeView
+  /** Tavern course: green paw prints lead out of the cabin door. */
+  pawTrail: boolean
 }
 
-export const CHART_SLOTS = 12
+export const CHART_SLOTS = 15
+
+const ever = (v: Voyage, goal: string) => v.completed.some((c) => c.goal === goal)
 
 export function cabinScene(v: Voyage): CabinScene {
-  const done = (id: string) => isComplete(v, id)
+  const today = (id: string) => isComplete(v, id)
+  const bunk = ever(v, "bed")
+  const desk = ever(v, "work")
   return {
-    bunkMade: done("bed"),
-    hatchOpen: done("wash"),
-    cleanCup: done("galley"),
-    deskLit: done("work"),
-    letterSent: done("greeting"),
+    bunkLight: today("bed"),
+    bobMoved: today("wash"),
+    pawPrints: today("wash"),
+    galleyOpen: today("galley"),
+    listRolled: today("work"),
+    slipperUnderBunk: bunk,
+    slipperOnDesk: desk,
+    flower: ever(v, "greeting") ? (bunk ? "bunk" : desk ? "desk" : null) : null,
     chart: v.stars.slice(-CHART_SLOTS).map((s) => s.colour),
-    porthole: v.course ?? "dock",
+    porthole: v.course ?? "orbit",
+    pawTrail: v.course === "tavern",
   }
 }

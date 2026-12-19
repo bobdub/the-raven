@@ -55,7 +55,7 @@ export function RavenDock({
     if (reducedMotion) return
     const t = clock.getElapsedTime()
     if (ring.current) ring.current.scale.setScalar(1 + 0.08 * Math.sin(t * 2))
-    if (ship.current) ship.current.position.y = 1.6 + 0.12 * Math.sin(t * 1.3)
+    if (ship.current) ship.current.position.y = 1.9 + 0.12 * Math.sin(t * 1.3)
   })
 
   const context: BoardingContext = { ...status, atDock }
@@ -104,7 +104,7 @@ export function RavenDock({
         <meshStandardMaterial color="#5fe08a" emissive="#5fe08a" emissiveIntensity={atDock ? 2.5 : 1.2} />
       </mesh>
       <pointLight position={[-1.2, 1.6, 0.8]} color="#5fe08a" intensity={atDock ? 3 : 1.5} distance={6} />
-      <group ref={ship} position={[0, 1.6, 0]}>
+      <group ref={ship} position={[0, 1.9, 0]}>
         <RavenMiniature />
       </group>
       {active && <Html position={[0, 2.8, 0]} center zIndexRange={[20, 0]}>
@@ -122,38 +122,71 @@ export function RavenDock({
   )
 }
 
-/** Simple original geometry: a small dark ship with green running lights. */
+/**
+ * The Raven in miniature, after the hull reference: a dark, low hull of
+ * overlapping plates, the curve of a hooked beak, an amber eye and twin amber
+ * engine glows. Simple original geometry; reads as a silhouette by day and
+ * by its amber lights at night.
+ */
 export function RavenMiniature() {
+  const hull = "#191512"
+  const plate = "#2a221b"
+  const amber = "#ffb347"
   return (
-    <group scale={0.7} rotation-y={Math.PI / 6}>
-      <mesh rotation-z={-Math.PI / 2}>
-        <capsuleGeometry args={[0.32, 1.2, 6, 12]} />
-        <meshStandardMaterial color="#1d1733" metalness={0.4} roughness={0.5} />
+    <group scale={1.05} rotation-y={Math.PI / 6} name="raven-miniature">
+      {/* Long low hull */}
+      <mesh scale={[1.6, 0.42, 0.55]}>
+        <sphereGeometry args={[0.6, 24, 16]} />
+        <meshStandardMaterial color={hull} metalness={0.55} roughness={0.45} />
       </mesh>
-      <mesh position={[0.95, 0, 0]} rotation-z={-Math.PI / 2}>
-        <coneGeometry args={[0.32, 0.55, 12]} />
-        <meshStandardMaterial color="#2c2450" metalness={0.4} roughness={0.5} />
-      </mesh>
-      <mesh position={[0.45, 0.24, 0]}>
-        <sphereGeometry args={[0.2, 16, 12]} />
-        <meshStandardMaterial color="#7fd6ff" emissive="#3b7bd6" emissiveIntensity={0.6} />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <mesh key={side} position={[-0.15, -0.05, side * 0.6]} rotation-y={side * 0.35}>
-          <boxGeometry args={[0.7, 0.05, 0.7]} />
-          <meshStandardMaterial color="#332a52" />
+      {/* Overlapping feather plates along the back */}
+      {Array.from({ length: 6 }, (_, i) => (
+        <mesh key={i} position={[0.55 - i * 0.24, 0.2, 0]} rotation-z={-0.25} scale={[1, 0.25, 0.9]}>
+          <sphereGeometry args={[0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
+          <meshStandardMaterial color={i % 2 ? plate : hull} metalness={0.6} roughness={0.4} />
         </mesh>
       ))}
-      {[-1, 1].map((side) => (
-        <mesh key={`light${side}`} position={[-0.3, -0.02, side * 0.92]}>
-          <sphereGeometry args={[0.06, 8, 8]} />
-          <meshStandardMaterial color="#5fe08a" emissive="#5fe08a" emissiveIntensity={2} />
+      {/* Head and hooked beak */}
+      <mesh position={[0.95, 0.06, 0]} scale={[1, 0.7, 0.7]}>
+        <sphereGeometry args={[0.26, 16, 12]} />
+        <meshStandardMaterial color={hull} metalness={0.55} roughness={0.45} />
+      </mesh>
+      <mesh position={[1.3, -0.02, 0]} rotation-z={-Math.PI / 2 - 0.35}>
+        <coneGeometry args={[0.13, 0.55, 12]} />
+        <meshStandardMaterial color={plate} metalness={0.6} roughness={0.35} />
+      </mesh>
+      <mesh position={[1.52, -0.14, 0]} rotation-z={-0.9}>
+        <coneGeometry args={[0.05, 0.16, 8]} />
+        <meshStandardMaterial color={plate} metalness={0.6} roughness={0.35} />
+      </mesh>
+      {/* Amber eye on each side */}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[1.04, 0.12, s * 0.15]}>
+          <sphereGeometry args={[0.045, 12, 8]} />
+          <meshStandardMaterial color={amber} emissive={amber} emissiveIntensity={2.5} toneMapped={false} />
         </mesh>
       ))}
-      <mesh position={[-0.95, 0, 0]} rotation-z={Math.PI / 2}>
-        <cylinderGeometry args={[0.2, 0.26, 0.2, 12]} />
-        <meshStandardMaterial color="#ffd98a" emissive="#ffb347" emissiveIntensity={1.5} />
-      </mesh>
+      {/* Swept wings */}
+      {[-1, 1].map((s) => (
+        <mesh key={`w${s}`} position={[-0.2, -0.05, s * 0.55]} rotation-y={s * 0.5} scale={[1, 0.08, 1]}>
+          <boxGeometry args={[0.9, 0.5, 0.55]} />
+          <meshStandardMaterial color={plate} metalness={0.55} roughness={0.45} />
+        </mesh>
+      ))}
+      {/* Rows of small amber windows */}
+      {Array.from({ length: 7 }, (_, i) => (
+        <mesh key={`win${i}`} position={[0.6 - i * 0.2, -0.02, 0.33]}>
+          <boxGeometry args={[0.06, 0.025, 0.01]} />
+          <meshBasicMaterial color={amber} toneMapped={false} />
+        </mesh>
+      ))}
+      {/* Twin engines */}
+      {[-1, 1].map((s) => (
+        <mesh key={`e${s}`} position={[-0.98, 0, s * 0.14]} rotation-z={Math.PI / 2}>
+          <cylinderGeometry args={[0.09, 0.12, 0.16, 12]} />
+          <meshStandardMaterial color={amber} emissive={amber} emissiveIntensity={2} toneMapped={false} />
+        </mesh>
+      ))}
     </group>
   )
 }

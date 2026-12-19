@@ -158,7 +158,8 @@ describe("course choice", () => {
     expect(chooseCourse(v, "flower")).toBe(v)
     const later = rollDay(v, "2027-01-19")
     expect(later.course).toBe("tavern")
-    expect(sceneCues(later).map((c) => c.id)).toEqual(["silverStar", "pawTrailToTavern"])
+    // Today's routine starts fresh; the slipper story, the Silver Star and the course stay.
+    expect(sceneCues(later).map((c) => c.id)).toEqual(["slipperUnderBunk", "slipperOnDesk", "flowerInSlipper", "silverStar", "pawTrailToTavern"])
   })
 
   it("ignores an unknown course", () => {
@@ -169,11 +170,15 @@ describe("course choice", () => {
 
 describe("crew content", () => {
   it("covers every default goal with a giver, lines and a visible change", () => {
+    let v = startVoyage("2026-12-19")
     for (const id of MORNING) {
       const q = CREW[id as keyof typeof CREW]
       expect(q.giver).toBeTruthy()
       expect(q.done.length).toBeGreaterThan(0)
-      expect(q.cues.length).toBeGreaterThan(0)
+      expect(q.doneMore.length).toBeGreaterThan(1)
+      const before = sceneCues(v).length
+      v = finish(v, id)
+      expect(sceneCues(v).length).toBeGreaterThan(before)
     }
     expect(doneLines("bed")[0]).toEqual({ speaker: "Roger", text: "One member of the crew has successfully left their bunk." })
   })
@@ -192,7 +197,8 @@ describe("crew content", () => {
     expect(sceneCues(v)).toEqual([])
     v = run(v, ["bed", "wash"])
     expect(sceneCues(v).map((c) => c.id)).toEqual(["bunkLight", "slipperUnderBunk", "bobSecondTowel", "dampPawPrints"])
-    expect(sceneCues(rollDay(v, "2026-12-20"))).toEqual([])
+    // A new morning: the routine resets, the slipper that was found stays found.
+    expect(sceneCues(rollDay(v, "2026-12-20")).map((c) => c.id)).toEqual(["slipperUnderBunk"])
   })
 
   it("prints the list in the player's order with steps", () => {

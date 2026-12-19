@@ -5,6 +5,12 @@ import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
 import { AppRoutes } from "../../../App"
 import { applyAction, finish, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
+import { resetPrefs } from "../../../lib/raven/prefs"
+
+beforeEach(() => {
+  localStorage.clear()
+  resetPrefs()
+})
 
 /** The panel plus the shared reducer, as the log route and the cabin use it. */
 function Harness({ initial = startVoyage("2026-12-19"), spy }: { initial?: Voyage; spy?: (a: VoyageAction) => void }) {
@@ -29,10 +35,11 @@ describe("RavenPanel", () => {
 
   it("shows the quest giver's portrait and line, then the next crew member's", async () => {
     render(<Harness />)
-    expect(screen.getByRole("img", { name: /^Mike, a dragon/ })).toBeInTheDocument()
-    expect(screen.getByText(/The floor is right there/)).toBeInTheDocument()
+    expect(screen.getAllByRole("img", { name: /^Roger, the voice/ }).length).toBeGreaterThan(0)
+    expect(screen.getByText(/The floor’s right there/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Get out of bed" }))
-    expect(screen.getByRole("img", { name: /^Bob the Green Cat/ })).toBeInTheDocument()
+    expect(screen.getByText("From Bob the Green Cat")).toBeInTheDocument()
+    expect(screen.getAllByRole("img", { name: /^Bob the Green Cat/ }).length).toBeGreaterThan(0)
   })
 
   it("clicks the bunk action, shows the star and offers the shower next", async () => {
@@ -44,7 +51,12 @@ describe("RavenPanel", () => {
 
     expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
     expect(within(screen.getByRole("list", { name: "Stars on the chart" })).getAllByRole("listitem")).toHaveLength(1)
-    expect(screen.getByRole("status")).toHaveTextContent("Under the bunk is one slipper")
+    expect(screen.getByRole("status")).toHaveTextContent("Under the bunk there is one slipper")
+    const scene = screen.getByRole("region", { name: "Get out of bed · logged" })
+    expect(within(scene).getByText("One member of the crew has successfully left their bunk.")).toBeInTheDocument()
+    expect(within(scene).getByText("Log the distance.")).toBeInTheDocument()
+    expect(within(scene).getByText("There’s a slipper under the bunk.")).toBeInTheDocument()
+    expect(within(scene).getByText(/Green Star on your chart/)).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Shower and put on clean clothes" })).toBeEnabled()
     expect(screen.queryByRole("button", { name: "Get out of bed" })).toBeNull()
   })
@@ -59,10 +71,14 @@ describe("RavenPanel", () => {
       await user.keyboard("{Enter}")
     }
     expect(screen.getByText(/6 stars: 5 Green, 1 Silver/)).toBeInTheDocument()
-    expect(screen.getByText(/That’s the morning logged/)).toBeInTheDocument()
+    expect(screen.getByText(/That’s today logged/)).toBeInTheDocument()
+    const reward = screen.getByRole("region", { name: "Send a greeting · logged" })
+    expect(within(reward).getByText(/I HAVE ISSUED ONE PRACTICE REWARD/)).toBeInTheDocument()
+    expect(within(reward).getByText(/Follow the paw prints to the tavern, or ask DAn/)).toBeInTheDocument()
     const aboard = screen.getByRole("region", { name: "Aboard The Raven" })
-    expect(within(aboard).getAllByRole("listitem")).toHaveLength(5)
-    expect(within(aboard).getByText("A flower appears in the slipper.")).toBeInTheDocument()
+    expect(within(aboard).getByText(/Slippers found: 2 of 2/)).toBeInTheDocument()
+    expect(within(aboard).getByText("A flower grows in a slipper.")).toBeInTheDocument()
+    expect(screen.getByText("Practice reward · 1 demo token · no value")).toBeInTheDocument()
   })
 
   it("offers smaller, other, stretch and later routes with no penalty", async () => {
@@ -127,13 +143,14 @@ describe("RavenPanel", () => {
     const { rerender } = render(<RavenPanel voyage={v} onAction={onAction} />)
 
     expect(screen.getByText("Practice reward · 1 demo token · no value")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: "Ask DAn to plant the flower" }))
+    await user.click(screen.getByRole("button", { name: /Ask DAn to plant the flower/ }))
     expect(onAction).toHaveBeenCalledWith({ type: "chooseCourse", course: "flower" })
-    expect(screen.getByRole("button", { name: "Follow the paw prints to the tavern" })).toBeEnabled()
+    expect(screen.getByRole("button", { name: /Follow the paw prints/ })).toBeEnabled()
 
     rerender(<RavenPanel voyage={{ ...v, course: "flower" }} onAction={onAction} />)
-    expect(screen.queryByRole("button", { name: "Ask DAn to plant the flower" })).toBeNull()
-    expect(screen.getByText("The porthole is flowering.")).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Ask DAn to plant the flower/ })).toBeNull()
+    expect(screen.getByText(/Course set: ask dan to plant the flower/)).toBeInTheDocument()
+    expect(screen.getByRole("region", { name: "Ask DAn to plant the flower" })).toHaveTextContent("forty per cent flower")
   })
 
   it("gives every control a text name", async () => {
@@ -141,6 +158,96 @@ describe("RavenPanel", () => {
     render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} />)
     await user.click(screen.getByRole("button", { name: "Whole list" }))
     for (const b of screen.getAllByRole("button")) expect(b).toHaveAccessibleName()
+  })
+})
+
+describe("Voyage 1 play", () => {
+  it("finds the other slipper with Edworthy and a flower with DAn", async () => {
+    const user = userEvent.setup()
+    render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} />)
+    await user.click(screen.getByRole("button", { name: "Whole list" }))
+    await user.click(screen.getByRole("button", { name: "Start work" }))
+    const scene = screen.getByRole("region", { name: "Start work · logged" })
+    expect(within(scene).getByText(/resting my flask on/)).toBeInTheDocument()
+    expect(within(scene).getByText("Both slippers located. The wallet remains at large.")).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Send a greeting" }))
+    expect(screen.getByRole("region", { name: "Send a greeting · logged" })).toHaveTextContent("It’s a vase.")
+  })
+
+  it("gives a split step its own star and line, and the parent counts once", async () => {
+    const user = userEvent.setup()
+    render(<Harness initial={applyAction(startVoyage("2026-12-19"), { type: "split", id: "bed", steps: ["sit up", "feet down"] })} />)
+    await user.click(screen.getByRole("button", { name: "sit up" }))
+    expect(screen.getByRole("region", { name: "sit up · one step" })).toHaveTextContent("Partial ascent logged")
+    await user.click(screen.getByRole("button", { name: "feet down" }))
+    expect(screen.getByText(/2 stars: 2 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/1 of 5 goals logged/)).toBeInTheDocument()
+  })
+
+  it("lets the player add, tick and remove their own goal", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole("button", { name: "Whole list" }))
+    await user.click(screen.getByRole("button", { name: "Add my own goal" }))
+    await user.type(screen.getByLabelText("New goal"), "Water the plant")
+    await user.click(screen.getByRole("button", { name: "Add goal" }))
+    await user.click(screen.getByRole("button", { name: "Water the plant" }))
+    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+    await user.click(within(screen.getByRole("group", { name: "Arrange Water the plant" })).getByRole("button", { name: "Take off the list" }))
+    expect(screen.queryByText("Water the plant")).toBeNull()
+    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+  })
+
+  it("talks to the crew and invites Death only on request", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    expect(screen.queryByText(/Kettle’s on/)).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Invite Death for tea" }))
+    expect(screen.getByRole("region", { name: "Tea with Death" })).toHaveTextContent("Kettle’s on. I’m off duty.")
+    await user.click(screen.getByRole("button", { name: "Look at the towels" }))
+    expect(screen.getByRole("region", { name: "Look at the towels" })).toHaveTextContent("asleep on the only clean towel")
+  })
+
+  it("turns crew dialogue off and still says what changed", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole("button", { name: "Crew dialogue on" }))
+    await user.click(screen.getByRole("button", { name: "Get out of bed" }))
+    const scene = screen.getByRole("region", { name: "Get out of bed · logged" })
+    expect(within(scene).queryByText("Log the distance.")).toBeNull()
+    expect(within(scene).getByText(/Under the bunk there is one slipper/)).toBeInTheDocument()
+  })
+
+  it("resets the voyage only after a second, explicit confirmation", async () => {
+    const user = userEvent.setup()
+    const onReset = vi.fn()
+    render(<RavenPanel voyage={finish(startVoyage("2026-12-19"), "bed")} onAction={vi.fn()} onReset={onReset} storage="private" />)
+    await user.click(screen.getByRole("button", { name: "Reset my voyage" }))
+    expect(onReset).not.toHaveBeenCalled()
+    await user.click(screen.getByRole("button", { name: "Keep my voyage" }))
+    await user.click(screen.getByRole("button", { name: "Reset my voyage" }))
+    await user.click(screen.getByRole("button", { name: "Yes, reset my voyage" }))
+    expect(onReset).toHaveBeenCalledTimes(1)
+    expect(screen.getByText(/Saved privately on this device only/)).toBeInTheDocument()
+  })
+
+  it("welcomes a player back after a month with nothing overdue", () => {
+    const v = { ...finish(startVoyage("2026-11-19"), "bed"), day: "2026-12-19" }
+    render(<RavenPanel voyage={v} onAction={vi.fn()} today="2026-12-19" />)
+    const scene = screen.getByRole("region", { name: "Welcome back" })
+    expect(scene).toHaveTextContent("You were away 30 days")
+    expect(scene).toHaveTextContent("Nothing was lost while you were away")
+    expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
+  })
+
+  it("keeps the first goal one action away in the cabin layout", async () => {
+    const user = userEvent.setup()
+    const spy = vi.fn()
+    render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={spy} layout="aboard" />)
+    const first = screen.getAllByRole("button")[0]
+    expect(first).toHaveAccessibleName("Change goal")
+    await user.click(screen.getByRole("button", { name: "Get out of bed" }))
+    expect(spy).toHaveBeenCalledWith({ type: "finish", id: "bed" })
   })
 })
 

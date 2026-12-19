@@ -1,0 +1,174 @@
+/**
+ * The Raven · talking to the crew and looking around the cabin.
+ *
+ * Optional, never required for a tick. The same targets are clickable in the
+ * 3D cabin and listed as buttons in the ship log, so nothing depends on WebGL.
+ * Lines change with the story (slippers, flower, course), and repeated taps
+ * walk through a short list instead of repeating one line.
+ */
+import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
+import { isComplete, type Voyage } from "./voyage"
+
+export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
+
+export interface CrewMember {
+  id: CrewId
+  name: string
+  /** One line on what they look after aboard, shown in the log. */
+  role: string
+  /** False for crew who visit only when invited. */
+  aboard: boolean
+}
+
+export const CREW_ROSTER: readonly CrewMember[] = [
+  { id: "otto", name: "Captain Otto", role: "Sets the course. Takes the smallest journey seriously.", aboard: true },
+  { id: "mike", name: "Mike", role: "Understands inertia. Small starts, walks and rest.", aboard: true },
+  { id: "bob", name: "Bob the Green Cat", role: "Everyday care, company and the only dry towel.", aboard: true },
+  { id: "roger", name: "Roger", role: "The voice of The Raven. Remembers your order. Knows when to be quiet.", aboard: true },
+  { id: "robert", name: "Robert the Wizard", role: "Turns big jobs into little spells, and occasionally reverses time.", aboard: true },
+  { id: "edworthy", name: "Lord Edworthy", role: "Correspondence, lists and exceedingly important unfinished business.", aboard: true },
+  { id: "dan", name: "DAn", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
+  { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
+  { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
+]
+
+type Talk = (v: Voyage) => Line[][]
+
+const TALK: Record<CrewId, Talk> = {
+  otto: (v) => [
+    v.course
+      ? [{ speaker: "Captain Otto", text: v.course === "tavern" ? "We follow the cat when you’re ready. The ship doesn’t mind waiting. She’s a ship." : "DAn’s flower is doing well in the porthole. Better than the last navigator." }]
+      : [{ speaker: "Captain Otto", text: "Every voyage starts in a bunk. Mine did. I stayed in it three days. It was a very good bunk." }],
+    [
+      { speaker: "Captain Otto", text: "I turned the brightness down on the dashboard once." },
+      { speaker: "Bob", text: "It was a star." },
+      { speaker: "Captain Otto", text: "Much better, though." },
+    ],
+    [{ speaker: "Captain Otto", text: "Arr. (He clears his throat.) Sorry. That one gets out sometimes." }],
+  ],
+  mike: (v) => [
+    isComplete(v, "bed")
+      ? [{ speaker: "Mike", text: "You’re up. I’m up. Nobody panic." }]
+      : [{ speaker: "Mike", text: "Take your time, dude. The floor’s not going anywhere. I checked." }],
+    [
+      { speaker: "Mike", text: "Have you seen my wallet?" },
+      { speaker: "Roger", text: "It has not been seen since the last time you asked." },
+      { speaker: "Mike", text: "Cool. Cool cool." },
+    ],
+    [{ speaker: "Mike", text: "I had a plan for today. Then I sat down. Then the plan sat down too." }],
+  ],
+  bob: (v) => [
+    slippers(v).found === 1
+      ? [{ speaker: "Bob", text: "Why do people have two feet but only lose one slipper?" }]
+      : slippers(v).found === 2
+        ? [{ speaker: "Bob", text: "Now you have two slippers and no wallet. Is that better?" }]
+        : [{ speaker: "Bob", text: "Is that my towel?" }, { speaker: "Roger", text: "It is the ship’s towel." }, { speaker: "Bob", text: "So, mine." }],
+    [{ speaker: "Bob", text: "(sits on the exact button you were about to press)" }],
+    [{ speaker: "Bob", text: "If you’re tired, why don’t you just lie down?" }, { speaker: "Mike", text: "That’s… actually fair." }],
+  ],
+  roger: (v) => [
+    [{ speaker: "Roger", text: `Current heading: ${v.course === "tavern" ? "the tavern, via cat" : v.course === "flower" ? "the flowering porthole" : "the kitchen"}. Estimated arrival: whenever you like.` }],
+    [{ speaker: "Roger", text: "If you’d like me to be quiet, turn off crew dialogue in the log settings. I will still log the distance. Silently." }],
+    [{ speaker: "Roger", text: "Searches in progress: one wallet. Searches completed: none. Morale: unaffected." }],
+  ],
+  robert: (v) => [
+    isComplete(v, "galley")
+      ? [{ speaker: "Robert", text: "The hatch is still open. I’ve decided not to touch it. That’s also a spell." }]
+      : [{ speaker: "Robert", text: "Every big job is just several small spells in a coat. Step one of every spell: pick up the sponge." }],
+    [{ speaker: "Robert", text: "I looked into the orb this morning. It showed me this cabin. Thanks, orb." }],
+  ],
+  edworthy: (v) => [
+    everDone(v, "work")
+      ? [{ speaker: "Lord Edworthy", text: "I have begun a fresh list. Item one: thank whoever moved my slipper. Item two: discover whose slipper it was." }]
+      : [{ speaker: "Lord Edworthy", text: "I am composing a strongly worded letter to whoever designed slippers. I am on page three of the salutation." }],
+    [{ speaker: "Lord Edworthy", text: "A flask is not a drink, it is a philosophy. A small, silver, warming philosophy." }],
+  ],
+  dan: (v) => [
+    slippers(v).flower
+      ? [{ speaker: "DAn", text: "The flower likes the slipper. They never would have met without you." }]
+      : [{ speaker: "DAn", text: "What did you see on the way to the kettle? Keep it if you like. A private answer stays aboard." }],
+    [{ speaker: "DAn", text: "Two things make a third thing. A sock and a song. A cup and a morning. You and a ship." }],
+  ],
+  storyella: () => [
+    [{ speaker: "Storyella", text: "oooooooooo" }],
+    [{ speaker: "Storyella", text: "oooooooooo" }, { speaker: "Roger", text: "She says the light by your bunk is a good colour today." }],
+  ],
+  death: () => [
+    [{ speaker: "Death", text: "Kettle’s on. I’m off duty. The apron says so." }],
+    [{ speaker: "Death", text: "I watched a tea tutorial. Forty minutes. The kettle boiled at thirty-eight." }],
+    [{ speaker: "Death", text: "(pours two cups, sits with you, and says nothing at all for a while)" }],
+  ],
+}
+
+/** The n-th thing a crew member says (n counts taps, from 0). Empty when dialogue is off. */
+export function talkLines(id: CrewId, v: Voyage, n = 0, prefs: CrewPrefs = DEFAULT_PREFS): Line[] {
+  if (!prefs.dialogue) return []
+  const all = TALK[id](v)
+  return all[Math.abs(n) % all.length]
+}
+
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom"
+
+export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string }> = [
+  { id: "bunk", label: "Look at the bunk" },
+  { id: "towel", label: "Look at the towels" },
+  { id: "slipper", label: "Look for slippers" },
+  { id: "desk", label: "Look at the desk" },
+  { id: "hatch", label: "Look at the galley hatch" },
+  { id: "porthole", label: "Look out of the porthole" },
+  { id: "chart", label: "Look at the star chart" },
+  { id: "intercom", label: "Look at the intercom" },
+]
+
+/**
+ * What the player finds when they look at something. `text` is the plain
+ * description (always shown); `lines` is optional crew commentary.
+ */
+export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): { text: string; lines: Line[] } {
+  const say = (lines: Line[]) => (prefs.dialogue ? lines : [])
+  const story = slippers(v)
+  switch (target) {
+    case "bunk":
+      return isComplete(v, "bed")
+        ? { text: "The bunk light is on. The blanket remembers the shape of you.", lines: say([{ speaker: "Roger", text: "Bunk vacated. Bunk remains available." }]) }
+        : { text: "The bunk is warm and very comfortable. The floor is about one bunk away.", lines: say([{ speaker: "Mike", text: "Get out of bed is the first thing on the list, dude. One tap." }]) }
+    case "towel":
+      return isComplete(v, "wash")
+        ? { text: "Bob has moved to the second towel. Damp paw prints lead across the floor.", lines: say([{ speaker: "Bob", text: "Don’t look at me. Look at the towel." }]) }
+        : { text: "Bob the Green Cat is asleep on the only clean towel. The second towel is underneath her.", lines: say([{ speaker: "Bob", text: "(does not wake up, but her ear turns towards you)" }]) }
+    case "slipper":
+      if (story.found === 0) return { text: "No slippers in sight. Something tells you to look under the bunk once you’re up.", lines: [] }
+      if (story.found === 1)
+        return {
+          text: everDone(v, "bed") ? "One slipper is under the bunk. The other one is somewhere aboard." : "One slipper is on Edworthy’s desk. Its partner is somewhere aboard.",
+          lines: say([{ speaker: "Bob", text: "Slippers come in twos." }]),
+        }
+      return {
+        text: story.flower ? "Both slippers are found. One of them has a flower growing in it." : "Both slippers are found. The wallet is still missing.",
+        lines: say([{ speaker: "Mike", text: "Two slippers. Zero wallets. Progress." }]),
+      }
+    case "desk":
+      if (isComplete(v, "work"))
+        return { text: "Edworthy’s list is rolled up. The other slipper sits where his flask used to rest.", lines: say([{ speaker: "Lord Edworthy", text: "Mind the flask." }]) }
+      return everDone(v, "work")
+        ? { text: "Lord Edworthy has started a fresh list. The other slipper is still on the desk.", lines: say([{ speaker: "Lord Edworthy", text: "A new day deserves a new list. This one is barely three pages." }]) }
+        : { text: "Lord Edworthy’s list unrolls off the desk and across the floor. It is on its fourth page.", lines: say([{ speaker: "Lord Edworthy", text: "Do pick the first actual job. I’m terribly curious which it will be." }]) }
+    case "hatch":
+      return isComplete(v, "galley")
+        ? { text: "The galley hatch is open. Nothing from yesterday is in the sink. Probably.", lines: say([{ speaker: "Robert", text: "Time is behaving. For now." }]) }
+        : { text: "The galley hatch is jammed. Something on the other side clinks like a cup.", lines: say([{ speaker: "Robert", text: "One cup counts. I’m a wizard, not a monster." }]) }
+    case "porthole":
+      if (v.course === "flower") return { text: "Flowers ring the porthole. Beyond them, the stars look interested.", lines: say([{ speaker: "DAn", text: "It’s growing towards the light. All of it." }]) }
+      if (v.course === "tavern") return { text: "Far below, the lights of the village and The Green Cat & Red Dragon.", lines: say([{ speaker: "Mike", text: "Floorboards. I’m telling you." }]) }
+      return { text: "The Raven is in orbit. Far below are the village lights near The Green Cat & Red Dragon.", lines: [] }
+    case "chart": {
+      const n = v.stars.length
+      return {
+        text: n ? `${n} ${n === 1 ? "star" : "stars"} on your cabin door chart. Each one stays.` : "Your cabin door chart is empty. The first star is one tap away.",
+        lines: say([{ speaker: "Roger", text: n ? "I have logged every one. In order." : "I have the pins ready." }]),
+      }
+    }
+    case "intercom":
+      return { text: "The intercom shows whoever has the next quest for you.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
+  }
+}

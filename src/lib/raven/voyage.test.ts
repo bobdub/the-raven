@@ -123,3 +123,24 @@ describe("player choices", () => {
     expect(JSON.parse(JSON.stringify(v))).toEqual(v)
   })
 })
+
+describe("own goals", () => {
+  it("adds, ticks and removes the player's own goal, keeping its star", () => {
+    let v = applyAction(startVoyage("2026-12-19"), { type: "add", label: "  Water the plant  " })
+    expect(v.goals.at(-1)).toEqual({ id: "own-1", label: "Water the plant" })
+    v = finish(v, "own-1")
+    expect(v.stars).toHaveLength(1)
+    v = applyAction(v, { type: "remove", id: "own-1" })
+    expect(v.goals.some((g) => g.id === "own-1")).toBe(false)
+    expect(v.stars).toHaveLength(1)
+    // A new goal never reuses a removed id, so its old star cannot be claimed twice.
+    v = applyAction(v, { type: "add", label: "Feed the fish" })
+    expect(v.goals.at(-1)?.id).toBe("own-2")
+  })
+
+  it("ignores empty goals", () => {
+    const v = startVoyage("2026-12-19")
+    expect(applyAction(v, { type: "add", label: "   " })).toBe(v)
+    expect(applyAction(v, { type: "remove", id: "nope" })).toBe(v)
+  })
+})

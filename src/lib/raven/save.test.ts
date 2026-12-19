@@ -330,3 +330,43 @@ describe("useVoyage", () => {
     expect(standInOwner("")).toBe(id)
   })
 })
+
+describe("reset my voyage", () => {
+  it("erases only this member's save and starts fresh, surviving a reload", async () => {
+    const alice = new PlayerStore("alice")
+    await waitFor(() => expect(alice.getSnapshot().status).toBe("ready"))
+    alice.dispatch({ type: "finish", id: "bed" })
+    await waitFor(async () => expect((await readVoyage("alice"))?.value.stars).toHaveLength(1))
+    await writeVoyage("bob", finish(startVoyage("2026-12-19"), "bed"), 0)
+
+    await alice.reset()
+    expect(alice.getSnapshot()).toMatchObject({ status: "ready", error: null })
+    expect(alice.getSnapshot().voyage?.stars).toEqual([])
+    expect(await readVoyage("alice")).toBeNull()
+    expect((await readVoyage("bob"))?.value.stars).toHaveLength(1)
+
+    // The next tick saves cleanly from revision 0.
+    alice.dispatch({ type: "finish", id: "wash" })
+    await waitFor(async () => expect((await readVoyage("alice"))?.value.completed.map((c) => c.goal)).toEqual(["wash"]))
+    alice.dispose()
+  })
+
+  it("waits for a write in flight so the old voyage cannot come back", async () => {
+    const s = new PlayerStore("carol")
+    await waitFor(() => expect(s.getSnapshot().status).toBe("ready"))
+    s.dispatch({ type: "finish", id: "bed" })
+    await s.reset()
+    expect(await readVoyage("carol")).toBeNull()
+    expect(s.getSnapshot().voyage?.completed).toEqual([])
+    s.dispose()
+  })
+
+  it("starts a fresh demo for a guest", async () => {
+    const g = new PlayerStore(null)
+    g.dispatch({ type: "finish", id: "bed" })
+    expect(g.getSnapshot().voyage?.stars).toHaveLength(1)
+    await g.reset()
+    expect(g.getSnapshot()).toMatchObject({ status: "temporary" })
+    expect(g.getSnapshot().voyage?.stars).toEqual([])
+  })
+})

@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react"
 import { applyAction, localDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "./voyage"
-import { readVoyage, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
+import { deleteVoyage, readVoyage, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
 
 /**
  * - loading: reading the member's save.
@@ -30,6 +30,10 @@ export interface VoyageState {
 export interface UseVoyage extends VoyageState {
   dispatch: (action: VoyageAction) => void
   retry: () => void
+  /** Private "reset my voyage": erase this member's save on this device and start a fresh voyage. */
+  reset: () => Promise<void>
+  /** Move to a new local day if the calendar has turned (on focus or return). Never saves on its own. */
+  refreshDay: () => void
 }
 
 const today = () => localDay(new Date())
@@ -43,6 +47,7 @@ export class PlayerStore {
   private revision = 0
   private pending: VoyageAction[] = []
   private writing = false
+  private inflight: Promise<void> = Promise.resolve()
   private loadSeq = 0
   private disposed = false
 
@@ -101,6 +106,13 @@ export class PlayerStore {
     void this.flush()
   }
 
+  refreshDay = () => {
+    const { voyage } = this.state
+    if (!voyage) return
+    const rolled = rollDay(voyage, today())
+    if (rolled !== voyage) this.set({ voyage: rolled })
+  }
+
   retry = () => {
     const { status, voyage } = this.state
     if (status === "temporary") return
@@ -111,8 +123,34 @@ export class PlayerStore {
     }
   }
 
-  private async flush() {
-    if (this.writing || this.owner === null) return
+  /**
+   * Reset my voyage. Drops queued writes, waits for any write already in
+   * flight, deletes this member's save and key on this device, then starts a
+   * fresh voyage. Nothing is sent anywhere. Other members are untouched.
+   */
+  reset = async () => {
+    const fresh = startVoyage(today())
+    if (this.state.status === "temporary" || this.owner === null) return this.set({ voyage: fresh, error: null })
+    this.loadSeq++ // ignore any load still running
+    this.pending = []
+    await this.inflight
+    try {
+      await deleteVoyage(this.owner)
+      this.revision = 0
+      this.set({ status: "ready", voyage: fresh, error: null })
+    } catch (e) {
+      this.set({ status: "save-error", error: codeOf(e) })
+    }
+  }
+
+  private flush(): Promise<void> {
+    if (this.writing || this.owner === null) return this.inflight
+    this.inflight = this.write()
+    return this.inflight
+  }
+
+  private async write() {
+    if (this.owner === null) return
     this.writing = true
     let conflicts = 0
     try {
@@ -185,7 +223,7 @@ export function useVoyage(owner: string | null): UseVoyage {
   }, [owner])
   // Never render another member's state, even for one frame.
   const safe = state.owner === owner ? state : { owner, status: "loading" as const, voyage: null, error: null }
-  return { ...safe, dispatch: store.dispatch, retry: store.retry }
+  return { ...safe, dispatch: store.dispatch, retry: store.retry, reset: store.reset, refreshDay: store.refreshDay }
 }
 
 /**

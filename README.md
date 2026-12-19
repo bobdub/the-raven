@@ -7,6 +7,19 @@ Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/ra
 
 All rewards are simulated. Nothing here talks to a server, peer or wallet.
 
+## Play Voyage 1 · Dude, Where’s My Other Slipper?
+
+```sh
+npm install
+npm run dev
+```
+
+- Board from the stand-in village: `http://localhost:5173/dock.html` (walk to the dock, then **Board The Raven** or E).
+- Ship log without 3D: `http://localhost:5173/raven`.
+- `?member=anyname` plays as a separate fictional crew member. `?raven=off` switches the game off in that browser, `?raven=on` back on.
+
+Decisions, finished features and remaining work are in [docs/raven-development.md](docs/raven-development.md).
+
 ```sh
 npm install
 npm test        # Vitest
