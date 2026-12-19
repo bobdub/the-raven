@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Raven</title>
+<meta name="claude:search" content="A cosy space game where real morning tasks change a spaceship cabin. Tick off getting up, washing, the kitchen, starting work and a greeting to light stars on the cabin door, unlock a silver star and choose the ship's next course. A gentle habit tracker and routine game with a hand-drawn cabin scene.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ece8f4,#0e0a1a);--panel:light-dark(#ffffff,#1a1430);--line:light-dark(#d4cde3,#332a52);
+--ink:light-dark(#1a1430,#ece8f7);--soft:light-dark(#574d72,#b3a9cf);
+--acc:light-dark(#0f8a43,#5fe08a);--accInk:light-dark(#fff,#0b2414);--gold:#e9b949;--silver:#c9d1dc}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Chakra Petch",system-ui,sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px)}h2{font-size:20px}
+header{background:#0e0a1a;color:#ece8f7;padding:18px 16px 14px}
+.wrap{max-width:1240px;margin:0 auto}
+header .wrap{display:flex;flex-wrap:wrap;align-items:end;gap:8px 24px;justify-content:space-between}
+.intent{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#b3a9cf}
+.intent input{font:inherit;font-size:16px;background:#1a1430;color:#ece8f7;border:1px solid #332a52;border-radius:8px;padding:8px 10px;min-height:44px;width:min(260px,100%)}
+main{padding:16px}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.scene{background:#0e0a1a;border-radius:14px;overflow:hidden;position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.caption{color:#ece8f7;background:#1a1430;padding:10px 14px;font-size:15px;min-height:48px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.stack>*+*{margin-top:16px}
+.giver{color:var(--soft);font-size:14px}
+.quest h3{font-size:26px;margin:4px 0 10px}
+.say{border-left:3px solid var(--acc);padding:4px 0 4px 12px;margin:10px 0;font-style:italic}
+.say b{font-style:normal}
+button{font:inherit;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:8px 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.primary{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:700;font-size:18px;width:100%}
+button[aria-pressed=true]{background:var(--gold);color:#2a1c00;border-color:var(--gold)}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row button{flex:1 1 auto}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list li:first-child{border-top:0}
+.list .t{flex:1 1 140px}
+.list .done .t{text-decoration:line-through;color:var(--soft)}
+.list button{min-height:40px;padding:4px 10px;font-size:14px}
+.pill{font-size:13px;color:var(--soft)}
+.stars{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.star{width:26px;height:26px}
+.reward{border:2px dashed var(--gold);border-radius:12px;padding:12px;margin-top:12px}
+.course{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+.course button{text-align:left}
+.toggles{display:flex;flex-wrap:wrap;gap:16px}
+.toggles label{display:flex;align-items:center;gap:8px;min-height:44px}
+.toggles input{width:22px;height:22px}
+.small{font-size:13px;color:var(--soft)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+#tests li{font-size:14px}
+.ok{color:var(--acc)}.bad{color:#e0565f}
+.hot{cursor:pointer}
+.twinkle{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.35}}
+.pop{animation:pop .6s ease-out}
+@keyframes pop{0%{transform:scale(.2);opacity:0}70%{transform:scale(1.25)}100%{transform:scale(1);opacity:1}}
+.nomotion *,.nomotion{animation:none!important;transition:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><h1>The Raven</h1><div style="color:#b3a9cf">Voyage 1 · Dude, Where’s My Other Slipper?</div></div>
+  <label class="intent">Today’s intention <input id="intention" maxlength="60" autocomplete="off"></label>
+</div></header>
+
+<main><div class="wrap grid">
+  <section aria-label="Your cabin aboard The Raven">
+    <div class="scene" id="scene"></div>
+    <div class="caption" id="caption" role="status" aria-live="polite"></div>
+  </section>
+
+  <div class="stack">
+    <section class="card quest" id="quest" aria-label="Current quest"></section>
+    <section class="card" aria-labelledby="chartH">
+      <h2 id="chartH">Cabin star chart</h2>
+      <div id="progress" class="small"></div>
+      <div class="stars" id="stars" aria-label="Stars earned"></div>
+      <div id="reward"></div>
+    </section>
+    <section class="card">
+      <details id="listBox"><summary>Whole list and order</summary>
+        <ul class="list" id="list"></ul>
+        <p class="small">Later moves a task to the end. Reordering keeps every star you have already earned.</p>
+      </details>
+    </section>
+    <section class="card">
+      <details><summary>Settings and playtest tools</summary>
+        <div class="toggles">
+          <label><input type="checkbox" id="optDialogue" checked> Crew dialogue</label>
+          <label><input type="checkbox" id="optMotion" checked> Motion</label>
+        </div>
+        <div class="row">
+          <button id="tomorrow">Skip to tomorrow (test)</button>
+          <button id="reset">Start a fresh test save</button>
+        </div>
+        <p class="small" id="saveNote"></p>
+        <h3 style="font-size:16px;margin-top:12px">Rule tests from the plan</h3>
+        <ul id="tests"></ul>
+      </details>
+    </section>
+  </div>
+</div></main>
+
+<script>
+{
+/* =========================================================================
+   RAVEN CORE  ·  pure rules, no DOM. Mirrors the plan's src/lib/raven/voyage.ts
+   and rewards.ts so it can be lifted into TypeScript for swarm-space as-is.
+   All rewards are simulated. Nothing here touches a network, wallet or peer.
+   ========================================================================= */
+const GOALS = {
+  bed:{giver:'Roger and Mike',label:'Get out of bed',smaller:'Sit up and put one foot on the floor',alt:'Roll to the edge and stretch first',stretch:'Get up and open the porthole blind',
+    lines:[['Roger','One member of the crew has successfully left their bunk.'],['Mike','Dude. How far did they get?'],['Roger','As far as the floor.'],['Captain Otto','Log the distance.']],
+    ask:[['Mike','Dude. The floor is right there. It’s pretty much waiting for you.']],
+    result:'The bunk light comes on. Under the bunk there is one slipper.'},
+  wash:{giver:'Bob the Green Cat',label:'Shower and put on clean clothes',smaller:'Wash your face and change your top',alt:'Have a bath or a wipe-down instead',stretch:'Shower, clean clothes and brush your hair',
+    lines:[['Bob','(relocates to the second towel with enormous dignity)']],
+    ask:[['Bob','(is asleep on the only clean towel, and would like it back after you)']],
+    result:'Bob moves to the second towel. There is a trail of damp paw prints.'},
+  galley:{giver:'Robert the Wizard',label:'Clean the kitchen',smaller:'Wash one cup',alt:'Clear one surface',stretch:'Clean the kitchen and take out the rubbish',
+    lines:[['Robert','Behold! The hatch is free. Ah. I seem to have reversed time slightly. Yesterday’s washing-up says hello.'],['Robert','…There. Gone again.']],
+    ask:[['Robert','The galley hatch is jammed. A spell would do it, but so would a sponge.']],
+    result:'The galley hatch unjams. Yesterday’s washing-up flickers back for a moment, then vanishes.'},
+  work:{giver:'Lord Edworthy',label:'Start work',smaller:'Open the thing you need to work on',alt:'Do ten minutes of any useful task',stretch:'Finish the first task on your list',
+    lines:[['Lord Edworthy','Item four hundred and twelve: … oh. It appears the list has rolled itself up.']],
+    ask:[['Lord Edworthy','I have prepared a short list of things. It is not short.']],
+    result:'Edworthy’s endless list rolls up. The other slipper was on the desk all along.'},
+  greeting:{giver:'DAn',label:'Send a greeting',smaller:'Count a greeting you already sent today',alt:'Quiet alternative: think of someone kindly',stretch:'Send a greeting to someone you haven’t spoken to in a while',
+    lines:[['DAn','Ooh. Something’s growing in that slipper.']],
+    ask:[['DAn','Say hello to someone, any way you like. A quiet hello counts just as much.']],
+    result:'A flower appears in the slipper.'}
+};
+const DEFAULT_ORDER = ['bed','wash','galley','work','greeting'];
+const MILESTONE_SIZE = 5;
+
+const clone = o => JSON.parse(JSON.stringify(o));
+function startVoyage(day){
+  return {version:1, day, goals:DEFAULT_ORDER.map(id=>({id})), intention:'Start my day',
+    completed:[], steps:[], stars:[], course:null, rewards:[]};
+}
+const findGoal = (v,id) => v.goals.find(g => g.id===id || (g.steps||[]).includes(id));
+const occOf = (v,gid) => v.day+':'+gid;
+const isDone = (v,gid,day=v.day) => v.completed.some(c => c.occ===day+':'+gid);
+function progress(v){
+  const goals = new Set(v.completed.map(c=>c.occ)).size;
+  return {goals, milestones:Math.floor(goals/MILESTONE_SIZE), remainder:goals%MILESTONE_SIZE};
+}
+function addMilestones(v){
+  const {milestones} = progress(v);
+  const have = v.stars.filter(s=>s.colour==='silver').length;
+  for(let n=have+1;n<=milestones;n++) v.stars.push({source:'milestone:'+n, colour:'silver', occ:null});
+}
+function finish(v,id){
+  const g = findGoal(v,id); if(!g) return v;
+  const occ = occOf(v,g.id);
+  if(isDone(v,g.id)) return v;
+  const n = clone(v);
+  if(g.steps && g.steps.length){
+    const key = occ+':'+id;
+    if(id===g.id || n.steps.includes(key)) return v;
+    n.steps.push(key);
+    n.stars.push({source:key, colour:'green', occ});
+    if(!g.steps.every(s => n.steps.includes(occ+':'+s))) return n;
+  } else {
+    n.stars.push({source:occ, colour:'green', occ});
+  }
+  n.completed.push({occ, goal:g.id, day:v.day, gold:false, route:g.route||null});
+  addMilestones(n);
+  return n;
+}
+function nextGoal(v){
+  const g = v.goals.find(g => !isDone(v,g.id));
+  return g ? g.id : null;
+}
+function rollDay(v,day){
+  if(!(day > v.day)) return v;            // backward or same clock: never recreate an old occurrence
+  return {...clone(v), day};
+}
+function splitGoal(v,id,steps){
+  const n = clone(v); const g = n.goals.find(g=>g.id===id);
+  if(g && !isDone(v,id)) g.steps = steps.slice();
+  return n;
+}
+function chooseCourse(v,course){
+  if(progress(v).milestones<1 || v.course) return v;
+  return {...clone(v), course};
+}
+function markGold(v,occ){
+  const n = clone(v); const c = n.completed.find(c=>c.occ===occ); if(!c) return v;
+  c.gold = !c.gold;
+  n.stars.forEach(s=>{ if(s.occ===occ) s.colour = c.gold ? 'gold' : 'green'; });
+  return n;                                // recognition only: count is unchanged
+}
+function reorder(v,id,dir){
+  const n = clone(v); const i = n.goals.findIndex(g=>g.id===id), j = i+dir;
+  if(i<0||j<0||j>=n.goals.length) return v;
+  [n.goals[i],n.goals[j]] = [n.goals[j],n.goals[i]]; return n;
+}
+function defer(v,id){
+  const n = clone(v); const i = n.goals.findIndex(g=>g.id===id); if(i<0) return v;
+  n.goals.push(n.goals.splice(i,1)[0]); return n;
+}
+function replaceRoute(v,id,route){            // route: null | 'smaller' | 'alt' | 'stretch'
+  const n = clone(v); const g = n.goals.find(g=>g.id===id); if(!g||isDone(v,id)) return v;
+  g.route = g.route===route ? null : route; return n;
+}
+function collectReward(v,milestone){
+  if(milestone>progress(v).milestones || v.rewards.includes(milestone)) return v;
+  return {...clone(v), rewards:[...v.rewards, milestone]};
+}
+/* VoyageAction: discriminated union on `type` */
+function reduce(v,a){
+  switch(a.type){
+    case 'finish': return finish(v,a.id);
+    case 'markGold': return markGold(v,a.occ);
+    case 'setIntention': return {...clone(v), intention:a.text};
+    case 'reorder': return reorder(v,a.id,a.dir);
+    case 'split': return splitGoal(v,a.id,a.steps);
+    case 'replace': return replaceRoute(v,a.id,a.route);
+    case 'defer': return defer(v,a.id);
+    case 'chooseCourse': return chooseCourse(v,a.course);
+    case 'collectReward': return collectReward(v,a.milestone);
+    case 'rollDay': return rollDay(v,a.day);
+    default: return v;
+  }
+}
+const labelFor = g => { const d=GOALS[g.id]; return g.route ? d[g.route] : d.label; };
+const STEP_LABELS = {cup:'Wash the cups', bench:'Wipe the bench'};
+
+/* ---------- Save: temporary demo store, revisioned (mirrors save.ts API) ---------- */
+const KEY = 'raven.voyage.v1.demo';
+function readVoyage(){ try{ const r = JSON.parse(localStorage.getItem(KEY)); return r && r.value && r.value.version===1 ? r : null; }catch(e){ return null; } }
+function writeVoyage(value,expected){
+  try{
+    const cur = readVoyage(); const rev = cur ? cur.revision : 0;
+    if(rev!==expected) throw new Error('stale');
+    localStorage.setItem(KEY, JSON.stringify({revision:rev+1, value})); return rev+1;
+  }catch(e){ if(e.message==='stale') throw e; return null; }
+}
+
+/* ---------- Tests from the plan, runnable in the page ---------- */
+function runTests(){
+  const out=[]; const eq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+  const t=(name,fn)=>{ try{ fn(); out.push([name,true]); }catch(e){ out.push([name,false,e.message]); } };
+  const expect=(x)=>({toEqual:y=>{ if(!eq(x,y)) throw new Error('expected '+JSON.stringify(y)+' got '+JSON.stringify(x)); },toBe:y=>{ if(x!==y) throw new Error('expected '+y+' got '+x); }});
+  t('remembers one tick and offers the next task',()=>{
+    const v=startVoyage('2026-12-19'), a=finish(v,'bed');
+    expect(finish(a,'bed')).toEqual(a); expect(nextGoal(a)).toBe('wash');
+    expect(rollDay(a,'2027-01-19').completed).toEqual(a.completed);
+    expect(nextGoal(rollDay(a,'2027-01-19'))).toBe('bed');
+  });
+  t('a backward clock change cannot recreate a completed occurrence',()=>{
+    const a=finish(rollDay(finish(startVoyage('2026-12-19'),'bed'),'2026-12-20'),'bed');
+    const back=rollDay(a,'2026-12-19'); expect(back.day).toBe('2026-12-20');
+    expect(finish(back,'bed')).toEqual(back);
+  });
+  t('gives many stars but only one milestone',()=>{
+    let v=splitGoal(startVoyage('2026-12-19'),'galley',['cup','bench']);
+    for(const id of ['bed','wash','cup','bench','work','greeting','greeting']) v=finish(v,id);
+    expect(progress(v)).toEqual({goals:5,milestones:1,remainder:0});
+    expect(v.stars.filter(s=>s.colour==='silver').length).toBe(1);
+    expect(chooseCourse(v,'flower').course).toBe('flower');
+  });
+  t('four plus one across midnight still makes one milestone',()=>{
+    let v=startVoyage('2026-12-19'); for(const id of ['bed','wash','galley','work']) v=finish(v,id);
+    v=finish(rollDay(v,'2026-12-20'),'bed');
+    expect(progress(v)).toEqual({goals:5,milestones:1,remainder:0});
+  });
+  t('Gold on the first action leaves the count unchanged',()=>{
+    const a=finish(startVoyage('2026-12-19'),'bed'), g=markGold(a,'2026-12-19:bed');
+    expect(progress(g)).toEqual(progress(a)); expect(g.stars[0].colour).toBe('gold');
+  });
+  t('the quiet alternative to a greeting counts the same',()=>{
+    let v=replaceRoute(startVoyage('2026-12-19'),'greeting','alt');
+    for(const id of DEFAULT_ORDER) v=finish(v,id);
+    expect(progress(v).milestones).toBe(1);
+  });
+  t('a month away leaves no backlog',()=>{
+    const v=rollDay(finish(startVoyage('2026-12-19'),'bed'),'2027-01-19');
+    expect(v.goals.filter(g=>!isDone(v,g.id)).length).toBe(5);
+  });
+  return out;
+}
+
+/* =========================================================================
+   UI  ·  stands in for RavenPanel + RavenCabin. Works without WebGL.
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const localDay = (d=new Date()) => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const addDay = s => { const [y,m,d]=s.split('-').map(Number); return localDay(new Date(y,m-1,d+1)); };
+
+let rec = readVoyage(); let revision = rec ? rec.revision : 0;
+let V = rec ? rec.value : startVoyage(localDay());
+let opts = {dialogue:true, motion:true}; try{ Object.assign(opts, JSON.parse(localStorage.getItem('raven.opts')||'{}')); }catch(e){}
+let lastSaid = null, fresh = null, saveOk = true;
+V = rollDay(V, localDay());
+
+function dispatch(a){
+  const before = V; V = reduce(V,a);
+  if(V===before) return;
+  if(a.type==='finish'){
+    const g = findGoal(V,a.id);
+    const parentDone = isDone(V,g.id) && !isDone(before,g.id);
+    fresh = V.stars.length-1;
+    if(parentDone){
+      const d=GOALS[g.id];
+      lastSaid = {lines:d.lines, result:d.result};
+      if(progress(V).milestones>progress(before).milestones)
+        lastSaid = {lines:[...d.lines,['Captain Otto','Five goals logged. A Silver Star for the chart. Where do we go next?']], result:d.result+' A Silver Star joins the chart.'};
+    } else lastSaid = {lines:[[GOALS[g.id].giver.split(' ')[0],'One step done. The rest can wait or come now, your call.']], result:'Step logged.'};
+  }
+  save(); render();
+}
+function save(){
+  try{ const r = writeVoyage(V,revision); if(r===null) saveOk=false; else { revision=r; saveOk=true; } }
+  catch(e){ const cur=readVoyage(); revision = cur?cur.revision:0; try{ revision = writeVoyage(V,revision)||revision; }catch(_){} }
+}
+
+/* ---------- Cabin scene (SVG) ---------- */
+function starPath(cx,cy,r){ let p=''; for(let i=0;i<10;i++){ const a=Math.PI/5*i-Math.PI/2, rr=i%2?r*.45:r; p+=(i?'L':'M')+(cx+rr*Math.cos(a)).toFixed(1)+' '+(cy+rr*Math.sin(a)).toFixed(1); } return p+'Z'; }
+const COL = {green:'#5fe08a',silver:'#c9d1dc',gold:'#e9b949'};
+function cabin(){
+  const d = id => isDone(V,id);
+  const today = V.stars.filter(s=>s.occ && s.occ.startsWith(V.day+':') || s.colour==='silver');
+  const chart = V.stars.slice(-12);
+  const tw = opts.motion ? 'twinkle' : '';
+  const sky = Array.from({length:22},(_,i)=>{const a=i*137.5*Math.PI/180, r=8+((i*29)%62); return `<circle class="${i%3?'':tw}" cx="${(640+r*Math.cos(a)).toFixed(1)}" cy="${(120+r*Math.sin(a)).toFixed(1)}" r="${i%4?1:1.8}" fill="#fff"/>`}).join('');
+  const bedLit = d('bed');
+  return `<svg viewBox="0 0 800 460" role="img" aria-label="${esc(sceneSummary())}">
+  <defs><radialGradient id="lamp" cx=".5" cy="0" r="1"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd98a" stop-opacity="0"/></radialGradient>
+  <clipPath id="port"><circle cx="640" cy="120" r="72"/></clipPath></defs>
+  <rect width="800" height="460" fill="#1d1733"/>
+  ${[0,1,2,3,4].map(i=>`<rect x="${i*160}" y="0" width="160" height="360" fill="none" stroke="#2c2450" stroke-width="2"/>`).join('')}
+  <rect y="360" width="800" height="100" fill="#151026"/>
+  <path d="M0 360H800" stroke="#3a3066" stroke-width="3"/>
+  <!-- porthole -->
+  <g clip-path="url(#port)"><rect x="560" y="40" width="160" height="160" fill="#07051a"/>${sky}
+  <circle cx="690" cy="170" r="46" fill="#3b7bd6"/><path d="M650 160q30-14 70 4q-20 22-56 14z" fill="#5fe08a" opacity=".8"/></g>
+  <circle cx="640" cy="120" r="72" fill="none" stroke="#8b84ad" stroke-width="10"/>
+  ${[0,1,2,3,4,5,6,7].map(i=>`<circle cx="${640+80*Math.cos(i*Math.PI/4)}" cy="${120+80*Math.sin(i*Math.PI/4)}" r="3" fill="#5a5380"/>`).join('')}
+  ${V.course==='flower'?[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=i*Math.PI/5,x=640+84*Math.cos(a),y=120+84*Math.sin(a);return `<g><circle cx="${x}" cy="${y}" r="9" fill="${i%2?'#f28fb5':'#ffd166'}"/><circle cx="${x}" cy="${y}" r="3.5" fill="#fff6c2"/></g>`}).join('')+'<text x="640" y="232" fill="#f28fb5" font-size="13" text-anchor="middle" font-family="Chakra Petch">flowering porthole</text>':''}
+  <!-- bunk -->
+  <g class="hot" data-goal="bed">
+  ${bedLit?'<path d="M40 70L260 70L300 330L0 330Z" fill="url(#lamp)"/>':''}
+  <rect x="60" y="56" width="40" height="14" rx="4" fill="${bedLit?'#ffd98a':'#4a426e'}"/>
+  <rect x="20" y="230" width="260" height="70" rx="10" fill="#3a3066"/>
+  <rect x="28" y="214" width="244" height="30" rx="10" fill="${bedLit?'#7d74b0':'#5a5390'}"/>
+  ${bedLit?'<rect x="34" y="206" width="60" height="22" rx="10" fill="#d8d2f0"/>':'<path d="M40 214q60-40 150-10l70 6v18H40z" fill="#6a62a0"/><circle cx="62" cy="206" r="16" fill="#d8b89a"/>'}
+  <rect x="20" y="300" width="14" height="60" fill="#2c2450"/><rect x="266" y="300" width="14" height="60" fill="#2c2450"/>
+  ${bedLit?'<g class="'+(fresh!==null&&opts.motion?'pop':'')+'"><ellipse cx="150" cy="346" rx="26" ry="10" fill="#e56b6f"/><ellipse cx="136" cy="343" rx="9" ry="6" fill="#f4a6a8"/></g><text x="150" y="380" fill="#b3a9cf" font-size="12" text-anchor="middle">one slipper</text>':''}
+  </g>
+  <!-- towel rail with Bob -->
+  <g class="hot" data-goal="wash">
+  <rect x="300" y="250" width="110" height="5" rx="2" fill="#8b84ad"/>
+  <rect x="306" y="255" width="44" height="60" rx="4" fill="#e8f3ff"/>
+  <rect x="358" y="255" width="44" height="60" rx="4" fill="${d('wash')?'#a7c4e0':'#c9b38a'}"/>
+  ${(()=>{const x=d('wash')?380:328;return `<g><ellipse cx="${x}" cy="256" rx="24" ry="12" fill="#3fbf6a"/><circle cx="${x+18}" cy="246" r="10" fill="#3fbf6a"/><path d="M${x+11} 238l3-9 5 7M${x+21} 237l5-8 2 9" fill="#3fbf6a"/><path d="M${x+14} 247h5M${x+20} 247h5" stroke="#0e0a1a" stroke-width="1.6"/><path d="M${x-22} 258q-14 6-8 16" stroke="#3fbf6a" stroke-width="5" fill="none" stroke-linecap="round"/></g>`})()}
+  ${d('wash')?[0,1,2,3,4].map(i=>`<g fill="#7fd6ff" opacity="${.8-i*.12}"><ellipse cx="${360-i*26}" cy="${380+(i%2)*14}" rx="5" ry="6"/><circle cx="${354-i*26}" cy="${371+(i%2)*14}" r="2"/><circle cx="${360-i*26}" cy="${369+(i%2)*14}" r="2"/><circle cx="${366-i*26}" cy="${371+(i%2)*14}" r="2"/></g>`).join(''):''}
+  <text x="356" y="334" fill="#b3a9cf" font-size="12" text-anchor="middle">Bob</text>
+  </g>
+  <!-- door with star chart -->
+  <rect x="430" y="60" width="130" height="300" rx="8" fill="#2c2450" stroke="#4a426e" stroke-width="4"/>
+  <rect x="446" y="80" width="98" height="140" fill="#efe6cf" transform="rotate(-2 495 150)"/>
+  <rect x="452" y="226" width="86" height="40" fill="#e4dac0" transform="rotate(3 495 246)"/>
+  ${Array.from({length:12},(_,i)=>{const cx=465+(i%3)*30, cy=100+Math.floor(i/3)*32; const s=chart[i]; return `<path d="${starPath(cx,cy,11)}" fill="${s?COL[s.colour]:'none'}" stroke="${s?'#6b5a2a':'#b9ad8e'}" stroke-width="1.2" class="${s&&i===chart.length-1&&fresh!==null&&opts.motion?'pop':''}" style="transform-origin:${cx}px ${cy}px"/>`}).join('')}
+  <circle cx="545" cy="215" r="5" fill="#8b84ad"/>
+  ${V.course==='tavern'?[0,1,2,3,4,5,6].map(i=>`<g fill="#3fbf6a" opacity=".85"><ellipse cx="${300+i*36}" cy="${430-(i%2)*12}" rx="5" ry="6"/><circle cx="${294+i*36}" cy="${421-(i%2)*12}" r="2"/><circle cx="${300+i*36}" cy="${419-(i%2)*12}" r="2"/><circle cx="${306+i*36}" cy="${421-(i%2)*12}" r="2"/></g>`).join('')+'<text x="420" y="455" fill="#3fbf6a" font-size="12" text-anchor="middle">paw prints to the tavern</text>':''}
+  <!-- intercom -->
+  <rect x="580" y="230" width="34" height="46" rx="5" fill="#3a3066"/><circle cx="597" cy="246" r="7" fill="${lastSaid&&opts.dialogue?'#5fe08a':'#5a5380'}"/>
+  ${[0,1,2].map(i=>`<rect x="586" y="${258+i*5}" width="22" height="2" fill="#5a5380"/>`).join('')}
+  <!-- galley hatch -->
+  <g class="hot" data-goal="galley">
+  <rect x="630" y="230" width="150" height="100" rx="6" fill="#2c2450" stroke="#4a426e" stroke-width="3"/>
+  ${d('galley')?'<rect x="640" y="240" width="130" height="80" fill="#0e0a1a"/><rect x="650" y="300" width="110" height="6" fill="#4a426e"/><circle cx="672" cy="290" r="9" fill="#e8f3ff"/><rect x="700" y="276" width="16" height="22" rx="3" fill="#e8f3ff"/><text x="705" y="262" fill="#5fe08a" font-size="12" text-anchor="middle">sparkling</text>':'<path d="M640 240l130 80M770 240l-130 80" stroke="#e9b949" stroke-width="6"/><text x="705" y="345" fill="#b3a9cf" font-size="12" text-anchor="middle">galley hatch · jammed</text>'}
+  </g>
+  <!-- desk -->
+  <g class="hot" data-goal="work">
+  <rect x="600" y="360" width="190" height="14" fill="#5a4a7a"/><rect x="610" y="374" width="10" height="80" fill="#3a3066"/><rect x="770" y="374" width="10" height="80" fill="#3a3066"/>
+  ${d('work')?'<rect x="620" y="346" width="60" height="14" rx="7" fill="#efe6cf"/><g class="'+(opts.motion?'pop':'')+'" style="transform-origin:730px 352px"><ellipse cx="730" cy="352" rx="26" ry="9" fill="#e56b6f"/><ellipse cx="716" cy="349" rx="9" ry="6" fill="#f4a6a8"/>'+(d('greeting')?'<path d="M730 350v-22" stroke="#3fbf6a" stroke-width="3"/><circle cx="730" cy="322" r="9" fill="#f28fb5"/><circle cx="730" cy="322" r="3.5" fill="#fff6c2"/>':'')+'</g><text x="730" y="395" fill="#b3a9cf" font-size="12" text-anchor="middle">the other slipper</text>':'<path d="M640 360q-10-60 20-110h60q-30 50-20 110z" fill="#efe6cf"/>'+[0,1,2,3,4,5,6].map(i=>`<rect x="${654+i*2}" y="${266+i*13}" width="44" height="2" fill="#b9ad8e"/>`).join('')+'<text x="680" y="395" fill="#b3a9cf" font-size="12" text-anchor="middle">Edworthy’s list</text>'}
+  </g>
+  ${d('greeting')&&!d('work')?'<g><path d="M150 342v-22" stroke="#3fbf6a" stroke-width="3"/><circle cx="150" cy="314" r="9" fill="#f28fb5"/><circle cx="150" cy="314" r="3.5" fill="#fff6c2"/></g>':''}
+  </svg>`;
+}
+function sceneSummary(){
+  const bits=['Your cabin aboard The Raven, in orbit.'];
+  DEFAULT_ORDER.forEach(id=>{ if(isDone(V,id)) bits.push(GOALS[id].result); });
+  if(V.course==='flower') bits.push('Flowers ring the porthole.');
+  if(V.course==='tavern') bits.push('A paw-print trail leads to the tavern.');
+  bits.push(V.stars.length+' stars on the door chart.');
+  return bits.join(' ');
+}
+
+/* ---------- Panels ---------- */
+function speech(lines){ return opts.dialogue ? lines.map(([w,t])=>`<p class="say"><b>${esc(w)}</b> · ${esc(t)}</p>`).join('') : ''; }
+function questHTML(){
+  const id = nextGoal(V);
+  const p = progress(V);
+  if(!id){
+    return `<div class="giver">Captain Otto</div><h3>That’s the morning logged</h3>
+      ${lastSaid?speech(lastSaid.lines):''}
+      <p>Every goal is done for today. The ship carries on, and your place aboard is safe. Tomorrow brings a fresh offer, with nothing owed.</p>`;
+  }
+  const g = V.goals.find(x=>x.id===id), d = GOALS[id];
+  const steps = g.steps||[];
+  const routes = [['smaller','Make it smaller'],['alt','Another route'],['stretch','Give me a stretch']];
+  const doneBtn = steps.length
+    ? steps.map(s=>{const k=occOf(V,id)+':'+s, on=V.steps.includes(k);return `<button class="primary" data-finish="${s}" ${on?'disabled':''} style="margin-top:8px">${on?'✓ ':''}${esc(STEP_LABELS[s]||s)}</button>`}).join('')
+    : `<button class="primary" data-finish="${id}">${esc(labelFor(g))}</button>`;
+  return `<div class="giver">Quest from ${esc(d.giver)} · goal ${p.remainder+1} of ${MILESTONE_SIZE} towards a Silver Star</div>
+    <h3>${esc(labelFor(g))}</h3>
+    ${lastSaid?`<p class="small">${esc(lastSaid.result)}</p>${speech(lastSaid.lines)}`:speech(d.ask)}
+    ${doneBtn}
+    <div class="row" role="group" aria-label="Change this task">
+      ${routes.map(([r,l])=>`<button data-route="${r}" aria-pressed="${g.route===r}">${l}</button>`).join('')}
+      ${id==='galley'&&!steps.length?'<button data-split="galley">Split into small jobs</button>':''}
+      <button data-defer="${id}">Later</button>
+    </div>`;
+}
+function starsHTML(){
+  return V.stars.map((s,i)=>`<svg class="star ${i===fresh&&opts.motion?'pop':''}" viewBox="0 0 26 26" role="img" aria-label="${s.colour} star"><path d="${starPath(13,13,12)}" fill="${COL[s.colour]}" stroke="${s.colour==='silver'?'#7d8796':'#0000'}"/></svg>`).join('') || '<span class="small">No stars yet. The first one is one small step away.</span>';
+}
+function rewardHTML(){
+  const p = progress(V); if(p.milestones<1) return '';
+  const m1 = 1, got = V.rewards.includes(m1);
+  const course = V.course
+    ? `<p><b>Course set:</b> ${V.course==='tavern'?'following the paw prints to The Green Cat & Red Dragon. The trail now runs across your cabin floor.':'DAn planted the flower. Your porthole is in bloom.'} This sets the heading for The Raven’s next voyage. The wallet is still missing.</p>`
+    : `${speech([['Captain Otto','Two ways on from here. Pick one. Neither costs a thing.']])}
+       <div class="course"><button data-course="tavern"><b>Follow the paw prints</b><br><span class="small">to the tavern</span></button>
+       <button data-course="flower"><b>Ask DAn to plant the flower</b><br><span class="small">in the porthole</span></button></div>`;
+  return `<div class="reward">
+    <div><b>Practice reward · 1 demo token · no value</b></div>
+    <p class="small">Simulated only. It never reaches a wallet or balance.</p>
+    <button data-reward="1" ${got?'disabled':''}>${got?'Collected':'Collect practice reward'}</button>
+    ${course}</div>`;
+}
+function listHTML(){
+  return V.goals.map((g,i)=>{
+    const done = isDone(V,g.id), occ = occOf(V,g.id), c = V.completed.find(c=>c.occ===occ);
+    return `<li class="${done?'done':''}"><span class="t">${done?'✓ ':''}${esc(labelFor(g))}<br><span class="pill">${esc(GOALS[g.id].giver)}${g.steps?' · '+g.steps.length+' small jobs':''}</span></span>
+      ${done?`<button data-gold="${occ}" aria-pressed="${!!(c&&c.gold)}" aria-label="Mark ${esc(labelFor(g))} as Gold">Gold</button>`:`<button data-finish1="${g.id}" aria-label="Done: ${esc(labelFor(g))}">Done</button>`}
+      <button data-up="${g.id}" ${i?'':'disabled'} aria-label="Move ${esc(labelFor(g))} up">↑</button>
+      <button data-down="${g.id}" ${i<V.goals.length-1?'':'disabled'} aria-label="Move ${esc(labelFor(g))} down">↓</button></li>`;
+  }).join('');
+}
+function render(){
+  document.body.classList.toggle('nomotion', !opts.motion);
+  $('scene').innerHTML = cabin();
+  $('caption').textContent = lastSaid ? lastSaid.result : 'Bob the Green Cat is asleep on the only clean towel. The bunk is very comfortable.';
+  $('quest').innerHTML = questHTML();
+  const p = progress(V);
+  $('progress').textContent = `${p.goals} goal${p.goals===1?'':'s'} logged · ${p.remainder} of ${MILESTONE_SIZE} towards the next Silver Star · Gold is recognition and never changes the count.`;
+  $('stars').innerHTML = starsHTML();
+  $('reward').innerHTML = rewardHTML();
+  $('list').innerHTML = listHTML();
+  if(document.activeElement!==$('intention')) $('intention').value = V.intention;
+  $('optDialogue').checked = opts.dialogue; $('optMotion').checked = opts.motion;
+  $('saveNote').textContent = (saveOk?'Temporary demo save, kept only in this browser on this device. ':'This browser won’t let the page save, so progress lasts until you close it. ')+'Test day: '+V.day+'.';
+  fresh = null;
+}
+
+/* ---------- Events ---------- */
+document.addEventListener('click',e=>{
+  const b = e.target.closest('button,[data-goal]'); if(!b) return;
+  const ds = b.dataset;
+  if(ds.finish) dispatch({type:'finish',id:ds.finish});
+  else if(ds.finish1){ const g=V.goals.find(g=>g.id===ds.finish1); if(g.steps) g.steps.forEach(s=>dispatch({type:'finish',id:s})); else dispatch({type:'finish',id:ds.finish1}); }
+  else if(ds.route) dispatch({type:'replace',id:nextGoal(V),route:ds.route});
+  else if(ds.split) dispatch({type:'split',id:ds.split,steps:['cup','bench']});
+  else if(ds.defer){ lastSaid=null; dispatch({type:'defer',id:ds.defer}); }
+  else if(ds.course){ dispatch({type:'chooseCourse',course:ds.course}); lastSaid={lines:[['Captain Otto', ds.course==='tavern'?'Paw prints it is. Helm, follow the cat.':'DAn, plant it. Gently.']],result:ds.course==='tavern'?'A trail of green paw prints now leads out of your cabin towards the tavern.':'The porthole bursts into flower.'}; render(); }
+  else if(ds.reward) dispatch({type:'collectReward',milestone:Number(ds.reward)});
+  else if(ds.gold) dispatch({type:'markGold',occ:ds.gold});
+  else if(ds.up) dispatch({type:'reorder',id:ds.up,dir:-1});
+  else if(ds.down) dispatch({type:'reorder',id:ds.down,dir:1});
+  else if(ds.goal){ if(nextGoal(V)===ds.goal && !(V.goals.find(g=>g.id===ds.goal).steps)) dispatch({type:'finish',id:ds.goal}); }
+});
+$('intention').addEventListener('change',e=>dispatch({type:'setIntention',text:e.target.value.trim()||'Start my day'}));
+$('optDialogue').addEventListener('change',e=>{opts.dialogue=e.target.checked;try{localStorage.setItem('raven.opts',JSON.stringify(opts))}catch(_){};render();});
+$('optMotion').addEventListener('change',e=>{opts.motion=e.target.checked;try{localStorage.setItem('raven.opts',JSON.stringify(opts))}catch(_){};render();});
+$('tomorrow').addEventListener('click',()=>{ lastSaid={lines:[['Roger','New day. Nothing owed. The floor is still there.']],result:'A new morning aboard The Raven. Every star you earned is still on the chart.'}; dispatch({type:'rollDay',day:addDay(V.day)}); });
+$('reset').addEventListener('click',()=>{ V=startVoyage(localDay()); lastSaid=null; try{localStorage.removeItem(KEY)}catch(_){} revision=0; save(); render(); });
+
+$('tests').innerHTML = runTests().map(([n,ok,m])=>`<li class="${ok?'ok':'bad'}">${ok?'Pass':'Fail'} · ${esc(n)}${m?' · '+esc(m):''}</li>`).join('');
+render();
+
+/* Expose the core for integration and for automated checks */
+window.Raven = {startVoyage,finish,nextGoal,rollDay,splitGoal,progress,chooseCourse,markGold,reduce,runTests,GOALS};
+}
+</script>
+</body>
+</html>

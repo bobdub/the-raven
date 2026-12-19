@@ -1,0 +1,253 @@
+/**
+ * The Raven · Voyage 1 core rules and shared contracts (task 1).
+ *
+ * Pure, serialisable and framework-free so it ports straight into
+ * swarm-space at src/lib/raven/voyage.ts. Nothing here touches storage,
+ * the network, peers or a wallet.
+ *
+ * Ownership for the parallel tracks:
+ * - task 2 (rewards.ts, crew.ts) extends `finish` with Silver milestones and
+ *   implements the "split" and "chooseCourse" actions.
+ * - task 3 (save.ts, useVoyage.ts) persists `Voyage` as-is.
+ * - task 4 (cabin) and task 5 (ship log) consume `RavenCabinProps` and
+ *   `RavenPanelProps` and dispatch `VoyageAction`.
+ */
+
+export const VOYAGE_VERSION = 1 as const
+
+/** A local calendar day, "YYYY-MM-DD", from the member's own clock (never the Brain sky clock). */
+export type LocalDay = string
+
+export type GoalId = "bed" | "wash" | "galley" | "work" | "greeting" | (string & {})
+
+/** Change the size or shape of a task. `null` is the default version. */
+export type Route = "smaller" | "alt" | "stretch"
+
+export interface Goal {
+  id: GoalId
+  /** Player's own wording, if they edited it. Falls back to the default label. */
+  label?: string
+  route?: Route | null
+  /** Step ids when a goal is split into small jobs (task 2). Finishing every step completes the parent once. */
+  steps?: string[]
+}
+
+/** One completed scheduled occurrence of a goal. `occurrence` is unique: `${day}:${goal}`. */
+export interface Completion {
+  occurrence: string
+  goal: GoalId
+  day: LocalDay
+  gold: boolean
+  route: Route | null
+}
+
+export type StarColour = "green" | "silver" | "gold"
+
+export interface Star {
+  /** Unique source: an occurrence id, a step key (`${occurrence}:${step}`) or `milestone:${n}`. */
+  source: string
+  colour: StarColour
+  /** Parent occurrence the star belongs to, or null for milestone stars. */
+  occurrence: string | null
+}
+
+export type Course = "tavern" | "flower"
+
+export interface Voyage {
+  version: typeof VOYAGE_VERSION
+  day: LocalDay
+  goals: Goal[]
+  intention: string
+  completed: Completion[]
+  /** Finished step keys for split goals: `${occurrence}:${step}`. */
+  steps: string[]
+  stars: Star[]
+  course: Course | null
+}
+
+/** Every player action, as a discriminated union on `type`. */
+export type VoyageAction =
+  | { type: "finish"; id: string }
+  | { type: "edit"; id: GoalId; label: string }
+  | { type: "reorder"; id: GoalId; to: number }
+  | { type: "split"; id: GoalId; steps: string[] }
+  | { type: "replace"; id: GoalId; route: Route | null }
+  | { type: "defer"; id: GoalId }
+  | { type: "markGold"; occurrence: string }
+  | { type: "setIntention"; text: string }
+  | { type: "chooseCourse"; course: Course }
+
+/** Shared props for the HTML ship log (task 5). */
+export interface RavenPanelProps {
+  voyage: Voyage
+  onAction: (action: VoyageAction) => void
+}
+
+/** Shared props for the 3D cabin (task 4). */
+export interface RavenCabinProps {
+  voyage: Voyage
+}
+
+export const DEFAULT_INTENTION = "Start my day"
+
+export const DEFAULT_GOALS: ReadonlyArray<{ id: GoalId; label: string } & Record<Route, string>> = [
+  { id: "bed", label: "Get out of bed", smaller: "Sit up and put one foot on the floor", alt: "Roll to the edge and stretch first", stretch: "Get up and open the blind" },
+  { id: "wash", label: "Shower and put on clean clothes", smaller: "Wash your face and change your top", alt: "Have a bath or a wipe-down instead", stretch: "Shower, clean clothes and brush your hair" },
+  { id: "galley", label: "Clean the kitchen", smaller: "Wash one cup", alt: "Clear one surface", stretch: "Clean the kitchen and take out the rubbish" },
+  { id: "work", label: "Start work", smaller: "Open the thing you need to work on", alt: "Do ten minutes of any useful task", stretch: "Finish the first task on your list" },
+  { id: "greeting", label: "Send a greeting", smaller: "Count a greeting you already sent today", alt: "Quiet alternative: think of someone kindly", stretch: "Greet someone you haven’t spoken to in a while" },
+]
+
+const defaultsFor = (id: GoalId) => DEFAULT_GOALS.find((g) => g.id === id)
+
+/** The text a player sees for a goal, honouring their edit and chosen route. */
+export function labelFor(goal: Goal): string {
+  if (goal.label) return goal.label
+  const d = defaultsFor(goal.id)
+  if (!d) return String(goal.id)
+  return goal.route ? d[goal.route] : d.label
+}
+
+/** Local calendar day for a Date, in the device's own time zone. */
+export function localDay(date: Date): LocalDay {
+  const p = (n: number) => String(n).padStart(2, "0")
+  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`
+}
+
+export const occurrenceId = (day: LocalDay, goal: GoalId) => `${day}:${goal}`
+
+const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s)
+
+export function startVoyage(day: LocalDay): Voyage {
+  if (!isDay(day)) throw new Error(`invalid day: ${day}`)
+  return {
+    version: VOYAGE_VERSION,
+    day,
+    goals: DEFAULT_GOALS.map(({ id }) => ({ id })),
+    intention: DEFAULT_INTENTION,
+    completed: [],
+    steps: [],
+    stars: [],
+    course: null,
+  }
+}
+
+export function isComplete(v: Voyage, goal: GoalId, day: LocalDay = v.day): boolean {
+  const occ = occurrenceId(day, goal)
+  return v.completed.some((c) => c.occurrence === occ)
+}
+
+/** The goal a step id or goal id belongs to. */
+export function goalFor(v: Voyage, id: string): Goal | undefined {
+  return v.goals.find((g) => g.id === id || (g.steps ?? []).includes(id))
+}
+
+/**
+ * Tick a goal (or one step of a split goal) for today's occurrence.
+ * Idempotent: a double tap or a replayed action returns the same voyage object.
+ */
+export function finish(v: Voyage, id: string): Voyage {
+  const goal = goalFor(v, id)
+  if (!goal || isComplete(v, goal.id)) return v
+  const occurrence = occurrenceId(v.day, goal.id)
+  const steps = goal.steps ?? []
+  let nextSteps = v.steps
+  const stars = [...v.stars]
+
+  if (steps.length) {
+    if (id === goal.id) return v // a split goal is finished through its steps
+    const key = `${occurrence}:${id}`
+    if (v.steps.includes(key)) return v
+    nextSteps = [...v.steps, key]
+    stars.push({ source: key, colour: "green", occurrence })
+    if (!steps.every((s) => nextSteps.includes(`${occurrence}:${s}`))) {
+      return { ...v, steps: nextSteps, stars }
+    }
+  } else {
+    stars.push({ source: occurrence, colour: "green", occurrence })
+  }
+
+  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null }
+  return { ...v, steps: nextSteps, stars, completed: [...v.completed, completion] }
+}
+
+/** The first goal in the player's order still open today, or null when the morning is logged. */
+export function nextGoal(v: Voyage): GoalId | null {
+  return v.goals.find((g) => !isComplete(v, g.id))?.id ?? null
+}
+
+/**
+ * Move to a new local day. Earlier completions stay, nothing becomes overdue,
+ * and a backward or repeated clock change is ignored so an old occurrence can
+ * never be recreated.
+ */
+export function rollDay(v: Voyage, day: LocalDay): Voyage {
+  if (!isDay(day) || day <= v.day) return v
+  return { ...v, day }
+}
+
+const mapGoal = (v: Voyage, id: GoalId, fn: (g: Goal) => Goal): Voyage => {
+  if (!v.goals.some((g) => g.id === id)) return v
+  return { ...v, goals: v.goals.map((g) => (g.id === id ? fn(g) : g)) }
+}
+
+export function editGoal(v: Voyage, id: GoalId, label: string): Voyage {
+  const text = label.trim()
+  return mapGoal(v, id, ({ label: _old, ...g }) => (text ? { ...g, label: text } : g))
+}
+
+/** Move a goal to a new index. Past completions are keyed by goal id, so they are kept. */
+export function reorderGoal(v: Voyage, id: GoalId, to: number): Voyage {
+  const from = v.goals.findIndex((g) => g.id === id)
+  if (from < 0) return v
+  const target = Math.max(0, Math.min(v.goals.length - 1, Math.trunc(to)))
+  if (target === from) return v
+  const goals = [...v.goals]
+  const [g] = goals.splice(from, 1)
+  goals.splice(target, 0, g)
+  return { ...v, goals }
+}
+
+/** "Later": move the goal to the end of the list. No penalty, nothing overdue. */
+export function deferGoal(v: Voyage, id: GoalId): Voyage {
+  return reorderGoal(v, id, v.goals.length - 1)
+}
+
+/** "Make it smaller", "Another route", "Give me a stretch", or back to default with null. */
+export function replaceRoute(v: Voyage, id: GoalId, route: Route | null): Voyage {
+  if (isComplete(v, id)) return v
+  return mapGoal(v, id, (g) => ({ ...g, route }))
+}
+
+/** Toggle Gold recognition on a completed occurrence. Never changes counts or rewards. */
+export function markGold(v: Voyage, occurrence: string): Voyage {
+  const c = v.completed.find((x) => x.occurrence === occurrence)
+  if (!c) return v
+  const gold = !c.gold
+  return {
+    ...v,
+    completed: v.completed.map((x) => (x.occurrence === occurrence ? { ...x, gold } : x)),
+    stars: v.stars.map((s) => (s.occurrence === occurrence ? { ...s, colour: gold ? "gold" : "green" } : s)),
+  }
+}
+
+export function setIntention(v: Voyage, text: string): Voyage {
+  const intention = text.trim().slice(0, 80) || DEFAULT_INTENTION
+  return intention === v.intention ? v : { ...v, intention }
+}
+
+/** Single entry point for UI dispatch. Usable directly as a React reducer. */
+export function applyAction(v: Voyage, a: VoyageAction): Voyage {
+  switch (a.type) {
+    case "finish": return finish(v, a.id)
+    case "edit": return editGoal(v, a.id, a.label)
+    case "reorder": return reorderGoal(v, a.id, a.to)
+    case "replace": return replaceRoute(v, a.id, a.route)
+    case "defer": return deferGoal(v, a.id)
+    case "markGold": return markGold(v, a.occurrence)
+    case "setIntention": return setIntention(v, a.text)
+    // Implemented by task 2 (rewards.ts): splitGoal and chooseCourse.
+    case "split": return v
+    case "chooseCourse": return v
+  }
+}
