@@ -100,14 +100,14 @@ describe("RavenPanel", () => {
     expect(spy).toHaveBeenLastCalledWith({ type: "split", id: "galley", steps: ["cup", "bench"] })
   })
 
-  it("lets the player change the intention at any time", async () => {
+  it("lets the player change their goal at any time", async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    await user.click(screen.getByRole("button", { name: "Change intention" }))
-    const input = screen.getByLabelText("Intention")
+    await user.click(screen.getByRole("button", { name: "Change goal" }))
+    const input = screen.getByLabelText("Goal")
     await user.clear(input)
     await user.type(input, "Be gentle with myself")
-    await user.click(screen.getByRole("button", { name: "Save intention" }))
+    await user.click(screen.getByRole("button", { name: "Save goal" }))
     expect(screen.getByText("Be gentle with myself")).toBeInTheDocument()
   })
 

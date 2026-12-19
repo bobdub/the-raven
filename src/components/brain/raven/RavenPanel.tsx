@@ -73,7 +73,7 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
     <section className="raven-panel" aria-labelledby="raven-log-title">
       <header className="raven-panel__head">
         <h2 id="raven-log-title">Ship log</h2>
-        <Intention voyage={voyage} onAction={onAction} />
+        <DayGoal voyage={voyage} onAction={onAction} />
       </header>
 
       <p role="status" aria-live="polite" className="raven-panel__said">
@@ -146,12 +146,13 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
   )
 }
 
-function Intention({ voyage, onAction }: RavenPanelProps) {
+/** The player-facing word is "goal" (bobdub's choice); voyage.ts still calls the field `intention`. */
+function DayGoal({ voyage, onAction }: RavenPanelProps) {
   const [editing, setEditing] = useState(false)
   const id = useId()
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const text = new FormData(e.currentTarget).get("intention")
+    const text = new FormData(e.currentTarget).get("goal")
     onAction({ type: "setIntention", text: String(text ?? "") })
     setEditing(false)
   }
@@ -159,19 +160,19 @@ function Intention({ voyage, onAction }: RavenPanelProps) {
     return (
       <p className="raven-panel__row">
         <span>
-          Intention: <strong>{voyage.intention}</strong>
+          Goal: <strong>{voyage.intention}</strong>
         </span>
         <button type="button" onClick={() => setEditing(true)}>
-          Change intention
+          Change goal
         </button>
       </p>
     )
   }
   return (
     <form onSubmit={submit} className="raven-panel__row">
-      <label htmlFor={id}>Intention</label>
-      <input id={id} name="intention" defaultValue={voyage.intention} maxLength={80} autoFocus />
-      <button type="submit">Save intention</button>
+      <label htmlFor={id}>Goal</label>
+      <input id={id} name="goal" defaultValue={voyage.intention} maxLength={80} autoFocus />
+      <button type="submit">Save goal</button>
       <button type="button" onClick={() => setEditing(false)}>
         Cancel
       </button>
