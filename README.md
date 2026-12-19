@@ -35,6 +35,26 @@ Each track works on its own branch from `main` and stays inside its own files.
 Shared dependencies for all tracks are already installed, so `package.json` should not need changes.
 Track 4 has no Brain village here: mount `RavenDock` in a small stand-in scene.
 
+## Using The Raven inside the 3D Brain
+
+The Raven runs on its own here and is also a package the Swarm Space Brain can install, so both
+use the same code and the same rules. In `bobdub/swarm-space`:
+
+```sh
+npm install github:bobdub/the-raven
+```
+
+```tsx
+import { RavenDock, RavenAboard, RavenPanel, useVoyage } from "the-raven"
+import "the-raven/style.css"
+```
+
+The Brain mounts `RavenDock` in its village, the cabin inside its existing Canvas and `RavenPanel`
+as HTML above it, and passes in a boarding callback. Raven code stays out of
+`BrainUniverseScene.tsx` internals. `src/index.ts` is the public entry; `RavenStandInScene`,
+`src/dock.tsx`, `src/App.tsx` and `src/main.tsx` only run things locally and are not exported.
+`npm run build:lib` builds the package into `dist-lib/` (installing from GitHub runs it automatically).
+
 `docs/prototype/index.html` is a single-file playable sketch of the whole first morning
 (cabin art, dialogue, stars, course choice). Use it as a design reference, not as code to port.
 
