@@ -33,7 +33,15 @@ Each track works on its own branch from `main` and stays inside its own files.
 | 5 · Ship log without WebGL | `src/components/brain/raven/RavenPanel.tsx`, `RavenPanel.test.tsx`, `src/pages/RavenLog.tsx`, routing in `src/App.tsx`, `docs/manual-qa/raven-first-voyage.md` | nothing |
 
 Shared dependencies for all tracks are already installed, so `package.json` should not need changes.
-Track 4 has no Brain village here: mount `RavenDock` in a small stand-in scene.
+Track 4 has no Brain village here: mount `RavenDock` in a small stand-in scene under `src/dev/`.
+
+## Transfer to the 3D Brain
+
+This repository is a staging area. Everything under `src/lib/raven/` and `src/components/brain/raven/`
+is written to be copied into `bobdub/swarm-space` unchanged. Anything under `src/dev/`, plus
+`src/App.tsx`, `src/main.tsx` and the Vite setup, exists only to run and test the pieces here and is not
+transferred. Keep Raven code free of imports from `src/dev/`, and keep it out of the swarm-space
+`BrainUniverseScene.tsx` internals: the Brain passes in a boarding callback and mounts the panel.
 
 `docs/prototype/index.html` is a single-file playable sketch of the whole first morning
 (cabin art, dialogue, stars, course choice). Use it as a design reference, not as code to port.
