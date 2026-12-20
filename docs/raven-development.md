@@ -64,6 +64,8 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 **Fixed 20 December 2026:** the ship log's look-around and talk buttons sit at the bottom of the log while their scene appears near the top, so on a long log a click seemed to do nothing. The scene card now scrolls into view and takes focus (`RavenPanel.tsx`, with a test).
 
+**Changed 20 December 2026:** The Raven over the dock is now ship-sized, about 38 m from beak to engines, hovering 22 m up with a faint amber beam below her (`RAVEN_SHIP_SCALE`, `RAVEN_SHIP_HEIGHT`). New `shipOffset` and `shipHeading` props let the host keep her clear of the jetty, the fishing boat and paths; bobdub asked that she never interfere with either. She is decoration only: no collision or physics.
+
 ## Code map
 
 | File | What it does |
