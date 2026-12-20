@@ -47,7 +47,10 @@ export interface RavenCabinViewProps extends RavenCabinProps {
 export function RavenCabin({ voyage, onPick, motion = true }: RavenCabinViewProps) {
   const scene = useMemo(() => cabinScene(voyage), [voyage])
   const next = nextGoal(voyage)
-  const animate = motion && !usePrefersReducedMotion()
+  // Call the hook every render: behind `motion &&` it was skipped while motion
+  // was off, so switching motion on changed the hook order and crashed the cabin.
+  const reducedMotion = usePrefersReducedMotion()
+  const animate = motion && !reducedMotion
   useRestoreCamera()
   // Widen the view on portrait phones so the bunk, desk and hatch stay in frame.
   const aspect = useThree((s) => s.size.width / Math.max(1, s.size.height))
