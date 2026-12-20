@@ -36,7 +36,7 @@ The 19 December brief resolves 11 of the earlier findings, leaves 6 open and add
 | Ticket 3 storage | Resolved | Clearly labelled demo storage with fictional data until secure private storage exists. |
 | Offline | Resolved | Offline-capable is required, so a cold offline launch can no longer be a recorded limitation. Needs asset caching in Voyage 1. |
 | Prototype drift | Resolved | Rules must match between prototype and game. Share one rules module and its tests. |
-| Art clearance | Resolved | bobdub confirmed on 20 December that the artwork and content are LLM-generated and Creative Commons, and may be shared publicly, including in a public repository. The exact CC licence still needs naming in a LICENSE file. |
+| Art clearance | Resolved | bobdub confirmed on 20 December that the artwork and content are LLM-generated and Creative Commons, and may be shared publicly, including in a public repository. Licence: CC BY 4.0. |
 | Six or five morning goals | Open | Design Book adds “Take a break”. Decide default or optional. |
 | Day rollover hour | Open | Needed for night workers and late risers; suggest 4 am local. |
 | Goal editing actions | Open | The brief requires create, edit, reorder, repeat, replace and subdivide. Only finish and split have tickets; add one. |

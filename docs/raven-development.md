@@ -38,7 +38,7 @@ npm run dev
 | Repeat days | Each goal has a first-time scene and three later scenes used in turn, so the routine never repeats one congratulation. | bobdub: avoid repetitive messages |
 | Crew voices | Each character wants something different (see the header of `crew.ts`). No generic praise; a unit test rejects phrases like “great job”. | DWMW guide, “How to write the next scene” |
 | Death | Only by invitation (“Invite Death for tea”). Never appears because of a missed goal or absence. | Design book |
-| Art and sharing | The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly. The exact CC licence is still to be named. Other creators' channels need their own permission. | bobdub, 20 December 2026 |
+| Art and sharing | The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly. Licence: CC BY 4.0 (see `LICENSE`). Other creators' channels need their own permission. | bobdub, 20 December 2026 |
 | Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
 | Art | Crew portraits for Roger, Robert, Lord Edworthy, DAn, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
