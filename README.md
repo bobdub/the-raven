@@ -7,6 +7,8 @@ Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/ra
 
 All rewards are simulated. Nothing here talks to a server, peer or wallet.
 
+**The plan lives in [`docs/plan/`](docs/plan/README.md).** Start there: it holds the brief, the implementation plan, the design book, the DWMW world guide, and which document wins when they disagree.
+
 ## Play Voyage 1 · Dude, Where’s My Other Slipper?
 
 ```sh
