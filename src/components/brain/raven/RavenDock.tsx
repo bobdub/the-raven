@@ -26,7 +26,19 @@ export interface RavenDockProps {
   reducedMotion?: boolean
   /** False while aboard or in a menu: hides the prompt and ignores E. */
   active?: boolean
+  /** Size of The Raven above the dock. 1 is the old 2 m model; the default makes her about 38 m long. */
+  shipScale?: number
+  /** Height of the ship's keel above the dock, in metres. High enough to clear the village. */
+  shipHeight?: number
+  /** Where The Raven hovers, relative to the dock (x, z metres), so a host can keep her clear of the jetty, boats and paths. */
+  shipOffset?: Anchor
+  /** Which way her beak points, in radians around the vertical axis. */
+  shipHeading?: number
 }
+
+/** Ship-sized by default: about 38 m from beak to engines (bobdub, 20 December 2026). */
+export const RAVEN_SHIP_SCALE = 18
+export const RAVEN_SHIP_HEIGHT = 22
 
 const LOBBY: Omit<BoardingContext, "atDock"> = { lobby: true, onBoat: false, placing: false }
 
@@ -39,6 +51,10 @@ export function RavenDock({
   onRangeChange,
   reducedMotion = false,
   active = true,
+  shipScale = RAVEN_SHIP_SCALE,
+  shipHeight = RAVEN_SHIP_HEIGHT,
+  shipOffset = [0, 0],
+  shipHeading = 0,
 }: RavenDockProps) {
   const camera = useThree((s) => s.camera)
   const [atDock, setAtDock] = useState(false)
@@ -55,7 +71,7 @@ export function RavenDock({
     if (reducedMotion) return
     const t = clock.getElapsedTime()
     if (ring.current) ring.current.scale.setScalar(1 + 0.08 * Math.sin(t * 2))
-    if (ship.current) ship.current.position.y = 1.9 + 0.12 * Math.sin(t * 1.3)
+    if (ship.current) ship.current.position.y = shipHeight + 0.12 * shipScale * Math.sin(t * 0.6)
   })
 
   const context: BoardingContext = { ...status, atDock }
@@ -104,9 +120,15 @@ export function RavenDock({
         <meshStandardMaterial color="#5fe08a" emissive="#5fe08a" emissiveIntensity={atDock ? 2.5 : 1.2} />
       </mesh>
       <pointLight position={[-1.2, 1.6, 0.8]} color="#5fe08a" intensity={atDock ? 3 : 1.5} distance={6} />
-      <group ref={ship} position={[0, 1.9, 0]}>
+      {/* The Raven herself, hovering over the dock at full size, with a faint
+          amber beam down to the beacon so it is clear where to board. */}
+      <group ref={ship} position={[shipOffset[0], shipHeight, shipOffset[1]]} rotation-y={shipHeading} scale={shipScale}>
         <RavenMiniature />
       </group>
+      <mesh position={[shipOffset[0], shipHeight / 2, shipOffset[1]]}>
+        <cylinderGeometry args={[0.35 * shipScale * 0.1, radius * 0.9, shipHeight, 24, 1, true]} />
+        <meshBasicMaterial color="#ffb347" transparent opacity={0.08} depthWrite={false} side={2} toneMapped={false} />
+      </mesh>
       {active && <Html position={[0, 2.8, 0]} center zIndexRange={[20, 0]}>
         <div style={promptStyle}>
           {reason ? (
