@@ -49,7 +49,7 @@ export const SCENE_ART = {
   boarding: { src: "/raven/scenes/boarding-ramp.webp", alt: "The Raven landed at night, her boarding ramp down, with Mike, Bob the Green Cat and Captain Otto beneath the hooked prow." },
   milestone: { src: "/raven/scenes/bridge-crew.webp", alt: "Mike, Bob the Green Cat and Captain Otto at the controls of The Raven under amber stars." },
   tavern: { src: "/raven/scenes/tavern-hearth.webp", alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it." },
-  flower: { src: "/raven/scenes/flower-song.webp", alt: "DAn, the masked bee shaman with monarch wings, dancing in a field of roses under a flowering tree." },
+  flower: { src: "/raven/scenes/flower-song.webp", alt: "Dan, the masked bee shaman with monarch wings, dancing in a field of roses under a flowering tree." },
 } satisfies Record<string, SceneArt>
 
 const speak = (lines: Line[], prefs: CrewPrefs) => (prefs.dialogue ? lines : [])
@@ -84,7 +84,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     }
     if (now.flower && !was.flower) {
       lines.push(...speak(DISCOVERIES.flower, prefs))
-      if (c.goal !== "greeting") results.push("DAn’s flower has found its slipper.")
+      if (c.goal !== "greeting") results.push("Dan’s flower has found its slipper.")
     }
   } else if (newStars.some((s) => s.colour === "green" && s.occurrence)) {
     const step = newStars.find((s) => s.occurrence)!

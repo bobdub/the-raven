@@ -11,7 +11,7 @@
  * after the bridge and hull references in The-Raven-DWMW-Game-Art pack. The
  * props follow the slipper story: Bob asleep on the only clean towel, one
  * slipper under the bunk, Edworthy's list unrolled across the floor, the other
- * slipper under his flask, DAn's flower, the star chart on the cabin door.
+ * slipper under his flask, Dan's flower, the star chart on the cabin door.
  * Every prop can be clicked; the ship log offers the same looks as buttons.
  *
  * `RavenAboard` is the HTML layer shown while aboard: it blocks clicks from

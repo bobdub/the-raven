@@ -89,7 +89,7 @@ describe("RavenPanel", () => {
     expect(screen.getByText(/That’s today logged/)).toBeInTheDocument()
     const reward = screen.getByRole("region", { name: "Send a greeting · logged" })
     expect(within(reward).getByText(/I HAVE ISSUED ONE PRACTICE REWARD/)).toBeInTheDocument()
-    expect(within(reward).getByText(/Follow the paw prints to the tavern, or ask DAn/)).toBeInTheDocument()
+    expect(within(reward).getByText(/Follow the paw prints to the tavern, or ask Dan/)).toBeInTheDocument()
     const aboard = screen.getByRole("region", { name: "Aboard The Raven" })
     expect(within(aboard).getByText(/Slippers found: 2 of 2/)).toBeInTheDocument()
     expect(within(aboard).getByText("A flower grows in a slipper.")).toBeInTheDocument()
@@ -158,14 +158,14 @@ describe("RavenPanel", () => {
     const { rerender } = render(<RavenPanel voyage={v} onAction={onAction} />)
 
     expect(screen.getByText("Practice reward · 1 demo token · no value")).toBeInTheDocument()
-    await user.click(screen.getByRole("button", { name: /Ask DAn to plant the flower/ }))
+    await user.click(screen.getByRole("button", { name: /Ask Dan to plant the flower/ }))
     expect(onAction).toHaveBeenCalledWith({ type: "chooseCourse", course: "flower" })
     expect(screen.getByRole("button", { name: /Follow the paw prints/ })).toBeEnabled()
 
     rerender(<RavenPanel voyage={{ ...v, course: "flower" }} onAction={onAction} />)
-    expect(screen.queryByRole("button", { name: /Ask DAn to plant the flower/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: /Ask Dan to plant the flower/ })).toBeNull()
     expect(screen.getByText(/Course set: ask dan to plant the flower/)).toBeInTheDocument()
-    expect(screen.getByRole("region", { name: "Ask DAn to plant the flower" })).toHaveTextContent("forty per cent flower")
+    expect(screen.getByRole("region", { name: "Ask Dan to plant the flower" })).toHaveTextContent("forty per cent flower")
   })
 
   it("gives every control a text name", async () => {
@@ -188,7 +188,7 @@ describe("Voyage 1 play", () => {
     expect(spy.mock.calls.filter(([a]) => a.type === "finish")).toHaveLength(2)
   })
 
-  it("finds the other slipper with Edworthy and a flower with DAn", async () => {
+  it("finds the other slipper with Edworthy and a flower with Dan", async () => {
     const user = userEvent.setup()
     render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} />)
     await user.click(screen.getByRole("button", { name: "Whole list" }))

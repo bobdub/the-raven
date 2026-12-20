@@ -27,7 +27,7 @@ export const CREW_ROSTER: readonly CrewMember[] = [
   { id: "roger", name: "Roger", role: "The voice of The Raven. Remembers your order. Knows when to be quiet.", aboard: true },
   { id: "robert", name: "Robert the Wizard", role: "Turns big jobs into little spells, and occasionally reverses time.", aboard: true },
   { id: "edworthy", name: "Lord Edworthy", role: "Correspondence, lists and exceedingly important unfinished business.", aboard: true },
-  { id: "dan", name: "DAn", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
+  { id: "dan", name: "Dan", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
   { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
   { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
 ]
@@ -37,7 +37,7 @@ type Talk = (v: Voyage) => Line[][]
 const TALK: Record<CrewId, Talk> = {
   otto: (v) => [
     v.course
-      ? [{ speaker: "Captain Otto", text: v.course === "tavern" ? "We follow the cat when you’re ready. The ship doesn’t mind waiting. She’s a ship." : "DAn’s flower is doing well in the porthole. Better than the last navigator." }]
+      ? [{ speaker: "Captain Otto", text: v.course === "tavern" ? "We follow the cat when you’re ready. The ship doesn’t mind waiting. She’s a ship." : "Dan’s flower is doing well in the porthole. Better than the last navigator." }]
       : [{ speaker: "Captain Otto", text: "Every voyage starts in a bunk. Mine did. I stayed in it three days. It was a very good bunk." }],
     [
       { speaker: "Captain Otto", text: "I turned the brightness down on the dashboard once." },
@@ -85,9 +85,9 @@ const TALK: Record<CrewId, Talk> = {
   ],
   dan: (v) => [
     slippers(v).flower
-      ? [{ speaker: "DAn", text: "The flower likes the slipper. They never would have met without you." }]
-      : [{ speaker: "DAn", text: "What did you see on the way to the kettle? Keep it if you like. A private answer stays aboard." }],
-    [{ speaker: "DAn", text: "Two things make a third thing. A sock and a song. A cup and a morning. You and a ship." }],
+      ? [{ speaker: "Dan", text: "The flower likes the slipper. They never would have met without you." }]
+      : [{ speaker: "Dan", text: "What did you see on the way to the kettle? Keep it if you like. A private answer stays aboard." }],
+    [{ speaker: "Dan", text: "Two things make a third thing. A sock and a song. A cup and a morning. You and a ship." }],
   ],
   storyella: () => [
     [{ speaker: "Storyella", text: "oooooooooo" }],
@@ -158,7 +158,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
         ? { text: "The galley hatch is open. Nothing from yesterday is in the sink. Probably.", lines: say([{ speaker: "Robert", text: "Time is behaving. For now." }]) }
         : { text: "The galley hatch is jammed. Something on the other side clinks like a cup.", lines: say([{ speaker: "Robert", text: "One cup counts. I’m a wizard, not a monster." }]) }
     case "porthole":
-      if (v.course === "flower") return { text: "Flowers ring the porthole. Beyond them, the stars look interested.", lines: say([{ speaker: "DAn", text: "It’s growing towards the light. All of it." }]) }
+      if (v.course === "flower") return { text: "Flowers ring the porthole. Beyond them, the stars look interested.", lines: say([{ speaker: "Dan", text: "It’s growing towards the light. All of it." }]) }
       if (v.course === "tavern") return { text: "Far below, the lights of the village and The Green Cat & Red Dragon.", lines: say([{ speaker: "Mike", text: "Floorboards. I’m telling you." }]) }
       return { text: "The Raven is in orbit. Far below are the village lights near The Green Cat & Red Dragon.", lines: [] }
     case "chart": {

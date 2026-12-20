@@ -93,9 +93,9 @@ export const PORTRAITS: readonly CrewPortrait[] = [
   },
   {
     id: "dan",
-    name: "DAn",
-    names: ["DAn", "SatoriD"],
-    alt: "DAn, the lil bee shaman, masked, among flowers and monarch wings.",
+    name: "Dan",
+    names: ["Dan", "SatoriD"],
+    alt: "Dan, the lil bee shaman, masked, among flowers and monarch wings.",
     clips: [still("dan", 2, "62% 30%"), still("dan", 1, "80% 20%")],
   },
   {

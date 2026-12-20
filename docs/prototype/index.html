@@ -137,9 +137,9 @@ const GOALS = {
     lines:[['Lord Edworthy','Item four hundred and twelve: … oh. It appears the list has rolled itself up.']],
     ask:[['Lord Edworthy','I have prepared a short list of things. It is not short.']],
     result:'Edworthy’s endless list rolls up. The other slipper was on the desk all along.'},
-  greeting:{giver:'DAn',label:'Send a greeting',smaller:'Count a greeting you already sent today',alt:'Quiet alternative: think of someone kindly',stretch:'Send a greeting to someone you haven’t spoken to in a while',
-    lines:[['DAn','Ooh. Something’s growing in that slipper.']],
-    ask:[['DAn','Say hello to someone, any way you like. A quiet hello counts just as much.']],
+  greeting:{giver:'Dan',label:'Send a greeting',smaller:'Count a greeting you already sent today',alt:'Quiet alternative: think of someone kindly',stretch:'Send a greeting to someone you haven’t spoken to in a while',
+    lines:[['Dan','Ooh. Something’s growing in that slipper.']],
+    ask:[['Dan','Say hello to someone, any way you like. A quiet hello counts just as much.']],
     result:'A flower appears in the slipper.'}
 };
 const DEFAULT_ORDER = ['bed','wash','galley','work','greeting'];
@@ -436,10 +436,10 @@ function rewardHTML(){
   const p = progress(V); if(p.milestones<1) return '';
   const m1 = 1, got = V.rewards.includes(m1);
   const course = V.course
-    ? `<p><b>Course set:</b> ${V.course==='tavern'?'following the paw prints to The Green Cat & Red Dragon. The trail now runs across your cabin floor.':'DAn planted the flower. Your porthole is in bloom.'} This sets the heading for The Raven’s next voyage. The wallet is still missing.</p>`
+    ? `<p><b>Course set:</b> ${V.course==='tavern'?'following the paw prints to The Green Cat & Red Dragon. The trail now runs across your cabin floor.':'Dan planted the flower. Your porthole is in bloom.'} This sets the heading for The Raven’s next voyage. The wallet is still missing.</p>`
     : `${speech([['Captain Otto','Two ways on from here. Pick one. Neither costs a thing.']])}
        <div class="course"><button data-course="tavern"><b>Follow the paw prints</b><br><span class="small">to the tavern</span></button>
-       <button data-course="flower"><b>Ask DAn to plant the flower</b><br><span class="small">in the porthole</span></button></div>`;
+       <button data-course="flower"><b>Ask Dan to plant the flower</b><br><span class="small">in the porthole</span></button></div>`;
   return `<div class="reward">
     <div><b>Practice reward · 1 demo token · no value</b></div>
     <p class="small">Simulated only. It never reaches a wallet or balance.</p>
@@ -480,7 +480,7 @@ document.addEventListener('click',e=>{
   else if(ds.route) dispatch({type:'replace',id:nextGoal(V),route:ds.route});
   else if(ds.split) dispatch({type:'split',id:ds.split,steps:['cup','bench']});
   else if(ds.defer){ lastSaid=null; dispatch({type:'defer',id:ds.defer}); }
-  else if(ds.course){ dispatch({type:'chooseCourse',course:ds.course}); lastSaid={lines:[['Captain Otto', ds.course==='tavern'?'Paw prints it is. Helm, follow the cat.':'DAn, plant it. Gently.']],result:ds.course==='tavern'?'A trail of green paw prints now leads out of your cabin towards the tavern.':'The porthole bursts into flower.'}; render(); }
+  else if(ds.course){ dispatch({type:'chooseCourse',course:ds.course}); lastSaid={lines:[['Captain Otto', ds.course==='tavern'?'Paw prints it is. Helm, follow the cat.':'Dan, plant it. Gently.']],result:ds.course==='tavern'?'A trail of green paw prints now leads out of your cabin towards the tavern.':'The porthole bursts into flower.'}; render(); }
   else if(ds.reward) dispatch({type:'collectReward',milestone:Number(ds.reward)});
   else if(ds.gold) dispatch({type:'markGold',occ:ds.gold});
   else if(ds.up) dispatch({type:'reorder',id:ds.up,dir:-1});

@@ -215,7 +215,7 @@ export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
 
 /**
  * Captain Otto's choice after the first Silver Star: follow the paw prints to
- * the tavern, or ask DAn to plant the flower. Only offered once a milestone is
+ * the tavern, or ask Dan to plant the flower. Only offered once a milestone is
  * reached, and set once per save so the chosen story persists.
  */
 export function chooseCourse(v: Voyage, course: Course): Voyage {

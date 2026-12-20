@@ -49,7 +49,7 @@ describe("crew responses", () => {
     v = finish(v, "work")
     expect(slippers(v)).toEqual({ found: 1, flower: true })
     const s = responseFor(before, v)!
-    expect(s.result).toContain("DAn’s flower has found its slipper.")
+    expect(s.result).toContain("Dan’s flower has found its slipper.")
   })
 
   it("names a split step and its own line", () => {
