@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 19 December 2026 · Voyage 1 · branch `claude/project-thread-un61w4`
+Last updated 20 December 2026 · Voyage 1 · branch `claude/project-thread-so23az`
 
 ## Where the game lives for now
 
@@ -70,6 +70,96 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 **Changed 20 December 2026:** scene art can now carry a silent clip (`SceneArt.video`). The ship log plays it in place of the still when motion is allowed. The first practice token, a new morning and a long-absence welcome now show The Raven in flight, and Mike and Otto each gained a clip. Checked in a browser: the MTCG clip plays on the fifth goal, and switching Motion off shows its still.
 
+## Proposed: rewards and Swarm Space credits
+
+**Status: a proposal, not built and not decided.** Every number below is Claude's suggestion for bobdub to confirm or change. Until The Raven moves into Swarm Space, credits and player tokens stay simulated like every other reward here: the game only counts them and labels them `Practice credits · simulated · no value`.
+
+**Where it came from.** The Brain's developer suggested rewarding Raven players with Swarm Space credits (20 December 2026). bobdub's aims: no limit on people who genuinely change their lives by following a plan, but no farming. Several accounts per person is already handled by the Swarm, so this plan does not design for it. After the first draft, bobdub asked for (21 December 2026): surprise rewards, so nobody knows when a reward comes or what it is; encouragement counting as much as credits; at most 5 credits a day, arriving intermittently; star levels a player can change as a goal gets easier; classes of goals, with extra pull towards the ones done less often; and other players able to give their own token as a reward.
+
+### Two layers: stars you can count on, rewards that surprise
+
+- **Stars stay predictable.** Every goal still earns its Green Star straight away, every five goals a Silver Star, and Gold still works. The player always knows where they stand.
+- **Rewards are surprises.** After a goal is ticked, the crew may bring a reward. The player doesn't know whether one will come or what kind it will be.
+
+### Kinds of reward
+
+All kinds are equal in standing. Credits are one kind among five, not the prize the others lead up to.
+
+| Kind | What it is | Example |
+| --- | --- | --- |
+| **Encouragement** | A crew line written for this moment, or a note another player sent to “someone doing a hard goal today” (never naming the goal) | Roger, quietly: “Logged. I didn't say anything because you didn't need me to.” |
+| **Credits** | Swarm Space credits, simulated for now | Botty, delivering 1 credit as if it were a ransom |
+| **A fun quest or story** | A short extra quest or story scene, unlocked for good | Robert's washing-up theory; a wallet clue on Roger's map; a constellation story for the cabin door |
+| **A unique conversation** | A one-off talk with a crew member that never repeats | Death asks for a second cup of tea and talks about gardening; Storyella tells a whole story in “oooooooooo” |
+| **A player's token** | A reward another player or creator has funded in their own token | 5 bobdubbloon from a giver who backs “first exercise goal of the week” |
+
+Cabin items (a second towel, a hat, a choice of tea), star chart finds and crew who remember your choices come as part of quests, stories and conversations.
+
+### How a surprise is decided
+
+Each completed goal occurrence (`${day}:${goal}`) gets one chance, once a day. Unticking and ticking again, splitting into steps or marking Gold never gives a second chance.
+
+| Rule | Proposed number |
+| --- | --- |
+| Base chance of a reward per goal | **1 in 3** |
+| Star level of the goal (below) | Level 1: ×1 · Level 2: ×1.5 · Level 3: ×2 |
+| Class done less often (below) | ×1.5 for a class not done in the last 7 days |
+| Never left waiting | If 4 goals in a row bring nothing, the 5th always brings a reward. The player isn't told this. |
+| Kind of reward | Picked at random: encouragement 35%, story or quest 20%, conversation 20%, credits 20%, player token 5% (only when one is funded). Once the day's credits are reached, the credit share goes to the others. |
+| Credit amount | 1 credit, now and then 2 |
+| **Credit cap** | **5 credits a day**, from the game's day (rolling at 4 am local time). An unused day doesn't carry over, so nobody can save up and rush. |
+
+5 credits a day is 5 times the first draft. It is more than a Swarm Space post earns (`POST_CREATE: 1`), so the Swarm Space lead developer should agree it before credits are real.
+
+### Star levels
+
+When a player adds or edits a goal, they choose how hard it is for them now:
+
+- **Level 1 · Easy now** (one-point star)
+- **Level 2 · Takes effort** (two-point star)
+- **Level 3 · Hard for me now** (three-point star)
+
+The level shows on the Green Star, and the star chart keeps the level each star was earned at. Changing a level is always allowed and never changes stars already earned. After about two weeks of ticking a goal most days, a crew member may ask, once, whether it still feels as hard. The player can ignore it. Nobody is ever moved down a level automatically, and dropping a goal because it is now easy is celebrated, not counted as a loss.
+
+Players rate their own goals, so someone could mark everything Level 3. That only raises the chance of a surprise; it can't pass the 5-credit daily cap, so farming gains little.
+
+### Goal classes and the sliding scale
+
+Each goal belongs to one class, chosen when it is added (default goals come pre-sorted):
+
+**Rest and waking** (get out of bed) · **Hygiene** (wash) · **Nutrition** · **Exercise** · **Home** (galley) · **Work and learning** · **Connection** (greet someone) · **Your own** (anything else)
+
+The sliding scale: a class the player hasn't done in the last 7 days gets the ×1.5 chance above, and its reward is more likely to be a story or conversation tied to that class (Dan wants company on a walk, Robert has a recipe). The pull is gentle and invisible; nothing ever says a class has been neglected.
+
+Classes are private. They stay in the save on the device and never reach credits, transactions, other players or telemetry.
+
+**Nutrition and body goals** follow the brief's rule: never reward food restriction, weight loss or a medical choice. Nutrition goals are things done (eat breakfast, drink water, cook something), never things avoided.
+
+### Rewards from other players
+
+A player or creator can fund a reward in their own token, for example MTCG or bobdubbloon:
+
+- The giver picks the token, the amount per reward, how many rewards, and who it is for, by class and level only (“anyone finishing a Level 3 exercise goal”). They never see who received it or what the goal was.
+- The full amount is set aside from the giver's balance before the offer starts. When it runs out the offer stops; anything not given returns to the giver.
+- The reward shows who gave it and in which token. Each token stays in its own denomination.
+- A giver can add a short encouragement note, which goes through the same check as crew lines (no generic praise, nothing about bodies or weight).
+- Simulated in this repository. Real tokens need Swarm Space's wallet, the lead developer's agreement and the design book's claim rules.
+
+### Rules it must keep
+
+- **No streaks that break.** Days aboard only go up. No streak bonus, no multiplier that resets, nothing lost after an absence.
+- **Surprises without gambling.** Nothing can be spent or staked for a chance, there is no near-miss animation, and a surprise can only add, never take away. Rewards come only from finished goals.
+- **No catch-up pressure.** The crew never mentions credits not earned, days missed or a class left alone.
+- **Private stays private.** Credit transactions read “The Raven · day aboard”. No goal text, class, level, care or health entry reaches transactions, achievements, posts or metadata.
+- **Offline still counts.** Rewards earned offline are recorded in the private save and paid when the player is next connected, the way Swarm Space already holds pending credits.
+- **Simulated until Swarm Space.** No real credits or tokens are paid from this repository. In the Brain, payment would go through Swarm Space's credits system (`src/lib/credits.ts`) to signed-in accounts, after the lead developer agrees.
+
+### For the Swarm side to check
+
+- A changed device clock could fake extra days. The Brain should pay at most one day's credits (5) per real day for each account.
+- The surprise draw should be made where the player can't replay it, for example by the Brain when credits are paid, so reloading the game can't reroll a reward.
+- Whether 5 credits a day suits the Labor Credit pool.
+
 ## Code map
 
 | File | What it does |
@@ -105,6 +195,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 **Needs bobdub’s judgement**
 - Where the umbrella clip (`ship/umbrella.mp4`) belongs, for example drifting past the cabin porthole.
 - Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- The numbers in **Proposed: rewards and Swarm Space credits**: a 1 in 3 base chance, the level and class multipliers, a guaranteed reward after 4 empty goals, the mix of reward kinds, and 5 credits a day. Also the class list, and which rewards to write first.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
