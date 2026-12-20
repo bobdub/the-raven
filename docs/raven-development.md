@@ -42,6 +42,7 @@ npm run dev
 | Art and sharing | The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly. Licence: CC BY 4.0 (see `LICENSE`). Other creators' channels need their own permission. | bobdub, 20 December 2026 |
 | Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
 | Art | Crew portraits for Roger, Robert, Lord Edworthy, Dan, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
+| DWMW Raven clips | Only clips of 10 seconds or less come from bobdub's DWMW `The Raven` video folder; full-length videos stay out. Nine of its 15 short clips were already in the game as the crew and vortex clips. The new ones: a fourth Mike clip (`crew/dragon/4`), a third Otto clip (`crew/elder/3`), and three ship clips used as moving scene art (`ship/mtcg` for the first practice token, `ship/vortex-flight` for “A new morning”, `ship/cruise` for a long-absence welcome). `ship/umbrella` (an umbrella drifting past the bridge window) is in the repo but not used yet. All are 640×360, 24 fps, silent H.264. Scene clips play only when motion is on and the system allows it; otherwise the still shows. | bobdub, 20 December 2026 |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
@@ -66,6 +67,8 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 **Fixed 20 December 2026:** turning **Motion on** while aboard threw you out of the ship. The cabin only asked about the system's reduced-motion setting while motion was on, so switching it changed React's hook order, the cabin crashed and its safety net sent you ashore. The check now runs every time (`RavenCabin.tsx`). Checked in a browser: board, switch motion off and on, and you stay aboard.
 
 **Changed 20 December 2026:** The Raven over the dock is now ship-sized, about 38 m from beak to engines, hovering 22 m up with a faint amber beam below her (`RAVEN_SHIP_SCALE`, `RAVEN_SHIP_HEIGHT`). New `shipOffset` and `shipHeading` props let the host keep her clear of the jetty, the fishing boat and paths; bobdub asked that she never interfere with either. She is decoration only: no collision or physics.
+
+**Changed 20 December 2026:** scene art can now carry a silent clip (`SceneArt.video`). The ship log plays it in place of the still when motion is allowed. The first practice token, a new morning and a long-absence welcome now show The Raven in flight, and Mike and Otto each gained a clip. Checked in a browser: the MTCG clip plays on the fifth goal, and switching Motion off shows its still.
 
 ## Code map
 
@@ -93,13 +96,14 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 ## Checks
 
-- `npm test`: 7 files, 113 tests.
+- `npm test`: 7 files, 114 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
 
 **Needs bobdub’s judgement**
+- Where the umbrella clip (`ship/umbrella.mp4`) belongs, for example drifting past the cabin porthole.
 - Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 
 **Next steps for the game**

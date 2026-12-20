@@ -41,8 +41,11 @@ export interface Scene {
 }
 
 export interface SceneArt {
+  /** Still image. Also the video poster, and what shows when motion is off. */
   src: string
   alt: string
+  /** Optional silent looping clip, H.264 MP4, 640×360. Plays only when motion is allowed. */
+  video?: string
 }
 
 export const SCENE_ART = {
@@ -50,6 +53,9 @@ export const SCENE_ART = {
   milestone: { src: "/raven/scenes/bridge-crew.webp", alt: "Mike, Bob the Green Cat and Captain Otto at the controls of The Raven under amber stars." },
   tavern: { src: "/raven/scenes/tavern-hearth.webp", alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it." },
   flower: { src: "/raven/scenes/flower-song.webp", alt: "Dan, the masked bee shaman with monarch wings, dancing in a field of roses under a flowering tree." },
+  token: { src: "/raven/ship/mtcg.webp", video: "/raven/ship/mtcg.mp4", alt: "The Raven sailing through space with a glowing MTCG token emblem on her hull." },
+  morning: { src: "/raven/ship/vortex-flight.webp", video: "/raven/ship/vortex-flight.mp4", alt: "The Raven flying out of a swirling golden and violet vortex among drifting rocks." },
+  homecoming: { src: "/raven/ship/cruise.webp", video: "/raven/ship/cruise.mp4", alt: "The Raven cruising quietly through a field of stars, her windows lit amber." },
 } satisfies Record<string, SceneArt>
 
 const speak = (lines: Line[], prefs: CrewPrefs) => (prefs.dialogue ? lines : [])
@@ -119,7 +125,9 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   }
 
   if (!title && !results.length) return null
-  const art = after.course && !before.course ? SCENE_ART[after.course] : reached ? SCENE_ART.milestone : undefined
+  // The first practice token gets the MTCG flight; later Silver Stars keep the bridge crew.
+  const firstToken = reached && progress(after).milestones === 1
+  const art = after.course && !before.course ? SCENE_ART[after.course] : firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined
   return {
     title: title || "Ship’s log",
     lines,
@@ -183,6 +191,7 @@ export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFA
       result: `${result} Today’s list is fresh.`,
       stars: [],
       reward: false,
+      art: SCENE_ART.morning,
     }
   }
   return {
@@ -197,5 +206,6 @@ export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFA
     result: `${result} Nothing was lost while you were away. Today’s list is fresh.`,
     stars: [],
     reward: false,
+    art: SCENE_ART.homecoming,
   }
 }

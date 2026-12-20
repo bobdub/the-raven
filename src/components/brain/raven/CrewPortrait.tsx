@@ -76,7 +76,7 @@ function PortraitMedia({
   )
 }
 
-function usePrefersReducedMotion(): boolean {
+export function usePrefersReducedMotion(): boolean {
   const query = "(prefers-reduced-motion: reduce)"
   const get = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(query).matches
   const [reduced, setReduced] = useState(get)
