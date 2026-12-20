@@ -27,6 +27,16 @@ function Harness({ initial = startVoyage("2026-12-19"), spy }: { initial?: Voyag
 }
 
 describe("RavenPanel", () => {
+  it("brings a look-around scene into view and focuses it", async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: "Look at the bunk" }))
+    const heading = screen.getByRole("heading", { level: 3, name: "Look at the bunk" })
+    expect(heading).toHaveFocus()
+    expect(scroll).toHaveBeenCalled()
+  })
+
   it("lets the player begin without a canvas", () => {
     render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} />)
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
