@@ -11,7 +11,7 @@
  * first goal is always the first control after the heading, so a tired player
  * can tick it in one action with no dialogue or animation in the way.
  */
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   labelFor,
   localDay,
@@ -68,7 +68,26 @@ const doneToday = (v: Voyage, id: GoalId) => v.completed.find((c) => c.occurrenc
 
 const stepDone = (v: Voyage, id: GoalId, step: string) => v.steps.includes(`${occurrenceId(v.day, id)}:${step}`)
 
-export function RavenPanel({ voyage, onAction, layout = "log", storage, onReset, inspect, today }: RavenLogProps) {
+/** How long after a goal is ticked further ticks are ignored, so a double tap earns one star. */
+export const TAP_GUARD_MS = 600
+
+/** Drops a second tick that lands on the goal that just moved under the finger. */
+function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["onAction"] {
+  const last = useRef(-Infinity)
+  const latest = useRef(onAction)
+  latest.current = onAction
+  return useCallback((action) => {
+    if (action.type === "finish" || action.type === "markGold") {
+      const now = performance.now()
+      if (now - last.current < TAP_GUARD_MS) return
+      if (action.type === "finish") last.current = now
+    }
+    latest.current(action)
+  }, [])
+}
+
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today }: RavenLogProps) {
+  const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const [view, setView] = useState<"next" | "all">("next")
   const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null)

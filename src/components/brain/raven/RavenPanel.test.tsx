@@ -7,10 +7,15 @@ import { AppRoutes } from "../../../App"
 import { applyAction, finish, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
 import { resetPrefs } from "../../../lib/raven/prefs"
 
+/** Each player tap lands a second apart unless a test says otherwise. */
+let clock = 0
 beforeEach(() => {
   localStorage.clear()
   resetPrefs()
+  clock = 0
+  vi.spyOn(performance, "now").mockImplementation(() => (clock += 1000))
 })
+afterEach(() => vi.restoreAllMocks())
 
 /** The panel plus the shared reducer, as the log route and the cabin use it. */
 function Harness({ initial = startVoyage("2026-12-19"), spy }: { initial?: Voyage; spy?: (a: VoyageAction) => void }) {
@@ -172,6 +177,17 @@ describe("RavenPanel", () => {
 })
 
 describe("Voyage 1 play", () => {
+  it("ignores the second tap of a double tap, so the next goal is not ticked", async () => {
+    vi.spyOn(performance, "now").mockImplementation(() => (clock += 100))
+    const spy = vi.fn()
+    render(<Harness spy={spy} />)
+    await userEvent.dblClick(screen.getByRole("button", { name: "Get out of bed" }))
+    expect(spy.mock.calls.filter(([a]) => a.type === "finish")).toEqual([[{ type: "finish", id: "bed" }]])
+    clock += 1000
+    await userEvent.click(screen.getByRole("button", { name: "Shower and put on clean clothes" }))
+    expect(spy.mock.calls.filter(([a]) => a.type === "finish")).toHaveLength(2)
+  })
+
   it("finds the other slipper with Edworthy and a flower with DAn", async () => {
     const user = userEvent.setup()
     render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} />)

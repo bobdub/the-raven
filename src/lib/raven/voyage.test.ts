@@ -64,7 +64,10 @@ describe("calendar", () => {
 
   it("uses the local calendar day", () => {
     expect(localDay(new Date(2026, 11, 19, 23, 59))).toBe("2026-12-19")
-    expect(localDay(new Date(2027, 0, 1, 0, 1))).toBe("2027-01-01")
+    expect(localDay(new Date(2027, 0, 1, 0, 1))).toBe("2026-12-31")
+    expect(localDay(new Date(2027, 0, 1, 3, 59))).toBe("2026-12-31")
+    expect(localDay(new Date(2027, 0, 1, 4, 0))).toBe("2027-01-01")
+    expect(localDay(new Date(2027, 2, 1, 1, 0))).toBe("2027-02-28")
   })
 })
 

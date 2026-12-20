@@ -27,13 +27,13 @@ npm run dev
 | Green Star | One for every completed action, including each step of a split goal. | bobdub, Voyage 1 brief |
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
 | Silver Star | Five distinct completed parent goal occurrences earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
-| Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude chose “the same star turns Gold” so Gold never inflates counts. Easy to change in `markGold`. |
+| Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude proposed “the same star turns Gold” so Gold never inflates counts; bobdub confirmed it after the playtest (20 Dec). Easy to change in `markGold`. |
 | Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
 | Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
 | Reset my voyage | In Settings, two steps (“Reset my voyage”, then “Yes, reset my voyage”). Deletes only this member’s save and key on this device. | bobdub |
 | Storage | Encrypted per-member IndexedDB save on the device. Where that is unavailable, a clearly labelled demo that resets on close. | bobdub; task 3 |
-| New day | The member’s local calendar day, rolling at local midnight. Nothing becomes overdue. | Implementation plan. A 4 am rollover was suggested in review and is still open. |
-| “Take a break” | Not a default goal in Voyage 1 (the plan’s table has five). Players can add it with **Add my own goal**. | Open; Claude’s default. |
+| New day | The member’s local day, rolling at 4 am local time (`DAY_STARTS_AT` in `voyage.ts`), so a late night still counts as the day it began. Nothing becomes overdue. | bobdub chose 4 am after the playtest (20 Dec), replacing the plan’s midnight. |
+| “Take a break” | Not a default goal in Voyage 1 (the plan’s table has five). Players can add it with **Add my own goal**. | Claude’s default, confirmed by bobdub (20 Dec). |
 | Story memory | Today’s routine props (bunk light, towels, hatch, Edworthy’s list) start fresh each morning. Discoveries (both slippers, the flower), Silver Stars and the course stay for good. | Claude, from the design book’s “no penalty” rule |
 | Repeat days | Each goal has a first-time scene and three later scenes used in turn, so the routine never repeats one congratulation. | bobdub: avoid repetitive messages |
 | Crew voices | Each character wants something different (see the header of `crew.ts`). No generic praise; a unit test rejects phrases like “great job”. | DWMW guide, “How to write the next scene” |
@@ -42,7 +42,7 @@ npm run dev
 | Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
 | Art | Crew portraits for Roger, Robert, Lord Edworthy, DAn, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
-| Accidental double taps | Not filtered. The same goal can never count twice, but a fast double tap on the big button can tick the next goal too, because it appears in the same place. Left for playtest feedback rather than adding a delay. | Claude |
+| Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
 ## Finished in Voyage 1
 
@@ -89,16 +89,13 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 ## Checks
 
-- `npm test`: 7 files, 110 tests.
+- `npm test`: 7 files, 111 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage1-check.cjs`: 24 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, the same goal twice earning one star, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
 
 **Needs bobdub’s judgement**
-- New-day time (midnight now; 4 am suggested).
-- Whether a double tap that ticks the next goal is a problem in play.
-- Whether Gold should be a separate extra star instead of recolouring.
 - Approval of the new dialogue and the art crops, and whether DAn’s masked image is right for his shipboard look (the guide leaves it open).
 
 **Next steps for the game**
