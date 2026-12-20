@@ -90,6 +90,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const [view, setView] = useState<"next" | "all">("next")
+  const [fold, setFold] = useState<string | null>(null)
   const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null)
 
   const open = voyage.goals.filter((g) => !doneToday(voyage, g.id))
@@ -136,7 +137,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <StarChart voyage={voyage} />
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
-      <Settings storage={storage} onReset={onReset} />
+      <Settings storage={storage} />
+      {onReset && <Reset onReset={onReset} />}
     </>
   )
 
@@ -161,19 +163,26 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             {courseOffered(voyage) ? " · Captain Otto is waiting for your choice" : ""}
           </p>
           {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
-          <details className="raven-panel__more">
-            <summary>Star chart, crew, settings and reset</summary>
-            {courseOffered(voyage) ? (
-              <>
-                <StarChart voyage={voyage} />
-                <Aboard voyage={voyage} />
-                <LookAround voyage={voyage} onPick={scene.show} />
-                <Settings storage={storage} onReset={onReset} />
-              </>
-            ) : (
-              rest
+          <div className="raven-panel__folds">
+            <Fold id="chart" title="Star chart" open={fold} onOpen={setFold}>
+              {!courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
+              <StarChart voyage={voyage} />
+            </Fold>
+            <Fold id="slippers" title="Slippers and clues" open={fold} onOpen={setFold}>
+              <Aboard voyage={voyage} />
+            </Fold>
+            <Fold id="crew" title="Look around and talk to the crew" open={fold} onOpen={setFold}>
+              <LookAround voyage={voyage} onPick={scene.show} />
+            </Fold>
+            <Fold id="settings" title="Settings" open={fold} onOpen={setFold}>
+              <Settings storage={storage} />
+            </Fold>
+            {onReset && (
+              <Fold id="reset" title="Reset" open={fold} onOpen={setFold}>
+                <Reset onReset={onReset} />
+              </Fold>
             )}
-          </details>
+          </div>
         </>
       ) : (
         rest
@@ -491,10 +500,30 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
   )
 }
 
-function Settings({ storage, onReset }: { storage?: "private" | "demo"; onReset?: () => void | Promise<void> }) {
+/**
+ * One part of the cabin's extras (star chart, crew, settings, reset) that the
+ * player opens on its own. Opening one closes the others, so only one thing
+ * is ever unfolded at a time.
+ */
+function Fold({ id, title, open, onOpen, children }: { id: string; title: string; open: string | null; onOpen: (id: string | null) => void; children: ReactNode }) {
+  return (
+    <details
+      className="raven-panel__more"
+      open={open === id}
+      onToggle={(e) => {
+        const now = e.currentTarget.open
+        if (now && open !== id) onOpen(id)
+        else if (!now && open === id) onOpen(null)
+      }}
+    >
+      <summary>{title}</summary>
+      {open === id && children}
+    </details>
+  )
+}
+
+function Settings({ storage }: { storage?: "private" | "demo" }) {
   const [prefs, setPrefs] = usePrefs()
-  const [confirming, setConfirming] = useState(false)
-  const [busy, setBusy] = useState(false)
   return (
     <section aria-labelledby="raven-settings" className="raven-panel__card">
       <h3 id="raven-settings">Settings</h3>
@@ -513,35 +542,45 @@ function Settings({ storage, onReset }: { storage?: "private" | "demo"; onReset?
             : "Demo storage: this voyage is not saved and resets when you close the page. Use fictional goals."}
         </p>
       )}
-      {onReset &&
-        (confirming ? (
-          <div className="raven-panel__row" role="group" aria-label="Confirm reset">
-            <p>Erase every star and start a fresh voyage on this device? This cannot be undone.</p>
-            <button
-              type="button"
-              className="raven-panel__danger"
-              disabled={busy}
-              onClick={async () => {
-                setBusy(true)
-                try {
-                  await onReset()
-                } finally {
-                  setBusy(false)
-                  setConfirming(false)
-                }
-              }}
-            >
-              Yes, reset my voyage
-            </button>
-            <button type="button" onClick={() => setConfirming(false)}>
-              Keep my voyage
-            </button>
-          </div>
-        ) : (
-          <button type="button" onClick={() => setConfirming(true)}>
-            Reset my voyage
+    </section>
+  )
+}
+
+function Reset({ onReset }: { onReset: () => void | Promise<void> }) {
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  return (
+    <section aria-labelledby="raven-reset" className="raven-panel__card">
+      <h3 id="raven-reset">Start again</h3>
+      <p className="raven-panel__giver">Private to you. Starting again is always allowed and costs nothing.</p>
+      {confirming ? (
+        <div className="raven-panel__row" role="group" aria-label="Confirm reset">
+          <p>Erase every star and start a fresh voyage on this device? This cannot be undone.</p>
+          <button
+            type="button"
+            className="raven-panel__danger"
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true)
+              try {
+                await onReset()
+              } finally {
+                setBusy(false)
+                setConfirming(false)
+              }
+            }}
+          >
+            Yes, reset my voyage
           </button>
-        ))}
+          <button type="button" onClick={() => setConfirming(false)}>
+            Keep my voyage
+          </button>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirming(true)}>
+          Reset my voyage
+        </button>
+      )}
     </section>
   )
 }

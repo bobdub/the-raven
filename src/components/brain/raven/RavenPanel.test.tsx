@@ -277,6 +277,29 @@ describe("Voyage 1 play", () => {
   })
 })
 
+describe("cabin extras", () => {
+  it("opens the star chart, crew, settings and reset one at a time", async () => {
+    const user = userEvent.setup()
+    render(<RavenPanel voyage={finish(startVoyage("2026-12-19"), "bed")} onAction={vi.fn()} onReset={vi.fn()} layout="aboard" storage="private" />)
+    const summaries = ["Star chart", "Slippers and clues", "Look around and talk to the crew", "Settings", "Reset"]
+    for (const s of summaries) expect(screen.getByText(s, { selector: "summary" })).toBeInTheDocument()
+    expect(screen.queryByText(/1 star: 1 Green/)).toBeNull()
+    expect(screen.queryByRole("button", { name: /Crew dialogue/ })).toBeNull()
+
+    await user.click(screen.getByText("Star chart", { selector: "summary" }))
+    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+
+    await user.click(screen.getByText("Settings", { selector: "summary" }))
+    expect(screen.getByRole("button", { name: /Crew dialogue/ })).toBeInTheDocument()
+    expect(screen.queryByText(/1 star: 1 Green/)).toBeNull()
+    expect(screen.queryByRole("button", { name: "Reset my voyage" })).toBeNull()
+
+    await user.click(screen.getByText("Reset", { selector: "summary" }))
+    expect(screen.getByRole("button", { name: "Reset my voyage" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: /Crew dialogue/ })).toBeNull()
+  })
+})
+
 describe("/raven route", () => {
   it("lazy-loads only the ship log, with no canvas", async () => {
     render(

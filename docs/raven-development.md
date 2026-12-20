@@ -30,7 +30,8 @@ npm run dev
 | Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude proposed “the same star turns Gold” so Gold never inflates counts; bobdub confirmed it after the playtest (20 Dec). Easy to change in `markGold`. |
 | Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
 | Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
-| Reset my voyage | In Settings, two steps (“Reset my voyage”, then “Yes, reset my voyage”). Deletes only this member’s save and key on this device. | bobdub |
+| Cabin extras | In the cabin, the star chart, slippers and clues, look around and talk to the crew, settings and reset are five separate folds. Each opens on its own and opening one closes the others, so only one is ever unfolded. The ship log page still shows them all as cards. | bobdub, after the playtest (20 Dec): opening them all at once was overwhelming. |
+| Reset my voyage | In its own Reset fold (its own card on the ship log), two steps (“Reset my voyage”, then “Yes, reset my voyage”). Deletes only this member’s save and key on this device. | bobdub |
 | Storage | Encrypted per-member IndexedDB save on the device. Where that is unavailable, a clearly labelled demo that resets on close. | bobdub; task 3 |
 | New day | The member’s local day, rolling at 4 am local time (`DAY_STARTS_AT` in `voyage.ts`), so a late night still counts as the day it began. Nothing becomes overdue. | bobdub chose 4 am after the playtest (20 Dec), replacing the plan’s midnight. |
 | “Take a break” | Not a default goal in Voyage 1 (the plan’s table has five). Players can add it with **Add my own goal**. | Claude’s default, confirmed by bobdub (20 Dec). |
@@ -89,9 +90,9 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 ## Checks
 
-- `npm test`: 7 files, 111 tests.
+- `npm test`: 7 files, 113 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
-- `node scripts/voyage1-check.cjs`: 24 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, the same goal twice earning one star, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
+- `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, the same goal twice earning one star, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
 
