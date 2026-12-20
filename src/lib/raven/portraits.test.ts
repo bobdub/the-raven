@@ -1,6 +1,7 @@
 /// <reference types="vite/client" />
 import { CREW, giverFor, COURSE_OFFER, MILESTONE_LINES } from "./crew"
 import { PORTRAITS, SHIP_VIEW, clipFor, portraitFor } from "./portraits"
+import { SCENE_ART } from "./scenes"
 
 describe("crew portraits", () => {
   it("finds Mike, Bob and Otto under every name crew.ts uses", () => {
@@ -37,6 +38,9 @@ describe("crew portraits", () => {
     const files = Object.keys(import.meta.glob("/public/raven/**/*.{mp4,webp}", { query: "?url" })).map((f) => f.slice("/public".length))
     for (const c of [SHIP_VIEW, ...PORTRAITS.flatMap((p) => p.clips)]) {
       for (const url of [c.video, c.still]) if (url) expect(files).toContain(url)
+    }
+    for (const a of Object.values(SCENE_ART) as { src: string; video?: string }[]) {
+      for (const url of [a.src, a.video]) if (url) expect(files).toContain(url)
     }
   })
 

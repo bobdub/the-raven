@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { applyAction, finish, splitGoal, startVoyage, rollDay, type Voyage } from "./voyage"
-import { openingScene, responseFor, welcomeScene } from "./scenes"
+import { SCENE_ART, openingScene, responseFor, welcomeScene } from "./scenes"
 import { lookAt, talkLines, CREW_ROSTER } from "./talk"
 import { doneLines, slippers, CREW } from "./crew"
 
@@ -39,6 +39,16 @@ describe("crew responses", () => {
     expect(s.lines.some((l) => l.text.startsWith("Two ways on from here"))).toBe(true)
     expect(s.result).toContain("Practice reward · 1 demo token · no value")
     expect(responseFor(five, finish(five, "greeting"))).toBeNull()
+  })
+
+  it("shows the MTCG flight for the first token and ship clips on return", () => {
+    const four = run(startVoyage("2026-12-19"), ["bed", "wash", "galley", "work"])
+    expect(responseFor(four, finish(four, "greeting"))!.art).toBe(SCENE_ART.token)
+    const v = finish(startVoyage("2026-12-19"), "bed")
+    expect(welcomeScene(v, "2026-12-19")!.art).toBeUndefined()
+    expect(welcomeScene(v, "2026-12-21")!.art).toBe(SCENE_ART.morning)
+    expect(welcomeScene(v, "2027-01-19")!.art).toBe(SCENE_ART.homecoming)
+    for (const a of [SCENE_ART.token, SCENE_ART.morning, SCENE_ART.homecoming]) expect(a.video).toMatch(/^\/raven\/ship\/.+\.mp4$/)
   })
 
   it("finds both slippers and the flower whatever the order", () => {

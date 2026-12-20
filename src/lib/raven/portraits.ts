@@ -54,14 +54,14 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     name: "Captain Otto",
     names: ["Captain Otto", "Otto"],
     alt: "Captain Otto, a white-bearded elder in a red robe, on the bridge of The Raven.",
-    clips: [clip("elder", 1, "40% 25%"), clip("elder", 2, "45% 25%")],
+    clips: [clip("elder", 1, "40% 25%"), clip("elder", 2, "45% 25%"), clip("elder", 3, "50% 25%")],
   },
   {
     id: "mike",
     name: "Mike",
     names: ["Mike"],
     alt: "Mike, a dragon with glowing orange scales, at the ship’s console.",
-    clips: [clip("dragon", 2, "35% 25%"), clip("dragon", 1, "70% 20%"), clip("dragon", 3, "55% 25%")],
+    clips: [clip("dragon", 2, "35% 25%"), clip("dragon", 1, "70% 20%"), clip("dragon", 3, "55% 25%"), clip("dragon", 4, "50% 20%")],
   },
   {
     id: "bob",

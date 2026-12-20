@@ -34,10 +34,10 @@ import {
   type Line,
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, MILESTONE_SIZE } from "../../../lib/raven/rewards"
-import { openingScene, responseFor, welcomeScene, type Scene } from "../../../lib/raven/scenes"
+import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { usePrefs } from "../../../lib/raven/prefs"
-import { CrewPortrait } from "./CrewPortrait"
+import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import "./RavenPanel.css"
 
 /** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
@@ -254,6 +254,30 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   return { current, show, reveal, clear: () => setCurrent(null) }
 }
 
+/** A scene's illustration: its silent clip when motion is allowed, else the still. */
+function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
+  const reduced = usePrefersReducedMotion()
+  const [failed, setFailed] = useState(false)
+  if (art.video && motion && !reduced && !failed) {
+    return (
+      <video
+        className="raven-panel__art"
+        src={art.video}
+        poster={art.src}
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="metadata"
+        role="img"
+        aria-label={art.alt}
+        onError={() => setFailed(true)}
+      />
+    )
+  }
+  return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" />
+}
+
 function Speaker({ line, motion }: { line: Line; motion: boolean }) {
   const action = line.text.startsWith("(")
   return (
@@ -286,7 +310,7 @@ function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motio
           Close
         </button>
       </div>
-      {scene.art && <img className="raven-panel__art" src={scene.art.src} alt={scene.art.alt} decoding="async" />}
+      {scene.art && <SceneArtMedia art={scene.art} motion={motion} />}
       {scene.stars.length > 0 && (
         <p className="raven-panel__landed">
           {scene.stars.map((c, i) => (
