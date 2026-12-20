@@ -41,7 +41,7 @@ npm run dev
 | Death | Only by invitation (“Invite Death for tea”). Never appears because of a missed goal or absence. | Design book |
 | Art and sharing | The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly. Licence: CC BY 4.0 (see `LICENSE`). Other creators' channels need their own permission. | bobdub, 20 December 2026 |
 | Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
-| Art | Crew portraits for Roger, Robert, Lord Edworthy, DAn, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
+| Art | Crew portraits for Roger, Robert, Lord Edworthy, Dan, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
@@ -52,12 +52,12 @@ npm run dev
 3. **Tick Get out of bed immediately.** It is the first button after the goal line in both views. No questionnaire, cutscene or animation first.
 4. **First star and the crew’s response.** Roger, Mike and Captain Otto play the canonical exchange; the Green Star lands in the scene card, on the HTML chart and on the cabin door.
 5. **The first slipper** appears under the bunk, with Bob’s observation that slippers usually come in twos.
-6. **The morning quests**: Bob and the towels (damp paw prints), Robert and the galley hatch (yesterday’s washing-up flickers back), Lord Edworthy’s list (rolls up), DAn’s flower.
+6. **The morning quests**: Bob and the towels (damp paw prints), Robert and the galley hatch (yesterday’s washing-up flickers back), Lord Edworthy’s list (rolls up), Dan’s flower.
 7. **Interact with the characters.** Every cabin prop and Bob are clickable; the intercom talks to the next quest giver. The log has the same looks as buttons plus **Talk to** for nine crew and **Invite Death for tea**.
 8. **Star chart.** Each star says what it was for and when (screen readers and tooltips). The cabin door shows the newest 15.
 9. **First simulated reward** at five goals: Silver Star, Botty’s accounts and Lord Edworthy’s approval.
 10. **The other slipper** is under Edworthy’s flask when work starts.
-11. **Choose what happens next.** Captain Otto offers the paw prints to the tavern or DAn planting the flower. The choice changes the cabin for good (a glowing paw-print trail, or a flowering porthole) and sets the next voyage’s heading. The wallet is still missing.
+11. **Choose what happens next.** Captain Otto offers the paw prints to the tavern or Dan planting the flower. The choice changes the cabin for good (a glowing paw-print trail, or a flowering porthole) and sets the next voyage’s heading. The wallet is still missing.
 12. **Leave and return.** Progress is saved privately after every action. Coming back gives Roger’s welcome (same day, a new morning, or a long absence, never a list of what was missed).
 
 Also: make it smaller, another route, stretch, later, reorder, rename, split, Gold, change the day’s goal, **add and remove your own goals**, crew dialogue and motion switches (reduced-motion systems start with motion off), WebGL fallback to the full ship log, offline play from cache.
@@ -99,7 +99,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 ## Remaining work
 
 **Needs bobdub’s judgement**
-- Approval of the new dialogue and the art crops, and whether DAn’s masked image is right for his shipboard look (the guide leaves it open).
+- Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
@@ -113,6 +113,6 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 Borrowed from [Finch's new user guide](https://help.finchcare.com/hc/en-us/articles/42149821015693-New-User-Guide), a self-care pet game. Added 20 December 2026 at bobdub's request. None of these is built or decided yet.
 
-- **Crew who remember what you like.** In Finch the pet comes back from adventures with likes and dislikes it remembers. Aboard The Raven, a crew member could remember a choice you made (DAn remembers you picked “a moth”, Robert remembers your favourite cup) and bring it up later. Keep these memories private on the device, like the rest of the save.
+- **Crew who remember what you like.** In Finch the pet comes back from adventures with likes and dislikes it remembers. Aboard The Raven, a crew member could remember a choice you made (Dan remembers you picked “a moth”, Robert remembers your favourite cup) and bring it up later. Keep these memories private on the device, like the rest of the save.
 - **Gentle consistency, not streaks.** Finch has streaks with free repairs. The Raven's standing rule is no broken streaks and no penalty after an absence, so a streak that can break, even with repairs, would clash with it. A version that fits: a count of days aboard that only ever goes up, and a crew welcome back that never mentions the gap. bobdub to decide.
 - **Encouragement between crew.** Finch friends send each other encouragement. Players could send a free star or a one-tap note (“You stayed while I got started”), as in Voyage 3's company quests: opt-in, never showing private goals, with no reward for sending or a reply required.

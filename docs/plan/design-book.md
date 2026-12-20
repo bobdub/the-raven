@@ -23,7 +23,7 @@ Your list stays in the order you put it in. The next task is easy to reach. Show
 | Shower and put on clean clothes | Bob the Green Cat is asleep on the clean towel. Tapping the towel makes her relocate to the other one. |
 | Clean the kitchen | Robert the Wizard offers to reverse time. It brings back yesterday’s dirty dishes. Choose one cup, one surface or the whole galley. |
 | Start work | Lord Edworthy has written a list of things he intends to do as soon as he has finished writing the list. Choose the first actual job. |
-| Send greetings | DAn, the lil bee shaman, gives you a flower and asks whose morning it might improve. Choose a willing recipient or save it for later. |
+| Send greetings | Dan, the lil bee shaman, gives you a flower and asks whose morning it might improve. Choose a willing recipient or save it for later. |
 | Take a break | Mike has found the only patch of sunshine on the ship. He shifts over. |
 
 **Make it smaller** splits any goal into achievable steps. **Give me a stretch** offers more. **Another route** changes the task. You can take the same small step as often as you need. Breaking up one goal earns more visible stars while keeping the original payment limit.
@@ -56,7 +56,7 @@ The [bobdubbloon shop](https://www.mintme.com/token/bobdubbloon) offers Green at
 
 **A whole book of charts.** First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, First Poems, Friends Aboard, Quantum Gatherings, Episodes Watched, Wallet Sightings, Gifts Given and Stars Received. Put a star on every little thing worth remembering. Offer a quieter display with the same earnings.
 
-**Special editions aboard The Raven.** Amber pollen stars from DAn, a purple spell star from Robert, a black star edged in gold from Death, a green paw print from Bob, a tiny flask from Edworthy and a spectacularly mispriced star from Botty. These are new designs. Keep the catalogue open to more MintMe colours, creators and campaigns.
+**Special editions aboard The Raven.** Amber pollen stars from Dan, a purple spell star from Robert, a black star edged in gold from Death, a green paw print from Bob, a tiny flask from Edworthy and a spectacularly mispriced star from Botty. These are new designs. Keep the catalogue open to more MintMe colours, creators and campaigns.
 
 **The other star charts** stay on the tavern wall. The Cat, Dragon, Pirate Ship and Flask are Swarm Space’s existing sky hunt. A completed personal chart could unlock a story about one constellation and an invitation to look for it together. Finding it still requires going outside in the game and spotting it. Nobody sees the private chart that led you there.
 
@@ -66,7 +66,7 @@ The [bobdubbloon shop](https://www.mintme.com/token/bobdubbloon) offers Green at
 - **Mike** understands inertia. He offers a small start, a walk with company or a rest.
 - **Bob the Green Cat** handles everyday care, company and welcoming people aboard.
 - **Lord Edworthy** deals with correspondence, learning, budgets and exceedingly important unfinished business.
-- **DAn / SatoriD** offers Flower-Song quests. Collect an image from your day, send somebody a line of poetry or weave two contributions into a third.
+- **Dan / SatoriD** offers Flower-Song quests. Collect an image from your day, send somebody a line of poetry or weave two contributions into a third.
 - **Botty** explains the wallet, practice trades, gift prices and actual receipts. A simulated trade is always labelled and spends nothing.
 - **Roger**, the voice of The Raven, remembers your chosen order, offers reminders and knows when to be quiet.
 - **Robert the Wizard** turns overwhelming jobs into little spells, gives puzzles and helps with recipes.
@@ -98,12 +98,12 @@ These are proposed story prompts. The creators choose their own material and que
 | --- | --- | --- |
 | [Dude, Where’s My Wallet?](https://www.youtube.com/@dudewheresmywallet) | Bob asks where the wallet last appeared. Tap a scene or answer in words. | The Missing Wallet |
 | [DWMW Underground](https://www.youtube.com/@undergrounddwmw) | Roger presents three out-of-order moments. Put the mishap back together, or invent a better ending. | The Loose Floorboard |
-| Mescaline City Blues | DAn asks for one image from the song and one from your day. Put them together and see what third image appears. | Amber Pollen |
+| Mescaline City Blues | Dan asks for one image from the song and one from your day. Put them together and see what third image appears. | Amber Pollen |
 | Sloppy Jo Videos | Sandwich has lost the last line of the narration. Record one, type one or choose a caption. | The Red Heel |
 | Wonderful World of Weirdness | Robert the Wizard hands you a magnifying glass. Pick the strangest detail and offer two possible explanations. | The Double Take |
 | Navakavada | Captain Otto offers a quiet moment. Choose an idea from the screening to take into the day, then decide how you might try it. | The Golden Oar |
 
-**A quest can cross channels.** Follow a misplaced wallet underground, find a feather inside it, then bring the feather to DAn. He asks for a song. You only have two words. He takes them. At the next gathering, willing contributors can hear what the First Poets made from the words they explicitly chose to share. Each part stands on its own and the story waits for you.
+**A quest can cross channels.** Follow a misplaced wallet underground, find a feather inside it, then bring the feather to Dan. He asks for a song. You only have two words. He takes them. At the next gathering, willing contributors can hear what the First Poets made from the words they explicitly chose to share. Each part stands on its own and the story waits for you.
 
 **Creator controls.** A creator supplies their official link, approved screening file, credits, accessibility options, prompts, optional star artwork, sponsor and available reward budget. A creator can pause an offer without erasing earned stars or outstanding commitments. Keep each token in its own denomination. Show exactly which creator or sponsor pays. No campaign goes live until rights, backing and claim rules are confirmed.
 
@@ -133,7 +133,7 @@ Examples observed on MintMe on 19 December 2026. Each amount is in that creator�
 | [bobdubbloon](https://www.mintme.com/token/bobdubbloon) | Quantum Gathering 100. Three colours of feedback stars. | Attend, then recognise a particular contribution. |
 | [Ottoken](https://www.mintme.com/token/Ottoken) | Poem 5, participation 23, valid claim 23, presentation 2,300. Custom Dhamma Talk in the shop for 230. | Otto offers a path from listening to presenting. Check each campaign’s rules separately. |
 | [DWMW](https://www.mintme.com/token/DWMW) | Newcomer 3, music 250, voice acting 500, mini stories 1,500. Other listings cover AI, crypto and listing a sale. | Arrive as an audience member, then try writing or performing. Show submission requirements before accepting. |
-| [SatoriD](https://www.mintme.com/token/SatoriD) | Daily 23 pays 23, Spore 230, Hypersphere! 2,300. | DAn offers recurring creative quests and larger collaborations. |
+| [SatoriD](https://www.mintme.com/token/SatoriD) | Daily 23 pays 23, Spore 230, Hypersphere! 2,300. | Dan offers recurring creative quests and larger collaborations. |
 | [Embers](https://www.mintme.com/token/Embers?page=4) | Chapter comment 1, mini story 25, fan art 50, animated chapter 1,000. | Start with responding to another person’s work and build toward making something together. |
 | [MTCG](https://www.mintme.com/token/MTCG) | Project Resources Support in its shop for 500. | Let members choose a project to help sustain. |
 

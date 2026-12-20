@@ -69,7 +69,7 @@ Become familiar with:
 * Lord Edworthy
 * Roger
 * Robert the Wizard
-* DAn / SatoriD
+* Dan / SatoriD
 * Botty
 * Sandwich
 * Browkoski

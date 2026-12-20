@@ -122,7 +122,7 @@ export interface CabinScene {
   slipperUnderBunk: boolean
   /** work, ever: the other slipper is on the desk. */
   slipperOnDesk: boolean
-  /** Where DAn's flower grows, once there is a slipper to grow in. */
+  /** Where Dan's flower grows, once there is a slipper to grow in. */
   flower: "bunk" | "desk" | null
   /** Star colours pinned to the chart, oldest first, at most CHART_SLOTS. */
   chart: StarColour[]

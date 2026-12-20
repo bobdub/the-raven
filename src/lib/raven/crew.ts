@@ -10,7 +10,7 @@
  * - Each character wants something different. Roger is literal, Mike is
  *   mellow and dry, Bob asks the devastatingly obvious question, Otto takes
  *   the smallest journey seriously, Edworthy is grandly courteous about very
- *   little, Robert fixes the wrong thing with magic, DAn makes a third thing
+ *   little, Robert fixes the wrong thing with magic, Dan makes a third thing
  *   out of two, Botty announces conclusions in capitals.
  * - Nobody says "great job". The joke is in what changes aboard.
  * - Repeat days get different lines (`doneMore`), so a routine never turns
@@ -224,32 +224,32 @@ export const CREW: Readonly<Record<"bed" | "wash" | "galley" | "work" | "greetin
     cues: [{ id: "listRolledUp", text: "Edworthy’s list is rolled up.", animated: true }],
   },
   greeting: {
-    giver: "DAn",
+    giver: "Dan",
     ask: [
-      { speaker: "DAn", text: "I brought you a flower. Whose morning might it improve?" },
-      { speaker: "DAn", text: "A greeting you already sent counts. So does thinking of someone kindly." },
+      { speaker: "Dan", text: "I brought you a flower. Whose morning might it improve?" },
+      { speaker: "Dan", text: "A greeting you already sent counts. So does thinking of someone kindly." },
     ],
     done: [
-      { speaker: "DAn", text: "It went somewhere. Look." },
+      { speaker: "Dan", text: "It went somewhere. Look." },
       { speaker: "Roger", text: "A flower has appeared in a slipper. I have no further information." },
     ],
     doneMore: [
       [
-        { speaker: "DAn", text: "It landed. Somewhere a kettle is boiling for someone." },
+        { speaker: "Dan", text: "It landed. Somewhere a kettle is boiling for someone." },
         { speaker: "Bob", text: "Is that a metaphor?" },
-        { speaker: "DAn", text: "It’s a kettle." },
+        { speaker: "Dan", text: "It’s a kettle." },
       ],
       [
-        { speaker: "DAn", text: "Quiet ones count. Flowers don’t need to be heard." },
+        { speaker: "Dan", text: "Quiet ones count. Flowers don’t need to be heard." },
         { speaker: "Storyella", text: "oooooooooo" },
       ],
       [
-        { speaker: "DAn", text: "What did you see on the way to the kettle?" },
+        { speaker: "Dan", text: "What did you see on the way to the kettle?" },
         { speaker: "Mike", text: "A kettle." },
-        { speaker: "DAn", text: "Then that’s today’s poem." },
+        { speaker: "Dan", text: "Then that’s today’s poem." },
       ],
     ],
-    step: { speaker: "DAn", text: "One petal. The rest of the flower is patient." },
+    step: { speaker: "Dan", text: "One petal. The rest of the flower is patient." },
     result: "A flower appears in the slipper.",
     cues: [],
   },
@@ -268,7 +268,7 @@ export const DISCOVERIES = {
     { speaker: "Roger", text: "Both slippers located. The wallet remains at large." },
   ],
   flower: [
-    { speaker: "DAn", text: "A slipper and a flower. Now it’s a third thing neither of them expected." },
+    { speaker: "Dan", text: "A slipper and a flower. Now it’s a third thing neither of them expected." },
     { speaker: "Bob", text: "It’s a vase." },
   ],
 } satisfies Record<string, Line[]>
@@ -378,7 +378,7 @@ export const LATER_REWARD_LINES: Line[][] = [
 ]
 
 export const COURSE_OFFER: Line[] = [
-  { speaker: "Captain Otto", text: "Two ways on from here. Follow the paw prints to the tavern, or ask DAn to plant the flower. Neither costs a thing." },
+  { speaker: "Captain Otto", text: "Two ways on from here. Follow the paw prints to the tavern, or ask Dan to plant the flower. Neither costs a thing." },
 ]
 
 export interface CourseOption {
@@ -406,11 +406,11 @@ export const COURSES: Readonly<Record<Course, CourseOption>> = {
   },
   flower: {
     course: "flower",
-    label: "Ask DAn to plant the flower",
+    label: "Ask Dan to plant the flower",
     detail: "in the porthole",
     chosen: [
-      { speaker: "Captain Otto", text: "DAn, plant it. Gently." },
-      { speaker: "DAn", text: "There. Now the stars have something to look at." },
+      { speaker: "Captain Otto", text: "Dan, plant it. Gently." },
+      { speaker: "Dan", text: "There. Now the stars have something to look at." },
       { speaker: "Roger", text: "The porthole is now forty per cent flower. Visibility unaffected. Mostly." },
     ],
     result: "The porthole bursts into flower.",
