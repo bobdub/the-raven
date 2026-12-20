@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 19 December 2026 · Voyage 1 · branch `claude/project-thread-un61w4`
+Last updated 20 December 2026 · Voyage 1 · branch `claude/project-thread-so23az`
 
 ## Where the game lives for now
 
@@ -70,6 +70,49 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 
 **Changed 20 December 2026:** scene art can now carry a silent clip (`SceneArt.video`). The ship log plays it in place of the still when motion is allowed. The first practice token, a new morning and a long-absence welcome now show The Raven in flight, and Mike and Otto each gained a clip. Checked in a browser: the MTCG clip plays on the fifth goal, and switching Motion off shows its still.
 
+## Proposed: Swarm Space credit rewards
+
+**Status: a proposal, not built and not decided.** Every number below is Claude's suggestion for bobdub to confirm or change. Until The Raven moves into Swarm Space, credits stay simulated like every other reward here: the game only counts them and labels them `Practice credits · simulated · no value`.
+
+**Where it came from.** The Brain's developer suggested rewarding Raven players with Swarm Space credits (20 December 2026). bobdub's aims: no limit on people who genuinely change their lives by following a plan, but no farming. Several accounts per person is already handled by the Swarm, so this plan does not design for it.
+
+### How credits are earned
+
+| Rule | Proposed number | Why |
+| --- | --- | --- |
+| Each goal pays once a day | **0.2 credits** for each distinct goal completed on a day (one occurrence, `${day}:${goal}`) | Ticking, unticking and ticking again, splitting a goal into steps, or marking it Gold never pays twice. Matches Swarm Space's comment reward (`COMMENT_CREATE: 0.2`). |
+| Paid goals per day | **5** (so at most **1 credit a day**) | Adding many tiny custom goals earns nothing extra. 1 credit a day equals one Swarm Space post (`POST_CREATE: 1`). Players can still have as many goals as they like; they all earn stars. |
+| Tied to days aboard | Credits come only from days aboard, and an unused day does not carry over | One account can't rush a month's credits into one evening. A missed day loses nothing already earned; it simply wasn't a paying day. |
+| Silver Star bonus | **1 credit** per Silver Star (every five goals), within the cap | Same as Swarm Space's `ACHIEVEMENT_REWARD: 1`, and keeps the existing milestone meaningful. It replaces today's `1 demo token` practice reward. |
+| Credit cap | **20 credits per calendar month** (local time, rolling at 4 am like the game's day) | A player following their plan most days reaches it in about three weeks. It resets every month, so someone who keeps going is never shut out for good. |
+
+Alternative for the cap, if bobdub prefers a one-time amount: **50 credits per voyage**, refilled when a new voyage (Voyage 2, 3 …) opens. That suits a story-led game but leaves long gaps between voyages.
+
+### After the cap: other rewards
+
+Stars never stop. Every goal still earns its Green Star, every five goals still earn a Silver Star, and Gold still works. Once the month's credits are reached, each paying-type event earns a non-credit reward instead, announced by the crew in character (never “cap reached”):
+
+- **Cabin items.** A second clean towel (Bob is outraged), Lord Edworthy's spare flask, a choice of tea, a ridiculous hat for the hook by the door, a rug that keeps the paw prints. They stay in the cabin for good and can be shown or hidden.
+- **Crew story scenes.** Short scenes unlocked one at a time: Roger's private log entry about you, Robert's washing-up theory, Death's second cup of tea, Storyella telling a whole story in “oooooooooo”, Botty explaining credits wrongly. Each scene is the reward; none asks anything back.
+- **Star chart finds.** A new constellation story pinned to the cabin door (the Cat, the Dragon, the Pirate Ship, the Flask), leading to the tavern wall's sky hunt. The private chart that led there stays private.
+- **Crew who remember.** From the Finch ideas above: a crew member remembers a choice you made and brings it up later. Kept on the device.
+- **Wallet clues.** A page of Roger's map of where the wallet was last seen, so the running DWMW mystery advances.
+
+Proposed rhythm: one item, scene or find per Silver Star after the cap, so the pace matches the stars the player already sees.
+
+### Rules it must keep
+
+- **No streaks that break.** Days aboard only ever go up. There is no streak bonus, no multiplier that resets, and nothing lost after an absence.
+- **No catch-up pressure.** The crew never mentions unearned credits, the month's remaining amount, or days missed. The month's total shows only in Botty's accounts, quietly.
+- **Private stays private.** The credit transaction title is neutral (“The Raven · day aboard”). No goal text, care or health entry reaches the transaction, achievements, posts or metadata.
+- **Simulated until Swarm Space.** No real credits are paid from this repository. In the Brain, the payment would go through Swarm Space's existing credits and achievement system (`src/lib/credits.ts`), to signed-in accounts only, and only after the Swarm Space lead developer agrees.
+- **Offline still counts.** Credits earned offline are recorded in the private save and paid when the player is next connected, the way Swarm Space already holds pending credits.
+
+### For the Swarm side to check
+
+- A changed device clock could fake extra days aboard. The Brain should pay at most one day's credits per real day for each account; that is a check on a single account, not on multiple accounts.
+- Whether fractional credits (0.2) suit the Labor Credit ledger, or whether to pay 1 credit per day aboard instead of per goal.
+
 ## Code map
 
 | File | What it does |
@@ -105,6 +148,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 **Needs bobdub’s judgement**
 - Where the umbrella clip (`ship/umbrella.mp4`) belongs, for example drifting past the cabin porthole.
 - Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- The credit reward numbers in **Proposed: Swarm Space credit rewards**: 0.2 credits per goal, 5 paid goals a day, 1 credit per Silver Star, and a cap of 20 credits a month (or 50 per voyage), plus which non-credit rewards to build first.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
