@@ -29,6 +29,7 @@ Live, editable versions of the two Claude documents: [analysis](https://claude.a
 
 - **Swarm Space comes first.** Nothing here may break `bobdub/swarm-space`. Integration waits for the Swarm Space lead developer's agreement; until then, test inside the Brain only on a local throwaway branch, and never push to `swarm-space`.
 - **Everything must fit Swarm Space.** Same stack and the same paths (`src/lib/raven/`, `src/components/brain/raven/`, `public/raven/`). No separate account system, server, currency or 3D engine.
+- **Sharing is allowed.** bobdub confirmed on 20 December 2026 that The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly, including in this repository. Other creators' channels and episodes still need their own permission. The exact CC licence is still to be named in a `LICENSE` file.
 - **Rewards stay simulated.** No real payments, claims or token transfers.
 - **Private stays private.** Goals, care and health entries never reach chat, peers, telemetry or transaction data.
 - **No punishment.** No lost stars, streaks, overdue piles or disappointed crew after an absence.

@@ -36,7 +36,7 @@ The 19 December brief resolves 11 of the earlier findings, leaves 6 open and add
 | Ticket 3 storage | Resolved | Clearly labelled demo storage with fictional data until secure private storage exists. |
 | Offline | Resolved | Offline-capable is required, so a cold offline launch can no longer be a recorded limitation. Needs asset caching in Voyage 1. |
 | Prototype drift | Resolved | Rules must match between prototype and game. Share one rules module and its tests. |
-| Art clearance | Resolved | bobdub asks for the supplied artwork to be used. Performers’ voices are still not covered; no audio is planned. |
+| Art clearance | Resolved | bobdub confirmed on 20 December that the artwork and content are LLM-generated and Creative Commons, and may be shared publicly, including in a public repository. The exact CC licence still needs naming in a LICENSE file. |
 | Six or five morning goals | Open | Design Book adds “Take a break”. Decide default or optional. |
 | Day rollover hour | Open | Needed for night workers and late risers; suggest 4 am local. |
 | Goal editing actions | Open | The brief requires create, edit, reorder, repeat, replace and subdivide. Only finish and split have tickets; add one. |
@@ -74,7 +74,7 @@ The DWMW world guide is mostly creative direction. It touches the engineering pl
 
 | Topic | DWMW guide says | Effect on this review |
 | --- | --- | --- |
-| Art and voices | Illustrations are production references from bobdub’s collection. They “do not imply clearance to redistribute the files or a performer’s voice”. | Ticket 4’s “approved DWMW art” has no approved set yet. Plan for recognisable placeholders and record what needs bobdub’s judgement. Raises the content-rights risk to Voyage 1. |
+| Art and voices | Illustrations are production references from bobdub’s collection. They “do not imply clearance to redistribute the files or a performer’s voice”. | Superseded: bobdub confirmed the art is LLM-generated and Creative Commons, so the supplied images can be used and shared. Placeholders are only needed where no image fits. |
 | Scene records | For every scene, record setting, cast, visual variant and source. | New requirement. Add these fields to the scene and dialogue data in `crew.ts`. |
 | Character variants | Mike, Bob, Roger and others have different looks per world (ship, clay tavern, roleplay). | The scene record needs a visual variant field so the cabin uses the ship versions. |
 | Episode continuity | The wallet is under a floorboard in Episode 4 and under a teapot in a later script. A quest must name the episode and scene. | Voyage 5 quest data needs episode and scene fields; an answer can be right on one night and wrong on another. |
@@ -161,7 +161,7 @@ The plan’s own five acceptance risks are the right ones for Voyage 1. The tabl
 | Private goals leak through console logs, error reports or the router URL | Voyage 1 onward | Medium | Add a test that scans logs and URLs for goal text; never put goal text in route params. |
 | Prototype and real build drift apart | Voyage 1 | Medium | Share the voyage rules module, or port the tests into the prototype. |
 | Legal or app-store exposure from token rewards | Voyage 4 to 6 | High if live | Legal review as a gate in the roadmap table, not only “separate decisions”. |
-| Content and character rights (DWMW, creator channels) | Voyage 2 and 5 | Medium | Written permission per creator before their content ships. |
+| Content and character rights (DWMW, creator channels) | Voyage 2 and 5 | Medium | DWMW art and text are Creative Commons (bobdub, 20 December). Other creators’ channels and episodes still need their permission before their content ships. |
 | Scope: seven voyages of large features | All | Medium | Keep the stop-after-each-voyage rule; re-plan each voyage against playtest results, as the plan already says. |
 
 ## Sequencing and parallelism
