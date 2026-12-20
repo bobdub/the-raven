@@ -102,6 +102,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - Voyage 2: more rooms (bridge, galley, bathroom, Sick Bay, exercise, screening room, mission room, crew quarters, portal), the star book with search, quest catalogue and trails by life area.
+- Walking around the ship (planned direction, bobdub 20 December 2026): as the ship grows, the player will move around inside her, so the on-screen joystick stays visible aboard and is not hidden. It is currently inert in the fixed cabin view. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
 - The tavern course scene in the tavern itself (the existing Swarm Space venue).
 - Real economy, sponsored screenings and bounties stay out of scope until funding, security and payment rules are settled.
