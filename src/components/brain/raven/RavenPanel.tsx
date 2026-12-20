@@ -35,7 +35,8 @@ import {
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, MILESTONE_SIZE } from "../../../lib/raven/rewards"
 import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
-import { CREW_ROSTER, LOOK_TARGETS, lookAt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
+import { CREW_ROSTER, LOOK_TARGETS, lookAt, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
+import { nextTalk } from "../../../lib/raven/talkCount"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import "./RavenPanel.css"
@@ -208,7 +209,6 @@ interface ShownScene {
 function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce: number }) | null) {
   const [prefs] = usePrefs()
   const previous = useRef<Voyage | null>(null)
-  const taps = useRef(new Map<string, number>())
   // Bumped when the player looks at something or talks to the crew, so the
   // scene card (near the top of the log) is scrolled into view and focused.
   const [reveal, setReveal] = useState(0)
@@ -230,19 +230,19 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   }, [voyage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (what: Inspect) => {
-    const key = what.kind === "look" ? `look:${what.target}` : `talk:${what.crew}`
-    const n = taps.current.get(key) ?? 0
-    taps.current.set(key, n + 1)
     setReveal((r) => r + 1)
     if (what.kind === "look") {
       const found = lookAt(what.target, voyage, prefs)
       const label = LOOK_TARGETS.find((t) => t.id === what.target)?.label ?? "Look around"
-      setCurrent({ scene: { title: label, lines: found.lines, result: found.text, stars: [], reward: false }, announce: found.text })
+      setCurrent({ scene: { title: label, lines: found.lines, result: found.text, stars: [], reward: false, ...(found.art ? { art: found.art } : {}) }, announce: found.text })
     } else {
+      // Counted across visits, so the crew never says the same thing twice.
+      const n = nextTalk(what.crew)
       const member = CREW_ROSTER.find((c) => c.id === what.crew)!
       const lines = talkLines(what.crew, voyage, n, prefs)
+      const art = talkArt(what.crew, n)
       const result = what.crew === "death" ? "Death came because you invited him. He’ll leave whenever you like." : `You spoke with ${member.name}.`
-      setCurrent({ scene: { title: member.aboard ? `Talking with ${member.name}` : `Tea with ${member.name}`, lines, result, stars: [], reward: false }, announce: result })
+      setCurrent({ scene: { title: member.aboard ? `Talking with ${member.name}` : `Tea with ${member.name}`, lines, result, stars: [], reward: false, ...(art ? { art } : {}) }, announce: result })
     }
   }
 
