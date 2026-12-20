@@ -133,7 +133,7 @@ export function RavenPanel({ voyage, onAction, layout = "log", storage, onReset,
       </p>
 
       {nextTask}
-      {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} />}
+      {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
 
       {layout === "aboard" ? (
         <>
@@ -177,6 +177,9 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   const [prefs] = usePrefs()
   const previous = useRef<Voyage | null>(null)
   const taps = useRef(new Map<string, number>())
+  // Bumped when the player looks at something or talks to the crew, so the
+  // scene card (near the top of the log) is scrolled into view and focused.
+  const [reveal, setReveal] = useState(0)
   const [current, setCurrent] = useState<ShownScene | null>(() => {
     const s = welcomeScene(voyage, today, prefs) ?? openingScene(prefs)
     return { scene: s, announce: "" }
@@ -198,6 +201,7 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
     const key = what.kind === "look" ? `look:${what.target}` : `talk:${what.crew}`
     const n = taps.current.get(key) ?? 0
     taps.current.set(key, n + 1)
+    setReveal((r) => r + 1)
     if (what.kind === "look") {
       const found = lookAt(what.target, voyage, prefs)
       const label = LOOK_TARGETS.find((t) => t.id === what.target)?.label ?? "Look around"
@@ -215,7 +219,7 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
     if (inspect) show(inspect)
   }, [nonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { current, show, clear: () => setCurrent(null) }
+  return { current, show, reveal, clear: () => setCurrent(null) }
 }
 
 function Speaker({ line, motion }: { line: Line; motion: boolean }) {
@@ -230,11 +234,22 @@ function Speaker({ line, motion }: { line: Line; motion: boolean }) {
   )
 }
 
-function CrewScene({ scene, motion, onClose }: { scene: Scene; motion: boolean; onClose: () => void }) {
+function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motion: boolean; onClose: () => void; reveal?: number }) {
+  const card = useRef<HTMLElement>(null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  // The look-around buttons sit at the bottom of the log, the scene near the
+  // top: without this, a click changes a card the player cannot see.
+  useEffect(() => {
+    if (!reveal) return
+    card.current?.scrollIntoView?.({ block: "nearest", behavior: motion ? "smooth" : "auto" })
+    heading.current?.focus({ preventScroll: true })
+  }, [reveal]) // eslint-disable-line react-hooks/exhaustive-deps
   return (
-    <section aria-labelledby="raven-scene" className={`raven-panel__card raven-panel__card--scene${scene.reward ? " raven-panel__card--reward" : ""}`}>
+    <section ref={card} aria-labelledby="raven-scene" className={`raven-panel__card raven-panel__card--scene${scene.reward ? " raven-panel__card--reward" : ""}`}>
       <div className="raven-panel__row raven-panel__row--split">
-        <h3 id="raven-scene">{scene.title}</h3>
+        <h3 id="raven-scene" ref={heading} tabIndex={-1}>
+          {scene.title}
+        </h3>
         <button type="button" onClick={onClose} aria-label="Close this scene">
           Close
         </button>
