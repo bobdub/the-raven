@@ -137,6 +137,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <StarChart voyage={voyage} />
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
+      <TalkToCrew onPick={scene.show} />
       <Settings storage={storage} />
       {onReset && <Reset onReset={onReset} />}
     </>
@@ -171,8 +172,11 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             <Fold id="slippers" title="Slippers and clues" open={fold} onOpen={setFold}>
               <Aboard voyage={voyage} />
             </Fold>
-            <Fold id="crew" title="Look around and talk to the crew" open={fold} onOpen={setFold}>
+            <Fold id="look" title="Look around" open={fold} onOpen={setFold}>
               <LookAround voyage={voyage} onPick={scene.show} />
+            </Fold>
+            <Fold id="crew" title="Talk to the crew" open={fold} onOpen={setFold}>
+              <TalkToCrew onPick={scene.show} />
             </Fold>
             <Fold id="settings" title="Settings" open={fold} onOpen={setFold}>
               <Settings storage={storage} />
@@ -473,7 +477,7 @@ function Aboard({ voyage }: { voyage: Voyage }) {
 function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect) => void }) {
   return (
     <section aria-labelledby="raven-look" className="raven-panel__card">
-      <h3 id="raven-look">Look around and talk to the crew</h3>
+      <h3 id="raven-look">Look around</h3>
       <p className="raven-panel__giver">Optional. Nothing here is needed for a star.</p>
       <div className="raven-panel__row" role="group" aria-label="Look around the cabin">
         {LOOK_TARGETS.map((t) => (
@@ -482,6 +486,16 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
           </button>
         ))}
       </div>
+      <p className="raven-panel__giver">{voyage.course ? COURSE_EPILOGUE : "The wallet is still missing. It usually is."}</p>
+    </section>
+  )
+}
+
+function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
+  return (
+    <section aria-labelledby="raven-talk" className="raven-panel__card">
+      <h3 id="raven-talk">Talk to the crew</h3>
+      <p className="raven-panel__giver">Optional. Nothing here is needed for a star.</p>
       <ul className="raven-panel__roster" aria-label="Crew">
         {CREW_ROSTER.map((c) => (
           <li key={c.id}>
@@ -495,7 +509,6 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
           </li>
         ))}
       </ul>
-      <p className="raven-panel__giver">{voyage.course ? COURSE_EPILOGUE : "The wallet is still missing. It usually is."}</p>
     </section>
   )
 }
