@@ -1,18 +1,21 @@
 /**
- * The Raven · ship log (Voyage 1, task 5).
+ * The Raven · ship log.
  *
- * The accessible HTML panel for the whole morning voyage. It is drawn on its
- * own (the /raven log route, or when WebGL cannot start) and above the 3D
- * cabin (task 4) with the same props, so both views stay in step.
+ * The accessible HTML panel for the whole voyage. It is drawn on its own (the
+ * /raven log route, or when WebGL cannot start) and above the 3D cabin with
+ * the same props, so both views stay in step and a tick in one is already
+ * visible in the other.
  *
- * Rules: no canvas, no three.js, no peers, no network. Every change goes out
- * through `onAction` as a `VoyageAction`; the parent owns the voyage.
+ * Rules: no canvas, no three.js, no peers, no network. Every game change goes
+ * out through `onAction` as a `VoyageAction`; the parent owns the voyage. The
+ * first goal is always the first control after the heading, so a tired player
+ * can tick it in one action with no dialogue or animation in the way.
  */
-import { useId, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   labelFor,
+  localDay,
   occurrenceId,
-  type Course,
   type Goal,
   type GoalId,
   type RavenPanelProps,
@@ -20,28 +23,38 @@ import {
   type Star,
   type Voyage,
 } from "../../../lib/raven/voyage"
-import { askLines } from "../../../lib/raven/crew"
+import {
+  COURSES,
+  COURSE_EPILOGUE,
+  askLines,
+  courseOffered,
+  giverFor,
+  sceneCues,
+  slippers,
+  type Line,
+} from "../../../lib/raven/crew"
+import { practiceRewards, progress, MILESTONE_SIZE } from "../../../lib/raven/rewards"
+import { openingScene, responseFor, welcomeScene, type Scene } from "../../../lib/raven/scenes"
+import { CREW_ROSTER, LOOK_TARGETS, lookAt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
+import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait } from "./CrewPortrait"
 import "./RavenPanel.css"
 
-/**
- * What changes aboard when each goal is done today.
- * TODO(task 2): read these from crew.ts once it lands, so the cabin and the log share one script.
- */
-const CLUES: Record<string, { giver: string; result: string }> = {
-  bed: { giver: "Roger and Mike", result: "The bunk light comes on. Under the bunk is one slipper." },
-  wash: { giver: "Bob the Green Cat", result: "Bob relocates to the second towel. There is a trail of damp paw prints." },
-  galley: { giver: "Robert the Wizard", result: "The galley hatch unjams. Robert briefly brings back yesterday’s washing-up." },
-  work: { giver: "Lord Edworthy", result: "Edworthy’s interminable list rolls up. The other slipper was on the desk." },
-  greeting: { giver: "DAn", result: "A flower appears in the slipper." },
+/** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
+export type Inspect = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId }
+
+export interface RavenLogProps extends RavenPanelProps {
+  /** "log" shows everything; "aboard" keeps the next task and crew scene up front and folds the rest. */
+  layout?: "log" | "aboard"
+  /** Where the voyage is kept, shown plainly to the player. */
+  storage?: "private" | "demo"
+  /** Private "reset my voyage". Hidden when not provided. */
+  onReset?: () => void | Promise<void>
+  /** A look or talk request from outside the panel (the 3D cabin). `nonce` changes on every click. */
+  inspect?: (Inspect & { nonce: number }) | null
+  /** The player's local day, for the welcome-back line. Defaults to today. */
+  today?: string
 }
-
-const COURSES: ReadonlyArray<{ course: Course; label: string; result: string }> = [
-  { course: "tavern", label: "Follow the paw prints to the tavern", result: "A paw-print trail now leads from the cabin door towards the tavern." },
-  { course: "flower", label: "Ask DAn to plant the flower", result: "The porthole is flowering." },
-]
-
-const OPENING = "Bob the Green Cat is asleep on the only clean towel. The bunk is very comfortable."
 
 const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
   { route: "smaller", label: "Make it smaller" },
@@ -55,71 +68,39 @@ const doneToday = (v: Voyage, id: GoalId) => v.completed.find((c) => c.occurrenc
 
 const stepDone = (v: Voyage, id: GoalId, step: string) => v.steps.includes(`${occurrenceId(v.day, id)}:${step}`)
 
-export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
+export function RavenPanel({ voyage, onAction, layout = "log", storage, onReset, inspect, today }: RavenLogProps) {
+  const [prefs] = usePrefs()
   const [view, setView] = useState<"next" | "all">("next")
-  const [said, setSaid] = useState<string>("")
+  const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null)
 
   const open = voyage.goals.filter((g) => !doneToday(voyage, g.id))
   const next = open[0]
-  const silver = voyage.stars.filter((s) => s.colour === "silver").length
-  const clues = voyage.goals.filter((g) => doneToday(voyage, g.id) && CLUES[g.id]).map((g) => CLUES[g.id].result)
-  const courseResult = COURSES.find((c) => c.course === voyage.course)?.result
 
-  const finish = (goal: Goal, id: string = goal.id) => {
-    onAction({ type: "finish", id })
-    const clue = CLUES[goal.id]
-    setSaid(clue && id === goal.id ? clue.result : `Logged: ${id === goal.id ? labelFor(goal) : id}.`)
-  }
-
-  return (
-    <section className="raven-panel" aria-labelledby="raven-log-title">
-      <header className="raven-panel__head">
-        <h2 id="raven-log-title">Ship log</h2>
-        <DayGoal voyage={voyage} onAction={onAction} />
-      </header>
-
-      <p role="status" aria-live="polite" className="raven-panel__said">
-        {said}
-      </p>
-
-      <StarChart stars={voyage.stars} />
-
-      <section aria-labelledby="raven-aboard" className="raven-panel__card">
-        <h3 id="raven-aboard">Aboard The Raven</h3>
-        <ul className="raven-panel__clues">
-          {clues.length === 0 && !courseResult && <li>{OPENING}</li>}
-          {clues.map((c) => (
-            <li key={c}>{c}</li>
-          ))}
-          {courseResult && <li>{courseResult}</li>}
-        </ul>
-      </section>
-
-      {silver > 0 && (
-        <section aria-labelledby="raven-milestone" className="raven-panel__card raven-panel__card--milestone">
-          <h3 id="raven-milestone">A Silver Star joins the chart</h3>
-          <p>Practice reward · 1 demo token · no value</p>
-          {voyage.course ? (
-            <p>Course set. Your choice steers The Raven’s next voyage. The wallet remains missing.</p>
-          ) : (
-            <>
-              <div className="raven-panel__crew">
-                <CrewPortrait who="Captain Otto" clipKey="course" />
-                <p>Captain Otto offers a choice.</p>
-              </div>
-              <div className="raven-panel__row">
-                {COURSES.map((c) => (
-                  <button key={c.course} type="button" onClick={() => onAction({ type: "chooseCourse", course: c.course })}>
-                    {c.label}
-                  </button>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
+  const nextTask = (
+    <section aria-labelledby="raven-next" className="raven-panel__card raven-panel__card--next">
+      <h3 id="raven-next">{view === "next" ? "Next" : "Today’s list"}</h3>
+      {view === "next" ? (
+        next ? (
+          <>
+            <GoalControls key={next.id} voyage={voyage} goal={next} index={voyage.goals.indexOf(next)} onAction={onAction} />
+            <CrewAsk goal={next.id} motion={prefs.motion} />
+          </>
+        ) : (
+          <p>That’s today logged. Nothing is owed tomorrow.</p>
+        )
+      ) : (
+        <>
+          <ol className="raven-panel__list" aria-label="Today’s tasks">
+            {voyage.goals.map((g, i) => (
+              <li key={g.id} className="raven-panel__item">
+                <GoalControls voyage={voyage} goal={g} index={i} onAction={onAction} full />
+              </li>
+            ))}
+          </ol>
+          <AddGoal onAction={onAction} />
+        </>
       )}
-
-      <div className="raven-panel__row" role="group" aria-label="Show tasks">
+      <div className="raven-panel__row raven-panel__row--views" role="group" aria-label="Show tasks">
         <button type="button" aria-pressed={view === "next"} onClick={() => setView("next")}>
           One task
         </button>
@@ -127,36 +108,168 @@ export function RavenPanel({ voyage, onAction }: RavenPanelProps) {
           Whole list
         </button>
       </div>
+    </section>
+  )
 
-      {view === "next" ? (
-        next ? (
-          <section aria-labelledby="raven-next" className="raven-panel__card">
-            <h3 id="raven-next">Next</h3>
-            {CLUES[next.id] && <CrewAsk goal={next.id} giver={CLUES[next.id].giver} />}
-            <GoalControls key={next.id} voyage={voyage} goal={next} index={voyage.goals.indexOf(next)} onAction={onAction} onFinish={finish} />
-          </section>
-        ) : (
-          <p className="raven-panel__card">That’s the morning logged. Nothing is owed tomorrow.</p>
-        )
+  const rest = (
+    <>
+      <Milestone voyage={voyage} onAction={onAction} />
+      <StarChart voyage={voyage} />
+      <Aboard voyage={voyage} />
+      <LookAround voyage={voyage} onPick={scene.show} />
+      <Settings storage={storage} onReset={onReset} />
+    </>
+  )
+
+  return (
+    <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
+      <header className="raven-panel__head">
+        <h2 id="raven-log-title">{layout === "aboard" ? "Your cabin" : "Ship log"}</h2>
+        <DayGoal voyage={voyage} onAction={onAction} />
+      </header>
+
+      <p role="status" aria-live="polite" className="raven-panel__said">
+        {scene.current?.announce ?? ""}
+      </p>
+
+      {nextTask}
+      {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} />}
+
+      {layout === "aboard" ? (
+        <>
+          <p className="raven-panel__summary">
+            {voyage.stars.length} {voyage.stars.length === 1 ? "star" : "stars"} on the chart · slippers found: {slippers(voyage).found} of 2
+            {courseOffered(voyage) ? " · Captain Otto is waiting for your choice" : ""}
+          </p>
+          {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
+          <details className="raven-panel__more">
+            <summary>Star chart, crew, settings and reset</summary>
+            {courseOffered(voyage) ? (
+              <>
+                <StarChart voyage={voyage} />
+                <Aboard voyage={voyage} />
+                <LookAround voyage={voyage} onPick={scene.show} />
+                <Settings storage={storage} onReset={onReset} />
+              </>
+            ) : (
+              rest
+            )}
+          </details>
+        </>
       ) : (
-        <ol className="raven-panel__list" aria-label="Today’s tasks">
-          {voyage.goals.map((g, i) => (
-            <li key={g.id} className="raven-panel__card">
-              <GoalControls voyage={voyage} goal={g} index={i} onAction={onAction} onFinish={finish} full />
-            </li>
-          ))}
-        </ol>
+        rest
       )}
     </section>
   )
 }
 
+interface ShownScene {
+  scene: Scene
+  announce: string
+}
+
+/**
+ * The latest thing that happened aboard: a crew response to an action, a
+ * welcome, or something the player looked at. Responses are computed by
+ * comparing the voyage before and after, so actions from the cabin count too.
+ */
+function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce: number }) | null) {
+  const [prefs] = usePrefs()
+  const previous = useRef<Voyage | null>(null)
+  const taps = useRef(new Map<string, number>())
+  const [current, setCurrent] = useState<ShownScene | null>(() => {
+    const s = welcomeScene(voyage, today, prefs) ?? openingScene(prefs)
+    return { scene: s, announce: "" }
+  })
+
+  useEffect(() => {
+    const before = previous.current
+    previous.current = voyage
+    if (!before || before === voyage) return
+    if (!voyage.completed.length && before.completed.length) {
+      setCurrent({ scene: openingScene(prefs), announce: "Your voyage has been reset. A fresh cabin is waiting." })
+      return
+    }
+    const s = responseFor(before, voyage, prefs)
+    if (s) setCurrent({ scene: s, announce: s.result })
+  }, [voyage]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const show = (what: Inspect) => {
+    const key = what.kind === "look" ? `look:${what.target}` : `talk:${what.crew}`
+    const n = taps.current.get(key) ?? 0
+    taps.current.set(key, n + 1)
+    if (what.kind === "look") {
+      const found = lookAt(what.target, voyage, prefs)
+      const label = LOOK_TARGETS.find((t) => t.id === what.target)?.label ?? "Look around"
+      setCurrent({ scene: { title: label, lines: found.lines, result: found.text, stars: [], reward: false }, announce: found.text })
+    } else {
+      const member = CREW_ROSTER.find((c) => c.id === what.crew)!
+      const lines = talkLines(what.crew, voyage, n, prefs)
+      const result = what.crew === "death" ? "Death came because you invited him. He’ll leave whenever you like." : `You spoke with ${member.name}.`
+      setCurrent({ scene: { title: member.aboard ? `Talking with ${member.name}` : `Tea with ${member.name}`, lines, result, stars: [], reward: false }, announce: result })
+    }
+  }
+
+  const nonce = inspect?.nonce
+  useEffect(() => {
+    if (inspect) show(inspect)
+  }, [nonce]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  return { current, show, clear: () => setCurrent(null) }
+}
+
+function Speaker({ line, motion }: { line: Line; motion: boolean }) {
+  const action = line.text.startsWith("(")
+  return (
+    <li className="raven-line">
+      <CrewPortrait who={line.speaker} size={2.5} motion={motion} />
+      <p>
+        <strong>{line.speaker}</strong> <span className={action ? "raven-line__action" : undefined}>{line.text}</span>
+      </p>
+    </li>
+  )
+}
+
+function CrewScene({ scene, motion, onClose }: { scene: Scene; motion: boolean; onClose: () => void }) {
+  return (
+    <section aria-labelledby="raven-scene" className={`raven-panel__card raven-panel__card--scene${scene.reward ? " raven-panel__card--reward" : ""}`}>
+      <div className="raven-panel__row raven-panel__row--split">
+        <h3 id="raven-scene">{scene.title}</h3>
+        <button type="button" onClick={onClose} aria-label="Close this scene">
+          Close
+        </button>
+      </div>
+      {scene.art && <img className="raven-panel__art" src={scene.art.src} alt={scene.art.alt} decoding="async" />}
+      {scene.stars.length > 0 && (
+        <p className="raven-panel__landed">
+          {scene.stars.map((c, i) => (
+            <span key={i} className={`raven-star raven-star--${c}`} aria-hidden="true">
+              ★
+            </span>
+          ))}{" "}
+          {scene.stars.map((c) => `${STAR_NAME[c]} Star`).join(" and ")} on your chart
+        </p>
+      )}
+      {scene.lines.length > 0 && (
+        <ul className="raven-panel__lines" aria-label="What the crew says">
+          {scene.lines.map((l, i) => (
+            <Speaker key={`${i}-${l.text}`} line={l} motion={motion} />
+          ))}
+        </ul>
+      )}
+      <p className="raven-panel__result">{scene.result}</p>
+    </section>
+  )
+}
+
 /** The quest giver's portrait, name and what they say about the next task. */
-function CrewAsk({ goal, giver }: { goal: GoalId; giver: string }) {
-  const lines = askLines(goal)
+function CrewAsk({ goal, motion }: { goal: GoalId; motion: boolean }) {
+  const [prefs] = usePrefs()
+  const giver = giverFor(goal)
+  const lines = askLines(goal, prefs)
   return (
     <div className="raven-panel__crew">
-      <CrewPortrait who={giver} clipKey={goal} />
+      <CrewPortrait who={giver} clipKey={goal} motion={motion} />
       <div>
         <p className="raven-panel__giver">From {giver}</p>
         {lines.map((l) => (
@@ -203,7 +316,68 @@ function DayGoal({ voyage, onAction }: RavenPanelProps) {
   )
 }
 
-function StarChart({ stars }: { stars: Star[] }) {
+function Milestone({ voyage, onAction }: RavenPanelProps) {
+  const rewards = practiceRewards(voyage)
+  const { remainder, goals } = progress(voyage)
+  if (!rewards.length) {
+    return (
+      <section aria-labelledby="raven-progress" className="raven-panel__card">
+        <h3 id="raven-progress">Towards a Silver Star</h3>
+        <p>
+          {remainder} of {MILESTONE_SIZE} goals logged. Every goal counts once, whichever day you log it.
+        </p>
+        <Meter value={remainder} max={MILESTONE_SIZE} label={`${remainder} of ${MILESTONE_SIZE} goals towards the next Silver Star`} />
+        {goals === 0 && <p className="raven-panel__giver">Small steps earn their own stars too. Nothing is lost by stopping.</p>}
+      </section>
+    )
+  }
+  return (
+    <section aria-labelledby="raven-milestone" className="raven-panel__card raven-panel__card--milestone">
+      <h3 id="raven-milestone">Silver Stars and practice rewards</h3>
+      <ul className="raven-panel__rewards">
+        {rewards.map((r) => (
+          <li key={r.source}>{r.label}</li>
+        ))}
+      </ul>
+      <p className="raven-panel__giver">Simulated for this playtest. Not connected to any wallet, token or balance.</p>
+      <p>
+        Next Silver Star: {remainder} of {MILESTONE_SIZE} goals.
+      </p>
+      {voyage.course ? (
+        <p>
+          <strong>Course set: {COURSES[voyage.course].label.toLowerCase()}.</strong> {COURSES[voyage.course].result} {COURSE_EPILOGUE}
+        </p>
+      ) : (
+        <>
+          <div className="raven-panel__crew">
+            <CrewPortrait who="Captain Otto" clipKey="course" />
+            <p>Captain Otto offers a choice. Neither costs a thing.</p>
+          </div>
+          <div className="raven-panel__row">
+            {(["tavern", "flower"] as const).map((c) => (
+              <button key={c} type="button" className="raven-panel__choice" onClick={() => onAction({ type: "chooseCourse", course: c })}>
+                {COURSES[c].label} <span className="raven-panel__giver">{COURSES[c].detail}</span>
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  )
+}
+
+function Meter({ value, max, label }: { value: number; max: number; label: string }) {
+  return (
+    <div className="raven-meter" role="img" aria-label={label}>
+      {Array.from({ length: max }, (_, i) => (
+        <span key={i} className={i < value ? "raven-meter__on" : undefined} />
+      ))}
+    </div>
+  )
+}
+
+function StarChart({ voyage }: { voyage: Voyage }) {
+  const stars = voyage.stars
   const count = (c: Star["colour"]) => stars.filter((s) => s.colour === c).length
   const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver, ${count("gold")} Gold`
   return (
@@ -213,9 +387,11 @@ function StarChart({ stars }: { stars: Star[] }) {
       {stars.length > 0 && (
         <ul className="raven-panel__stars" aria-label="Stars on the chart">
           {stars.map((s) => (
-            <li key={s.source} className={`raven-star raven-star--${s.colour}`}>
+            <li key={s.source} className={`raven-star raven-star--${s.colour}`} title={starTitle(s, voyage)}>
               <span aria-hidden="true">★</span>
-              <span className="raven-visually-hidden">{STAR_NAME[s.colour]} Star</span>
+              <span className="raven-visually-hidden">
+                {STAR_NAME[s.colour]} Star, {starTitle(s, voyage)}
+              </span>
             </li>
           ))}
         </ul>
@@ -224,14 +400,155 @@ function StarChart({ stars }: { stars: Star[] }) {
   )
 }
 
+/** What a star was for and when, so a star tapped a year later finds its day. */
+function starTitle(s: Star, v: Voyage): string {
+  if (!s.occurrence) return `milestone ${s.source.split(":")[1]}`
+  const [day, goalId] = [s.occurrence.slice(0, 10), s.occurrence.slice(11)]
+  const goal = v.goals.find((g) => g.id === goalId)
+  const step = s.source.length > s.occurrence.length ? ` (${s.source.slice(s.occurrence.length + 1)})` : ""
+  return `${goal ? labelFor(goal) : "a goal"}${step}, ${day}`
+}
+
+function Aboard({ voyage }: { voyage: Voyage }) {
+  const [prefs] = usePrefs()
+  const cues = sceneCues(voyage, prefs)
+  const story = slippers(voyage)
+  return (
+    <section aria-labelledby="raven-aboard" className="raven-panel__card">
+      <h3 id="raven-aboard">Aboard The Raven</h3>
+      <p>
+        <strong>Dude, Where’s My Other Slipper?</strong> Slippers found: {story.found} of 2.
+        {story.found === 2 ? " The wallet is still missing." : ""}
+      </p>
+      <ul className="raven-panel__clues">
+        {cues.length === 0 ? <li>Bob the Green Cat is asleep on the only clean towel. The bunk is very comfortable.</li> : cues.map((c) => <li key={c.id}>{c.text}</li>)}
+      </ul>
+    </section>
+  )
+}
+
+function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect) => void }) {
+  return (
+    <section aria-labelledby="raven-look" className="raven-panel__card">
+      <h3 id="raven-look">Look around and talk to the crew</h3>
+      <p className="raven-panel__giver">Optional. Nothing here is needed for a star.</p>
+      <div className="raven-panel__row" role="group" aria-label="Look around the cabin">
+        {LOOK_TARGETS.map((t) => (
+          <button key={t.id} type="button" onClick={() => onPick({ kind: "look", target: t.id })}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <ul className="raven-panel__roster" aria-label="Crew">
+        {CREW_ROSTER.map((c) => (
+          <li key={c.id}>
+            <CrewPortrait who={c.name} size={2.5} />
+            <div>
+              <button type="button" onClick={() => onPick({ kind: "talk", crew: c.id })}>
+                {c.aboard ? `Talk to ${c.name}` : `Invite ${c.name} for tea`}
+              </button>
+              <p className="raven-panel__giver">{c.role}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <p className="raven-panel__giver">{voyage.course ? COURSE_EPILOGUE : "The wallet is still missing. It usually is."}</p>
+    </section>
+  )
+}
+
+function Settings({ storage, onReset }: { storage?: "private" | "demo"; onReset?: () => void | Promise<void> }) {
+  const [prefs, setPrefs] = usePrefs()
+  const [confirming, setConfirming] = useState(false)
+  const [busy, setBusy] = useState(false)
+  return (
+    <section aria-labelledby="raven-settings" className="raven-panel__card">
+      <h3 id="raven-settings">Settings</h3>
+      <div className="raven-panel__row" role="group" aria-label="Presentation">
+        <button type="button" aria-pressed={prefs.dialogue} onClick={() => setPrefs({ dialogue: !prefs.dialogue })}>
+          Crew dialogue {prefs.dialogue ? "on" : "off"}
+        </button>
+        <button type="button" aria-pressed={prefs.motion} onClick={() => setPrefs({ motion: !prefs.motion })}>
+          Motion {prefs.motion ? "on" : "off"}
+        </button>
+      </div>
+      {storage && (
+        <p className="raven-panel__giver">
+          {storage === "private"
+            ? "Saved privately on this device only, encrypted. Nothing is sent to other crew, peers or a wallet."
+            : "Demo storage: this voyage is not saved and resets when you close the page. Use fictional goals."}
+        </p>
+      )}
+      {onReset &&
+        (confirming ? (
+          <div className="raven-panel__row" role="group" aria-label="Confirm reset">
+            <p>Erase every star and start a fresh voyage on this device? This cannot be undone.</p>
+            <button
+              type="button"
+              className="raven-panel__danger"
+              disabled={busy}
+              onClick={async () => {
+                setBusy(true)
+                try {
+                  await onReset()
+                } finally {
+                  setBusy(false)
+                  setConfirming(false)
+                }
+              }}
+            >
+              Yes, reset my voyage
+            </button>
+            <button type="button" onClick={() => setConfirming(false)}>
+              Keep my voyage
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setConfirming(true)}>
+            Reset my voyage
+          </button>
+        ))}
+    </section>
+  )
+}
+
+function AddGoal({ onAction }: Pick<RavenPanelProps, "onAction">) {
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)}>
+        Add my own goal
+      </button>
+    )
+  return (
+    <form
+      className="raven-panel__row"
+      onSubmit={(e) => {
+        e.preventDefault()
+        const form = e.currentTarget
+        onAction({ type: "add", label: String(new FormData(form).get("label") ?? "") })
+        form.reset()
+        setOpen(false)
+      }}
+    >
+      <label htmlFor={id}>New goal</label>
+      <input id={id} name="label" maxLength={80} placeholder="Water the plant" autoFocus />
+      <button type="submit">Add goal</button>
+      <button type="button" onClick={() => setOpen(false)}>
+        Cancel
+      </button>
+    </form>
+  )
+}
+
 interface GoalControlsProps extends RavenPanelProps {
   goal: Goal
   index: number
   full?: boolean
-  onFinish: (goal: Goal, id?: string) => void
 }
 
-function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalControlsProps) {
+function GoalControls({ voyage, goal, index, full, onAction }: GoalControlsProps) {
   const [mode, setMode] = useState<"idle" | "edit" | "split">("idle")
   const label = labelFor(goal)
   const done = doneToday(voyage, goal.id)
@@ -246,9 +563,16 @@ function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalCon
           {label} <span className="raven-visually-hidden">done today</span>
           {done.gold && <strong> · Gold</strong>}
         </p>
-        <button type="button" aria-pressed={done.gold} onClick={() => onAction({ type: "markGold", occurrence: done.occurrence })}>
-          {done.gold ? `Remove Gold from ${label}` : `Mark ${label} Gold`}
-        </button>
+        <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
+          <button type="button" aria-pressed={done.gold} onClick={() => onAction({ type: "markGold", occurrence: done.occurrence })}>
+            {done.gold ? `Remove Gold from ${label}` : `Mark ${label} Gold`}
+          </button>
+          {full && (
+            <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
+              Take off the list
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -268,6 +592,12 @@ function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalCon
     setMode("idle")
   }
 
+  const toggle = (m: "edit" | "split"): ReactNode => (
+    <button type="button" aria-expanded={mode === m} onClick={() => setMode(mode === m ? "idle" : m)}>
+      {m === "edit" ? "Rename" : "Split into small jobs"}
+    </button>
+  )
+
   return (
     <div className="raven-panel__goal">
       {steps.length ? (
@@ -280,14 +610,14 @@ function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalCon
                 {s} <span className="raven-visually-hidden">done</span>
               </p>
             ) : (
-              <button key={s} type="button" className="raven-panel__primary" onClick={() => onFinish(goal, s)}>
+              <button key={s} type="button" className="raven-panel__primary" onClick={() => onAction({ type: "finish", id: s })}>
                 {s}
               </button>
             ),
           )}
         </fieldset>
       ) : (
-        <button type="button" className="raven-panel__primary" onClick={() => onFinish(goal)}>
+        <button type="button" className="raven-panel__primary" onClick={() => onAction({ type: "finish", id: goal.id })}>
           {label}
         </button>
       )}
@@ -306,6 +636,7 @@ function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalCon
         <button type="button" onClick={() => onAction({ type: "defer", id: goal.id })}>
           Later
         </button>
+        {!full && !steps.length && toggle("split")}
       </div>
 
       {full && (
@@ -320,14 +651,11 @@ function GoalControls({ voyage, goal, index, full, onAction, onFinish }: GoalCon
           >
             Move down
           </button>
-          <button type="button" aria-expanded={mode === "edit"} onClick={() => setMode(mode === "edit" ? "idle" : "edit")}>
-            Rename
+          {toggle("edit")}
+          {!steps.length && toggle("split")}
+          <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
+            Take off the list
           </button>
-          {!steps.length && (
-            <button type="button" aria-expanded={mode === "split"} onClick={() => setMode(mode === "split" ? "idle" : "split")}>
-              Split into small jobs
-            </button>
-          )}
         </div>
       )}
 

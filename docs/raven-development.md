@@ -1,0 +1,106 @@
+# The Raven · development log
+
+Living record of decisions, finished features and remaining work. Update it with every change to the game.
+
+Last updated 19 December 2026 · Voyage 1 · branch `claude/project-thread-un61w4`
+
+## Where the game lives for now
+
+bobdub chose to keep Voyage 1 entirely in this repository for the first playtest, boarding from the stand-in village (`dock.html`). `bobdub/swarm-space` is untouched. Paths still mirror Swarm Space (`src/lib/raven/`, `src/components/brain/raven/`, `public/raven/`), so moving into the real Brain later is a copy plus the `RAVEN:` blocks in `RavenStandInScene.tsx`. PR 6 (an installable package) is a separate option for that step.
+
+## How to play Voyage 1
+
+```sh
+npm install
+npm run dev
+```
+
+- 3D: open `http://localhost:5173/dock.html`. Walk to the dock with the arrow keys, WASD or the on-screen pad (or press **Walk to The Raven’s dock**), then press **Board The Raven** or E.
+- Ship log only (no 3D, works offline): `http://localhost:5173/raven`.
+- Add `?member=anyname` to either address to play as a separate fictional crew member. Without it, the browser keeps one random local id.
+- `npm run build && npx vite preview` serves the production build, which also works offline after one visit.
+
+## Decisions
+
+| Topic | Decision | Source |
+| --- | --- | --- |
+| Green Star | One for every completed action, including each step of a split goal. | bobdub, Voyage 1 brief |
+| Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
+| Silver Star | Five distinct completed parent goal occurrences earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
+| Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude chose “the same star turns Gold” so Gold never inflates counts. Easy to change in `markGold`. |
+| Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
+| Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
+| Reset my voyage | In Settings, two steps (“Reset my voyage”, then “Yes, reset my voyage”). Deletes only this member’s save and key on this device. | bobdub |
+| Storage | Encrypted per-member IndexedDB save on the device. Where that is unavailable, a clearly labelled demo that resets on close. | bobdub; task 3 |
+| New day | The member’s local calendar day, rolling at local midnight. Nothing becomes overdue. | Implementation plan. A 4 am rollover was suggested in review and is still open. |
+| “Take a break” | Not a default goal in Voyage 1 (the plan’s table has five). Players can add it with **Add my own goal**. | Open; Claude’s default. |
+| Story memory | Today’s routine props (bunk light, towels, hatch, Edworthy’s list) start fresh each morning. Discoveries (both slippers, the flower), Silver Stars and the course stay for good. | Claude, from the design book’s “no penalty” rule |
+| Repeat days | Each goal has a first-time scene and three later scenes used in turn, so the routine never repeats one congratulation. | bobdub: avoid repetitive messages |
+| Crew voices | Each character wants something different (see the header of `crew.ts`). No generic praise; a unit test rejects phrases like “great job”. | DWMW guide, “How to write the next scene” |
+| Death | Only by invitation (“Invite Death for tea”). Never appears because of a missed goal or absence. | Design book |
+| Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
+| Art | Crew portraits for Roger, Robert, Lord Edworthy, DAn, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
+| Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
+| Accidental double taps | Not filtered. The same goal can never count twice, but a fast double tap on the big button can tick the next goal too, because it appears in the same place. Left for playtest feedback rather than adding a delay. | Claude |
+
+## Finished in Voyage 1
+
+1. **Board from the village.** Dock beacon with a miniature Raven (dark plated hull, hooked beak, amber eyes and engines). Boarding needs a tap or E and is refused with a reason on a boat, during a build, in a room or while typing.
+2. **Enter the cabin.** Private layer in the same Canvas: curved ribs, overlapping wall plates, amber strip lights, bunk, Bob asleep on the only clean towel, the cabin door covered in star charts, a porthole over the village, Edworthy’s desk and flask, the galley hatch, and an intercom showing the next quest giver.
+3. **Tick Get out of bed immediately.** It is the first button after the goal line in both views. No questionnaire, cutscene or animation first.
+4. **First star and the crew’s response.** Roger, Mike and Captain Otto play the canonical exchange; the Green Star lands in the scene card, on the HTML chart and on the cabin door.
+5. **The first slipper** appears under the bunk, with Bob’s observation that slippers usually come in twos.
+6. **The morning quests**: Bob and the towels (damp paw prints), Robert and the galley hatch (yesterday’s washing-up flickers back), Lord Edworthy’s list (rolls up), DAn’s flower.
+7. **Interact with the characters.** Every cabin prop and Bob are clickable; the intercom talks to the next quest giver. The log has the same looks as buttons plus **Talk to** for nine crew and **Invite Death for tea**.
+8. **Star chart.** Each star says what it was for and when (screen readers and tooltips). The cabin door shows the newest 15.
+9. **First simulated reward** at five goals: Silver Star, Botty’s accounts and Lord Edworthy’s approval.
+10. **The other slipper** is under Edworthy’s flask when work starts.
+11. **Choose what happens next.** Captain Otto offers the paw prints to the tavern or DAn planting the flower. The choice changes the cabin for good (a glowing paw-print trail, or a flowering porthole) and sets the next voyage’s heading. The wallet is still missing.
+12. **Leave and return.** Progress is saved privately after every action. Coming back gives Roger’s welcome (same day, a new morning, or a long absence, never a list of what was missed).
+
+Also: make it smaller, another route, stretch, later, reorder, rename, split, Gold, change the day’s goal, **add and remove your own goals**, crew dialogue and motion switches (reduced-motion systems start with motion off), WebGL fallback to the full ship log, offline play from cache.
+
+## Code map
+
+| File | What it does |
+| --- | --- |
+| `src/lib/raven/voyage.ts` | Rules and actions (now with `add` and `remove`). |
+| `src/lib/raven/rewards.ts` | Milestones and practice rewards. |
+| `src/lib/raven/crew.ts` | Quest dialogue, repeat-day lines, discoveries, courses, scene cues, slipper story. |
+| `src/lib/raven/scenes.ts` | What the crew says and shows after any action, on first boarding and on return. |
+| `src/lib/raven/talk.ts` | Crew roster, talk lines and things to look at. |
+| `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
+| `src/lib/raven/feature.ts` | Reversible feature switch. |
+| `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
+| `src/lib/raven/offline.ts`, `public/raven-sw.js`, `build/raven-precache.js` | Offline cache for production builds. |
+| `src/components/brain/raven/RavenPanel.tsx` | Ship log, in `log` and `aboard` layouts. |
+| `src/components/brain/raven/RavenCabin.tsx` | 3D cabin and the aboard HTML layer. |
+| `src/components/brain/raven/RavenStandInScene.tsx` | Stand-in village, boarding, WebGL fallback. |
+
+### Adding content without rewriting the game
+
+- **A new quest for a default goal**: add lines in `CREW` (ask, done, doneMore, step, result, cues).
+- **A new character**: one entry in `PORTRAITS` (still or clip) and one in `CREW_ROSTER` with its `TALK` lines.
+- **A new thing to look at**: a `LookTarget`, a label in `LOOK_TARGETS` and a case in `lookAt`; wrap the 3D prop in `Pickable`.
+- **A new course or voyage**: `Course` in `voyage.ts`, its entry in `COURSES`, and the cabin prop it changes in `cabinScene`.
+
+## Checks
+
+- `npm test`: 7 files, 110 tests.
+- `npm run build`: passes. The ship log chunk has no three.js.
+- `node scripts/voyage1-check.cjs`: 24 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, the same goal twice earning one star, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
+
+## Remaining work
+
+**Needs bobdub’s judgement**
+- New-day time (midnight now; 4 am suggested).
+- Whether a double tap that ticks the next goal is a problem in play.
+- Whether Gold should be a separate extra star instead of recolouring.
+- Approval of the new dialogue and the art crops, and whether DAn’s masked image is right for his shipboard look (the guide leaves it open).
+
+**Next steps for the game**
+- Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
+- Voyage 2: more rooms (bridge, galley, bathroom, Sick Bay, exercise, screening room, mission room, crew quarters, portal), the star book with search, quest catalogue and trails by life area.
+- Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
+- The tavern course scene in the tavern itself (the existing Swarm Space venue).
+- Real economy, sponsored screenings and bounties stay out of scope until funding, security and payment rules are settled.

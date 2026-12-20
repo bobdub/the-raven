@@ -55,7 +55,7 @@ function PortraitMedia({
     background: "#0e0a1a",
     flex: "none",
   }
-  return animate ? (
+  return animate && c.video ? (
     <video
       className={className}
       style={style}

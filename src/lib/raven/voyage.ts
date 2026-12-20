@@ -79,6 +79,8 @@ export type VoyageAction =
   | { type: "markGold"; occurrence: string }
   | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
+  | { type: "add"; label: string }
+  | { type: "remove"; id: GoalId }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -274,6 +276,29 @@ export function markGold(v: Voyage, occurrence: string): Voyage {
   }
 }
 
+export const MAX_GOALS = 30
+
+/**
+ * Add the player's own goal to the end of the list. Ids are `own-1`, `own-2`…
+ * and never reused, so a removed goal's past stars can never be claimed again.
+ */
+export function addGoal(v: Voyage, label: string): Voyage {
+  const text = label.trim().slice(0, 80)
+  if (!text || v.goals.length >= MAX_GOALS) return v
+  const used = [...v.goals.map((g) => g.id), ...v.completed.map((c) => c.goal)]
+  const n = used.reduce((max, id) => {
+    const m = /^own-(\d+)$/.exec(String(id))
+    return m ? Math.max(max, Number(m[1])) : max
+  }, 0)
+  return { ...v, goals: [...v.goals, { id: `own-${n + 1}`, label: text }] }
+}
+
+/** Take a goal off the list. Stars and completions already earned stay on the chart. */
+export function removeGoal(v: Voyage, id: GoalId): Voyage {
+  if (!v.goals.some((g) => g.id === id)) return v
+  return { ...v, goals: v.goals.filter((g) => g.id !== id) }
+}
+
 export function setMainGoal(v: Voyage, text: string): Voyage {
   const mainGoal = text.trim().slice(0, 80) || DEFAULT_MAIN_GOAL
   return mainGoal === v.mainGoal ? v : { ...v, mainGoal }
@@ -291,5 +316,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)
+    case "add": return addGoal(v, a.label)
+    case "remove": return removeGoal(v, a.id)
   }
 }

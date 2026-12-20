@@ -11,11 +11,22 @@ import { Component, useCallback, useEffect, useReducer, useRef, useState, type C
 import { Canvas, useFrame } from "@react-three/fiber"
 import { Vector3, type Mesh } from "three"
 import { RavenDock } from "./RavenDock"
-import { RavenAboard, RavenCabin } from "./RavenCabin"
-import { CrewPortrait } from "./CrewPortrait"
-import { askLines, giverFor } from "../../../lib/raven/crew"
+import { RavenAboard, RavenCabin, type CabinPick } from "./RavenCabin"
+import { RavenPanel } from "./RavenPanel"
 import { INITIAL_BOARDING, boardingReducer, type Anchor, type BoardingContext } from "../../../lib/raven/boarding"
-import { applyAction, labelFor, localDay, nextGoal, startVoyage } from "../../../lib/raven/voyage"
+import { ravenEnabled } from "../../../lib/raven/feature"
+import { usePrefs } from "../../../lib/raven/prefs"
+import { statusMessage, useShipLog } from "../../../lib/raven/useShipLog"
+
+/** True when this browser can create a WebGL context at all. Checked once, before the Canvas mounts. */
+export function webglAvailable(): boolean {
+  try {
+    const c = document.createElement("canvas")
+    return !!(c.getContext("webgl2") || c.getContext("webgl"))
+  } catch {
+    return false
+  }
+}
 
 const DOCK: Anchor = [6, -4]
 const SPEED = 4
@@ -25,8 +36,46 @@ const KEY_DIRS: Record<string, Dir> = {
 }
 
 export function RavenStandInScene() {
-  // Task 3's useVoyage replaces this reducer with the saved private voyage.
-  const [voyage, dispatch] = useReducer(applyAction, localDay(new Date()), startVoyage)
+  const [gl] = useState(webglAvailable)
+  const [crashed, setCrashed] = useState(false)
+  if (!gl || crashed) return <NoWebGL crashed={crashed} />
+  return (
+    <SceneBoundary onError={() => setCrashed(true)}>
+      <Village3D />
+    </SceneBoundary>
+  )
+}
+
+/**
+ * WebGL is unavailable or the scene failed: the whole voyage stays playable in
+ * the ship log, with the same save, clues and choices.
+ */
+function NoWebGL({ crashed }: { crashed: boolean }) {
+  const log = useShipLog()
+  const message = statusMessage(log)
+  return (
+    <main style={{ position: "fixed", inset: 0, overflow: "auto", background: "#120e0b", color: "#f6ecd9", fontFamily: "system-ui, sans-serif" }}>
+      <div style={{ maxWidth: "42rem", margin: "0 auto", padding: "1rem 1rem 0" }}>
+        <h1 style={{ margin: 0, color: "#e9a94c" }}>The Raven</h1>
+        <p role="alert">
+          {crashed ? "The 3D ship stopped working on this device." : "The 3D ship can’t start on this device (no WebGL)."} The whole voyage is here in the ship
+          log, with the same stars and choices.
+        </p>
+        {message && <p role="status">{message}</p>}
+      </div>
+      {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} />}
+    </main>
+  )
+}
+
+function Village3D() {
+  const log = useShipLog()
+  const voyage = log.voyage
+  const dispatch = log.dispatch
+  const [prefs] = usePrefs()
+  const enabled = useState(() => ravenEnabled())[0]
+  const [inspect, setInspect] = useState<(CabinPick & { nonce: number }) | null>(null)
+  const pick = useCallback((p: CabinPick) => setInspect({ ...p, nonce: Date.now() + Math.random() }), [])
 
   // Stand-ins for the real Brain state.
   const [night, setNight] = useState(false)
@@ -82,19 +131,18 @@ export function RavenStandInScene() {
     }
   }, [boarding.aboard])
 
-  const next = nextGoal(voyage)
-  const goal = voyage.goals.find((g) => g.id === next)
-
   return (
     <div style={{ position: "fixed", inset: 0, background: night ? "#07051a" : "#9ec9f0" }}>
       <Canvas shadows="percentage" camera={{ position: [0, 6, 10], fov: 55 }} onPointerDown={() => !boarding.aboard && setWorldClicks((n) => n + 1)}>
         <Village night={night} />
         <Player position={player} held={held} frozen={boarding.aboard} onBoat={onBoat} />
         {/* RAVEN: lobby-only dock and private cabin layer */}
-        <RavenDock onBoard={board} anchor={DOCK} player={player} status={status} onRangeChange={setAtDock} active={!boarding.aboard} />
-        {boarding.aboard && (
+        {enabled && (
+          <RavenDock onBoard={board} anchor={DOCK} player={player} status={status} onRangeChange={setAtDock} active={!boarding.aboard} reducedMotion={!prefs.motion} />
+        )}
+        {boarding.aboard && voyage && (
           <CabinBoundary onError={leave}>
-            <RavenCabin voyage={voyage} />
+            <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} />
           </CabinBoundary>
         )}
         {/* RAVEN: end */}
@@ -118,6 +166,11 @@ export function RavenStandInScene() {
             <span style={{ color: "#b3a9cf" }}>
               Call: simulated, {muted ? "muted" : "live"} · world clicks {worldClicks} · boarded {boarding.boardings}×
             </span>
+            {enabled && !atDock && (
+              <button type="button" style={toggleStyle} onClick={() => player.current.set(DOCK[0] - 1.2, 0, DOCK[1] + 1.2)}>
+                Walk to The Raven’s dock
+              </button>
+            )}
             {boarding.refused && <span role="alert">{boarding.refused}</span>}
           </div>
           <Joystick held={held} />
@@ -130,34 +183,36 @@ export function RavenStandInScene() {
           onLeave={leave}
           call={{ label: "In call with 2 crew (simulated)", muted, onToggleMute: () => setMuted((m) => !m) }}
         >
-          {/* Task 5's RavenPanel goes here: <RavenPanel voyage={voyage} onAction={dispatch} /> */}
-          <p style={{ margin: "0 0 8px" }}>Goal: <strong>{voyage.mainGoal}</strong></p>
-          {goal && (
-            <div style={{ display: "flex", gap: 10, alignItems: "center", margin: "0 0 8px" }}>
-              <CrewPortrait who={giverFor(goal.id)} clipKey={goal.id} size={3.5} />
-              <div>
-                <div style={{ color: "#b3a9cf" }}>From {giverFor(goal.id)}</div>
-                {askLines(goal.id).map((l) => (
-                  <div key={l.text} style={{ fontStyle: "italic" }}>
-                    <strong>{l.speaker}</strong> · {l.text}
-                  </div>
-                ))}
-              </div>
-            </div>
+          {statusMessage(log) && <p role="status">{statusMessage(log)}</p>}
+          {voyage && (
+            <RavenPanel
+              voyage={voyage}
+              onAction={dispatch}
+              layout="aboard"
+              storage={log.status === "temporary" ? "demo" : "private"}
+              onReset={log.reset}
+              inspect={inspect}
+            />
           )}
-          {goal ? (
-            <button type="button" style={actionStyle} onClick={() => dispatch({ type: "finish", id: goal.id })}>
-              {labelFor(goal)}
-            </button>
-          ) : (
-            <p>That’s the morning logged.</p>
-          )}
-          <p style={{ margin: "8px 0 0", color: "#b3a9cf" }}>{voyage.stars.length} stars on the chart</p>
         </RavenAboard>
       )}
       {/* RAVEN: end */}
     </div>
   )
+}
+
+/** Swaps to the ship log if the whole 3D scene throws (for example, a lost WebGL context on start). */
+class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
+  state = { failed: false }
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+  componentDidCatch() {
+    this.props.onError()
+  }
+  render() {
+    return this.state.failed ? null : this.props.children
+  }
 }
 
 /** Leaves the ship if the cabin throws, so the player is never stuck aboard. */
@@ -214,6 +269,39 @@ function Village({ night }: { night: boolean }) {
           </mesh>
         </group>
       ))}
+      {/* The Green Cat & Red Dragon (stand-in): timber, a warm window and its sign */}
+      <group position={[1.5, 0, -8]} name="tavern">
+        <mesh position={[0, 1.2, 0]} castShadow>
+          <boxGeometry args={[4, 2.4, 3]} />
+          <meshStandardMaterial color="#7a5a3a" />
+        </mesh>
+        <mesh position={[0, 2.9, 0]} rotation-y={Math.PI / 4} castShadow>
+          <coneGeometry args={[3, 1.2, 4]} />
+          <meshStandardMaterial color="#3b2a1d" />
+        </mesh>
+        <mesh position={[0, 0.9, 1.51]}>
+          <planeGeometry args={[0.9, 1.8]} />
+          <meshStandardMaterial color="#3b2416" />
+        </mesh>
+        {[-1.3, 1.3].map((x) => (
+          <mesh key={x} position={[x, 1.3, 1.51]}>
+            <planeGeometry args={[0.7, 0.6]} />
+            <meshStandardMaterial color="#ffb347" emissive="#ff9a3c" emissiveIntensity={night ? 1.8 : 0.4} />
+          </mesh>
+        ))}
+        <mesh position={[0, 2.15, 1.6]}>
+          <boxGeometry args={[1.6, 0.45, 0.06]} />
+          <meshStandardMaterial color="#2a4a22" />
+        </mesh>
+        <mesh position={[-0.4, 2.15, 1.64]}>
+          <circleGeometry args={[0.14, 12]} />
+          <meshStandardMaterial color="#5fae3a" emissive="#5fae3a" emissiveIntensity={0.4} />
+        </mesh>
+        <mesh position={[0.4, 2.15, 1.64]}>
+          <circleGeometry args={[0.14, 3]} />
+          <meshStandardMaterial color="#c0392b" emissive="#c0392b" emissiveIntensity={0.4} />
+        </mesh>
+      </group>
       {/* A village boat, as in the real scene */}
       <mesh position={[11, 0.2, -9]}>
         <boxGeometry args={[2, 0.4, 0.9]} />
@@ -333,15 +421,4 @@ const padStyle: CSSProperties = {
   background: "rgba(26,20,48,0.8)",
   color: "#ece8f7",
   touchAction: "none",
-}
-const actionStyle: CSSProperties = {
-  font: "inherit",
-  fontWeight: 600,
-  minHeight: 44,
-  padding: "8px 14px",
-  borderRadius: 8,
-  border: "none",
-  background: "#5fe08a",
-  color: "#0b2414",
-  cursor: "pointer",
 }

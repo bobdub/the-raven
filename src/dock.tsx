@@ -5,6 +5,9 @@
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
 import { RavenStandInScene } from "./components/brain/raven/RavenStandInScene"
+import { registerOffline } from "./lib/raven/offline"
+
+registerOffline()
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

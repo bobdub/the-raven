@@ -12,8 +12,8 @@
  */
 
 export interface PortraitClip {
-  /** Silent looping clip, H.264 MP4, 640×360. */
-  video: string
+  /** Silent looping clip, H.264 MP4, 640×360. Characters drawn from the art pack have stills only. */
+  video?: string
   /** Still from the same clip, WebP, 640×360. Also the video poster. */
   still: string
   /** Where the face sits, as a CSS object-position, so small crops keep it in frame. */
@@ -42,6 +42,12 @@ const clip = (look: string, n: number, focus = "50% 30%"): PortraitClip => ({
   focus,
 })
 
+/** A still from The-Raven-DWMW-Game-Art pack, cropped to 640×360. No clip yet. */
+const still = (look: string, n: number, focus = "50% 30%"): PortraitClip => ({
+  still: `${BASE}crew/${look}/${n}.webp`,
+  focus,
+})
+
 export const PORTRAITS: readonly CrewPortrait[] = [
   {
     id: "otto",
@@ -63,6 +69,55 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     names: ["Bob the Green Cat", "Bob"],
     alt: "Bob the Green Cat, a large fluffy green cat, aboard The Raven.",
     clips: [clip("green-cat", 2, "45% 35%"), clip("green-cat", 3, "45% 35%"), clip("green-cat", 1, "40% 40%")],
+  },
+  {
+    id: "roger",
+    name: "Roger",
+    names: ["Roger"],
+    alt: "Roger, the voice of The Raven, in his bronze mechanical body at the helm.",
+    clips: [still("roger", 1, "50% 30%"), still("roger", 2, "40% 30%")],
+  },
+  {
+    id: "robert",
+    name: "Robert the Wizard",
+    names: ["Robert the Wizard", "Robert"],
+    alt: "Robert the Wizard, curly-haired and bespectacled in blue and gold, holding a glowing scrying orb.",
+    clips: [still("robert", 1, "38% 25%")],
+  },
+  {
+    id: "edworthy",
+    name: "Lord Edworthy",
+    names: ["Lord Edworthy", "Edworthy"],
+    alt: "Lord Edworthy, tall and pale with dark curls, in an embroidered navy coat.",
+    clips: [still("edworthy", 1, "72% 25%"), still("edworthy", 2, "32% 25%")],
+  },
+  {
+    id: "dan",
+    name: "DAn",
+    names: ["DAn", "SatoriD"],
+    alt: "DAn, the lil bee shaman, masked, among flowers and monarch wings.",
+    clips: [still("dan", 2, "62% 30%"), still("dan", 1, "80% 20%")],
+  },
+  {
+    id: "death",
+    name: "Death",
+    names: ["Death"],
+    alt: "Death, a dark-haired man in a hoodie and apron, on the bridge of The Raven.",
+    clips: [still("death", 1, "35% 25%")],
+  },
+  {
+    id: "botty",
+    name: "Botty",
+    names: ["Botty"],
+    alt: "Botty, a small oblong clay robot with luminous eyes, from The Green Cat & Red Dragon episodes.",
+    clips: [still("botty", 1, "50% 40%")],
+  },
+  {
+    id: "storyella",
+    name: "Storyella",
+    names: ["Storyella"],
+    alt: "Storyella the Fairy, with amber-glass wings, aboard The Raven.",
+    clips: [still("storyella", 1, "45% 25%")],
   },
 ]
 
