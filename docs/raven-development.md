@@ -105,3 +105,11 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
 - The tavern course scene in the tavern itself (the existing Swarm Space venue).
 - Real economy, sponsored screenings and bounties stay out of scope until funding, security and payment rules are settled.
+
+**Ideas for later voyages**
+
+Borrowed from [Finch's new user guide](https://help.finchcare.com/hc/en-us/articles/42149821015693-New-User-Guide), a self-care pet game. Added 20 December 2026 at bobdub's request. None of these is built or decided yet.
+
+- **Crew who remember what you like.** In Finch the pet comes back from adventures with likes and dislikes it remembers. Aboard The Raven, a crew member could remember a choice you made (DAn remembers you picked “a moth”, Robert remembers your favourite cup) and bring it up later. Keep these memories private on the device, like the rest of the save.
+- **Gentle consistency, not streaks.** Finch has streaks with free repairs. The Raven's standing rule is no broken streaks and no penalty after an absence, so a streak that can break, even with repairs, would clash with it. A version that fits: a count of days aboard that only ever goes up, and a crew welcome back that never mentions the gap. bobdub to decide.
+- **Encouragement between crew.** Finch friends send each other encouragement. Players could send a free star or a one-tap note (“You stayed while I got started”), as in Voyage 3's company quests: opt-in, never showing private goals, with no reward for sending or a reply required.
