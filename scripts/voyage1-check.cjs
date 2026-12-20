@@ -43,17 +43,12 @@ async function board(page) {
     check("first tick shows Roger's line", await seen(scene.getByText("As far as the floor.")))
     check("first slipper is discovered", await seen(scene.getByText("There’s a slipper under the bunk.")))
     await shot(page, "1-first-star")
-    // The same goal pressed twice (a replayed click on a stale button) earns one star.
-    const shower = page.getByRole("button", { name: "Shower and put on clean clothes" })
-    await shower.click()
-    await page.evaluate(() => {
-      // Replay the click on the button that was just used, as a slow device might.
-      const b = [...document.querySelectorAll("button")].find((x) => x.textContent === "Shower and put on clean clothes")
-      b && b.click()
-    })
+    // A real double tap on the big button ticks one goal, not the next one that appears under it.
+    await page.waitForTimeout(700)
+    await page.getByRole("button", { name: "Shower and put on clean clothes" }).dblclick()
     await page.waitForTimeout(300)
     await page.getByText("Star chart, crew, settings and reset").click()
-    check("same goal twice earns one star", await seen(page.getByText(/2 stars: 2 Green/)))
+    check("double tap earns one star", await seen(page.getByText(/2 stars: 2 Green/)))
     await page.getByRole("button", { name: "Leave the ship" }).click()
     await page.reload()
     await board(page)

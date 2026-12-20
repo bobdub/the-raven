@@ -113,10 +113,18 @@ export function labelFor(goal: Goal): string {
   return goal.route ? d[goal.route] : d.label
 }
 
-/** Local calendar day for a Date, in the device's own time zone. */
+/** Hour (local time) when a new voyage day begins. Before it, it is still yesterday. */
+export const DAY_STARTS_AT = 4
+
+/**
+ * The voyage day for a Date, in the device's own time zone. A day runs from
+ * 4 am to 4 am, so a late night still counts as the day it started.
+ */
 export function localDay(date: Date): LocalDay {
+  const d = new Date(date.getTime())
+  if (d.getHours() < DAY_STARTS_AT) d.setDate(d.getDate() - 1)
   const p = (n: number) => String(n).padStart(2, "0")
-  return `${date.getFullYear()}-${p(date.getMonth() + 1)}-${p(date.getDate())}`
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
 export const occurrenceId = (day: LocalDay, goal: GoalId) => `${day}:${goal}`
