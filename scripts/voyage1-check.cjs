@@ -47,12 +47,12 @@ async function board(page) {
     await page.waitForTimeout(700)
     await page.getByRole("button", { name: "Shower and put on clean clothes" }).dblclick()
     await page.waitForTimeout(300)
-    await page.getByText("Star chart, crew, settings and reset").click()
+    await page.getByText("Star chart", { exact: true }).click()
     check("double tap earns one star", await seen(page.getByText(/2 stars: 2 Green/)))
     await page.getByRole("button", { name: "Leave the ship" }).click()
     await page.reload()
     await board(page)
-    await page.getByText("Star chart, crew, settings and reset").click()
+    await page.getByText("Star chart", { exact: true }).click()
     check("progress survives leaving and reloading", await seen(page.getByText(/2 stars: 2 Green/)))
     check("returning player is welcomed back", await seen(page.getByRole("region", { name: "Back aboard" })))
     // Finish the morning and choose a course.
@@ -60,6 +60,7 @@ async function board(page) {
       await page.getByRole("button", { name, exact: true }).click()
       await page.waitForTimeout(200)
     }
+    await page.getByText("Slippers and clues", { exact: true }).click()
     check("other slipper found", await seen(page.getByText(/Slippers found: 2 of 2/)))
     check("practice reward shown once", (await page.getByText("Practice reward · 1 demo token · no value", { exact: true }).count()) === 1)
     await page.getByRole("button", { name: /Ask DAn to plant the flower/ }).click()
@@ -67,8 +68,12 @@ async function board(page) {
     await shot(page, "2-course-flower")
     await page.reload()
     await board(page)
-    await page.getByText("Star chart, crew, settings and reset").click()
+    await page.getByText("Star chart", { exact: true }).click()
     check("course persists after reload", await seen(page.getByText(/Course set: ask dan to plant the flower/)))
+    // Each extra opens on its own, and opening one closes the others.
+    await page.getByText("Settings", { exact: true }).click()
+    check("cabin extras open one at a time",
+      (await seen(page.getByRole("button", { name: /Crew dialogue/ }))) && (await page.getByText(/Course set:/).count()) === 0)
     check("no page errors", errors.length === 0, errors.join(" | "))
     // The ship log shares the same save.
     await page.goto(`${BASE}/raven?member=crew-a`)
