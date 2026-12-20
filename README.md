@@ -7,6 +7,8 @@ Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/ra
 
 All rewards are simulated. Nothing here talks to a server, peer or wallet.
 
+**The plan lives in [`docs/plan/`](docs/plan/README.md).** Start there: it holds the brief, the implementation plan, the design book, the DWMW world guide, and which document wins when they disagree.
+
 ## Play Voyage 1 · Dude, Where’s My Other Slipper?
 
 ```sh
@@ -80,3 +82,7 @@ next quest giver's clip, or the bridge view (`public/raven/ship/vortex`) for cre
 Reduced-motion systems get stills. To add a character, drop `<n>.webp` + `<n>.mp4` (640×360, H.264,
 no audio) into a new folder and add one entry to `PORTRAITS`. Copy `public/raven/` along with
 `src/lib/raven/` when moving to Swarm Space.
+
+## Licence
+
+The Raven, including its art, text and code, is shared under [Creative Commons Attribution 4.0](LICENSE) (CC BY 4.0). Credit: The Raven · Dude, Where's My Wallet? (DWMW), by bobdub and the DWMW crew.
