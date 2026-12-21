@@ -24,6 +24,7 @@ import {
   DEFAULT_PREFS,
 } from "./crew"
 import { progress } from "./rewards"
+import { PACE, PACE_RISE_LINES, paceLine, paceOn, paceRoseSinceLastJob } from "./pace"
 import { CHAPTERS, finaleLines, openingLines, progressText } from "./chapters"
 import { catalogueQuest } from "./questCatalogue"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
@@ -90,6 +91,12 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     title = `${goal ? labelFor(goal) : String(c.goal)} · logged`
     lines.push(...doneLines(c.goal, prefs, timesDone(after, c.goal)))
     results.push(resultFor(c.goal))
+    const pace = paceOn(after)
+    const nudge = paceLine(pace.tier, after.completed.length - 1)
+    if (nudge) lines.push(...speak([nudge], prefs))
+    if (!after.stars.some((s) => s.occurrence === c.occurrence)) {
+      results.push(`Logged and counted towards your next Silver Star. At the ${PACE[pace.tier].name.toLowerCase()} pace, the smaller version earns no Green Star; the usual version or a stretch does.`)
+    }
     const was = slippers(before)
     const now = slippers(after)
     if (c.goal === "bed" && !everDone(before, "bed")) lines.push(...speak(DISCOVERIES.firstSlipper, prefs))
@@ -101,12 +108,16 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
       lines.push(...speak(DISCOVERIES.flower, prefs))
       if (c.goal !== "greeting") results.push("Dan’s flower has found its slipper.")
     }
-  } else if (newStars.some((s) => s.colour === "green" && s.occurrence)) {
-    const step = newStars.find((s) => s.occurrence)!
-    const goalId = step.occurrence!.slice(11) // "YYYY-MM-DD:" prefix
-    title = `${step.source.slice(step.occurrence!.length + 1)} · one step`
+  } else if (after.steps.length > before.steps.length) {
+    const key = after.steps.find((k) => !before.steps.includes(k))!
+    const goalId = key.slice(11).split(":")[0] // "YYYY-MM-DD:goal:step"
+    title = `${key.slice(12 + goalId.length)} · one step`
     lines.push(...stepLines(goalId, prefs))
-    results.push("One small job done. A Green Star lands on the chart.")
+    results.push(
+      newStars.length
+        ? "One small job done. A Green Star lands on the chart."
+        : "One small job done and logged. At this pace, the Green Star lands when every step is finished.",
+    )
   }
 
   const goldNow = after.completed.filter((c) => c.gold && !before.completed.find((b) => b.occurrence === c.occurrence)?.gold)
@@ -216,6 +227,18 @@ export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFA
   const away = Math.max(0, daysBetween(last, today))
   const stars = v.stars.length
   const result = `Your ${stars} ${stars === 1 ? "star is" : "stars are"} still on the chart.`
+  const rose = paceRoseSinceLastJob(v, today)
+  if (rose && rose > 1) {
+    const rules = PACE[rose]
+    return {
+      title: `New pace: ${rules.name}`,
+      lines: speak([...PACE_RISE_LINES[rose as Exclude<typeof rose, 1>]], prefs),
+      result: `${result} The crew have raised the pace because your log shows a steady rise. ${rules.summary} If things get harder, the pace eases by itself.`,
+      stars: [],
+      reward: false,
+      art: SCENE_ART.milestone,
+    }
+  }
   if (away === 0) {
     return {
       title: "Back aboard",
