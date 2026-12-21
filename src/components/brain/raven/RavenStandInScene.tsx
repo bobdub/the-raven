@@ -11,7 +11,7 @@ import { Component, useCallback, useEffect, useReducer, useRef, useState, type C
 import { Canvas, useFrame } from "@react-three/fiber"
 import { Vector3, type Mesh } from "three"
 import { RavenDock } from "./RavenDock"
-import { RavenAboard, RavenCabin, type CabinPick } from "./RavenCabin"
+import { RavenAboard, RavenCabin, type CabinPick, type RoomId } from "./RavenCabin"
 import { RavenPanel } from "./RavenPanel"
 import { INITIAL_BOARDING, boardingReducer, type Anchor, type BoardingContext } from "../../../lib/raven/boarding"
 import { ravenEnabled } from "../../../lib/raven/feature"
@@ -74,8 +74,17 @@ function Village3D() {
   const dispatch = log.dispatch
   const [prefs] = usePrefs()
   const enabled = useState(() => ravenEnabled())[0]
-  const [inspect, setInspect] = useState<(CabinPick & { nonce: number }) | null>(null)
-  const pick = useCallback((p: CabinPick) => setInspect({ ...p, nonce: Date.now() + Math.random() }), [])
+  const [inspect, setInspect] = useState<(Exclude<CabinPick, { kind: "room" }> & { nonce: number }) | null>(null)
+  // RAVEN: which room of the private layer is showing. The tavern stands in for the Swarm Space venue.
+  const [room, setRoom] = useState<RoomId>("cabin")
+  const goTo = useCallback((r: RoomId) => {
+    held.current.clear()
+    setRoom(r)
+  }, [])
+  const pick = useCallback(
+    (p: CabinPick) => (p.kind === "room" ? goTo(p.room) : setInspect({ ...p, nonce: Date.now() + Math.random() })),
+    [goTo],
+  )
 
   // Stand-ins for the real Brain state.
   const [night, setNight] = useState(false)
@@ -99,8 +108,11 @@ function Village3D() {
   }, [inRoom, onBoat, placing, chatFocus, atDock]) // eslint-disable-line react-hooks/exhaustive-deps
   const leave = useCallback(() => {
     held.current.clear()
+    setRoom("cabin")
     send({ type: "leave" })
   }, [])
+  // Walking aboard: only in rooms big enough to walk around (the tavern for now).
+  const walking = boarding.aboard && room === "tavern"
   // Leaving a room or stepping onto a boat cannot happen aboard, but if the
   // host forces it (e.g. a room invite), close the cabin.
   useEffect(() => {
@@ -108,13 +120,18 @@ function Village3D() {
   }, [inRoom, leave])
   // RAVEN: end
 
-  // Movement input, ignored while aboard or typing.
+  // Movement input, ignored while typing, and aboard except in a room you can walk around.
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null
       if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
+      // Arrow keys inside the ship log keep scrolling it; WASD walks from anywhere.
+      if (e.key.startsWith("Arrow") && t?.closest?.("[data-raven-log]")) return
       const d = KEY_DIRS[e.key.toLowerCase()]
-      if (d && !boarding.aboard) held.current.add(d)
+      if (d && (!boarding.aboard || walking)) {
+        held.current.add(d)
+        if (walking) e.preventDefault()
+      }
     }
     const up = (e: KeyboardEvent) => {
       const d = KEY_DIRS[e.key.toLowerCase()]
@@ -129,7 +146,7 @@ function Village3D() {
       window.removeEventListener("keyup", up)
       window.removeEventListener("blur", clear)
     }
-  }, [boarding.aboard])
+  }, [boarding.aboard, walking])
 
   return (
     <div style={{ position: "fixed", inset: 0, background: night ? "#07051a" : "#9ec9f0" }}>
@@ -142,7 +159,7 @@ function Village3D() {
         )}
         {boarding.aboard && voyage && (
           <CabinBoundary onError={leave}>
-            <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} />
+            <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} room={room} walk={held} />
           </CabinBoundary>
         )}
         {/* RAVEN: end */}
@@ -180,6 +197,7 @@ function Village3D() {
       {/* RAVEN: HTML layer while aboard */}
       {boarding.aboard && (
         <RavenAboard
+          title={room === "tavern" ? "The Green Cat & Red Dragon" : undefined}
           onLeave={leave}
           call={{ label: "In call with 2 crew (simulated)", muted, onToggleMute: () => setMuted((m) => !m) }}
         >
@@ -192,10 +210,13 @@ function Village3D() {
               storage={log.status === "temporary" ? "demo" : "private"}
               onReset={log.reset}
               inspect={inspect}
+              room={room}
+              onRoom={goTo}
             />
           )}
         </RavenAboard>
       )}
+      {walking && <Joystick held={held} aboard />}
       {/* RAVEN: end */}
     </div>
   )
@@ -349,7 +370,7 @@ function Player({
   )
 }
 
-function Joystick({ held }: { held: MutableRefObject<Set<Dir>> }) {
+function Joystick({ held, aboard = false }: { held: MutableRefObject<Set<Dir>>; aboard?: boolean }) {
   const pad = (d: Dir, label: string, style: CSSProperties) => (
     <button
       type="button"
@@ -368,7 +389,12 @@ function Joystick({ held }: { held: MutableRefObject<Set<Dir>> }) {
   )
   useEffect(() => () => held.current.clear(), [held])
   return (
-    <div style={{ position: "absolute", left: 16, bottom: 16, width: 150, height: 150 }}>
+    <div
+      role="group"
+      aria-label="Walk"
+      // Aboard, the ship log covers the right on wide screens and the bottom half on phones, so the pad sits just above it.
+      style={{ position: "absolute", left: 16, bottom: aboard && window.innerWidth < 900 ? "calc(50% + 12px)" : 16, width: 150, height: 150, zIndex: aboard ? 3 : undefined }}
+    >
       {pad("up", "▲", { left: 50, top: 0 })}
       {pad("left", "◀", { left: 0, top: 50 })}
       {pad("right", "▶", { left: 100, top: 50 })}

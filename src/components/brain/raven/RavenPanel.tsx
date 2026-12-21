@@ -176,7 +176,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
       <header className="raven-panel__head">
-        <h2 id="raven-log-title">{layout === "aboard" ? "Your cabin" : "Ship log"}</h2>
+        <h2 id="raven-log-title">{layout !== "aboard" ? "Ship log" : room === "tavern" ? "The tavern" : "Your cabin"}</h2>
         <DayGoal voyage={voyage} onAction={onAction} />
       </header>
 

@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 20 December 2026 · Voyage 1 · branch `claude/project-thread-so23az`
+Last updated 21 December 2026 · Voyage 2, first slice · branch `claude/project-thread-7yzk8z`
 
 ## Where the game lives for now
 
@@ -46,6 +46,14 @@ npm run dev
 | Talking to the crew | Every talk shows the character’s picture (their portrait clips in turn when motion is on, otherwise the still) and never repeats. Each character first plays their story scenes, then pep talks built from ten stories, ten nudges and ten closing lines (`pep.ts`), a different combination every time for the first 1,000 talks. The talk count is kept in local storage (`talkCount.ts`), so it carries across visits. The nudges are funny and caring, about owning the next small job, finding the wallet (or whatever else is lost) and looking after yourself. Storyella still only says “oooooooooo” and Roger translates. | bobdub, 20 December 2026 |
 | Porthole view | Looking out of the porthole shows the umbrella clip (`ship/umbrella`): a lone umbrella drifting past in space. | bobdub, 20 December 2026: “we do not have visuals for the porthole” |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
+| Voyage 2 order | The tavern chapter first (the paw-print course), with Dan's flower chapter alongside so every player's course leads somewhere. Ship rooms and quests, the star book, Sick Bay and surprise rewards come in later slices. | bobdub, 21 December 2026 (decision card) |
+| “Day 2” | Voyage 2 opens on the morning after the course is chosen (`setOffDay`, the next local day). **Set off now** opens it the same day. Saves from before Voyage 2 open straight away. Waiting costs nothing. | Claude's reading of bobdub's “what happens on day 2?”, stated in the thread |
+| Chapter quests | Crew quests come from a catalogue (`questCatalogue.ts`). Taking one adds it to the end of the list as an ordinary goal (`q-…` id), so stars, Silver, routes, splits, Gold and Later all apply. All optional; they stay on the list until removed. | Implementation plan, Voyage 2 (data-driven quests) |
+| Clues and blooms | A quest's first completion adds its clue (tavern) or bloom (flower), for good, even if the quest is later removed. Three bring the finale; further ones still count. Story is derived from completions, so it can't be lost or farmed. | Claude, from the “no penalty” rule |
+| The finales | Tavern: the third board from the hearth comes up; under it a brass key and Botty's note “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFE.” Flower: the porthole becomes a garden; a petal lands on the tavern. After either, Otto offers the other heading (`laterCourse`). The wallet stays missing; the safe and key wait for the next slice. | Claude's story, for bobdub to approve |
+| Life areas | Each catalogue quest has a private area from the design book's trails (rest, personal care, galley, movement, home, work, connection, creative). Shown only to the player; ready for the proposed reward classes. | Design book trails |
+| Stand-in tavern | The Green Cat & Red Dragon is a Swarm Space venue this repo can't touch, so `RavenTavern.tsx` stands in for it in the same private 3D layer as the cabin. Replace it with the real venue when porting. | Standing rules |
+| Walking aboard | The tavern is the first room you can walk around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows only in the tavern, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
 ## Finished in Voyage 1
@@ -71,6 +79,17 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 **Changed 20 December 2026:** The Raven over the dock is now ship-sized, about 38 m from beak to engines, hovering 22 m up with a faint amber beam below her (`RAVEN_SHIP_SCALE`, `RAVEN_SHIP_HEIGHT`). New `shipOffset` and `shipHeading` props let the host keep her clear of the jetty, the fishing boat and paths; bobdub asked that she never interfere with either. She is decoration only: no collision or physics.
 
 **Changed 20 December 2026:** scene art can now carry a silent clip (`SceneArt.video`). The ship log plays it in place of the still when motion is allowed. The first practice token, a new morning and a long-absence welcome now show The Raven in flight, and Mike and Otto each gained a clip. Checked in a browser: the MTCG clip plays on the fifth goal, and switching Motion off shows its still.
+
+## Finished in Voyage 2 (first slice, 21 December 2026)
+
+1. **Day 2 opens the chapter.** The morning after the course, Roger's welcome is replaced by the chapter opening until a job is taken on. Before then, the chapter waits with **Set off now**.
+2. **Under the floorboard** (paw prints): Bob leads the crew to The Green Cat & Red Dragon. Six jobs: Robert (eat something), Mike (move for five minutes), Lord Edworthy (open one letter), Bob (brush your teeth), Dan (listen to a song), Captain Otto (choose tomorrow's first job). Each has smaller, other and stretch versions, a first-time scene with its clue and two later-day scenes.
+3. **Flower-Song** (flower): Dan's flower goes to seed. Six jobs: Dan (notice one thing you like), Lord Edworthy (send someone a kind line), Mike (rest by a window), Robert (drink a glass of water), Bob (get some fresh air), Captain Otto (note one thing that went right). Each opens its own flower on the porthole frame.
+4. **The finales** and the other heading, so a player can play both chapters.
+5. **A 3D tavern you can walk around**: timber floor and beams, the hearth with a flickering fire and the dragon skull, tables, the bar, Mike, Robert, Edworthy and Otto on screens, Bob moving to the warm board once clues start, the board glowing more with each clue and coming up at the finale with the key in the gap. Bob's green paw trail in the cabin leads there; the tavern door leads back. Floorboard and hearth are new things to look at.
+6. **Ship log**: a chapter card (fold aboard) with the crew's offers, clues found, a meter to three, keepsakes and the other heading; **Follow the paw prints to the tavern** and **Back to your cabin** aboard.
+
+Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rules in `voyage.ts`, scenes in `scenes.ts`, `RavenTavern.tsx` (new), rooms and walking in `RavenCabin.tsx` and `RavenStandInScene.tsx`, the chapter card in `RavenPanel.tsx`, `scripts/voyage2-check.cjs` (new).
 
 ## Proposed: rewards and Swarm Space credits
 
@@ -171,6 +190,9 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 | `src/lib/raven/crew.ts` | Quest dialogue, repeat-day lines, discoveries, courses, scene cues, slipper story. |
 | `src/lib/raven/scenes.ts` | What the crew says and shows after any action, on first boarding and on return. |
 | `src/lib/raven/talk.ts` | Crew roster, talk lines and things to look at. |
+| `src/lib/raven/questCatalogue.ts` | Voyage 2 crew quests as data: giver, room, life area, wording, lines, clue. |
+| `src/lib/raven/chapters.ts` | Voyage 2 chapters: openings, finales, keepsakes, the other heading, and each chapter's state. |
+| `src/components/brain/raven/RavenTavern.tsx` | Stand-in 3D tavern for the tavern chapter. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -185,26 +207,29 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - **A new character**: one entry in `PORTRAITS` (still or clip) and one in `CREW_ROSTER` with its `TALK` lines.
 - **A new thing to look at**: a `LookTarget`, a label in `LOOK_TARGETS` and a case in `lookAt`; wrap the 3D prop in `Pickable`.
 - **A new course or voyage**: `Course` in `voyage.ts`, its entry in `COURSES`, and the cabin prop it changes in `cabinScene`.
+- **A new crew quest in a chapter**: one entry in `QUEST_CATALOGUE` (id starting `q-`). For a flower bloom, add its colour and place in `BLOOMS` in `RavenCabin.tsx`.
+- **A new chapter**: a `Course`, an entry in `CHAPTERS`, and its quests in the catalogue.
 
 ## Checks
 
-- `npm test`: 8 files, 121 tests.
+- `npm test`: 9 files, 137 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
+- `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
 
 **Needs bobdub’s judgement**
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
-- Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 - The numbers in **Proposed: rewards and Swarm Space credits**: a 1 in 3 base chance, the level and class multipliers, a guaranteed reward after 4 empty goals, the mix of reward kinds, and 5 credits a day. Also the class list, and which rewards to write first.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
-- Voyage 2: more rooms (bridge, galley, bathroom, Sick Bay, exercise, screening room, mission room, crew quarters, portal), the star book with search, quest catalogue and trails by life area.
-- Walking around the ship (planned direction, bobdub 20 December 2026): as the ship grows, the player will move around inside her, so the on-screen joystick stays visible aboard and is not hidden. It is currently inert in the fixed cabin view. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
+- Voyage 2, next slices: the safe and the brass key (where the wallet went next); more rooms (bridge, galley, bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; the star book with search; journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
+- Walking around the ship (planned direction, bobdub 20 December 2026): started in the tavern. Extend it to the ship's rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
-- The tavern course scene in the tavern itself (the existing Swarm Space venue).
+- Port the stand-in tavern's floorboard, crew and clues into the real Swarm Space venue.
 - Real economy, sponsored screenings and bounties stay out of scope until funding, security and payment rules are settled.
 
 **Ideas for later voyages**
