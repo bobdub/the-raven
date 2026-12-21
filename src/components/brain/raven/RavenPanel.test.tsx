@@ -164,7 +164,7 @@ describe("RavenPanel", () => {
     expect(onAction).toHaveBeenCalledWith({ type: "chooseCourse", course: "flower" })
     expect(screen.getByRole("button", { name: /Follow the paw prints/ })).toBeEnabled()
 
-    rerender(<RavenPanel voyage={{ ...v, course: "flower" }} onAction={onAction} />)
+    rerender(<RavenPanel voyage={{ ...v, course: "flower", setOffDay: "2026-12-20" }} onAction={onAction} />)
     expect(screen.queryByRole("button", { name: /Ask Dan to plant the flower/ })).toBeNull()
     expect(screen.getByText(/Course set: ask dan to plant the flower/)).toBeInTheDocument()
     expect(screen.getByRole("region", { name: "Ask Dan to plant the flower" })).toHaveTextContent("forty per cent flower")
@@ -325,5 +325,30 @@ describe("/raven route", () => {
     expect(await screen.findByRole("heading", { name: "Ship log" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
     expect(document.querySelector("canvas")).toBeNull()
+  })
+
+  it("plays Voyage 2: set off, take on the crew's jobs, find three clues and lift the floorboard", async () => {
+    const user = userEvent.setup()
+    let v = ["bed", "wash", "galley", "work", "greeting"].reduce(finish, startVoyage("2026-12-19"))
+    v = applyAction(v, { type: "chooseCourse", course: "tavern" })
+    render(<Harness initial={v} />)
+
+    const chapter = () => document.getElementById("raven-chapter-tavern")!.closest("section")!
+    expect(chapter()).toHaveTextContent("sets off in the morning")
+    await user.click(within(chapter()).getByRole("button", { name: /Set off now/ }))
+    expect(document.getElementById("raven-scene")).toHaveTextContent("Voyage 2 · Under the floorboard")
+
+    for (const label of ["Eat something", "Move for five minutes", "Open one letter"]) {
+      await user.click(within(chapter()).getByRole("button", { name: `Add “${label}” to my list` }))
+    }
+    expect(within(chapter()).queryByRole("button", { name: /Add “Eat something”/ })).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Whole list" }))
+    for (const label of ["Eat something", "Move for five minutes"]) await user.click(screen.getByRole("button", { name: label }))
+    expect(chapter()).toHaveTextContent("Clue 2 of 3 before the floorboard comes up.")
+    await user.click(screen.getByRole("button", { name: "Open one letter" }))
+    expect(screen.getByRole("heading", { name: "The floorboard" })).toBeInTheDocument()
+    expect(chapter()).toHaveTextContent("The floorboard is up.")
+    await user.click(within(chapter()).getByRole("button", { name: /Ask Dan to plant the flower/ }))
+    expect(document.getElementById("raven-chapter-flower")!.closest("section")).toHaveTextContent("Add “Notice one thing you like” to my list")
   })
 })

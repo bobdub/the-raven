@@ -14,6 +14,7 @@
  *   `RavenPanelProps` and dispatch `VoyageAction`.
  */
 import { awardMilestones, progress } from "./rewards"
+import { catalogueQuest, questsFor } from "./questCatalogue"
 
 export const VOYAGE_VERSION = 1 as const
 
@@ -66,6 +67,14 @@ export interface Voyage {
   steps: string[]
   stars: Star[]
   course: Course | null
+  /**
+   * Voyage 2: the first day its chapter is open. Set to the morning after the
+   * course is chosen; "Set off now" brings it forward. Missing on saves from
+   * before Voyage 2, which are open straight away.
+   */
+  setOffDay?: LocalDay
+  /** Voyage 2: the other heading, offered once the first chapter's finale is reached. */
+  laterCourse?: Course
 }
 
 /** Every player action, as a discriminated union on `type`. */
@@ -81,6 +90,9 @@ export type VoyageAction =
   | { type: "chooseCourse"; course: Course }
   | { type: "add"; label: string }
   | { type: "remove"; id: GoalId }
+  | { type: "setOff" }
+  | { type: "acceptQuest"; id: GoalId }
+  | { type: "chooseLaterCourse"; course: Course }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -108,7 +120,7 @@ const defaultsFor = (id: GoalId) => DEFAULT_GOALS.find((g) => g.id === id)
 /** The text a player sees for a goal, honouring their edit and chosen route. */
 export function labelFor(goal: Goal): string {
   if (goal.label) return goal.label
-  const d = defaultsFor(goal.id)
+  const d = defaultsFor(goal.id) ?? catalogueQuest(goal.id)
   if (!d) return String(goal.id)
   return goal.route ? d[goal.route] : d.label
 }
@@ -221,7 +233,69 @@ export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
 export function chooseCourse(v: Voyage, course: Course): Voyage {
   if (v.course || progress(v).milestones < 1) return v
   if (course !== "tavern" && course !== "flower") return v
-  return { ...v, course }
+  return { ...v, course, setOffDay: nextDay(v.day) }
+}
+
+/** The calendar day after `day`. */
+export function nextDay(day: LocalDay): LocalDay {
+  const d = new Date(Date.parse(`${day}T12:00:00Z`) + 86_400_000)
+  return d.toISOString().slice(0, 10)
+}
+
+// ── Voyage 2 · Life aboard The Raven ────────────────────────────────────
+
+/** Clues (or blooms) a chapter needs before its finale. Every further quest still adds one. */
+export const CLUES_TO_FINALE = 3
+
+/** Voyage 2 has begun: a course is set and its morning has come (or the player set off early). */
+export function voyage2Open(v: Voyage, day: LocalDay = v.day): boolean {
+  if (!v.course) return false
+  return v.setOffDay === undefined || day >= v.setOffDay
+}
+
+/** A chapter is open: the first course once Voyage 2 begins, or the later course once chosen. */
+export function chapterOpen(v: Voyage, chapter: Course, day: LocalDay = v.day): boolean {
+  if (chapter === v.laterCourse) return true
+  return chapter === v.course && voyage2Open(v, day)
+}
+
+/**
+ * The chapter's quests completed at least once, in the order they were first
+ * completed. Clues are discoveries, so they stay found for good, even if the
+ * quest is later taken off the list.
+ */
+export function cluesFound(v: Voyage, chapter: Course): GoalId[] {
+  const ids = new Set(questsFor(chapter).map((q) => q.id))
+  const found: GoalId[] = []
+  for (const c of v.completed) if (ids.has(c.goal) && !found.includes(c.goal)) found.push(c.goal)
+  return found
+}
+
+export const finaleReached = (v: Voyage, chapter: Course): boolean => cluesFound(v, chapter).length >= CLUES_TO_FINALE
+
+/** "Set off now": open Voyage 2 today instead of tomorrow morning. */
+export function setOff(v: Voyage): Voyage {
+  if (!v.course || v.setOffDay === undefined || v.day >= v.setOffDay) return v
+  return { ...v, setOffDay: v.day }
+}
+
+/**
+ * Add a crew member's quest from an open chapter to the end of the list. It
+ * becomes an ordinary goal, so every route, split, Gold and star rule applies.
+ */
+export function acceptQuest(v: Voyage, id: GoalId): Voyage {
+  const q = catalogueQuest(id)
+  if (!q || !chapterOpen(v, q.chapter)) return v
+  if (v.goals.some((g) => g.id === id) || v.goals.length >= MAX_GOALS) return v
+  return { ...v, goals: [...v.goals, { id }] }
+}
+
+/** After the first chapter's finale, take the other heading as well. Set once. */
+export function chooseLaterCourse(v: Voyage, course: Course): Voyage {
+  if (!v.course || v.laterCourse || course === v.course) return v
+  if (course !== "tavern" && course !== "flower") return v
+  if (!voyage2Open(v) || !finaleReached(v, v.course)) return v
+  return { ...v, laterCourse: course }
 }
 
 /** The first goal in the player's order still open today, or null when the morning is logged. */
@@ -326,5 +400,8 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "chooseCourse": return chooseCourse(v, a.course)
     case "add": return addGoal(v, a.label)
     case "remove": return removeGoal(v, a.id)
+    case "setOff": return setOff(v)
+    case "acceptQuest": return acceptQuest(v, a.id)
+    case "chooseLaterCourse": return chooseLaterCourse(v, a.course)
   }
 }

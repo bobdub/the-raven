@@ -5,7 +5,7 @@
  * it never changes sailing state, room membership, the call or the player's
  * public body. Ports to swarm-space at src/lib/raven/boarding.ts.
  */
-import { isComplete, type Course, type StarColour, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, cluesFound, isComplete, type Course, type StarColour, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
 export interface BoardingContext {
@@ -129,6 +129,12 @@ export interface CabinScene {
   porthole: PortholeView
   /** Tavern course: green paw prints lead out of the cabin door. */
   pawTrail: boolean
+  /** Voyage 2, flower chapter: one bloom per quest done, in the order they opened. */
+  blooms: string[]
+  /** Voyage 2, tavern chapter: clues pointing at the third board from the hearth. */
+  tavernClues: number
+  /** Voyage 2, tavern finale: the floorboard is up and the brass key found. */
+  floorboardLifted: boolean
 }
 
 export const CHART_SLOTS = 15
@@ -149,7 +155,10 @@ export function cabinScene(v: Voyage): CabinScene {
     slipperOnDesk: desk,
     flower: ever(v, "greeting") ? (bunk ? "bunk" : desk ? "desk" : null) : null,
     chart: v.stars.slice(-CHART_SLOTS).map((s) => s.colour),
-    porthole: v.course ?? "orbit",
-    pawTrail: v.course === "tavern",
+    porthole: v.course === "flower" || v.laterCourse === "flower" ? "flower" : v.course ?? "orbit",
+    pawTrail: v.course === "tavern" || v.laterCourse === "tavern",
+    blooms: cluesFound(v, "flower"),
+    tavernClues: cluesFound(v, "tavern").length,
+    floorboardLifted: cluesFound(v, "tavern").length >= CLUES_TO_FINALE,
   }
 }

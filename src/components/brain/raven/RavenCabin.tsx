@@ -18,7 +18,7 @@
  * reaching world tools, keeps call status visible with a mute toggle, and
  * hosts the ship log as its children.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type ReactNode } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Hud, PerspectiveCamera } from "@react-three/drei"
 import { CanvasTexture, SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
@@ -26,7 +26,9 @@ import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boa
 import { giverFor } from "../../../lib/raven/crew"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
 import type { CrewId, LookTarget } from "../../../lib/raven/talk"
-import { nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
+import { chapterOpen, nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
+import { catalogueQuest } from "../../../lib/raven/questCatalogue"
+import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 
 const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a" }
 
@@ -35,16 +37,25 @@ const METAL = "#1d1813"
 const PLATE = "#2a221a"
 const RIB = "#3a2e22"
 
-export type CabinPick = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId }
+export type RoomId = "cabin" | "tavern"
+
+export type CabinPick = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId } | { kind: "room"; room: RoomId }
+
+/** A direction held on the keyboard or the on-screen pad. */
+export type WalkDir = "up" | "down" | "left" | "right"
 
 export interface RavenCabinViewProps extends RavenCabinProps {
   /** A prop or crew member was clicked. The ship log shows what was found. */
   onPick?: (pick: CabinPick) => void
   /** Player's motion setting. Off: props jump to their new state, nothing loops. */
   motion?: boolean
+  /** Which room to show. The tavern only once the Voyage 2 tavern chapter is open. */
+  room?: RoomId
+  /** Held directions; in rooms you can walk around, they move the view. */
+  walk?: MutableRefObject<Set<WalkDir>>
 }
 
-export function RavenCabin({ voyage, onPick, motion = true }: RavenCabinViewProps) {
+export function RavenCabin({ voyage, onPick, motion = true, room = "cabin", walk }: RavenCabinViewProps) {
   const scene = useMemo(() => cabinScene(voyage), [voyage])
   const next = nextGoal(voyage)
   // Call the hook every render: behind `motion &&` it was skipped while motion
@@ -59,11 +70,20 @@ export function RavenCabin({ voyage, onPick, motion = true }: RavenCabinViewProp
   const inset = aboardInset(size.width, size.height, useBarHeight())
   const pick = onPick ?? (() => {})
   const giver = next ? giverFor(next) : "Captain Otto"
-  const giverId = (portraitFor(giver)?.id ?? "otto") as CrewId
+  const giverId = (portraitFor(giver)?.id ?? catalogueQuest(next ?? "")?.giverId ?? "otto") as CrewId
+  const tavern = room === "tavern" && chapterOpen(voyage, "tavern")
+  if (tavern) {
+    return (
+      <Hud renderPriority={1}>
+        <OffsetCamera key="tavern" fov={fov} inset={inset} width={size.width} height={size.height} start={TAVERN_START} walk={walk} />
+        <TavernRoom scene={scene} animate={animate} pick={pick} />
+      </Hud>
+    )
+  }
   return (
     <Hud renderPriority={1}>
-      <OffsetCamera fov={fov} inset={inset} width={size.width} height={size.height} />
-      <CabinRoom scene={scene} animate={animate} pick={pick} />
+      <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} />
+      <CabinRoom scene={scene} animate={animate} pick={pick} tavernOpen={chapterOpen(voyage, "tavern")} />
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
         <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
       </Pickable>
@@ -104,9 +124,44 @@ const WIDE = 900
 const SIDE_MAX = 440
 const SHEET = 0.5
 
-/** The cabin camera, shifted with a view offset so the room is centred in the visible area. */
-function OffsetCamera({ fov, inset, width, height }: { fov: number; inset: { right: number; bottom: number; top: number }; width: number; height: number }) {
+const WALK_SPEED = 2.2
+
+/**
+ * The cabin camera, shifted with a view offset so the room is centred in the
+ * visible area. With `walk`, held directions move it around the room (forward,
+ * back and sideways), kept inside the room's bounds.
+ */
+function OffsetCamera({
+  fov,
+  inset,
+  width,
+  height,
+  start = [0, 1.85, 5.3],
+  walk,
+}: {
+  fov: number
+  inset: { right: number; bottom: number; top: number }
+  width: number
+  height: number
+  start?: [number, number, number]
+  walk?: MutableRefObject<Set<WalkDir>>
+}) {
   const ref = useRef<import("three").PerspectiveCamera>(null)
+  useFrame((_, dt) => {
+    const cam = ref.current
+    const held = walk?.current
+    if (!cam || !held) return
+    // Read by scripts/voyage2-check.cjs to confirm walking works. Local and harmless.
+    ;(window as { __ravenCameraZ?: number }).__ravenCameraZ = cam.position.z
+    if (!held.size) return
+    const dx = (held.has("right") ? 1 : 0) - (held.has("left") ? 1 : 0)
+    const dz = (held.has("down") ? 1 : 0) - (held.has("up") ? 1 : 0)
+    const len = Math.hypot(dx, dz) || 1
+    const step = WALK_SPEED * Math.min(dt, 0.1)
+    const b = TAVERN_BOUNDS
+    cam.position.x = Math.max(b.minX, Math.min(b.maxX, cam.position.x + (dx / len) * step))
+    cam.position.z = Math.max(b.minZ, Math.min(b.maxZ, cam.position.z + (dz / len) * step))
+  })
   useLayoutEffect(() => {
     const cam = ref.current
     if (!cam) return
@@ -116,7 +171,7 @@ function OffsetCamera({ fov, inset, width, height }: { fov: number; inset: { rig
     cam.setViewOffset(width + inset.right, height + Math.abs(extraY), inset.right, Math.max(0, extraY), width, height)
     cam.updateProjectionMatrix()
   }, [width, height, inset.right, inset.bottom, inset.top, fov])
-  return <PerspectiveCamera ref={ref} makeDefault position={[0, 1.85, 5.3]} fov={fov} rotation={[-0.16, 0, 0]} />
+  return <PerspectiveCamera ref={ref} makeDefault position={start} fov={fov} rotation={[walk ? -0.2 : -0.16, 0, 0]} />
 }
 
 /** Snapshot the shared camera on boarding and put it back exactly on exit. */
@@ -137,7 +192,7 @@ function useRestoreCamera() {
 }
 
 /** A clickable part of the cabin. Shows a pointer and never lets the click fall through. */
-function Pickable({ onPick, children }: { onPick: () => void; children: ReactNode }) {
+export function Pickable({ onPick, children }: { onPick: () => void; children: ReactNode }) {
   const over = (e: ThreeEvent<PointerEvent>) => {
     e.stopPropagation()
     document.body.style.cursor = "pointer"
@@ -180,7 +235,7 @@ function Ease({ to, animate, children, speed = 3 }: { to: [number, number, numbe
   return <group ref={ref}>{children}</group>
 }
 
-function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
+function CabinRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void; tavernOpen: boolean }) {
   const look = (target: LookTarget) => () => pick({ kind: "look", target })
   return (
     <group name="raven-cabin">
@@ -200,7 +255,7 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
         <CabinDoor stars={scene.chart} />
       </Pickable>
       <Pickable onPick={look("porthole")}>
-        <Porthole view={scene.porthole} animate={animate} />
+        <Porthole view={scene.porthole} blooms={scene.blooms} animate={animate} />
       </Pickable>
       <Pickable onPick={look("desk")}>
         <Desk listRolled={scene.listRolled} animate={animate} />
@@ -220,7 +275,14 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
         </Ease>
       </Pickable>
       {scene.pawPrints && <PawTrail from={[-1.4, 0.012, 1.1]} to={[-0.25, 0.012, -1.6]} colour="#3d6b4a" />}
-      {scene.pawTrail && <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />}
+      {scene.pawTrail &&
+        (tavernOpen ? (
+          <Pickable onPick={() => pick({ kind: "room", room: "tavern" })}>
+            <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
+          </Pickable>
+        ) : (
+          <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
+        ))}
     </group>
   )
 }
@@ -434,7 +496,21 @@ function CabinDoor({ stars }: { stars: StarColour[] }) {
 }
 
 /** Porthole: the village far below while in orbit; the course chosen changes it for good. */
-function Porthole({ view }: { view: CabinScene["porthole"]; animate: boolean }) {
+/** Voyage 2, Flower-Song: each quest's bloom, its colour and its place on the porthole frame (angle). */
+const BLOOMS: Record<string, { colour: string; angle: number }> = {
+  "q-flower-notice": { colour: "#ffb347", angle: Math.PI * 0.85 }, // amber poppy
+  "q-flower-line": { colour: "#6f8cff", angle: Math.PI * 0.15 }, // bluebell
+  "q-flower-rest": { colour: "#ffd23f", angle: Math.PI * 1.25 }, // sunflower
+  "q-flower-water": { colour: "#f5f0ff", angle: Math.PI * 1.75 }, // water lily
+  "q-flower-air": { colour: "#9be37a", angle: Math.PI * 1.5 }, // clover
+  "q-flower-right": { colour: "#e2324f", angle: Math.PI * 0.5 }, // rose
+}
+
+function Porthole({ view, blooms = [], animate }: { view: CabinScene["porthole"]; blooms?: string[]; animate: boolean }) {
+  const swaying = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (swaying.current) swaying.current.rotation.z = animate ? Math.sin(clock.getElapsedTime() * 0.8) * 0.03 : 0
+  })
   const orbitSky = useMemo(() => portholeSky(false), [])
   const tavernSky = useMemo(() => portholeSky(true), [])
   useEffect(() => () => {
@@ -482,6 +558,37 @@ function Porthole({ view }: { view: CabinScene["porthole"]; animate: boolean }) 
             </group>
           )
         })}
+      {/* Flower-Song: one big bloom per quest done; three or more make a garden */}
+      <group ref={swaying} name="porthole-blooms">
+        {blooms.map((id) => {
+          const b = BLOOMS[id]
+          if (!b) return null
+          return (
+            <group key={id} position={[Math.cos(b.angle) * 0.6, Math.sin(b.angle) * 0.6, 0.05]}>
+              {Array.from({ length: 6 }, (_, k) => (
+                <mesh key={k} position={[Math.cos((k * Math.PI) / 3) * 0.06, Math.sin((k * Math.PI) / 3) * 0.06, 0]}>
+                  <circleGeometry args={[0.055, 10]} />
+                  <meshStandardMaterial color={b.colour} emissive={b.colour} emissiveIntensity={0.25} />
+                </mesh>
+              ))}
+              <mesh position={[0, 0, 0.003]}>
+                <circleGeometry args={[0.04, 10]} />
+                <meshBasicMaterial color="#6a3f12" />
+              </mesh>
+            </group>
+          )
+        })}
+        {blooms.length >= 3 &&
+          Array.from({ length: 10 }, (_, i) => {
+            const a = (i * Math.PI) / 5 + 0.3
+            return (
+              <mesh key={`vine${i}`} position={[Math.cos(a) * 0.72, Math.sin(a) * 0.72, 0.04]} rotation-z={a}>
+                <circleGeometry args={[0.06, 3]} />
+                <meshStandardMaterial color="#4f9a45" />
+              </mesh>
+            )
+          })}
+      </group>
       {view === "flower" &&
         Array.from({ length: 7 }, (_, i) => {
           const a = (i * Math.PI * 2) / 7 + 0.2
@@ -689,7 +796,7 @@ function TowelBench() {
 }
 
 /** Bob the Green Cat, curled up. Ears, tail and the direction of her stare carry the joke. */
-function Bob({ animate }: { animate: boolean }) {
+export function Bob({ animate }: { animate: boolean }) {
   const body = useRef<Group>(null)
   const tail = useRef<Group>(null)
   useFrame(({ clock }) => {
@@ -739,7 +846,7 @@ function Bob({ animate }: { animate: boolean }) {
 }
 
 /** A line of small paw prints across the floor. */
-function PawTrail({ from, to, colour, glow = false }: { from: [number, number, number]; to: [number, number, number]; colour: string; glow?: boolean }) {
+export function PawTrail({ from, to, colour, glow = false }: { from: [number, number, number]; to: [number, number, number]; colour: string; glow?: boolean }) {
   const steps = 9
   const angle = Math.atan2(to[0] - from[0], to[2] - from[2])
   return (
@@ -774,12 +881,24 @@ function PawTrail({ from, to, colour, glow = false }: { from: [number, number, n
  * show the view from the bridge. If media cannot load the screen stays dark;
  * it never throws, so a missing file cannot push the player off the ship.
  */
-function CrewScreen({ who, clipKey, animate }: { who: string; clipKey: string; animate: boolean }) {
+export function CrewScreen({
+  who,
+  clipKey,
+  animate,
+  position = [-1.72, 1.55, -1.95],
+  rotationY = 0,
+}: {
+  who: string
+  clipKey: string
+  animate: boolean
+  position?: [number, number, number]
+  rotationY?: number
+}) {
   const portrait = portraitFor(who)
   const clip = portrait ? clipFor(portrait, clipKey) : SHIP_VIEW
   const texture = useClipTexture(clip, animate)
   return (
-    <group position={[-1.72, 1.55, -1.95]} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
+    <group position={position} rotation-y={rotationY} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
       <mesh position={[0, 0, -0.01]}>
         <boxGeometry args={[0.92, 0.56, 0.03]} />
         <meshStandardMaterial color="#3a2a14" metalness={0.6} roughness={0.4} emissive="#e0a64a" emissiveIntensity={0.15} />
@@ -853,6 +972,8 @@ export interface CallStatus {
 
 export interface RavenAboardProps {
   onLeave: () => void
+  /** Where the player is, in the bar. Defaults to “Aboard The Raven”. */
+  title?: string
   call?: CallStatus
   /** The ship log (RavenPanel). */
   children?: ReactNode
@@ -862,7 +983,7 @@ export interface RavenAboardProps {
  * HTML layer while aboard. Escape or the button leaves. Pointer and wheel
  * events stop here so nothing reaches the world tools underneath.
  */
-export function RavenAboard({ onLeave, call, children }: RavenAboardProps) {
+export function RavenAboard({ onLeave, title = "Aboard The Raven", call, children }: RavenAboardProps) {
   const leaveRef = useRef(onLeave)
   leaveRef.current = onLeave
   const leaveButton = useRef<HTMLButtonElement>(null)
@@ -901,7 +1022,7 @@ export function RavenAboard({ onLeave, call, children }: RavenAboardProps) {
   return (
     <div role="region" aria-label="Aboard The Raven" style={overlayStyle}>
       <div ref={bar} style={barStyle} {...block}>
-        <strong style={{ fontSize: 17, color: "#e9a94c" }}>Aboard The Raven</strong>
+        <strong style={{ fontSize: 17, color: "#e9a94c" }}>{title}</strong>
         <span style={{ flex: 1 }} />
         {call && (
           <span style={callStyle} role="status" aria-live="polite">
@@ -917,7 +1038,7 @@ export function RavenAboard({ onLeave, call, children }: RavenAboardProps) {
         </button>
       </div>
       {children && (
-        <div style={{ ...panelStyle, ...panelPlace }} {...block}>
+        <div data-raven-log="" style={{ ...panelStyle, ...panelPlace }} {...block}>
           {children}
         </div>
       )}

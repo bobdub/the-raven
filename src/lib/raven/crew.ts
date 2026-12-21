@@ -17,6 +17,7 @@
  *   into the same congratulation.
  */
 import { MILESTONE_SIZE, PRACTICE_REWARD_LABEL, progress } from "./rewards"
+import { catalogueQuest } from "./questCatalogue"
 import {
   DEFAULT_GOALS,
   isComplete,
@@ -291,7 +292,13 @@ export const OWN_GOAL_LINES: Line[][] = [
 
 export const GOLD_LINES: Line[] = [{ speaker: "Captain Otto", text: "Gold, then. The log will remember why, even if nobody else needs to." }]
 
-const questFor = (id: GoalId): CrewQuest | undefined => (CREW as Record<string, CrewQuest>)[id]
+/** A default goal's quest, or a Voyage 2 catalogue quest the player accepted. */
+const questFor = (id: GoalId): CrewQuest | undefined => {
+  const own = (CREW as Record<string, CrewQuest>)[id]
+  if (own) return own
+  const q = catalogueQuest(id)
+  return q && { giver: q.giver, ask: q.ask, done: q.done, doneMore: q.doneMore, step: q.step, result: q.result, cues: [] }
+}
 
 /** Who gives a goal. Player-added goals fall back to the Captain. */
 export const giverFor = (id: GoalId): string => questFor(id)?.giver ?? "Captain Otto"
@@ -336,7 +343,7 @@ export const ROUTE_CHOICES: ReadonlyArray<{ action: Route | "later" | "done"; la
 
 /** The smaller, alternative and stretch wording for a default goal, if it has one. */
 export function routeOptions(id: GoalId): Record<Route, string> | null {
-  const d = DEFAULT_GOALS.find((g) => g.id === id)
+  const d = DEFAULT_GOALS.find((g) => g.id === id) ?? catalogueQuest(id)
   return d ? { smaller: d.smaller, alt: d.alt, stretch: d.stretch } : null
 }
 
@@ -419,7 +426,7 @@ export const COURSES: Readonly<Record<Course, CourseOption>> = {
 }
 
 /** Shown once the course is set. The mystery carries on into the next voyage. */
-export const COURSE_EPILOGUE = "This sets the heading for The Raven’s next voyage. The wallet is still missing."
+export const COURSE_EPILOGUE = "This sets the heading for Voyage 2, which begins next morning. The wallet is still missing."
 
 /** Lines for choosing a course. Empty when dialogue is off. */
 export function courseLines(course: Course, prefs: CrewPrefs = DEFAULT_PREFS): Line[] {

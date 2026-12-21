@@ -35,7 +35,10 @@ import {
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, MILESTONE_SIZE } from "../../../lib/raven/rewards"
 import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
-import { CREW_ROSTER, LOOK_TARGETS, lookAt, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
+import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
+import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
+import { LIFE_AREAS } from "../../../lib/raven/questCatalogue"
+import { CLUES_TO_FINALE, MAX_GOALS } from "../../../lib/raven/voyage"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
@@ -55,7 +58,13 @@ export interface RavenLogProps extends RavenPanelProps {
   inspect?: (Inspect & { nonce: number }) | null
   /** The player's local day, for the welcome-back line. Defaults to today. */
   today?: string
+  /** Aboard with 3D: which room the view shows, and a way to walk between them. Hidden when not provided. */
+  room?: Room
+  onRoom?: (room: Room) => void
 }
+
+/** The rooms the 3D view can show. The tavern opens with the Voyage 2 tavern chapter. */
+export type Room = "cabin" | "tavern"
 
 const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
   { route: "smaller", label: "Make it smaller" },
@@ -87,7 +96,7 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   }, [])
 }
 
-export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today }: RavenLogProps) {
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom }: RavenLogProps) {
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const [view, setView] = useState<"next" | "all">("next")
@@ -132,9 +141,29 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     </section>
   )
 
+  const chapters = chapterStates(voyage)
+  const tavernOpen = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  const walk =
+    onRoom && tavernOpen ? (
+      <div className="raven-panel__row" role="group" aria-label="Walk">
+        {room === "tavern" ? (
+          <button type="button" onClick={() => onRoom("cabin")}>
+            Back to your cabin
+          </button>
+        ) : (
+          <button type="button" onClick={() => onRoom("tavern")}>
+            Follow the paw prints to the tavern
+          </button>
+        )}
+      </div>
+    ) : null
+
   const rest = (
     <>
       <Milestone voyage={voyage} onAction={onAction} />
+      {chapters.map((c) => (
+        <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
+      ))}
       <StarChart voyage={voyage} />
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
@@ -147,7 +176,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
       <header className="raven-panel__head">
-        <h2 id="raven-log-title">{layout === "aboard" ? "Your cabin" : "Ship log"}</h2>
+        <h2 id="raven-log-title">{layout !== "aboard" ? "Ship log" : room === "tavern" ? "The tavern" : "Your cabin"}</h2>
         <DayGoal voyage={voyage} onAction={onAction} />
       </header>
 
@@ -163,9 +192,16 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           <p className="raven-panel__summary">
             {voyage.stars.length} {voyage.stars.length === 1 ? "star" : "stars"} on the chart · slippers found: {slippers(voyage).found} of 2
             {courseOffered(voyage) ? " · Captain Otto is waiting for your choice" : ""}
+            {chapters.map((c) => (c.open ? ` · ${c.found.length} ${c.chapter.unit === "clue" ? "clue" : "bloom"}${c.found.length === 1 ? "" : "s"} found` : ""))}
           </p>
+          {walk}
           {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
           <div className="raven-panel__folds">
+            {chapters.map((c) => (
+              <Fold key={c.chapter.course} id={`chapter-${c.chapter.course}`} title={c.chapter.title} open={fold} onOpen={setFold}>
+                <ChapterCard state={c} voyage={voyage} onAction={onAction} />
+              </Fold>
+            ))}
             <Fold id="chart" title="Star chart" open={fold} onOpen={setFold}>
               {!courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
               <StarChart voyage={voyage} />
@@ -498,13 +534,94 @@ function Aboard({ voyage }: { voyage: Voyage }) {
   )
 }
 
+/**
+ * Voyage 2: the chapter the course opened. Before its morning it waits (with
+ * "Set off now"); once open, the crew's quests can be added to the list one by
+ * one, and the clues or blooms they turned up are kept here for good.
+ */
+function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & RavenPanelProps) {
+  const [prefs] = usePrefs()
+  const { chapter, found, finale, offers } = state
+  const id = `raven-chapter-${chapter.course}`
+  const other = chapter.course === "tavern" ? "flower" : "tavern"
+  if (state.waiting) {
+    return (
+      <section aria-labelledby={id} className="raven-panel__card raven-panel__card--chapter">
+        <h3 id={id}>{chapter.title}</h3>
+        <p>{chapter.intro}</p>
+        <p>The Raven sets off in the morning. Nothing is lost by waiting, and nothing is owed by going early.</p>
+        <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "setOff" })}>
+          Set off now <span className="raven-panel__giver">to {chapter.place}</span>
+        </button>
+      </section>
+    )
+  }
+  const n = found.length
+  const left = offers.filter((o) => !o.accepted)
+  const full = voyage.goals.length >= MAX_GOALS
+  return (
+    <section aria-labelledby={id} className="raven-panel__card raven-panel__card--chapter">
+      <h3 id={id}>{chapter.title}</h3>
+      <p>{chapter.intro}</p>
+      {finale ? (
+        <p>
+          <strong>{chapter.unit === "clue" ? "The floorboard is up." : "The porthole is a garden."}</strong> You keep: {chapter.keepsake}
+        </p>
+      ) : (
+        <>
+          <p>{n ? progressText(chapter, n) : `No ${chapter.unit}s yet. Any ${CLUES_TO_FINALE} of the crew’s jobs will do, on any days you like.`}</p>
+          <Meter value={n} max={CLUES_TO_FINALE} label={`${n} of ${CLUES_TO_FINALE} ${chapter.unit}s ${chapter.goal}`} />
+        </>
+      )}
+      {n > 0 && (
+        <ul className="raven-panel__clues" aria-label={chapter.unit === "clue" ? "Clues found" : "Blooms in the porthole"}>
+          {found.map((q) => (
+            <li key={q.id}>{q.clue}</li>
+          ))}
+        </ul>
+      )}
+      {left.length > 0 && (
+        <>
+          <h4>The crew’s jobs</h4>
+          <p className="raven-panel__giver">Optional. Take on one, a few or none. A job you add stays on your list until you take it off.</p>
+          <ul className="raven-panel__offers" aria-label="Jobs the crew offer">
+            {left.map(({ quest, found: done }) => (
+              <li key={quest.id} className="raven-panel__crew">
+                <CrewPortrait who={quest.giver} size={2.5} motion={prefs.motion} />
+                <div>
+                  <p className="raven-panel__giver">
+                    From {quest.giver} · {LIFE_AREAS[quest.area]}
+                    {done ? ` · ${chapter.unit} found` : ""}
+                  </p>
+                  {prefs.dialogue && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
+                  <button type="button" disabled={full} onClick={() => onAction({ type: "acceptQuest", id: quest.id })}>
+                    Add “{quest.label}” to my list
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+      {finale && !voyage.laterCourse && voyage.course === chapter.course && (
+        <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "chooseLaterCourse", course: other })}>
+          {chapter.other.label} <span className="raven-panel__giver">{CHAPTERS[other].title}</span>
+        </button>
+      )}
+      {finale && voyage.laterCourse && chapterStates(voyage).every((c) => c.finale) && (
+        <p className="raven-panel__giver">Both chapters are done. The brass key and the safe wait for the next part of Voyage 2. The wallet is still missing.</p>
+      )}
+    </section>
+  )
+}
+
 function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect) => void }) {
   return (
     <section aria-labelledby="raven-look" className="raven-panel__card">
       <h3 id="raven-look">Look around</h3>
       <p className="raven-panel__giver">Optional. Nothing here is needed for a star.</p>
       <div className="raven-panel__row" role="group" aria-label="Look around the cabin">
-        {LOOK_TARGETS.map((t) => (
+        {lookTargets(voyage).map((t) => (
           <button key={t.id} type="button" onClick={() => onPick({ kind: "look", target: t.id })}>
             {t.label}
           </button>

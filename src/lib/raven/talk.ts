@@ -11,7 +11,7 @@ import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./
 import { pepTalk } from "./pep"
 import { PORTRAITS, clipFor } from "./portraits"
 import type { SceneArt } from "./scenes"
-import { isComplete, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, type Voyage } from "./voyage"
 
 export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
 
@@ -124,6 +124,11 @@ export function talkArt(id: CrewId, n = 0): SceneArt | undefined {
   return { src: c.still, alt: p.alt, ...(c.video ? { video: c.video } : {}) }
 }
 
+const SCENE_ART_TAVERN: SceneArt = {
+  src: "/raven/scenes/tavern-hearth.webp",
+  alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it.",
+}
+
 /** The view from the cabin porthole: an umbrella drifting past in space. */
 export const PORTHOLE_ART: SceneArt = {
   src: "/raven/ship/umbrella.webp",
@@ -131,9 +136,10 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth"
 
-export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string }> = [
+/** Things to look at. Those with `when` appear only once the story reaches them. */
+export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?: (v: Voyage) => boolean }> = [
   { id: "bunk", label: "Look at the bunk" },
   { id: "towel", label: "Look at the towels" },
   { id: "slipper", label: "Look for slippers" },
@@ -142,7 +148,12 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string }> = [
   { id: "porthole", label: "Look out of the porthole" },
   { id: "chart", label: "Look at the star chart" },
   { id: "intercom", label: "Look at the intercom" },
+  { id: "floorboard", label: "Look at the floorboard", when: (v) => chapterOpen(v, "tavern") },
+  { id: "hearth", label: "Look at the hearth", when: (v) => chapterOpen(v, "tavern") },
 ]
+
+/** The look targets the player can use right now. */
+export const lookTargets = (v: Voyage) => LOOK_TARGETS.filter((t) => !t.when || t.when(v))
 
 /**
  * What the player finds when they look at something. `text` is the plain
@@ -203,5 +214,25 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "intercom":
       return { text: "The intercom shows whoever has the next quest for you.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
+    case "floorboard": {
+      const n = cluesFound(v, "tavern").length
+      if (n >= CLUES_TO_FINALE)
+        return {
+          text: "The third board from the hearth is up. Where the brass key lay there is only dust, and Botty’s handwriting on the joist: “SAFE.”",
+          lines: say([{ speaker: "Bob", text: "I liked it better when it was warm." }]),
+        }
+      if (n === 0)
+        return { text: "The third board from the hearth looks like every other board. Mike is staring at it.", lines: say([{ speaker: "Mike", text: "That one. I can feel it." }]) }
+      return {
+        text: `The third board from the hearth. ${n} ${n === 1 ? "clue points" : "clues point"} at it. Lord Edworthy wants ${CLUES_TO_FINALE}.`,
+        lines: say([{ speaker: "Lord Edworthy", text: "Evidence, not feelings, Michael." }]),
+      }
+    }
+    case "hearth":
+      return {
+        text: "A stone hearth with a roaring fire. A dragon skull hangs above it, looking pleased with itself.",
+        lines: say([{ speaker: "Robert", text: "I could make it roar louder. I’ve been asked not to." }]),
+        art: SCENE_ART_TAVERN,
+      }
   }
 }
