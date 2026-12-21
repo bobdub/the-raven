@@ -128,3 +128,11 @@
 .raven-panel__card--chapter h4 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
 .raven-panel__offers { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .raven-panel__offers .raven-panel__say { margin: 0.125rem 0 0.375rem; }
+
+/* Voyage 2 · Botty's chest and the star book */
+.raven-panel__chest { margin: 0.5rem 0; padding: 0.5rem 0.75rem; border-left: 3px solid var(--raven-amber); }
+.raven-panel__card--book { border-color: var(--raven-amber); }
+.raven-panel__card--book input[type="search"] { flex: 1 1 12rem; min-width: 0; }
+.raven-book__page h4 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+.raven-book__entries { list-style: none; margin: 0; padding: 0; }
+.raven-book__entries li { padding: 0.15rem 0; overflow-wrap: anywhere; }

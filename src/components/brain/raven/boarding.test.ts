@@ -94,6 +94,11 @@ describe("cabinScene", () => {
       blooms: [],
       tavernClues: 0,
       floorboardLifted: false,
+      roomsOpen: false,
+      bridgeLamps: 0,
+      galleyFinds: [],
+      chestOpen: false,
+      brassKey: false,
     })
   })
 

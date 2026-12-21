@@ -5,7 +5,7 @@
  * it never changes sailing state, room membership, the call or the player's
  * public body. Ports to swarm-space at src/lib/raven/boarding.ts.
  */
-import { CLUES_TO_FINALE, cluesFound, isComplete, type Course, type StarColour, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, type Course, type StarColour, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
 export interface BoardingContext {
@@ -135,6 +135,16 @@ export interface CabinScene {
   tavernClues: number
   /** Voyage 2, tavern finale: the floorboard is up and the brass key found. */
   floorboardLifted: boolean
+  /** Voyage 2: the control room and galley are open. */
+  roomsOpen: boolean
+  /** Control room: console lamps lit, one per job done there for the first time. */
+  bridgeLamps: number
+  /** Galley: the jobs done there for the first time, in order (stove, mug, list jar). */
+  galleyFinds: string[]
+  /** Control room: the brass key has opened Botty's chest. */
+  chestOpen: boolean
+  /** The player has the brass key (the tavern finale). */
+  brassKey: boolean
 }
 
 export const CHART_SLOTS = 15
@@ -160,5 +170,10 @@ export function cabinScene(v: Voyage): CabinScene {
     blooms: cluesFound(v, "flower"),
     tavernClues: cluesFound(v, "tavern").length,
     floorboardLifted: cluesFound(v, "tavern").length >= CLUES_TO_FINALE,
+    roomsOpen: roomOpen(v),
+    bridgeLamps: roomFinds(v, "bridge").length,
+    galleyFinds: roomFinds(v, "galley"),
+    chestOpen: !!v.chestOpen,
+    brassKey: hasBrassKey(v),
   }
 }
