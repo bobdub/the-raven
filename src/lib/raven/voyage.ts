@@ -14,7 +14,7 @@
  *   `RavenPanelProps` and dispatch `VoyageAction`.
  */
 import { awardMilestones, progress } from "./rewards"
-import { catalogueQuest, questsFor } from "./questCatalogue"
+import { catalogueQuest, questsFor, questsIn } from "./questCatalogue"
 import { earnsStar } from "./pace"
 
 export const VOYAGE_VERSION = 1 as const
@@ -76,7 +76,12 @@ export interface Voyage {
   setOffDay?: LocalDay
   /** Voyage 2: the other heading, offered once the first chapter's finale is reached. */
   laterCourse?: Course
+  /** Voyage 2: the brass key has opened the chest in the control room, and the star book is out. */
+  chestOpen?: boolean
 }
+
+/** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
+export type ShipRoom = "bridge" | "galley"
 
 /** Every player action, as a discriminated union on `type`. */
 export type VoyageAction =
@@ -94,6 +99,7 @@ export type VoyageAction =
   | { type: "setOff" }
   | { type: "acceptQuest"; id: GoalId }
   | { type: "chooseLaterCourse"; course: Course }
+  | { type: "openChest" }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -280,6 +286,32 @@ export function cluesFound(v: Voyage, chapter: Course): GoalId[] {
 
 export const finaleReached = (v: Voyage, chapter: Course): boolean => cluesFound(v, chapter).length >= CLUES_TO_FINALE
 
+/**
+ * The control room and the galley open with Voyage 2, whichever course was
+ * chosen, so every player has somewhere to go aboard.
+ */
+export const roomOpen = (v: Voyage, day: LocalDay = v.day): boolean => voyage2Open(v, day)
+
+/** A ship room's quests completed at least once, in the order first completed. Kept for good. */
+export function roomFinds(v: Voyage, room: ShipRoom): GoalId[] {
+  const ids = new Set(questsIn(room).map((q) => q.id))
+  const found: GoalId[] = []
+  for (const c of v.completed) if (ids.has(c.goal) && !found.includes(c.goal)) found.push(c.goal)
+  return found
+}
+
+/** The brass key from under the tavern floorboard: found at the tavern chapter's finale. */
+export const hasBrassKey = (v: Voyage): boolean => finaleReached(v, "tavern")
+
+/**
+ * Open the chest in the control room with the brass key. Needs the key and
+ * the room; set once, for good. Inside is the star book.
+ */
+export function openChest(v: Voyage): Voyage {
+  if (v.chestOpen || !roomOpen(v) || !hasBrassKey(v)) return v
+  return { ...v, chestOpen: true }
+}
+
 /** "Set off now": open Voyage 2 today instead of tomorrow morning. */
 export function setOff(v: Voyage): Voyage {
   if (!v.course || v.setOffDay === undefined || v.day >= v.setOffDay) return v
@@ -292,7 +324,7 @@ export function setOff(v: Voyage): Voyage {
  */
 export function acceptQuest(v: Voyage, id: GoalId): Voyage {
   const q = catalogueQuest(id)
-  if (!q || !chapterOpen(v, q.chapter)) return v
+  if (!q || !(q.chapter ? chapterOpen(v, q.chapter) : roomOpen(v))) return v
   if (v.goals.some((g) => g.id === id) || v.goals.length >= MAX_GOALS) return v
   return { ...v, goals: [...v.goals, { id }] }
 }
@@ -410,5 +442,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "setOff": return setOff(v)
     case "acceptQuest": return acceptQuest(v, a.id)
     case "chooseLaterCourse": return chooseLaterCourse(v, a.course)
+    case "openChest": return openChest(v)
   }
 }

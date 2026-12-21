@@ -68,13 +68,21 @@ function NoWebGL({ crashed }: { crashed: boolean }) {
   )
 }
 
+/** The bar title in each room. The cabin keeps “Aboard The Raven”. */
+const ROOM_TITLES: Record<RoomId, string | undefined> = {
+  cabin: undefined,
+  tavern: "The Green Cat & Red Dragon",
+  bridge: "The Raven · control room",
+  galley: "The Raven · galley",
+}
+
 function Village3D() {
   const log = useShipLog()
   const voyage = log.voyage
   const dispatch = log.dispatch
   const [prefs] = usePrefs()
   const enabled = useState(() => ravenEnabled())[0]
-  const [inspect, setInspect] = useState<(Exclude<CabinPick, { kind: "room" }> & { nonce: number }) | null>(null)
+  const [inspect, setInspect] = useState<(Exclude<CabinPick, { kind: "room" } | { kind: "openChest" }> & { nonce: number }) | null>(null)
   // RAVEN: which room of the private layer is showing. The tavern stands in for the Swarm Space venue.
   const [room, setRoom] = useState<RoomId>("cabin")
   const goTo = useCallback((r: RoomId) => {
@@ -82,8 +90,12 @@ function Village3D() {
     setRoom(r)
   }, [])
   const pick = useCallback(
-    (p: CabinPick) => (p.kind === "room" ? goTo(p.room) : setInspect({ ...p, nonce: Date.now() + Math.random() })),
-    [goTo],
+    (p: CabinPick) => {
+      if (p.kind === "room") goTo(p.room)
+      else if (p.kind === "openChest") dispatch({ type: "openChest" })
+      else setInspect({ ...p, nonce: Date.now() + Math.random() })
+    },
+    [goTo, dispatch],
   )
 
   // Stand-ins for the real Brain state.
@@ -111,8 +123,8 @@ function Village3D() {
     setRoom("cabin")
     send({ type: "leave" })
   }, [])
-  // Walking aboard: only in rooms big enough to walk around (the tavern for now).
-  const walking = boarding.aboard && room === "tavern"
+  // Walking aboard: in every room but the cabin (the tavern, the control room, the galley).
+  const walking = boarding.aboard && room !== "cabin"
   // Leaving a room or stepping onto a boat cannot happen aboard, but if the
   // host forces it (e.g. a room invite), close the cabin.
   useEffect(() => {
@@ -197,7 +209,7 @@ function Village3D() {
       {/* RAVEN: HTML layer while aboard */}
       {boarding.aboard && (
         <RavenAboard
-          title={room === "tavern" ? "The Green Cat & Red Dragon" : undefined}
+          title={ROOM_TITLES[room]}
           onLeave={leave}
           call={{ label: "In call with 2 crew (simulated)", muted, onToggleMute: () => setMuted((m) => !m) }}
         >

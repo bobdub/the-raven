@@ -11,7 +11,8 @@ import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./
 import { pepTalk } from "./pep"
 import { PORTRAITS, clipFor } from "./portraits"
 import type { SceneArt } from "./scenes"
-import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, roomFinds, roomOpen, type Voyage } from "./voyage"
+import { SHIP_ROOMS, chestLook } from "./rooms"
 
 export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
 
@@ -136,7 +137,13 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "galley"
+
+/** The control room, after the bridge in the art pack. */
+export const BRIDGE_ART: SceneArt = {
+  src: "/raven/scenes/bridge-crew.webp",
+  alt: "The Raven’s control room: amber consoles, Captain Otto at the controls, Bob on a chair and space through the wide window.",
+}
 
 /** Things to look at. Those with `when` appear only once the story reaches them. */
 export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?: (v: Voyage) => boolean }> = [
@@ -150,6 +157,9 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "intercom", label: "Look at the intercom" },
   { id: "floorboard", label: "Look at the floorboard", when: (v) => chapterOpen(v, "tavern") },
   { id: "hearth", label: "Look at the hearth", when: (v) => chapterOpen(v, "tavern") },
+  { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
+  { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
+  { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
 ]
 
 /** The look targets the player can use right now. */
@@ -234,5 +244,17 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
         lines: say([{ speaker: "Robert", text: "I could make it roar louder. I’ve been asked not to." }]),
         art: SCENE_ART_TAVERN,
       }
+    case "bridge": {
+      const lamps = roomFinds(v, "bridge").length
+      const lit = lamps ? ` ${lamps === 1 ? "One lamp is" : `${lamps} lamps are`} lit along the console.` : " The lamps along the console are dark, waiting for a job."
+      return { text: `${SHIP_ROOMS.bridge.arrive}${lit}`, lines: say(SHIP_ROOMS.bridge.arriveLines), art: BRIDGE_ART }
+    }
+    case "chest":
+      return { ...chestLook(v, prefs), art: BRIDGE_ART }
+    case "galley": {
+      const n = roomFinds(v, "galley").length
+      const shelf = n ? ` ${n === 1 ? "One thing sits" : `${n} things sit`} on the shelf now.` : ""
+      return { text: `${SHIP_ROOMS.galley.arrive}${shelf}`, lines: say(SHIP_ROOMS.galley.arriveLines) }
+    }
   }
 }

@@ -29,6 +29,8 @@ import type { CrewId, LookTarget } from "../../../lib/raven/talk"
 import { chapterOpen, nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
+import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
+import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
 const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a" }
 
@@ -37,9 +39,17 @@ const METAL = "#1d1813"
 const PLATE = "#2a221a"
 const RIB = "#3a2e22"
 
-export type RoomId = "cabin" | "tavern"
+export type RoomId = "cabin" | "tavern" | "bridge" | "galley"
 
-export type CabinPick = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId } | { kind: "room"; room: RoomId }
+export type CabinPick =
+  | { kind: "look"; target: LookTarget }
+  | { kind: "talk"; crew: CrewId }
+  | { kind: "room"; room: RoomId }
+  /** The brass key turns in Botty's chest in the control room. */
+  | { kind: "openChest" }
+
+/** Walking limits for a room's view. */
+type Bounds = { minX: number; maxX: number; minZ: number; maxZ: number }
 
 /** A direction held on the keyboard or the on-screen pad. */
 export type WalkDir = "up" | "down" | "left" | "right"
@@ -49,7 +59,7 @@ export interface RavenCabinViewProps extends RavenCabinProps {
   onPick?: (pick: CabinPick) => void
   /** Player's motion setting. Off: props jump to their new state, nothing loops. */
   motion?: boolean
-  /** Which room to show. The tavern only once the Voyage 2 tavern chapter is open. */
+  /** Which room to show. The tavern once its chapter is open; the control room and galley once Voyage 2 begins. */
   room?: RoomId
   /** Held directions; in rooms you can walk around, they move the view. */
   walk?: MutableRefObject<Set<WalkDir>>
@@ -75,8 +85,26 @@ export function RavenCabin({ voyage, onPick, motion = true, room = "cabin", walk
   if (tavern) {
     return (
       <Hud renderPriority={1}>
-        <OffsetCamera key="tavern" fov={fov} inset={inset} width={size.width} height={size.height} start={TAVERN_START} walk={walk} />
+        <OffsetCamera key="tavern" fov={fov} inset={inset} width={size.width} height={size.height} start={TAVERN_START} walk={walk} bounds={TAVERN_BOUNDS} />
         <TavernRoom scene={scene} animate={animate} pick={pick} />
+      </Hud>
+    )
+  }
+  if (scene.roomsOpen && (room === "bridge" || room === "galley")) {
+    const bridge = room === "bridge"
+    return (
+      <Hud renderPriority={1}>
+        <OffsetCamera
+          key={room}
+          fov={fov}
+          inset={inset}
+          width={size.width}
+          height={size.height}
+          start={bridge ? BRIDGE_START : GALLEY_START}
+          walk={walk}
+          bounds={bridge ? BRIDGE_BOUNDS : GALLEY_BOUNDS}
+        />
+        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
       </Hud>
     )
   }
@@ -138,6 +166,7 @@ function OffsetCamera({
   height,
   start = [0, 1.85, 5.3],
   walk,
+  bounds = TAVERN_BOUNDS,
 }: {
   fov: number
   inset: { right: number; bottom: number; top: number }
@@ -145,6 +174,7 @@ function OffsetCamera({
   height: number
   start?: [number, number, number]
   walk?: MutableRefObject<Set<WalkDir>>
+  bounds?: Bounds
 }) {
   const ref = useRef<import("three").PerspectiveCamera>(null)
   useFrame((_, dt) => {
@@ -158,7 +188,7 @@ function OffsetCamera({
     const dz = (held.has("down") ? 1 : 0) - (held.has("up") ? 1 : 0)
     const len = Math.hypot(dx, dz) || 1
     const step = WALK_SPEED * Math.min(dt, 0.1)
-    const b = TAVERN_BOUNDS
+    const b = bounds
     cam.position.x = Math.max(b.minX, Math.min(b.maxX, cam.position.x + (dx / len) * step))
     cam.position.z = Math.max(b.minZ, Math.min(b.maxZ, cam.position.z + (dz / len) * step))
   })
@@ -263,9 +293,22 @@ function CabinRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; an
       <Pickable onPick={look("slipper")}>
         {scene.slipperOnDesk && <Slipper position={[1.25, 0.88, -1.3]} rotation={-0.4} flower={scene.flower === "desk"} animate={animate} />}
       </Pickable>
-      <Pickable onPick={look("hatch")}>
+      <Pickable onPick={scene.roomsOpen ? () => pick({ kind: "room", room: "galley" }) : look("hatch")}>
         <GalleyHatch open={scene.galleyOpen} animate={animate} />
       </Pickable>
+      {scene.roomsOpen && (
+        <>
+          {/* Voyage 2: signs over the cabin door and the hatch to the rooms beyond */}
+          <Pickable onPick={() => pick({ kind: "room", room: "bridge" })}>
+            <DoorSign text="CONTROL ROOM" position={[-0.25, 2.42, -1.94]} />
+          </Pickable>
+          <Pickable onPick={() => pick({ kind: "room", room: "galley" })}>
+            <group position={[2.25, 0, -0.35]} rotation-y={-Math.PI / 3.2}>
+              <DoorSign text="GALLEY" position={[0, 2.42, 0.04]} />
+            </group>
+          </Pickable>
+        </>
+      )}
       <Pickable onPick={look("towel")}>
         <TowelBench />
       </Pickable>
@@ -283,6 +326,63 @@ function CabinRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; an
         ) : (
           <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
         ))}
+    </group>
+  )
+}
+
+/** Amber lettering on a dark plate, drawn once. */
+function useSignTexture(text: string): CanvasTexture {
+  const tex = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 512
+    c.height = 96
+    const g = c.getContext("2d")!
+    g.fillStyle = "#140e08"
+    g.fillRect(0, 0, 512, 96)
+    g.strokeStyle = AMBER
+    g.lineWidth = 4
+    g.strokeRect(4, 4, 504, 88)
+    g.fillStyle = "#ffc56a"
+    g.font = "bold 52px sans-serif"
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    g.fillText(text, 256, 52)
+    const t = new CanvasTexture(c)
+    t.colorSpace = SRGBColorSpace
+    return t
+  }, [text])
+  useEffect(() => () => tex.dispose(), [tex])
+  return tex
+}
+
+/** A lit sign over a doorway, naming the room beyond. */
+export function DoorSign({ text, position }: { text: string; position: [number, number, number] }) {
+  const map = useSignTexture(text)
+  return (
+    <mesh position={position} name={`sign-${text.toLowerCase().replace(/\s+/g, "-")}`}>
+      <planeGeometry args={[0.95, 0.18]} />
+      <meshBasicMaterial map={map} toneMapped={false} />
+    </mesh>
+  )
+}
+
+/** A ship's door in plated metal with a sign over it: the way back to your cabin. */
+export function ShipDoor({ position, rotationY = 0, sign }: { position: [number, number, number]; rotationY?: number; sign: string }) {
+  return (
+    <group position={position} rotation-y={rotationY} name="ship-door">
+      <mesh position={[0, 1.08, 0]}>
+        <boxGeometry args={[1.05, 2.15, 0.06]} />
+        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+      </mesh>
+      <mesh position={[0, 1.06, 0.035]}>
+        <planeGeometry args={[0.9, 2.0]} />
+        <meshStandardMaterial color="#2f261d" metalness={0.45} roughness={0.55} />
+      </mesh>
+      <mesh position={[0.32, 1.0, 0.06]}>
+        <boxGeometry args={[0.05, 0.25, 0.03]} />
+        <meshStandardMaterial color={AMBER} metalness={0.8} roughness={0.3} />
+      </mesh>
+      <DoorSign text={sign} position={[0, 2.35, 0.05]} />
     </group>
   )
 }

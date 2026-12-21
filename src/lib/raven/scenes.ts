@@ -27,6 +27,7 @@ import { progress } from "./rewards"
 import { PACE, PACE_RISE_LINES, paceLine, paceOn, paceRoseSinceLastJob } from "./pace"
 import { CHAPTERS, finaleLines, openingLines, progressText } from "./chapters"
 import { catalogueQuest } from "./questCatalogue"
+import { CHEST } from "./rooms"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
 
 export interface Scene {
@@ -173,6 +174,14 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
       results.push(CHAPTERS[c].finaleResult)
       chapterArt = SCENE_ART[c]
     }
+  }
+
+  // ── Ship rooms: Botty's chest in the control room ──
+  if (after.chestOpen && !before.chestOpen) {
+    title = "Botty’s chest"
+    lines.push(...speak(CHEST.opening, prefs))
+    results.push(CHEST.openingResult)
+    chapterArt = SCENE_ART.milestone
   }
 
   if (!title && !results.length) return null

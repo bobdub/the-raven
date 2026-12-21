@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 21 December 2026 · the crew's pace (adaptive stars) · branch `claude/project-thread-l1nxe5`
+Last updated 21 December 2026 · the control room, Botty's chest, the star book and the galley · branch `claude/project-thread-v1dxq3`
 
 ## Where the game lives for now
 
@@ -53,8 +53,11 @@ npm run dev
 | The finales | Tavern: the third board from the hearth comes up; under it a brass key and Botty's note “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFE.” Flower: the porthole becomes a garden; a petal lands on the tavern. After either, Otto offers the other heading (`laterCourse`). The wallet stays missing; the safe and key wait for the next slice. | Claude's story, for bobdub to approve |
 | Life areas | Each catalogue quest has a private area from the design book's trails (rest, personal care, galley, movement, home, work, connection, creative). Shown only to the player; ready for the proposed reward classes. | Design book trails |
 | Stand-in tavern | The Green Cat & Red Dragon is a Swarm Space venue this repo can't touch, so `RavenTavern.tsx` stands in for it in the same private 3D layer as the cabin. Replace it with the real venue when porting. | Standing rules |
-| Walking aboard | The tavern is the first room you can walk around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows only in the tavern, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
+| Walking aboard | The tavern, the control room and the galley can be walked around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows in every room but the cabin, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
 | The crew's pace | Five paces: Finding your sea legs, Steady hand, Able crew, Bosun, First mate. The pace rises one step only after a genuine trend: 14 days since the last change, 5 of the last 7 days active, last week's effort over the pace's bar, the week before at three quarters of it, and last week holding or rising. Effort per job: smaller 0.5, usual or another route 1, stretch 1.5. It eases one step, quietly, when last week's effort falls below the pace's floor (at most every 3 days), so an absence brings the easy seas back. Stars already earned never change. A rise is announced on the next visit with the new rules in plain words; easing is only noted on the pace card. | bobdub, 21 December 2026: “a sliding scale of achievement of stars”. The tiers, bars and rules are Claude's numbers (`PACE` in `pace.ts`), for bobdub to tune. |
+| Ship rooms | The control room (the bridge) and the galley open with Voyage 2, whatever course was chosen, so a flower-first player has somewhere to go too. Each offers three optional crew jobs from the catalogue (`room`, no `chapter`). A job's first completion changes the room for good: a console lamp, the stove, a mug or a list jar on the shelf. | bobdub, 21 December 2026: “let us build the control room now” and “we need a galley” |
+| The chest | Botty's old sea chest stands in the control room with SAFE stencilled on the lid, which is what his note under the floorboard meant. The brass key from the tavern finale opens it (**Open the chest with the brass key**, or click the chest in 3D). Set once and kept (`chestOpen`). Without the key it stays locked and says where the key is. Inside: the star book and Botty's second note, “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.” The wallet stays missing. | bobdub, 21 December 2026: “there should be a chest for the brass key”. The story is Claude's, for bobdub to approve. |
+| The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
 
@@ -92,6 +95,17 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 6. **Ship log**: a chapter card (fold aboard) with the crew's offers, clues found, a meter to three, keepsakes and the other heading; **Follow the paw prints to the tavern** and **Back to your cabin** aboard.
 
 Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rules in `voyage.ts`, scenes in `scenes.ts`, `RavenTavern.tsx` (new), rooms and walking in `RavenCabin.tsx` and `RavenStandInScene.tsx`, the chapter card in `RavenPanel.tsx`, `scripts/voyage2-check.cjs` (new).
+
+## Finished in Voyage 2 (second slice: ship rooms, 21 December 2026)
+
+1. **The control room.** After `bridge-crew.webp` and `bridge-portal.webp`: a wide window onto stars and a violet band of galaxy (the umbrella drifts past when motion is on), a long console of amber screens, Captain Otto's chair with two control sticks, Bob on the second chair, Otto and Roger on the console screens. You can walk around it. Three jobs: Captain Otto (pick one thing for this week), Roger (set one reminder), Lord Edworthy (look at one letter or bill you've been putting off). Each lights a lamp on the console.
+2. **Botty's chest.** Against the starboard wall, brass corners, SAFE on the lid. With the brass key the keyhole glows; opening it plays the crew's scene, the lid swings back and the star book shines inside.
+3. **The star book** in the ship log (a fold aboard, a card on the log page) once the chest is open, with a search box.
+4. **The galley.** Through the hatch from the cabin: counter, sink, two-ring stove and kettle, a shelf, Robert's orb by the bread bin, Bob in the sink, Robert and Mike on screens. You can walk around it. Three jobs: Robert (cook something simple), Mike (make a hot drink and sit down with it), Bob (write a shopping list). Each lights the stove or puts something on the shelf.
+5. **Getting there.** Once Voyage 2 opens, the cabin has lit signs over the door (CONTROL ROOM) and the hatch (GALLEY); click either, or the hatch itself. Each room has a door back to the cabin. The ship log has **Go to the control room**, **Go through the hatch to the galley**, **Back to your cabin** and the tavern route, from any room. Walking in describes the room and opens its fold.
+6. Three new things to look at: the control room, the chest, the galley.
+
+Files: `rooms.ts`, `starBook.ts`, `rooms.test.ts`, `RavenBridge.tsx`, `RavenGalley.tsx` and `scripts/voyage2-rooms-check.cjs` (new); six jobs in `questCatalogue.ts`; `openChest`, `roomOpen`, `roomFinds` and `hasBrassKey` in `voyage.ts`; room props in `boarding.ts`; the chest scene in `scenes.ts`; looks in `talk.ts`; rooms, signs and per-room walking limits in `RavenCabin.tsx` and `RavenStandInScene.tsx`; room cards and the star book in `RavenPanel.tsx`.
 
 ## The crew's pace (adaptive stars, 21 December 2026)
 
@@ -219,6 +233,9 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 | `src/lib/raven/questCatalogue.ts` | Voyage 2 crew quests as data: giver, room, life area, wording, lines, clue. |
 | `src/lib/raven/chapters.ts` | Voyage 2 chapters: openings, finales, keepsakes, the other heading, and each chapter's state. |
 | `src/components/brain/raven/RavenTavern.tsx` | Stand-in 3D tavern for the tavern chapter. |
+| `src/lib/raven/rooms.ts` | Ship rooms: the control room and galley, Botty's chest and its scenes. |
+| `src/lib/raven/starBook.ts` | The star book: charts, which chart each star goes on, and search. |
+| `src/components/brain/raven/RavenBridge.tsx`, `RavenGalley.tsx` | 3D control room (with the chest) and galley. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -235,12 +252,16 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - **A new course or voyage**: `Course` in `voyage.ts`, its entry in `COURSES`, and the cabin prop it changes in `cabinScene`.
 - **A new crew quest in a chapter**: one entry in `QUEST_CATALOGUE` (id starting `q-`). For a flower bloom, add its colour and place in `BLOOMS` in `RavenCabin.tsx`.
 - **A new chapter**: a `Course`, an entry in `CHAPTERS`, and its quests in the catalogue.
+- **A new job in a ship room**: one entry in `QUEST_CATALOGUE` with its `room` and no `chapter`.
+- **A new ship room**: a `ShipRoom` in `voyage.ts`, an entry in `SHIP_ROOMS`, a 3D room beside `RavenBridge.tsx` with its bounds and start, and its `RoomId`.
+- **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it.
 
 ## Checks
 
-- `npm test`: 10 files, 153 tests.
+- `npm test`: 11 files, 166 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
+- `node scripts/voyage2-rooms-check.cjs`: 25 browser checks for the ship rooms: the signs, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
@@ -248,13 +269,14 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 **Needs bobdub’s judgement**
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - Which rewards from **Rewards and Swarm Space credits** to write first.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
-- Voyage 2, next slices: the safe and the brass key (where the wallet went next); more rooms (bridge, galley, bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; the star book with search; journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
-- Walking around the ship (planned direction, bobdub 20 December 2026): started in the tavern. Extend it to the ship's rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
+- Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
+- Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
 - Port the stand-in tavern's floorboard, crew and clues into the real Swarm Space venue.
 - Real economy, sponsored screenings and bounties stay out of scope until funding, security and payment rules are settled.

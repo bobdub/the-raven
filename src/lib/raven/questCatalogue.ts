@@ -32,17 +32,17 @@ export const LIFE_AREAS: Readonly<Record<LifeArea, string>> = {
   creative: "Creative life",
 }
 
-/** Where the quest is offered. */
-export type Room = "tavern" | "porthole"
+/** Where the quest is offered. The control room (bridge) and galley quests belong to no chapter. */
+export type Room = "tavern" | "porthole" | "bridge" | "galley"
 
 /** The crew ids from talk.ts that give catalogue quests. Kept as a string union so this file imports no values. */
-export type QuestGiverId = "otto" | "mike" | "bob" | "robert" | "edworthy" | "dan"
+export type QuestGiverId = "otto" | "mike" | "bob" | "robert" | "edworthy" | "dan" | "roger"
 
 export interface CatalogueQuest {
   /** Goal id once accepted. Always starts `q-` so it can never clash with a default or own goal. */
   id: GoalId
-  /** The chapter (the course from Voyage 1) that offers it. */
-  chapter: Course
+  /** The chapter (the course from Voyage 1) that offers it. Ship-room quests have none: the room offers them. */
+  chapter?: Course
   giver: string
   giverId: QuestGiverId
   room: Room
@@ -62,7 +62,7 @@ export interface CatalogueQuest {
   step: Line
   /** Plain description of what changed, the first time. */
   result: string
-  /** The clue or bloom it adds to the chapter, kept for good. */
+  /** The clue or bloom it adds to the chapter (or what it changes in its room), kept for good. */
   clue: string
 }
 
@@ -399,9 +399,190 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     result: "A small red rose opens at the top of the porthole. Captain Otto says he tolerates it.",
     clue: "A rose, for something that went right.",
   },
+  // ── The control room (the bridge) ────────────────────────────────────
+  // Captain Otto's long-term direction, Roger's reminders and Lord Edworthy's
+  // correspondence. Each first completion lights one lamp on the console.
+  {
+    id: "q-bridge-week",
+    giver: "Captain Otto",
+    giverId: "otto",
+    room: "bridge",
+    area: "work",
+    label: "Pick one thing for this week",
+    smaller: "Think of one thing you’d like this week",
+    alt: "Ask someone what they’d pick",
+    stretch: "Pick one and give it a day and a time",
+    ask: [{ speaker: "Captain Otto", text: "The helm needs a heading longer than a morning. One thing for this week. Not a list. Lord Edworthy has the lists." }],
+    accept: [{ speaker: "Captain Otto", text: "Good. I’ll hold her steady while you think." }],
+    done: [
+      { speaker: "Captain Otto", text: "That’s our heading for the week." },
+      { speaker: "Roger", text: "Plotted. Console lamp one is on." },
+      { speaker: "Bob", text: "It was off?" },
+      { speaker: "Roger", text: "It was waiting." },
+    ],
+    doneMore: [
+      [{ speaker: "Captain Otto", text: "Another week, another heading. The ship likes knowing where she’s pointed." }],
+      [
+        { speaker: "Mike", text: "Where are we going this week?" },
+        { speaker: "Roger", text: "Private, Mike. But somewhere." },
+      ],
+    ],
+    step: { speaker: "Captain Otto", text: "Half a heading is still a direction." },
+    result: "The first lamp on the control room console comes on: a heading for the week.",
+    clue: "A heading for the week.",
+  },
+  {
+    id: "q-bridge-reminder",
+    giver: "Roger",
+    giverId: "roger",
+    room: "bridge",
+    area: "work",
+    label: "Set one reminder",
+    smaller: "Write one thing on a note",
+    alt: "Ask someone to remind you",
+    stretch: "Set reminders for this week’s three things",
+    ask: [{ speaker: "Roger", text: "I remember everything. You do not have to. Give one thing to a reminder and let it do the remembering." }],
+    accept: [{ speaker: "Roger", text: "Noted. I have noted that you will note something." }],
+    done: [
+      { speaker: "Roger", text: "Reminder set. I have set one too, for when yours goes off, so we can both be surprised." },
+      { speaker: "Captain Otto", text: "Lamp two." },
+      { speaker: "Roger", text: "Lamp two is on." },
+    ],
+    doneMore: [
+      [{ speaker: "Roger", text: "Another reminder. The future is becoming quite well organised." }],
+      [
+        { speaker: "Bob", text: "Can you remind me to sit on the console?" },
+        { speaker: "Roger", text: "No." },
+      ],
+    ],
+    step: { speaker: "Roger", text: "Partly remembered. That is how I started." },
+    result: "A second lamp comes on along the console. Roger is now reminding you to be reminded.",
+    clue: "A reminder, set.",
+  },
+  {
+    id: "q-bridge-letter",
+    giver: "Lord Edworthy",
+    giverId: "edworthy",
+    room: "bridge",
+    area: "home",
+    label: "Look at one letter or bill you’ve been putting off",
+    smaller: "Find where it is",
+    alt: "Put it where you’ll see it tomorrow",
+    stretch: "Deal with it and file it",
+    ask: [{ speaker: "Lord Edworthy", text: "There is a document on this ship that someone has been avoiding. I suspect there is one in your life too. Merely look at it. Looking is not agreeing." }],
+    accept: [{ speaker: "Lord Edworthy", text: "Splendid. I shall avert my eyes so as not to pry." }],
+    done: [
+      { speaker: "Lord Edworthy", text: "You looked at it. Remarkable. Most people simply move it to a different pile." },
+      { speaker: "Roger", text: "A third lamp, at the far end of the console." },
+      { speaker: "Lord Edworthy", text: "I do like a lamp." },
+    ],
+    doneMore: [
+      [{ speaker: "Lord Edworthy", text: "Another document confronted. Somewhere, a pile trembles." }],
+      [
+        { speaker: "Mike", text: "I looked at a letter once." },
+        { speaker: "Lord Edworthy", text: "And?" },
+        { speaker: "Mike", text: "It looked back, dude." },
+      ],
+    ],
+    step: { speaker: "Lord Edworthy", text: "You found it. Finding is half the looking." },
+    result: "A third lamp comes on along the console. Lord Edworthy approves of lamps.",
+    clue: "A letter, looked at.",
+  },
+
+  // ── The galley ───────────────────────────────────────────────────────
+  // Robert's stove, Mike's kettle and Bob's list. Each first completion
+  // lights the stove or puts something on the shelf.
+  {
+    id: "q-galley-cook",
+    giver: "Robert",
+    giverId: "robert",
+    room: "galley",
+    area: "food",
+    label: "Cook something simple",
+    smaller: "Make toast or a sandwich",
+    alt: "Heat something up",
+    stretch: "Cook a meal from a recipe",
+    ask: [{ speaker: "Robert", text: "The galley stove works. Mostly. Cook something simple. Toast counts. Toast is bread that has been through something." }],
+    accept: [{ speaker: "Robert", text: "I’ll light the stove. With a match. I’m told that’s safer than the other way." }],
+    done: [
+      { speaker: "Robert", text: "Cooked. The stove is lit and has decided to stay lit." },
+      { speaker: "Mike", text: "Smells like the first good thing today." },
+      { speaker: "Robert", text: "That’s called food, Mike." },
+    ],
+    doneMore: [
+      [{ speaker: "Robert", text: "Another meal. The galley is starting to believe in itself." }],
+      [
+        { speaker: "Bob", text: "Did you make extra?" },
+        { speaker: "Roger", text: "Bob, you are a cat." },
+        { speaker: "Bob", text: "So, yes." },
+      ],
+    ],
+    step: { speaker: "Robert", text: "The bread is out. That’s the hard part. The rest is waiting." },
+    result: "The galley stove lights with a blue flame and stays lit.",
+    clue: "The stove, lit.",
+  },
+  {
+    id: "q-galley-drink",
+    giver: "Mike",
+    giverId: "mike",
+    room: "galley",
+    area: "rest",
+    label: "Make a hot drink and sit down with it",
+    smaller: "Fill the kettle",
+    alt: "Pour a cold drink and sit for a minute",
+    stretch: "Make one for someone else too",
+    ask: [{ speaker: "Mike", text: "Kettle. Mug. Sit. That’s the whole plan, dude. It’s a good plan." }],
+    accept: [{ speaker: "Mike", text: "Cool. I’ll find the mugs. There were mugs." }],
+    done: [
+      { speaker: "Mike", text: "(sits down with you and holds his mug with both hands)" },
+      { speaker: "Mike", text: "This is the good bit." },
+      { speaker: "Roger", text: "A mug has been added to the galley shelf. It is not going anywhere." },
+    ],
+    doneMore: [
+      [{ speaker: "Mike", text: "Mug two. Or ten. I lost count. That’s fine." }],
+      [
+        { speaker: "Captain Otto", text: "Tea on the bridge?" },
+        { speaker: "Mike", text: "Tea in the galley, dude. The bridge has buttons." },
+      ],
+    ],
+    step: { speaker: "Mike", text: "Kettle’s full. Halfway to a sit." },
+    result: "The kettle whistles on the stove and a mug appears on the galley shelf.",
+    clue: "A mug on the shelf.",
+  },
+  {
+    id: "q-galley-list",
+    giver: "Bob",
+    giverId: "bob",
+    room: "galley",
+    area: "home",
+    label: "Write a shopping list",
+    smaller: "Check what you’ve run out of",
+    alt: "Ask someone what’s needed",
+    stretch: "Write the list and go and get it",
+    ask: [{ speaker: "Bob", text: "The cupboard has an echo. I checked. With my head." }],
+    accept: [{ speaker: "Bob", text: "I’ll sit on the list so it doesn’t blow away." }],
+    done: [
+      { speaker: "Bob", text: "You made a list. I added “fish”." },
+      { speaker: "Roger", text: "Bob has added fish to the list seven times." },
+      { speaker: "Robert", text: "I’ve put a jar on the shelf for it. It’s a list jar." },
+    ],
+    doneMore: [
+      [
+        { speaker: "Bob", text: "Is fish on it?" },
+        { speaker: "Roger", text: "Fish is on it." },
+      ],
+      [{ speaker: "Robert", text: "The list jar is filling up. I may need a list jar jar." }],
+    ],
+    step: { speaker: "Bob", text: "Half a list. The fish half." },
+    result: "A jar with the shopping list in it appears on the galley shelf. Bob has written “fish” on it.",
+    clue: "A list jar on the shelf.",
+  },
 ]
 
 /** The catalogue entry for a goal id, if it is a catalogue quest. */
 export const catalogueQuest = (id: GoalId): CatalogueQuest | undefined => QUEST_CATALOGUE.find((q) => q.id === id)
 
 export const questsFor = (chapter: Course): CatalogueQuest[] => QUEST_CATALOGUE.filter((q) => q.chapter === chapter)
+
+/** The quests a ship room offers outside the chapters (the control room, the galley). */
+export const questsIn = (room: Room): CatalogueQuest[] => QUEST_CATALOGUE.filter((q) => q.room === room && !q.chapter)

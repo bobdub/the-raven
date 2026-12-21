@@ -38,7 +38,10 @@ import { paceSuggestion } from "../../../lib/raven/pace"
 import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
-import { LIFE_AREAS } from "../../../lib/raven/questCatalogue"
+import { LIFE_AREAS, type CatalogueQuest } from "../../../lib/raven/questCatalogue"
+import { SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
+import { colourName, searchStarBook, starBook, starCount } from "../../../lib/raven/starBook"
+import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
 import { CLUES_TO_FINALE, MAX_GOALS } from "../../../lib/raven/voyage"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { usePrefs } from "../../../lib/raven/prefs"
@@ -64,8 +67,12 @@ export interface RavenLogProps extends RavenPanelProps {
   onRoom?: (room: Room) => void
 }
 
-/** The rooms the 3D view can show. The tavern opens with the Voyage 2 tavern chapter. */
-export type Room = "cabin" | "tavern"
+/** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
+export type Room = "cabin" | "tavern" | "bridge" | "galley"
+
+const ROOM_HEADINGS: Record<Room, string> = { cabin: "Your cabin", tavern: "The tavern", bridge: "The control room", galley: "The galley" }
+
+const SHIP_ROOM_IDS: readonly ShipRoom[] = ["bridge", "galley"]
 
 const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
   { route: "smaller", label: "Make it smaller" },
@@ -144,20 +151,36 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   const chapters = chapterStates(voyage)
   const tavernOpen = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  const roomsOpen = roomOpen(voyage)
+  const here: Room = room ?? "cabin"
+  const ways: { to: Room; label: string }[] = [
+    ...(here !== "cabin" ? [{ to: "cabin" as const, label: "Back to your cabin" }] : []),
+    ...(roomsOpen ? SHIP_ROOM_IDS.filter((r) => r !== here).map((r) => ({ to: r, label: SHIP_ROOMS[r].walk })) : []),
+    ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: "Follow the paw prints to the tavern" }] : []),
+  ]
   const walk =
-    onRoom && tavernOpen ? (
+    onRoom && ways.length && (roomsOpen || tavernOpen) ? (
       <div className="raven-panel__row" role="group" aria-label="Walk">
-        {room === "tavern" ? (
-          <button type="button" onClick={() => onRoom("cabin")}>
-            Back to your cabin
+        {ways.map((w) => (
+          <button key={w.to} type="button" onClick={() => onRoom(w.to)}>
+            {w.label}
           </button>
-        ) : (
-          <button type="button" onClick={() => onRoom("tavern")}>
-            Follow the paw prints to the tavern
-          </button>
-        )}
+        ))}
       </div>
     ) : null
+
+  // Walking into the control room or the galley: describe it and open its fold.
+  const arrived = useRef(here)
+  useEffect(() => {
+    if (arrived.current === here) return
+    arrived.current = here
+    if (here === "bridge" || here === "galley") {
+      setFold(`room-${here}`)
+      scene.show({ kind: "look", target: here })
+    }
+  }, [here]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const rooms = roomsOpen ? SHIP_ROOM_IDS.map((r) => roomState(voyage, r)) : []
 
   const rest = (
     <>
@@ -166,6 +189,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {chapters.map((c) => (
         <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
       ))}
+      {rooms.map((r) => (
+        <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
+      ))}
+      {voyage.chestOpen && <StarBook voyage={voyage} />}
       <StarChart voyage={voyage} />
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
@@ -178,7 +205,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
       <header className="raven-panel__head">
-        <h2 id="raven-log-title">{layout !== "aboard" ? "Ship log" : room === "tavern" ? "The tavern" : "Your cabin"}</h2>
+        <h2 id="raven-log-title">{layout !== "aboard" ? "Ship log" : ROOM_HEADINGS[here]}</h2>
         <DayGoal voyage={voyage} onAction={onAction} />
       </header>
 
@@ -204,6 +231,16 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
                 <ChapterCard state={c} voyage={voyage} onAction={onAction} />
               </Fold>
             ))}
+            {rooms.map((r) => (
+              <Fold key={r.info.room} id={`room-${r.info.room}`} title={r.info.title} open={fold} onOpen={setFold}>
+                <RoomCard state={r} voyage={voyage} onAction={onAction} />
+              </Fold>
+            ))}
+            {voyage.chestOpen && (
+              <Fold id="star-book" title="Star book" open={fold} onOpen={setFold}>
+                <StarBook voyage={voyage} />
+              </Fold>
+            )}
             <Fold id="chart" title="Star chart" open={fold} onOpen={setFold}>
               {!courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
               <Pace voyage={voyage} onAction={onAction} />
@@ -589,7 +626,6 @@ function Aboard({ voyage }: { voyage: Voyage }) {
  * one, and the clues or blooms they turned up are kept here for good.
  */
 function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & RavenPanelProps) {
-  const [prefs] = usePrefs()
   const { chapter, found, finale, offers } = state
   const id = `raven-chapter-${chapter.course}`
   const other = chapter.course === "tavern" ? "flower" : "tavern"
@@ -607,7 +643,6 @@ function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & Rave
   }
   const n = found.length
   const left = offers.filter((o) => !o.accepted)
-  const full = voyage.goals.length >= MAX_GOALS
   return (
     <section aria-labelledby={id} className="raven-panel__card raven-panel__card--chapter">
       <h3 id={id}>{chapter.title}</h3>
@@ -629,37 +664,138 @@ function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & Rave
           ))}
         </ul>
       )}
-      {left.length > 0 && (
-        <>
-          <h4>The crew’s jobs</h4>
-          <p className="raven-panel__giver">Optional. Take on one, a few or none. A job you add stays on your list until you take it off.</p>
-          <ul className="raven-panel__offers" aria-label="Jobs the crew offer">
-            {left.map(({ quest, found: done }) => (
-              <li key={quest.id} className="raven-panel__crew">
-                <CrewPortrait who={quest.giver} size={2.5} motion={prefs.motion} />
-                <div>
-                  <p className="raven-panel__giver">
-                    From {quest.giver} · {LIFE_AREAS[quest.area]}
-                    {done ? ` · ${chapter.unit} found` : ""}
-                  </p>
-                  {prefs.dialogue && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
-                  <button type="button" disabled={full} onClick={() => onAction({ type: "acceptQuest", id: quest.id })}>
-                    Add “{quest.label}” to my list
-                  </button>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
+      {left.length > 0 && <QuestOffers offers={left} unit={chapter.unit} voyage={voyage} onAction={onAction} />}
       {finale && !voyage.laterCourse && voyage.course === chapter.course && (
         <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "chooseLaterCourse", course: other })}>
           {chapter.other.label} <span className="raven-panel__giver">{CHAPTERS[other].title}</span>
         </button>
       )}
       {finale && voyage.laterCourse && chapterStates(voyage).every((c) => c.finale) && (
-        <p className="raven-panel__giver">Both chapters are done. The brass key and the safe wait for the next part of Voyage 2. The wallet is still missing.</p>
+        <p className="raven-panel__giver">
+          Both chapters are done. {voyage.chestOpen ? "The star book is out of Botty’s chest." : "Botty’s chest, marked SAFE, is waiting in the control room."} The wallet is still missing.
+        </p>
       )}
+    </section>
+  )
+}
+
+/** The crew's optional jobs with a button to add each to the list. Shared by chapters and rooms. */
+function QuestOffers({ offers, unit, voyage, onAction }: { offers: { quest: CatalogueQuest; found: boolean }[]; unit: string } & RavenPanelProps) {
+  const [prefs] = usePrefs()
+  const full = voyage.goals.length >= MAX_GOALS
+  return (
+    <>
+      <h4>The crew’s jobs</h4>
+      <p className="raven-panel__giver">Optional. Take on one, a few or none. A job you add stays on your list until you take it off.</p>
+      <ul className="raven-panel__offers" aria-label="Jobs the crew offer">
+        {offers.map(({ quest, found: done }) => (
+          <li key={quest.id} className="raven-panel__crew">
+            <CrewPortrait who={quest.giver} size={2.5} motion={prefs.motion} />
+            <div>
+              <p className="raven-panel__giver">
+                From {quest.giver} · {LIFE_AREAS[quest.area]}
+                {done ? ` · ${unit} found` : ""}
+              </p>
+              {prefs.dialogue && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
+              <button type="button" disabled={full} onClick={() => onAction({ type: "acceptQuest", id: quest.id })}>
+                Add “{quest.label}” to my list
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </>
+  )
+}
+
+/**
+ * Voyage 2: the control room or the galley. Their jobs, what each has changed
+ * in the room, and in the control room, Botty's chest and the brass key.
+ */
+function RoomCard({ state, voyage, onAction }: { state: ShipRoomState } & RavenPanelProps) {
+  const { info, found, offers } = state
+  const id = `raven-room-${info.room}`
+  const left = offers.filter((o) => !o.accepted)
+  return (
+    <section aria-labelledby={id} className="raven-panel__card raven-panel__card--chapter">
+      <h3 id={id}>{info.title}</h3>
+      <p>{info.intro}</p>
+      {info.room === "bridge" && (
+        <div className="raven-panel__chest">
+          {voyage.chestOpen ? (
+            <p>
+              <strong>Botty’s chest is open.</strong> The star book is inside, with every star you’ve earned. Botty’s second note says the wallet has moved somewhere safer.
+            </p>
+          ) : hasBrassKey(voyage) ? (
+            <>
+              <p>The brass key from under the tavern floorboard looks exactly the right size for the chest marked SAFE.</p>
+              <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "openChest" })}>
+                Open the chest with the brass key <span className="raven-panel__giver">Botty’s chest, marked SAFE</span>
+              </button>
+            </>
+          ) : (
+            <p>The chest marked SAFE is locked. Its keyhole is small and brass-shaped. {keyHint(voyage)}</p>
+          )}
+        </div>
+      )}
+      {found.length > 0 && (
+        <ul className="raven-panel__clues" aria-label={info.room === "bridge" ? "Lamps lit on the console" : "On the galley shelf"}>
+          {found.map((q) => (
+            <li key={q.id}>{q.clue}</li>
+          ))}
+        </ul>
+      )}
+      {left.length > 0 && <QuestOffers offers={left} unit={info.unit} voyage={voyage} onAction={onAction} />}
+      {!left.length && !found.length && <p className="raven-panel__giver">Every job here is on your list.</p>}
+    </section>
+  )
+}
+
+/** The star book from Botty's chest: every star on its chart, searchable. */
+function StarBook({ voyage }: { voyage: Voyage }) {
+  const [query, setQuery] = useState("")
+  const inputId = useId()
+  const pages = starBook(voyage)
+  const shown = searchStarBook(pages, query)
+  const total = shown.reduce((n, p) => n + p.entries.length, 0)
+  return (
+    <section aria-labelledby="raven-star-book" className="raven-panel__card raven-panel__card--book">
+      <h3 id="raven-star-book">The star book</h3>
+      <p className="raven-panel__giver">
+        From Botty’s chest. Every star you’ve earned, on its own chart. Private to you; pages never run out and nothing in here can be lost.
+      </p>
+      <div className="raven-panel__row">
+        <label htmlFor={inputId}>Search the star book</label>
+        <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="A job, a date, a crew member or a colour" />
+      </div>
+      <p role="status" aria-live="polite">
+        {query.trim() ? `${starCount(total)} found.` : `${starCount(total)} on ${pages.length} ${pages.length === 1 ? "chart" : "charts"}.`}
+      </p>
+      {shown.map((p) => (
+        <section key={p.chart.id} className="raven-book__page" aria-label={`${p.chart.title}: ${starCount(p.entries.length).toLowerCase()}`}>
+          <h4>
+            {p.chart.title} <span className="raven-panel__giver">· {p.chart.about} · {starCount(p.entries.length).toLowerCase()}</span>
+          </h4>
+          <ul className="raven-book__entries">
+            {p.entries.map((e) => (
+              <li key={e.source}>
+                <span className={`raven-star raven-star--${e.colour}`} aria-hidden="true">
+                  ★
+                </span>{" "}
+                <span className="raven-visually-hidden">{colourName(e.colour)} Star: </span>
+                {e.label}
+                {e.step ? ` (${e.step})` : ""}
+                <span className="raven-panel__giver">
+                  {e.day ? ` · ${e.day}` : ""}
+                  {e.giver ? ` · ${e.giver}` : ""}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {!pages.length && <p>The book is empty for now. The first star goes in as soon as it lands.</p>}
+      {pages.length > 0 && !shown.length && <p>Nothing in the book matches that. Try a job, a date like 2026-12, a crew member or a colour.</p>}
     </section>
   )
 }
