@@ -91,6 +91,9 @@ describe("cabinScene", () => {
       chart: [],
       porthole: "orbit",
       pawTrail: false,
+      blooms: [],
+      tavernClues: 0,
+      floorboardLifted: false,
     })
   })
 

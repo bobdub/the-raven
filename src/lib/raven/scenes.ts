@@ -7,6 +7,7 @@
  */
 import {
   COURSES,
+  COURSE_EPILOGUE,
   COURSE_OFFER,
   DISCOVERIES,
   FIRST_REWARD_LINES,
@@ -23,7 +24,9 @@ import {
   DEFAULT_PREFS,
 } from "./crew"
 import { progress } from "./rewards"
-import { labelFor, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
+import { CHAPTERS, finaleLines, openingLines, progressText } from "./chapters"
+import { catalogueQuest } from "./questCatalogue"
+import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
 
 export interface Scene {
   /** Short heading, e.g. "Get out of bed · logged". */
@@ -57,6 +60,12 @@ export const SCENE_ART = {
   morning: { src: "/raven/ship/vortex-flight.webp", video: "/raven/ship/vortex-flight.mp4", alt: "The Raven flying out of a swirling golden and violet vortex among drifting rocks." },
   homecoming: { src: "/raven/ship/cruise.webp", video: "/raven/ship/cruise.mp4", alt: "The Raven cruising quietly through a field of stars, her windows lit amber." },
 } satisfies Record<string, SceneArt>
+
+/** Voyage 2: the scene when a chapter opens, the morning after the course is chosen. */
+export function chapterOpeningScene(course: Course, prefs: CrewPrefs = DEFAULT_PREFS): Scene {
+  const c = CHAPTERS[course]
+  return { title: c.title, lines: openingLines(course, prefs), result: c.openingResult, stars: [], reward: false, art: SCENE_ART[course] }
+}
 
 const speak = (lines: Line[], prefs: CrewPrefs) => (prefs.dialogue ? lines : [])
 
@@ -121,13 +130,44 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     const option = COURSES[after.course]
     title = option.label
     lines.push(...speak(option.chosen, prefs))
-    results.push(option.result, "This sets the heading for The Raven’s next voyage. The wallet is still missing.")
+    results.push(option.result, COURSE_EPILOGUE)
+  }
+
+  // ── Voyage 2 ──
+  const newChapters = (["tavern", "flower"] as const).filter((c) => chapterOpen(after, c) && !chapterOpen(before, c))
+  const newQuests = after.goals.filter((g) => catalogueQuest(g.id) && !before.goals.some((b) => b.id === g.id))
+  let chapterArt: SceneArt | undefined
+  if (newChapters.length) {
+    const c = newChapters[0]
+    const opening = chapterOpeningScene(c, prefs)
+    title = opening.title
+    if (after.laterCourse === c && !before.laterCourse && before.course) lines.push(...speak(CHAPTERS[before.course].other.lines, prefs))
+    lines.push(...opening.lines)
+    results.push(opening.result)
+    chapterArt = opening.art
+  } else if (newQuests.length && !newDone.length) {
+    const q = catalogueQuest(newQuests[0].id)!
+    title = `${q.label} · on your list`
+    lines.push(...speak(q.accept, prefs))
+    results.push(`Added to the end of today’s list. ${q.giver} will be glad of it whenever you get to it.`)
+  }
+  for (const c of ["tavern", "flower"] as const) {
+    const was = cluesFound(before, c).length
+    const now = cluesFound(after, c).length
+    if (now <= was) continue
+    results.push(progressText(CHAPTERS[c], now))
+    if (now >= CLUES_TO_FINALE && was < CLUES_TO_FINALE) {
+      title = c === "tavern" ? "The floorboard" : "The porthole garden"
+      lines.push(...finaleLines(c, prefs))
+      results.push(CHAPTERS[c].finaleResult)
+      chapterArt = SCENE_ART[c]
+    }
   }
 
   if (!title && !results.length) return null
   // The first practice token gets the MTCG flight; later Silver Stars keep the bridge crew.
   const firstToken = reached && progress(after).milestones === 1
-  const art = after.course && !before.course ? SCENE_ART[after.course] : firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined
+  const art = chapterArt ?? (after.course && !before.course ? SCENE_ART[after.course] : undefined) ?? (firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined)
   return {
     title: title || "Ship’s log",
     lines,
@@ -165,6 +205,13 @@ const daysBetween = (a: LocalDay, b: LocalDay) => Math.round((Date.parse(`${b}T1
  */
 export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFAULT_PREFS): Scene | null {
   if (!v.completed.length) return null
+  // Day 2: the first visit after Voyage 2 opens begins with its chapter, until a quest is taken on.
+  const day = today > v.day ? today : v.day
+  for (const c of [v.course, v.laterCourse]) {
+    if (c && chapterOpen(v, c, day) && !v.goals.some((g) => catalogueQuest(g.id)?.chapter === c) && !cluesFound(v, c).length) {
+      return chapterOpeningScene(c, prefs)
+    }
+  }
   const last = v.completed.reduce((d, c) => (c.day > d ? c.day : d), v.completed[0].day)
   const away = Math.max(0, daysBetween(last, today))
   const stars = v.stars.length
