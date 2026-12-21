@@ -3,10 +3,14 @@
  *
  * Optional, never required for a tick. The same targets are clickable in the
  * 3D cabin and listed as buttons in the ship log, so nothing depends on WebGL.
- * Lines change with the story (slippers, flower, course), and repeated taps
- * walk through a short list instead of repeating one line.
+ * Talking first plays each character's story scenes (which change with the
+ * slippers, flower and course), then a pep talk from pep.ts that never repeats.
+ * Every talk shows the character's portrait clip as the scene's picture.
  */
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
+import { pepTalk } from "./pep"
+import { PORTRAITS, clipFor } from "./portraits"
+import type { SceneArt } from "./scenes"
 import { isComplete, type Voyage } from "./voyage"
 
 export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
@@ -100,11 +104,31 @@ const TALK: Record<CrewId, Talk> = {
   ],
 }
 
-/** The n-th thing a crew member says (n counts taps, from 0). Empty when dialogue is off. */
+/**
+ * The n-th thing a crew member says (n counts talks, from 0). The story scenes
+ * come first, then pep talks, so nothing repeats for over a thousand talks.
+ * Empty when dialogue is off.
+ */
 export function talkLines(id: CrewId, v: Voyage, n = 0, prefs: CrewPrefs = DEFAULT_PREFS): Line[] {
   if (!prefs.dialogue) return []
-  const all = TALK[id](v)
-  return all[Math.abs(n) % all.length]
+  const story = TALK[id](v)
+  const k = Math.max(0, Math.floor(n))
+  return k < story.length ? story[k] : pepTalk(id, k - story.length)
+}
+
+/** The picture for the n-th talk: the character's portrait clips, in turn. */
+export function talkArt(id: CrewId, n = 0): SceneArt | undefined {
+  const p = PORTRAITS.find((x) => x.id === id)
+  if (!p) return undefined
+  const c = p.clips.length > 1 ? p.clips[Math.abs(Math.floor(n)) % p.clips.length] : clipFor(p)
+  return { src: c.still, alt: p.alt, ...(c.video ? { video: c.video } : {}) }
+}
+
+/** The view from the cabin porthole: an umbrella drifting past in space. */
+export const PORTHOLE_ART: SceneArt = {
+  src: "/raven/ship/umbrella.webp",
+  video: "/raven/ship/umbrella.mp4",
+  alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
 export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom"
@@ -124,7 +148,7 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string }> = [
  * What the player finds when they look at something. `text` is the plain
  * description (always shown); `lines` is optional crew commentary.
  */
-export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): { text: string; lines: Line[] } {
+export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): { text: string; lines: Line[]; art?: SceneArt } {
   const say = (lines: Line[]) => (prefs.dialogue ? lines : [])
   const story = slippers(v)
   switch (target) {
@@ -157,10 +181,19 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       return isComplete(v, "galley")
         ? { text: "The galley hatch is open. Nothing from yesterday is in the sink. Probably.", lines: say([{ speaker: "Robert", text: "Time is behaving. For now." }]) }
         : { text: "The galley hatch is jammed. Something on the other side clinks like a cup.", lines: say([{ speaker: "Robert", text: "One cup counts. I’m a wizard, not a monster." }]) }
-    case "porthole":
-      if (v.course === "flower") return { text: "Flowers ring the porthole. Beyond them, the stars look interested.", lines: say([{ speaker: "Dan", text: "It’s growing towards the light. All of it." }]) }
-      if (v.course === "tavern") return { text: "Far below, the lights of the village and The Green Cat & Red Dragon.", lines: say([{ speaker: "Mike", text: "Floorboards. I’m telling you." }]) }
-      return { text: "The Raven is in orbit. Far below are the village lights near The Green Cat & Red Dragon.", lines: [] }
+    case "porthole": {
+      const umbrella = " An umbrella drifts past the glass, all on its own."
+      if (v.course === "flower") return { text: `Flowers ring the porthole. Beyond them, the stars look interested.${umbrella}`, lines: say([{ speaker: "Dan", text: "It’s growing towards the light. All of it." }]), art: PORTHOLE_ART }
+      if (v.course === "tavern") return { text: `Far below, the lights of the village and The Green Cat & Red Dragon.${umbrella}`, lines: say([{ speaker: "Mike", text: "Floorboards. I’m telling you." }]), art: PORTHOLE_ART }
+      return {
+        text: `The Raven is in orbit. Far below are the village lights near The Green Cat & Red Dragon.${umbrella}`,
+        lines: say([
+          { speaker: "Bob", text: "Whose umbrella is that?" },
+          { speaker: "Roger", text: "Unclaimed. Like Mike’s wallet. I am keeping a list." },
+        ]),
+        art: PORTHOLE_ART,
+      }
+    }
     case "chart": {
       const n = v.stars.length
       return {

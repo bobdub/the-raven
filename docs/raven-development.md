@@ -43,6 +43,8 @@ npm run dev
 | Storyella | Only says “oooooooooo”; meaning goes in the plain-text result. | Design book |
 | Art | Crew portraits for Roger, Robert, Lord Edworthy, Dan, Death, Storyella and Botty are stills cropped from The-Raven-DWMW-Game-Art pack (640×360 WebP). Mike, Bob and Otto keep their clips. Scene art (hull, bridge, tavern) is in `public/raven/scenes/`. The repo is private; the pack’s guide notes the art does not imply clearance to redistribute, so check before making this repo public. | Art pack START-HERE.md |
 | DWMW Raven clips | Only clips of 10 seconds or less come from bobdub's DWMW `The Raven` video folder; full-length videos stay out. Nine of its 15 short clips were already in the game as the crew and vortex clips. The new ones: a fourth Mike clip (`crew/dragon/4`), a third Otto clip (`crew/elder/3`), and three ship clips used as moving scene art (`ship/mtcg` for the first practice token, `ship/vortex-flight` for “A new morning”, `ship/cruise` for a long-absence welcome). `ship/umbrella` (an umbrella drifting past the bridge window) is in the repo but not used yet. All are 640×360, 24 fps, silent H.264. Scene clips play only when motion is on and the system allows it; otherwise the still shows. | bobdub, 20 December 2026 |
+| Talking to the crew | Every talk shows the character’s picture (their portrait clips in turn when motion is on, otherwise the still) and never repeats. Each character first plays their story scenes, then pep talks built from ten stories, ten nudges and ten closing lines (`pep.ts`), a different combination every time for the first 1,000 talks. The talk count is kept in local storage (`talkCount.ts`), so it carries across visits. The nudges are funny and caring, about owning the next small job, finding the wallet (or whatever else is lost) and looking after yourself. Storyella still only says “oooooooooo” and Roger translates. | bobdub, 20 December 2026 |
+| Porthole view | Looking out of the porthole shows the umbrella clip (`ship/umbrella`): a lone umbrella drifting past in space. | bobdub, 20 December 2026: “we do not have visuals for the porthole” |
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
@@ -186,14 +188,14 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 
 ## Checks
 
-- `npm test`: 7 files, 114 tests.
+- `npm test`: 8 files, 121 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
 
 **Needs bobdub’s judgement**
-- Where the umbrella clip (`ship/umbrella.mp4`) belongs, for example drifting past the cabin porthole.
+- More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 - The numbers in **Proposed: rewards and Swarm Space credits**: a 1 in 3 base chance, the level and class multipliers, a guaranteed reward after 4 empty goals, the mix of reward kinds, and 5 credits a day. Also the class list, and which rewards to write first.
 

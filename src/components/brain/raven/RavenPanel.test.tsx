@@ -6,12 +6,14 @@ import { RavenPanel } from "./RavenPanel"
 import { AppRoutes } from "../../../App"
 import { applyAction, finish, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
 import { resetPrefs } from "../../../lib/raven/prefs"
+import { resetTalkCounts } from "../../../lib/raven/talkCount"
 
 /** Each player tap lands a second apart unless a test says otherwise. */
 let clock = 0
 beforeEach(() => {
   localStorage.clear()
   resetPrefs()
+  resetTalkCounts()
   clock = 0
   vi.spyOn(performance, "now").mockImplementation(() => (clock += 1000))
 })
@@ -232,6 +234,19 @@ describe("Voyage 1 play", () => {
     expect(screen.getByRole("region", { name: "Tea with Death" })).toHaveTextContent("Kettle’s on. I’m off duty.")
     await user.click(screen.getByRole("button", { name: "Look at the towels" }))
     expect(screen.getByRole("region", { name: "Look at the towels" })).toHaveTextContent("asleep on the only clean towel")
+  })
+
+  it("shows the crew member and something new on every talk", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    const said: string[] = []
+    for (let i = 0; i < 6; i++) {
+      await user.click(screen.getByRole("button", { name: "Talk to Bob the Green Cat" }))
+      const scene = screen.getByRole("region", { name: "Talking with Bob the Green Cat" })
+      expect(within(scene).getAllByRole("img", { name: /Bob the Green Cat, a large fluffy green cat/ }).length).toBeGreaterThan(0)
+      said.push(within(scene).getByRole("list", { name: "What the crew says" }).textContent ?? "")
+    }
+    expect(new Set(said).size).toBe(6)
   })
 
   it("turns crew dialogue off and still says what changed", async () => {
