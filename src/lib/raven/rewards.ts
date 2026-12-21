@@ -9,9 +9,13 @@
  * without an import cycle.
  */
 import type { Star, Voyage } from "./voyage"
+import { PACE, paceOn } from "./pace"
 
-/** Distinct completed goal occurrences needed for one Silver Star. Tunable. */
-export const MILESTONE_SIZE = 5
+/**
+ * Distinct completed goal occurrences for one Silver Star at the starting
+ * pace. The crew's pace (pace.ts) raises it as a genuine trend builds.
+ */
+export const MILESTONE_SIZE = PACE[1].silverEvery
 
 export interface Progress {
   /** Distinct completed parent occurrences. Steps, Gold and repeats never add to this. */
@@ -22,9 +26,50 @@ export interface Progress {
   remainder: number
 }
 
-export function progress(v: Voyage): Progress {
-  const goals = new Set(v.completed.map((c) => c.occurrence)).size
-  return { goals, milestones: Math.floor(goals / MILESTONE_SIZE), remainder: goals % MILESTONE_SIZE }
+interface Walk extends Progress {
+  /** Goals the Silver Star in progress needs, or null when none is under way. */
+  size: number | null
+}
+
+/**
+ * Count goals into Silver Stars in the order they were logged. Each Silver
+ * Star needs the pace's `silverEvery` on the day its first goal was logged;
+ * if the pace eases before it is reached, the easier count applies at once,
+ * and a harder pace waits for the next Silver Star. Past Silver Stars never
+ * change, because a day's pace depends only on the days before it.
+ */
+function walk(v: Pick<Voyage, "completed" | "day">): Walk {
+  const seen = new Set<string>()
+  let goals = 0
+  let milestones = 0
+  let remainder = 0
+  let size: number | null = null
+  for (const c of v.completed) {
+    if (seen.has(c.occurrence)) continue
+    seen.add(c.occurrence)
+    goals++
+    remainder++
+    const now = PACE[paceOn(v, c.day).tier].silverEvery
+    size = size === null ? now : Math.min(size, now)
+    if (remainder >= size) {
+      milestones++
+      remainder = 0
+      size = null
+    }
+  }
+  return { goals, milestones, remainder, size }
+}
+
+export function progress(v: Pick<Voyage, "completed" | "day">): Progress {
+  const { goals, milestones, remainder } = walk(v)
+  return { goals, milestones, remainder }
+}
+
+/** Goals the next Silver Star needs in all, at today's pace. Always more than the goals already logged towards it. */
+export function silverTarget(v: Pick<Voyage, "completed" | "day">): number {
+  const { remainder, size } = walk(v)
+  const today = PACE[paceOn(v).tier].silverEvery
+  return Math.max(remainder + 1, size === null ? today : Math.min(size, today))
 }
 
 export const milestoneSource = (n: number) => `milestone:${n}`

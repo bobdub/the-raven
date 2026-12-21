@@ -15,6 +15,7 @@
  */
 import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor } from "./questCatalogue"
+import { earnsStar } from "./pace"
 
 export const VOYAGE_VERSION = 1 as const
 
@@ -174,13 +175,19 @@ function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage
   return awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] })
 }
 
+/** Add the goal's own Green Star when today's pace gives one. */
+const parentStar = (v: Voyage, goal: Goal, stars: Star[], occurrence: string): Star[] =>
+  earnsStar(v, goal, false) ? [...stars, { source: occurrence, colour: "green", occurrence }] : stars
+
 const allStepsDone = (steps: string[], done: string[], occurrence: string) =>
   steps.length > 0 && steps.every((s) => done.includes(`${occurrence}:${s}`))
 
 /**
  * Tick a goal (or one step of a split goal) for today's occurrence.
- * Every tick earns a Green Star; the parent occurrence counts once towards
- * milestones however many steps it has.
+ * At the starting pace every tick earns a Green Star; as the crew's pace
+ * rises (pace.ts), steps and the smaller version stop earning their own.
+ * The parent occurrence counts once towards milestones however many steps
+ * it has, and is always logged whether or not a star lands.
  * Idempotent: a double tap or a replayed action returns the same voyage object.
  */
 export function finish(v: Voyage, id: string): Voyage {
@@ -194,12 +201,12 @@ export function finish(v: Voyage, id: string): Voyage {
     const key = `${occurrence}:${id}`
     if (v.steps.includes(key)) return v
     const nextSteps = [...v.steps, key]
-    const stars: Star[] = [...v.stars, { source: key, colour: "green", occurrence }]
+    const stars: Star[] = earnsStar(v, goal, true) ? [...v.stars, { source: key, colour: "green", occurrence }] : v.stars
     if (!allStepsDone(steps, nextSteps, occurrence)) return { ...v, steps: nextSteps, stars }
-    return complete(v, goal, stars, nextSteps)
+    return complete(v, goal, parentStar(v, goal, stars, occurrence), nextSteps)
   }
 
-  return complete(v, goal, [...v.stars, { source: occurrence, colour: "green", occurrence }], v.steps)
+  return complete(v, goal, parentStar(v, goal, v.stars, occurrence), v.steps)
 }
 
 /**
@@ -222,7 +229,7 @@ export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
   const next: Goal = clean.length ? { ...rest, steps: clean } : rest
   const split = { ...v, goals: v.goals.map((g) => (g.id === id ? next : g)) }
   const occurrence = occurrenceId(v.day, id)
-  return allStepsDone(clean, v.steps, occurrence) ? complete(split, next, v.stars, v.steps) : split
+  return allStepsDone(clean, v.steps, occurrence) ? complete(split, next, parentStar(split, next, v.stars, occurrence), v.steps) : split
 }
 
 /**

@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 21 December 2026 · Voyage 2, first slice · branch `claude/project-thread-7yzk8z`
+Last updated 21 December 2026 · the crew's pace (adaptive stars) · branch `claude/project-thread-l1nxe5`
 
 ## Where the game lives for now
 
@@ -24,9 +24,9 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
-| Green Star | One for every completed action, including each step of a split goal. | bobdub, Voyage 1 brief |
+| Green Star | One for every completed action, including each step of a split goal, **at the starting pace**. As the crew's pace rises, steps and then the smaller version stop earning their own star (see “The crew's pace”). | bobdub, Voyage 1 brief; changed by bobdub's sliding scale, 21 December 2026 |
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
-| Silver Star | Five distinct completed parent goal occurrences earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
+| Silver Star | Five distinct completed parent goal occurrences at the starting pace (6, 7, 8 and 10 at the higher paces) earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
 | Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude proposed “the same star turns Gold” so Gold never inflates counts; bobdub confirmed it after the playtest (20 Dec). Easy to change in `markGold`. |
 | Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
 | Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
@@ -54,6 +54,7 @@ npm run dev
 | Life areas | Each catalogue quest has a private area from the design book's trails (rest, personal care, galley, movement, home, work, connection, creative). Shown only to the player; ready for the proposed reward classes. | Design book trails |
 | Stand-in tavern | The Green Cat & Red Dragon is a Swarm Space venue this repo can't touch, so `RavenTavern.tsx` stands in for it in the same private 3D layer as the cabin. Replace it with the real venue when porting. | Standing rules |
 | Walking aboard | The tavern is the first room you can walk around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows only in the tavern, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
+| The crew's pace | Five paces: Finding your sea legs, Steady hand, Able crew, Bosun, First mate. The pace rises one step only after a genuine trend: 14 days since the last change, 5 of the last 7 days active, last week's effort over the pace's bar, the week before at three quarters of it, and last week holding or rising. Effort per job: smaller 0.5, usual or another route 1, stretch 1.5. It eases one step, quietly, when last week's effort falls below the pace's floor (at most every 3 days), so an absence brings the easy seas back. Stars already earned never change. A rise is announced on the next visit with the new rules in plain words; easing is only noted on the pace card. | bobdub, 21 December 2026: “a sliding scale of achievement of stars”. The tiers, bars and rules are Claude's numbers (`PACE` in `pace.ts`), for bobdub to tune. |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 
 ## Finished in Voyage 1
@@ -90,6 +91,29 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 6. **Ship log**: a chapter card (fold aboard) with the crew's offers, clues found, a meter to three, keepsakes and the other heading; **Follow the paw prints to the tavern** and **Back to your cabin** aboard.
 
 Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rules in `voyage.ts`, scenes in `scenes.ts`, `RavenTavern.tsx` (new), rooms and walking in `RavenCabin.tsx` and `RavenStandInScene.tsx`, the chapter card in `RavenPanel.tsx`, `scripts/voyage2-check.cjs` (new).
+
+## The crew's pace (adaptive stars, 21 December 2026)
+
+bobdub asked for a sliding scale: really easy and encouraging at first, then, as a genuine trend shows in the player's abilities, more suggested jobs, more demanding feedback that expects more emotionally, and stars that are harder to earn.
+
+| Pace | Silver every | Steps earn a star | Smaller version earns a star | Crew's suggestion for today | Crew's extra line after a job |
+| --- | --- | --- | --- | --- | --- |
+| 1 · Finding your sea legs | 5 | yes | yes | none | none: the usual warm scenes |
+| 2 · Steady hand | 6 | yes | yes | 4 jobs, one stretch | a notch bigger tomorrow |
+| 3 · Able crew | 7 | no, one star when every step is done | yes | 5 jobs, one stretch | how did it feel, name the hard part |
+| 4 · Bosun | 8 | no | no, it is logged and counts towards Silver | 6 jobs, two stretches | that's the floor now, do the full version |
+| 5 · First mate | 10 | no | no | 7 jobs, three stretches | steer, help someone, say what it means to you |
+
+- **Rising** needs 20, 21, 28 and 36 effort in the last week (with the trend rules in the Decisions table), so the earliest a player reaches First mate is about two months in.
+- **Easing** happens below 7, 11, 16 and 22 effort in the last week. Nobody comments on it; the pace card says “The crew have eased the pace for now.”
+- **Silver Stars** each take the count of the pace on the day their first goal was logged. If the pace eases before one is reached, the easier count applies straight away; a harder one waits for the next Silver Star. A day's pace depends only on the days before it, so past stars and Silver Stars never change.
+- **Suggestions**: the ship log's star chart (a fold aboard, a card on the log page) has a **The crew's pace** card with the rules in plain words, today's suggested number of jobs, up to three goals logged on 3 or more of the last 7 days with **Try the stretch**, and a prompt to add a job when the list is shorter than the suggestion. All optional.
+- **Rise scene**: the first visit after a rise opens with Otto, Roger and others announcing the new pace and exactly what changes, before the usual welcome.
+- **Honest results**: a job logged without a star says why (“At the bosun pace, the smaller version earns no Green Star; the usual version or a stretch does.”), and so does a step at the able crew pace.
+
+Files: `src/lib/raven/pace.ts` (new: paces, trend replay, suggestions, lines), `pace.test.ts` (new), star rules in `voyage.ts`, Silver counting in `rewards.ts`, scenes in `scenes.ts`, the pace card in `RavenPanel.tsx`.
+
+Rules this keeps: no lost stars, no streak that breaks, no disappointed crew after an absence (the pace simply eases), and Gold untouched. It changes the brief's “a Green Star for each completed action” at the higher paces, at bobdub's request.
 
 ## Proposed: rewards and Swarm Space credits
 
@@ -186,7 +210,8 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 | File | What it does |
 | --- | --- |
 | `src/lib/raven/voyage.ts` | Rules and actions (now with `add` and `remove`). |
-| `src/lib/raven/rewards.ts` | Milestones and practice rewards. |
+| `src/lib/raven/rewards.ts` | Milestones (sized by the pace) and practice rewards. |
+| `src/lib/raven/pace.ts` | The crew's pace: the five paces, the trend that raises or eases it, what earns a star, today's suggestions and the crew's lines. |
 | `src/lib/raven/crew.ts` | Quest dialogue, repeat-day lines, discoveries, courses, scene cues, slipper story. |
 | `src/lib/raven/scenes.ts` | What the crew says and shows after any action, on first boarding and on return. |
 | `src/lib/raven/talk.ts` | Crew roster, talk lines and things to look at. |
@@ -212,7 +237,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 
 ## Checks
 
-- `npm test`: 9 files, 137 tests.
+- `npm test`: 10 files, 153 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
@@ -222,6 +247,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 **Needs bobdub’s judgement**
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - The numbers in **Proposed: rewards and Swarm Space credits**: a 1 in 3 base chance, the level and class multipliers, a guaranteed reward after 4 empty goals, the mix of reward kinds, and 5 credits a day. Also the class list, and which rewards to write first.
 
 **Next steps for the game**

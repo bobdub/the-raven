@@ -33,7 +33,8 @@ import {
   slippers,
   type Line,
 } from "../../../lib/raven/crew"
-import { practiceRewards, progress, MILESTONE_SIZE } from "../../../lib/raven/rewards"
+import { practiceRewards, progress, silverTarget } from "../../../lib/raven/rewards"
+import { paceSuggestion } from "../../../lib/raven/pace"
 import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
@@ -161,6 +162,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const rest = (
     <>
       <Milestone voyage={voyage} onAction={onAction} />
+      <Pace voyage={voyage} onAction={onAction} />
       {chapters.map((c) => (
         <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
       ))}
@@ -204,6 +206,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             ))}
             <Fold id="chart" title="Star chart" open={fold} onOpen={setFold}>
               {!courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
+              <Pace voyage={voyage} onAction={onAction} />
               <StarChart voyage={voyage} />
             </Fold>
             <Fold id="slippers" title="Slippers and clues" open={fold} onOpen={setFold}>
@@ -426,15 +429,17 @@ function DayGoal({ voyage, onAction }: RavenPanelProps) {
 function Milestone({ voyage, onAction }: RavenPanelProps) {
   const rewards = practiceRewards(voyage)
   const { remainder, goals } = progress(voyage)
+  const target = silverTarget(voyage)
   if (!rewards.length) {
     return (
       <section aria-labelledby="raven-progress" className="raven-panel__card">
         <h3 id="raven-progress">Towards a Silver Star</h3>
         <p>
-          {remainder} of {MILESTONE_SIZE} goals logged. Every goal counts once, whichever day you log it.
+          {remainder} of {target} goals logged. Every goal counts once, whichever day you log it.
         </p>
-        <Meter value={remainder} max={MILESTONE_SIZE} label={`${remainder} of ${MILESTONE_SIZE} goals towards the next Silver Star`} />
+        <Meter value={remainder} max={target} label={`${remainder} of ${target} goals towards the next Silver Star`} />
         {goals === 0 && <p className="raven-panel__giver">Small steps earn their own stars too. Nothing is lost by stopping.</p>}
+        {remainder > 0 && target - remainder === 1 && <p className="raven-panel__giver">One more goal brings it.</p>}
       </section>
     )
   }
@@ -448,7 +453,7 @@ function Milestone({ voyage, onAction }: RavenPanelProps) {
       </ul>
       <p className="raven-panel__giver">Simulated for this playtest. Not connected to any wallet, token or balance.</p>
       <p>
-        Next Silver Star: {remainder} of {MILESTONE_SIZE} goals.
+        Next Silver Star: {remainder} of {target} goals.
       </p>
       {voyage.course ? (
         <p>
@@ -469,6 +474,50 @@ function Milestone({ voyage, onAction }: RavenPanelProps) {
           </div>
         </>
       )}
+    </section>
+  )
+}
+
+/** The crew's pace: what earns a star now and what they suggest today. Hidden at the starting pace until a goal is logged. */
+function Pace({ voyage, onAction }: RavenPanelProps) {
+  const p = paceSuggestion(voyage)
+  if (p.rules.tier === 1 && !voyage.completed.length) return null
+  const goal = (id: GoalId) => voyage.goals.find((g) => g.id === id)
+  return (
+    <section aria-labelledby="raven-pace" className="raven-panel__card">
+      <h3 id="raven-pace">The crew’s pace: {p.rules.name}</h3>
+      <p>{p.rules.summary}</p>
+      {p.rules.tier === 1 ? (
+        <p className="raven-panel__giver">
+          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and stars that take more earning. If things get harder, it eases by itself.
+        </p>
+      ) : (
+        <p className="raven-panel__giver">
+          {p.eased ? "The crew have eased the pace for now. " : ""}Stars already earned never change. If a week gets harder, the pace eases by itself.
+        </p>
+      )}
+      {p.target !== null && (
+        <p>
+          Crew’s suggestion for today: {p.target} jobs{p.rules.stretches ? `, with ${p.rules.stretches === 1 ? "one stretch" : `${p.rules.stretches} stretches`}` : ""}. {p.doneToday} logged so far.
+        </p>
+      )}
+      {p.stretch.length > 0 && (
+        <ul className="raven-panel__rewards">
+          {p.stretch.map((id) => {
+            const g = goal(id)
+            if (!g) return null
+            return (
+              <li key={id}>
+                You’ve logged “{labelFor(g)}” most days this week.{" "}
+                <button type="button" onClick={() => onAction({ type: "replace", id, route: "stretch" })}>
+                  Try the stretch
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {p.addOne && <p>Your list is shorter than the crew’s suggestion. Add a job of your own or take one from the crew.</p>}
     </section>
   )
 }

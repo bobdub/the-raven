@@ -16,7 +16,7 @@
  * - Repeat days get different lines (`doneMore`), so a routine never turns
  *   into the same congratulation.
  */
-import { MILESTONE_SIZE, PRACTICE_REWARD_LABEL, progress } from "./rewards"
+import { PRACTICE_REWARD_LABEL, progress } from "./rewards"
 import { catalogueQuest } from "./questCatalogue"
 import {
   DEFAULT_GOALS,
@@ -363,7 +363,7 @@ export function printableList(v: Voyage): string[] {
 
 /** Otto's line when a Silver Star joins the chart. */
 export const MILESTONE_LINES: Line[] = [
-  { speaker: "Captain Otto", text: `${MILESTONE_SIZE} goals in the log. A Silver Star for the chart.` },
+  { speaker: "Captain Otto", text: "Another full run of goals in the log. A Silver Star for the chart." },
 ]
 
 /** The first practice reward, with Botty doing the accounts. */

@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
 import { AppRoutes } from "../../../App"
-import { applyAction, finish, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
+import { applyAction, finish, nextDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
 import { resetPrefs } from "../../../lib/raven/prefs"
 import { resetTalkCounts } from "../../../lib/raven/talkCount"
 
@@ -350,5 +350,20 @@ describe("/raven route", () => {
     expect(chapter()).toHaveTextContent("The floorboard is up.")
     await user.click(within(chapter()).getByRole("button", { name: /Ask Dan to plant the flower/ }))
     expect(document.getElementById("raven-chapter-flower")!.closest("section")).toHaveTextContent("Add “Notice one thing you like” to my list")
+  })
+
+  it("shows the crew's pace, today's suggestion and a stretch to try once the pace rises", async () => {
+    let v = startVoyage("2026-12-01")
+    for (let i = 0; i < 16; i++) {
+      if (i) v = rollDay(v, nextDay(v.day))
+      if (i < 15) for (const id of ["bed", "wash", "galley", "work", "greeting"]) v = finish(v, id)
+    }
+    const spy = vi.fn()
+    render(<Harness initial={v} spy={spy} />)
+    const card = screen.getByRole("region", { name: /The crew’s pace: Steady hand/ })
+    expect(within(card).getByText(/Crew’s suggestion for today: 4 jobs, with one stretch/)).toBeInTheDocument()
+    await userEvent.click(within(card).getByRole("button", { name: "Try the stretch" }))
+    expect(spy).toHaveBeenCalledWith(expect.objectContaining({ type: "replace", route: "stretch" }))
+    expect(screen.getByText(/of 6 goals logged|Next Silver Star: \d of 6 goals/)).toBeInTheDocument()
   })
 })
