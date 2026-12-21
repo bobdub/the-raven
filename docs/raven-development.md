@@ -56,6 +56,7 @@ npm run dev
 | Walking aboard | The tavern is the first room you can walk around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows only in the tavern, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
 | The crew's pace | Five paces: Finding your sea legs, Steady hand, Able crew, Bosun, First mate. The pace rises one step only after a genuine trend: 14 days since the last change, 5 of the last 7 days active, last week's effort over the pace's bar, the week before at three quarters of it, and last week holding or rising. Effort per job: smaller 0.5, usual or another route 1, stretch 1.5. It eases one step, quietly, when last week's effort falls below the pace's floor (at most every 3 days), so an absence brings the easy seas back. Stars already earned never change. A rise is announced on the next visit with the new rules in plain words; easing is only noted on the pace card. | bobdub, 21 December 2026: “a sliding scale of achievement of stars”. The tiers, bars and rules are Claude's numbers (`PACE` in `pace.ts`), for bobdub to tune. |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
+| Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
 
 ## Finished in Voyage 1
 
@@ -115,9 +116,9 @@ Files: `src/lib/raven/pace.ts` (new: paces, trend replay, suggestions, lines), `
 
 Rules this keeps: no lost stars, no streak that breaks, no disappointed crew after an absence (the pace simply eases), and Gold untouched. It changes the brief's “a Green Star for each completed action” at the higher paces, at bobdub's request.
 
-## Proposed: rewards and Swarm Space credits
+## Rewards and Swarm Space credits (agreed plan)
 
-**Status: a proposal, not built and not decided.** Every number below is Claude's suggestion for bobdub to confirm or change. Until The Raven moves into Swarm Space, credits and player tokens stay simulated like every other reward here: the game only counts them and labels them `Practice credits · simulated · no value`.
+**Status: agreed, not built yet.** bobdub approved this plan and its numbers on 21 December 2026 “for now”; they can be changed later. Until The Raven moves into Swarm Space, credits and player tokens stay simulated like every other reward here: the game only counts them and labels them `Practice credits · simulated · no value`.
 
 **Where it came from.** The Brain's developer suggested rewarding Raven players with Swarm Space credits (20 December 2026). bobdub's aims: no limit on people who genuinely change their lives by following a plan, but no farming. Several accounts per person is already handled by the Swarm, so this plan does not design for it. After the first draft, bobdub asked for (21 December 2026): surprise rewards, so nobody knows when a reward comes or what it is; encouragement counting as much as credits; at most 5 credits a day, arriving intermittently; star levels a player can change as a goal gets easier; classes of goals, with extra pull towards the ones done less often; and other players able to give their own token as a reward.
 
@@ -248,7 +249,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
-- The numbers in **Proposed: rewards and Swarm Space credits**: a 1 in 3 base chance, the level and class multipliers, a guaranteed reward after 4 empty goals, the mix of reward kinds, and 5 credits a day. Also the class list, and which rewards to write first.
+- Which rewards from **Rewards and Swarm Space credits** to write first.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
