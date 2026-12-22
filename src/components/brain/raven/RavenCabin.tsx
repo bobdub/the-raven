@@ -45,8 +45,6 @@ export type CabinPick =
   | { kind: "look"; target: LookTarget }
   | { kind: "talk"; crew: CrewId }
   | { kind: "room"; room: RoomId }
-  /** The screen on the cabin wall that shows DWMW episodes (in the ship log). */
-  | { kind: "watch" }
   /** The brass key turns in Botty's chest in the control room. */
   | { kind: "openChest" }
 
@@ -311,7 +309,7 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
           </Pickable>
         </>
       )}
-      <Pickable onPick={() => pick({ kind: "watch" })}>
+      <Pickable onPick={() => pick({ kind: "look", target: "screen" })}>
         <EpisodeScreen />
       </Pickable>
       <Pickable onPick={look("towel")}>
