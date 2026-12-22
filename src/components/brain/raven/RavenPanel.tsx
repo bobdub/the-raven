@@ -14,9 +14,11 @@
  */
 import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
+  gentleOn,
+  isComplete,
+  isStepDone,
   labelFor,
   localDay,
-  occurrenceId,
   type Completion,
   type Goal,
   type GoalId,
@@ -44,7 +46,7 @@ import { LIFE_AREAS, type CatalogueQuest } from "../../../lib/raven/questCatalog
 import { SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
 import { colourName, searchStarBook, starBook, starCount } from "../../../lib/raven/starBook"
 import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
-import { CLUES_TO_FINALE, MAX_GOALS } from "../../../lib/raven/voyage"
+import { CLUES_TO_FINALE, MAX_GOALS, weekStart } from "../../../lib/raven/voyage"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
 import { usePrefs } from "../../../lib/raven/prefs"
@@ -88,9 +90,8 @@ const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
 
 const STAR_NAME: Record<Star["colour"], string> = { green: "Green", silver: "Silver", gold: "Gold" }
 
-const doneToday = (v: Voyage, id: GoalId) => v.completed.find((c) => c.occurrence === occurrenceId(v.day, id))
-
-const stepDone = (v: Voyage, id: GoalId, step: string) => v.steps.includes(`${occurrenceId(v.day, id)}:${step}`)
+/** An international directory of helplines. Opened only when the player follows the link. */
+const HELPLINES = "https://findahelpline.com"
 
 /** How long after a goal is ticked further ticks are ignored, so a double tap earns one star. */
 export const TAP_GUARD_MS = 600
@@ -126,8 +127,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     setWatch(watchNonce)
   }, [watchNonce])
 
-  const open = voyage.goals.filter((g) => !doneToday(voyage, g.id))
-  const next = open[0]
+  const open = voyage.goals.filter((g) => !isComplete(voyage, g.id))
+  // Weekly goals never stand in the way of today: they wait below for a day that suits.
+  const weekly = open.filter((g) => g.every === "week")
+  const next = open.find((g) => g.every !== "week")
 
   const nextTask = (
     <section aria-labelledby="raven-next" className="raven-panel__card raven-panel__card--next">
@@ -139,7 +142,17 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             <CrewAsk goal={next.id} motion={prefs.motion} />
           </>
         ) : (
-          <p>That’s today logged. Nothing is owed tomorrow.</p>
+          <>
+            <p>That’s today logged. Nothing is owed tomorrow.</p>
+            {weekly.length > 0 && (
+              <>
+                <h4>This week, if a day suits</h4>
+                {weekly.map((g) => (
+                  <GoalControls key={g.id} voyage={voyage} goal={g} onAction={onAction} />
+                ))}
+              </>
+            )}
+          </>
         )
       ) : (
         <>
@@ -218,7 +231,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <LookAround voyage={voyage} onPick={scene.show} />
       <TalkToCrew onPick={scene.show} />
       <Screening reveal={watch} />
-      <Settings storage={storage} />
+      <Settings storage={storage} voyage={voyage} onAction={onAction} />
       {onReset && <Reset onReset={onReset} />}
     </>
   )
@@ -235,6 +248,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </p>
 
       {nextTask}
+      <RealHelp />
       {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
 
       {layout === "aboard" ? (
@@ -280,7 +294,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
               <Screening reveal={watch} />
             </Fold>
             <Fold id="settings" title="Settings" open={fold} onOpen={setFold}>
-              <Settings storage={storage} />
+              <Settings storage={storage} voyage={voyage} onAction={onAction} />
             </Fold>
             {onReset && (
               <Fold id="reset" title="Reset" open={fold} onOpen={setFold}>
@@ -543,19 +557,24 @@ function Milestone({ voyage, onAction }: RavenPanelProps) {
 /** The crew's pace: what earns a star now and what they suggest today. Hidden at the starting pace until a goal is logged. */
 function Pace({ voyage, onAction }: RavenPanelProps) {
   const p = paceSuggestion(voyage)
-  if (p.rules.tier === 1 && !voyage.completed.length) return null
+  const gentle = gentleOn(voyage)
+  if (p.rules.tier === 1 && !gentle && !voyage.completed.length) return null
   const goal = (id: GoalId) => voyage.goals.find((g) => g.id === id)
   return (
     <section aria-labelledby="raven-pace" className="raven-panel__card">
       <h3 id="raven-pace">The crew’s pace: {p.rules.name}</h3>
       <p>{p.rules.summary}</p>
-      {p.rules.tier === 1 ? (
+      {gentle ? (
         <p className="raven-panel__giver">
-          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and stars that take more earning. If things get harder, it eases by itself.
+          You’ve asked the crew to keep it gentle, so this pace stays for as long as you like. You can change it in Settings.
+        </p>
+      ) : p.rules.tier === 1 ? (
+        <p className="raven-panel__giver">
+          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and stars that take more earning. If things get harder, it eases by itself. To stay at this pace, choose Keep it gentle in Settings.
         </p>
       ) : (
         <p className="raven-panel__giver">
-          {p.eased ? "The crew have eased the pace for now. " : ""}Stars already earned never change. If a week gets harder, the pace eases by itself.
+          {p.eased ? "The crew have eased the pace for now. " : ""}Stars already earned never change. If a week gets harder, the pace eases by itself. Keep it gentle in Settings brings back the easiest pace today.
         </p>
       )}
       {p.target !== null && (
@@ -944,8 +963,9 @@ function Fold({ id, title, open, onOpen, children }: { id: string; title: string
   )
 }
 
-function Settings({ storage }: { storage?: "private" | "demo" }) {
+function Settings({ storage, voyage, onAction }: { storage?: "private" | "demo" } & RavenPanelProps) {
   const [prefs, setPrefs] = usePrefs()
+  const gentle = gentleOn(voyage)
   return (
     <section aria-labelledby="raven-settings" className="raven-panel__card">
       <h3 id="raven-settings">Settings</h3>
@@ -957,6 +977,16 @@ function Settings({ storage }: { storage?: "private" | "demo" }) {
           Motion {prefs.motion ? "on" : "off"}
         </button>
       </div>
+      <div className="raven-panel__row">
+        <button type="button" aria-pressed={gentle} onClick={() => onAction({ type: "keepGentle", on: !gentle })}>
+          Keep it gentle {gentle ? "on" : "off"}
+        </button>
+      </div>
+      <p className="raven-panel__giver">
+        {gentle
+          ? "The crew never ask for more, and every job and small step earns its star. If you turn this off, the change starts tomorrow."
+          : "Holds the crew at their easiest pace: they never ask for more, and every job and small step earns its star. It starts today."}
+      </p>
       {storage && (
         <p className="raven-panel__giver">
           {storage === "private"
@@ -965,6 +995,30 @@ function Settings({ storage }: { storage?: "private" | "demo" }) {
         </p>
       )}
     </section>
+  )
+}
+
+/**
+ * The way to real people, outside the story. Always in the same place, and
+ * never opened, suggested or hidden because of anything in the player's log.
+ */
+function RealHelp() {
+  return (
+    <details className="raven-panel__more raven-panel__help">
+      <summary>Talk to a real person</summary>
+      <p>The crew are good company, but they’re made up. If things are too much, someone real can help.</p>
+      <ul>
+        <li>If you or someone else is in danger right now, call your local emergency number.</li>
+        <li>
+          <a href={HELPLINES} target="_blank" rel="noopener noreferrer">
+            Find a Helpline
+          </a>{" "}
+          lists free helplines by country, to call, text or chat.
+        </li>
+        <li>A doctor or someone you trust is a good place to start too.</li>
+      </ul>
+      <p className="raven-panel__giver">The link opens a separate website. Nothing from your voyage goes with it.</p>
+    </details>
   )
 }
 
@@ -1022,13 +1076,17 @@ function AddGoal({ onAction }: Pick<RavenPanelProps, "onAction">) {
       onSubmit={(e) => {
         e.preventDefault()
         const form = e.currentTarget
-        onAction({ type: "add", label: String(new FormData(form).get("label") ?? "") })
+        const data = new FormData(form)
+        onAction({ type: "add", label: String(data.get("label") ?? ""), ...(data.get("weekly") ? { every: "week" as const } : {}) })
         form.reset()
         setOpen(false)
       }}
     >
       <label htmlFor={id}>New goal</label>
       <input id={id} name="label" maxLength={80} placeholder="Water the plant" autoFocus />
+      <label className="raven-panel__check">
+        <input type="checkbox" name="weekly" /> Once a week
+      </label>
       <button type="submit">Add goal</button>
       <button type="button" onClick={() => setOpen(false)}>
         Cancel
@@ -1039,19 +1097,29 @@ function AddGoal({ onAction }: Pick<RavenPanelProps, "onAction">) {
 
 /** Finished goals, as small footnotes under the list in the order they were logged. */
 function DoneToday({ voyage, onAction }: RavenPanelProps) {
+  const week = weekStart(voyage.day)
   const notes = voyage.completed.flatMap((done) => {
-    const goal = done.day === voyage.day ? voyage.goals.find((g) => g.id === done.goal) : undefined
-    return goal ? [{ done, goal }] : []
+    const goal = voyage.goals.find((g) => g.id === done.goal)
+    if (!goal || (done.day !== voyage.day && !(goal.every === "week" && weekStart(done.day) === week))) return []
+    return [{ done, goal }]
   })
-  if (!notes.length) return null
+  const groups = [
+    { id: "raven-done", title: "Done today", notes: notes.filter((n) => n.done.day === voyage.day) },
+    { id: "raven-done-week", title: "Done earlier this week", notes: notes.filter((n) => n.done.day !== voyage.day) },
+  ].filter((g) => g.notes.length)
+  if (!groups.length) return null
   return (
     <div className="raven-panel__done">
-      <h4 id="raven-done">Done today</h4>
-      <ul aria-labelledby="raven-done">
-        {notes.map(({ done, goal }) => (
-          <Footnote key={done.occurrence} voyage={voyage} goal={goal} done={done} onAction={onAction} />
-        ))}
-      </ul>
+      {groups.map((g) => (
+        <div key={g.id}>
+          <h4 id={g.id}>{g.title}</h4>
+          <ul aria-labelledby={g.id}>
+            {g.notes.map(({ done, goal }) => (
+              <Footnote key={done.occurrence} voyage={voyage} goal={goal} done={done} onAction={onAction} />
+            ))}
+          </ul>
+        </div>
+      ))}
     </div>
   )
 }
@@ -1141,11 +1209,12 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
 
   return (
     <div className="raven-panel__goal">
+      {goal.every === "week" && <p className="raven-panel__giver">Once this week, any day you like</p>}
       {steps.length ? (
         <fieldset className="raven-panel__steps">
           <legend>{label}</legend>
           {steps.map((s) =>
-            stepDone(voyage, goal.id, s) ? (
+            isStepDone(voyage, goal, s) ? (
               <p key={s}>
                 <span aria-hidden="true">✓ </span>
                 {s} <span className="raven-visually-hidden">done</span>
@@ -1191,6 +1260,9 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
             onClick={() => below && onAction({ type: "reorder", id: goal.id, to: voyage.goals.indexOf(below) })}
           >
             Move down
+          </button>
+          <button type="button" onClick={() => onAction({ type: "repeat", id: goal.id, every: goal.every === "week" ? "day" : "week" })}>
+            {goal.every === "week" ? "Make it daily" : "Make it weekly"}
           </button>
           {toggle("edit")}
           {!steps.length && toggle("split")}
