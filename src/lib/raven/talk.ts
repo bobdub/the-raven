@@ -138,7 +138,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "galley"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -160,6 +160,7 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "hearth", label: "Look at the hearth", when: (v) => chapterOpen(v, "tavern") },
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
   { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
+  { id: "tavernDoor", label: "Look at the tavern door", when: (v) => roomOpen(v) && !chapterOpen(v, "tavern") },
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
 ]
 
@@ -252,6 +253,11 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "chest":
       return { ...chestLook(v, prefs), art: chestArt(v) }
+    case "tavernDoor":
+      return {
+        text: "The door from the control room to The Green Cat & Red Dragon. The lamp over it is dark. It opens when Captain Otto sets a heading for the tavern.",
+        lines: say([{ speaker: "Captain Otto", text: "The tavern isn’t going anywhere. I’ve checked. Twice, with refreshments." }]),
+      }
     case "galley": {
       const n = roomFinds(v, "galley").length
       const shelf = n ? ` ${n === 1 ? "One thing sits" : `${n} things sit`} on the shelf now.` : ""

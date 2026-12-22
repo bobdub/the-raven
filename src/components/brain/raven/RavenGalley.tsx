@@ -54,7 +54,8 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
         <CrewScreen who="Mike" clipKey="galley" animate={animate} position={[1.05, 2.4, BACK_Z + 0.05]} />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "room", room: "cabin" })}>
-        <ShipDoor position={[-2.15, 0, 1.6]} rotationY={Math.PI / 2} sign="CABIN" />
+        {/* Angled towards the player so it is in view from where you walk in */}
+        <ShipDoor position={[-1.8, 0, -1.1]} rotationY={0.87} sign="CABIN" />
       </Pickable>
     </group>
   )

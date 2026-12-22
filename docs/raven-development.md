@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 21 December 2026 · the control room, Botty's chest, the star book and the galley · branch `claude/project-thread-v1dxq3`
+Last updated 22 December 2026 · pictures of the chest; proposed constellations; doors in view in every room, and the paw prints through the control room · branch `claude/project-thread-ra4r70`
 
 ## Where the game lives for now
 
@@ -56,6 +56,7 @@ npm run dev
 | Walking aboard | The tavern, the control room and the galley can be walked around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows in every room but the cabin, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
 | The crew's pace | Five paces: Finding your sea legs, Steady hand, Able crew, Bosun, First mate. The pace rises one step only after a genuine trend: 14 days since the last change, 5 of the last 7 days active, last week's effort over the pace's bar, the week before at three quarters of it, and last week holding or rising. Effort per job: smaller 0.5, usual or another route 1, stretch 1.5. It eases one step, quietly, when last week's effort falls below the pace's floor (at most every 3 days), so an absence brings the easy seas back. Stars already earned never change. A rise is announced on the next visit with the new rules in plain words; easing is only noted on the pace card. | bobdub, 21 December 2026: “a sliding scale of achievement of stars”. The tiers, bars and rules are Claude's numbers (`PACE` in `pace.ts`), for bobdub to tune. |
 | Ship rooms | The control room (the bridge) and the galley open with Voyage 2, whatever course was chosen, so a flower-first player has somewhere to go too. Each offers three optional crew jobs from the catalogue (`room`, no `chapter`). A job's first completion changes the room for good: a console lamp, the stove, a mug or a list jar on the shelf. | bobdub, 21 December 2026: “let us build the control room now” and “we need a galley” |
+| The way to the tavern | Bob's paw prints go through the control room: out of the cabin door, across the control room floor to a TAVERN door, and on from the tavern door to the floorboard. The tavern's door leads back to the control room. The ship log keeps its one-tap **Follow the paw prints to the tavern**. Before the tavern course is taken, the TAVERN door is there with a dark lamp and says when it opens. | bobdub, 22 December 2026: “there should be pawprints on the other side of the door and another door in the control room that leads to the tavern”; the closed door is Claude's default |
 | The chest | Botty's old sea chest stands in the control room with SAFE stencilled on the lid, which is what his note under the floorboard meant. The brass key from the tavern finale opens it (**Open the chest with the brass key**, or click the chest in 3D). Set once and kept (`chestOpen`). Without the key it stays locked and says where the key is. Inside: the star book and Botty's second note, “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.” The wallet stays missing. | bobdub, 21 December 2026: “there should be a chest for the brass key”. The story is Claude's, for bobdub to approve. |
 | The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
@@ -91,7 +92,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 2. **Under the floorboard** (paw prints): Bob leads the crew to The Green Cat & Red Dragon. Six jobs: Robert (eat something), Mike (move for five minutes), Lord Edworthy (open one letter), Bob (brush your teeth), Dan (listen to a song), Captain Otto (choose tomorrow's first job). Each has smaller, other and stretch versions, a first-time scene with its clue and two later-day scenes.
 3. **Flower-Song** (flower): Dan's flower goes to seed. Six jobs: Dan (notice one thing you like), Lord Edworthy (send someone a kind line), Mike (rest by a window), Robert (drink a glass of water), Bob (get some fresh air), Captain Otto (note one thing that went right). Each opens its own flower on the porthole frame.
 4. **The finales** and the other heading, so a player can play both chapters.
-5. **A 3D tavern you can walk around**: timber floor and beams, the hearth with a flickering fire and the dragon skull, tables, the bar, Mike, Robert, Edworthy and Otto on screens, Bob moving to the warm board once clues start, the board glowing more with each clue and coming up at the finale with the key in the gap. Bob's green paw trail in the cabin leads there; the tavern door leads back. Floorboard and hearth are new things to look at.
+5. **A 3D tavern you can walk around**: timber floor and beams, the hearth with a flickering fire and the dragon skull, tables, the bar, Mike, Robert, Edworthy and Otto on screens, Bob moving to the warm board once clues start, the board glowing more with each clue and coming up at the finale with the key in the gap. Bob's green paw trail in the cabin leads there by way of the control room (since 22 December); the tavern door leads back to the control room. Floorboard and hearth are new things to look at.
 6. **Ship log**: a chapter card (fold aboard) with the crew's offers, clues found, a meter to three, keepsakes and the other heading; **Follow the paw prints to the tavern** and **Back to your cabin** aboard.
 
 Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rules in `voyage.ts`, scenes in `scenes.ts`, `RavenTavern.tsx` (new), rooms and walking in `RavenCabin.tsx` and `RavenStandInScene.tsx`, the chapter card in `RavenPanel.tsx`, `scripts/voyage2-check.cjs` (new).
@@ -107,6 +108,12 @@ Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rul
 7. **Pictures of the chest** (22 December 2026). bobdub clicked the chest and got a broken frame captioned as the control room. The chest had been borrowing the control room picture, and that file did not load. The chest now has its own three stills, locked, key to hand and open (`chestArt.ts`, `src/lib/raven/art/`). They are bundled into the library build, so a host app has nothing extra to copy. Any scene picture that can't load is now left out. Botty's second note was hidden inside the 3D chest and now lies beside the star book.
 
 Files: `rooms.ts`, `starBook.ts`, `rooms.test.ts`, `RavenBridge.tsx`, `RavenGalley.tsx` and `scripts/voyage2-rooms-check.cjs` (new); six jobs in `questCatalogue.ts`; `openChest`, `roomOpen`, `roomFinds` and `hasBrassKey` in `voyage.ts`; room props in `boarding.ts`; the chest scene in `scenes.ts`; looks in `talk.ts`; rooms, signs and per-room walking limits in `RavenCabin.tsx` and `RavenStandInScene.tsx`; room cards and the star book in `RavenPanel.tsx`.
+
+**Fixed 22 December 2026:** bobdub could not get back from the control room to the cabin. The CABIN door was on the side wall behind the view, and the view never turns, so it could not be seen; the ship log's **Back to your cabin** sat below the arrival scene. Now:
+- The control room has a CABIN door and a TAVERN door either side of the console, both in view on arrival. The galley's and the tavern's doors had the same fault and have moved into view too.
+- **Back to cabin** sits in the top bar in every room but the cabin.
+- The green paw prints carry on across the control room to the TAVERN door (`RavenBridge.tsx`), and start at the door in the tavern. The chest moved a little nearer to make room.
+- New thing to look at: the tavern door, while it is closed.
 
 ## The crew's pace (adaptive stars, 21 December 2026)
 
@@ -221,6 +228,63 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - The surprise draw should be made where the player can't replay it, for example by the Brain when credits are paid, so reloading the game can't reroll a reward.
 - Whether 5 credits a day suits the Labor Credit pool.
 
+## Proposed: stars that turn into constellations
+
+**Status: a proposal, not built and not decided.** Every number is Claude's suggestion for bobdub to confirm or change.
+
+**Where it came from.** bobdub, 22 December 2026: stars stacking up each day is good, but so many stars would become cumbersome and meaningless. Can they accumulate and convert into something else, under the rules that stop gaming? Rewards should be enough to make someone happy, but not worth aimless clicking, and keep Swarm Space's peer-to-peer, one-to-one ethos even in a big game.
+
+### What the Swarm Space documentation says
+
+Read on 22 December 2026 from `bobdub/swarm-space` (Release 0.205): `docs/SECURITY_MODEL.md`, `docs/SECURITY_AUDIT_2026-03-28.md`, `docs/security/`, the white paper and terms pages, `docs/Achievement-Goalpost.md`, `docs/PROFILE_TOKEN_SYSTEM.md`, `docs/SWARM_BLOCKCHAIN_ARCHITECTURE.md` and `docs/WEIGHTED_COINS_UQRC.md`.
+
+- **The economy's guards** (security audit, layer 4 “Credit/Economic Security”): one-time genesis credits, comment credits capped at 2 a day, transfers limited to 5 a minute and 5,000 credits a day, balance checks, and the **MineHealth gate**: anything that moves value (wrapping credits into SWARM, token swaps, coin deployment) needs an active mining session and live peers.
+- **Rewards follow real participation** (white paper): a peer connection alone earns nothing, blocks made without real content earn half, and new SWARM only ever comes from mining. Credits wrap into SWARM at 100 to 1 through the community pool.
+- **The caps run on each person's device.** Credit limits are kept in the browser's local storage (`src/lib/credits.ts`); the security model lists rate limiting and peer reputation across the mesh as still planned. In a peer-to-peer network there is no server to police clicking, so the real protection is that each click is worth very little.
+- **The ethos** (terms): “The network operates on mutual trust.” Value moves person to person; there are no global rankings in the security or economy documents.
+- **Swarm Space already has a sky game**: four constellations (the Cat, the Dragon, the Pirate Ship and the Flask) and a star hunt from the tavern's charts (`docs/features/constellations.md`).
+
+What this means for The Raven: stars should never convert into credits or tokens. That would open a second tap beside the agreed 5 credits a day, and the only real guard against clicking is keeping each click nearly worthless. So stars convert into meaning instead: a story, a picture of the player's own effort, and something to give one other person.
+
+### The ladder: Green Star, Silver Star, constellation
+
+- **Green Stars** work as now, under the crew's pace.
+- **Silver Stars** work as now: one for every 5 to 10 distinct goals, depending on the pace.
+- **New: a constellation.** **7 Silver Stars, earned on at least 7 different days**, join up into a constellation of the player's own. Captain Otto names it with them, from the life area most of its stars came from (“the Kettle” for galley jobs, “the Long Walk” for exercise), and the player can rename it.
+
+The 7-day rule means nobody can rush a constellation: the fastest is about one a week, however many goals someone ticks. The days don't need to be in a row, and a gap loses nothing.
+
+### What converting does to the display
+
+- **The cabin door** shows only the chart being filled now. When a constellation forms, its stars lift off the door and appear in the control room's window as one shape. The door starts a fresh chart.
+- **Nothing is lost.** Converting changes the display, not the record. The star book keeps every Green, Silver and Gold Star, and a constellation opens to show the stars it was made from and when. That keeps the rule that stars are never taken away.
+- The window fills slowly with a player's own sky: a few shapes in the first months, which mean far more than a wall of 500 stars.
+
+### What a constellation gives
+
+1. **A story.** The crew tell the constellation's legend in DWMW style (Dan's version, Roger's correction). Written once per life area, with a few versions each so two players rarely hear the same one.
+2. **A star-hunt hint.** It points to one of Swarm Space's own sky figures (the Cat, the Dragon, the Pirate Ship or the Flask), as the design book suggests. Finding it still means going outside in the Brain at night. Nobody sees the private constellation that led there.
+3. **A light to pass on.** The one-to-one part. With each constellation the player may send one **light** to one person: a crewmate they are already connected with in Swarm Space. It is a small lantern that appears in that person's cabin, with a line the sender chose or wrote (“You stayed while I got started”).
+   - The light carries no credits, no stars and nothing that counts towards the receiver's own constellations, so it can't be farmed by passing lights back and forth.
+   - Sending is optional and never asked for. Nobody is told when someone didn't send one, and no reply is needed (the design book's helping rules).
+   - It goes directly to that one person over the mesh. There is no public count of lights sent or received, and no leaderboard.
+   - At most one light to the same person each week, so it stays a personal gesture.
+   - Simulated in this repository between fictional crew members (`?member=`), like every other social feature.
+
+### Rules it keeps
+
+- **Not worth aimless clicking.** Constellations come from Silver Stars, which count each goal only once a day and stop counting steps at higher paces. The 7-day rule caps the pace. Nothing on this ladder has a price.
+- **Credits stay where they are.** The only credits are the surprise rewards' 5 a day. A constellation never pays credits or tokens.
+- **No streaks, no loss, no catch-up pressure.** Days don't need to be in a row, and an unfinished constellation waits for as long as it takes.
+- **Private stays private.** A constellation's name, stars and life area stay in the save on the device. Only a light leaves the device: its line and the sender's name, never a goal.
+- **Fits Swarm Space.** Swarm Space's own constellations are untouched. The player's constellations live in The Raven's private layer.
+
+### For bobdub to decide
+
+- 7 Silver Stars on 7 different days per constellation.
+- Whether the light should exist, and the one-light-per-person-per-week limit.
+- Where the sky shows: the control room window (proposed), the porthole, or both.
+
 ## Code map
 
 | File | What it does |
@@ -259,10 +323,10 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 
 ## Checks
 
-- `npm test`: 11 files, 166 tests.
+- `npm test`: 11 files, 167 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
-- `node scripts/voyage2-rooms-check.cjs`: 25 browser checks for the ship rooms: the signs, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
+- `node scripts/voyage2-rooms-check.cjs`: 34 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
@@ -273,6 +337,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - Which rewards from **Rewards and Swarm Space credits** to write first.
+- The numbers and the light in **Proposed: stars that turn into constellations**: 7 Silver Stars on 7 different days, one light per person per week, and where the player's sky shows.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.

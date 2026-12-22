@@ -10,12 +10,16 @@
  *
  * Each control room job done for the first time lights one lamp on the
  * console. Same private HUD layer as the cabin; you can walk around it.
+ *
+ * Two doors stand either side of the console, angled so both are in view from
+ * where you walk in (the camera never turns): CABIN to port, TAVERN to
+ * starboard. On the tavern course, Bob's paw prints cross from one to the other.
  */
 import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
-import { Bob, CrewScreen, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
+import { Bob, CrewScreen, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 
 const METAL = "#1d1813"
 const PLATE = "#2a221a"
@@ -26,10 +30,14 @@ const BRASS = "#d9a84a"
 const WINDOW_Z = -3.4
 
 /** Where the player can walk: x and z limits for the view. */
-export const BRIDGE_BOUNDS = { minX: -2.2, maxX: 2.2, minZ: 0.2, maxZ: 4.6 }
-export const BRIDGE_START: [number, number, number] = [0, 1.75, 4.4]
+export const BRIDGE_BOUNDS = { minX: -2.2, maxX: 2.2, minZ: 0.2, maxZ: 5.0 }
+export const BRIDGE_START: [number, number, number] = [0, 1.75, 4.9]
 
-export function BridgeRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
+/** How far the two doors turn from the back wall towards the player. */
+const DOOR_ANGLE = 0.87
+
+export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void; tavernOpen: boolean }) {
+  const toTavern = () => pick(tavernOpen ? { kind: "room", room: "tavern" } : { kind: "look", target: "tavernDoor" })
   return (
     <group name="raven-bridge">
       <color attach="background" args={["#05040a"]} />
@@ -62,8 +70,37 @@ export function BridgeRoom({ scene, animate, pick }: { scene: CabinScene; animat
         <Chest open={scene.chestOpen} keyReady={scene.brassKey && !scene.chestOpen} animate={animate} />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "room", room: "cabin" })}>
-        <ShipDoor position={[-2.45, 0, 2.6]} rotationY={Math.PI / 2} sign="CABIN" />
+        <CornerDoor side={-1} sign="CABIN" lamp={AMBER} />
       </Pickable>
+      <Pickable onPick={toTavern}>
+        <CornerDoor side={1} sign="TAVERN" lamp={tavernOpen ? "#5fe08a" : null} />
+      </Pickable>
+      {/* Bob's paw prints: in from the cabin, round the helm, out to the tavern */}
+      {scene.pawTrail && (
+        <Pickable onPick={toTavern}>
+          <PawTrail from={[-1.6, 0.014, -0.55]} to={[0, 0.014, 0.75]} colour="#5fe08a" glow />
+          <PawTrail from={[0, 0.014, 0.75]} to={[1.6, 0.014, -0.55]} colour="#5fe08a" glow />
+        </Pickable>
+      )}
+    </group>
+  )
+}
+
+/** A ship's door set in an angled bulkhead at the port (-1) or starboard (1) end of the console, with a lamp over it. */
+function CornerDoor({ side, sign, lamp }: { side: -1 | 1; sign: string; lamp: string | null }) {
+  return (
+    <group position={[side * 2.0, 0, -1.0]} rotation-y={-side * DOOR_ANGLE} name={`door-${sign.toLowerCase()}`}>
+      {/* The bulkhead runs from the door's inner edge out to the side wall */}
+      <mesh position={[side * 0.17, 1.7, -0.06]}>
+        <boxGeometry args={[1.45, 3.4, 0.06]} />
+        <meshStandardMaterial color={PLATE} metalness={0.5} roughness={0.55} />
+      </mesh>
+      <ShipDoor position={[0, 0, 0]} sign={sign} />
+      <mesh position={[0, 2.3, 0.06]}>
+        <sphereGeometry args={[0.06, 12, 8]} />
+        {lamp ? <meshBasicMaterial color={lamp} toneMapped={false} /> : <meshStandardMaterial color="#26302a" roughness={0.6} />}
+      </mesh>
+      {lamp && <pointLight position={[0, 2.0, 0.8]} intensity={2.5} distance={3} color={lamp} />}
     </group>
   )
 }
@@ -100,7 +137,7 @@ function Shell() {
           </mesh>
         </group>
       ))}
-      {[-2.6, -0.6, 1.4, 3.4].map((z) => (
+      {[-2.6, 0.9, 3.4].map((z) => (
         <mesh key={z} position={[0, 1.0, z]} scale={[1, 0.85, 1]}>
           <torusGeometry args={[2.55, 0.07, 6, 40, Math.PI]} />
           <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
@@ -385,7 +422,7 @@ function Chest({ open, keyReady, animate }: { open: boolean; keyReady: boolean; 
   const d = 0.6
   const h = 0.5
   return (
-    <group position={[1.95, 0, -0.4]} rotation-y={-Math.PI / 2 + 0.25} name="chest" userData={{ open, keyReady }}>
+    <group position={[1.75, 0, 0.6]} rotation-y={-Math.PI / 2 + 0.25} name="chest" userData={{ open, keyReady }}>
       <mesh position={[0, h / 2, 0]}>
         <boxGeometry args={[w, h, d]} />
         <meshStandardMaterial color={wood} roughness={0.85} />
