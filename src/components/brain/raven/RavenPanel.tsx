@@ -52,7 +52,7 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import "./RavenPanel.css"
 
 /** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
-export type Inspect = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId } | { kind: "watch" }
+export type Inspect = { kind: "look"; target: LookTarget } | { kind: "talk"; crew: CrewId }
 
 export interface RavenLogProps extends RavenPanelProps {
   /** "log" shows everything; "aboard" keeps the next task and crew scene up front and folds the rest. */
@@ -72,6 +72,9 @@ export interface RavenLogProps extends RavenPanelProps {
 
 /** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
 export type Room = "cabin" | "tavern" | "bridge" | "galley"
+
+/** The cabin screen opens the screening wall instead of a look-around scene. It is a look, not a new kind, so hosts already pass it on. */
+const isScreen = (what: Inspect) => what.kind === "look" && what.target === "screen"
 
 const ROOM_HEADINGS: Record<Room, string> = { cabin: "Your cabin", tavern: "The tavern", bridge: "The control room", galley: "The galley" }
 
@@ -116,7 +119,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   // The screen in the cabin was clicked: open the screening wall and bring it into view.
   const [watch, setWatch] = useState(0)
-  const watchNonce = inspect?.kind === "watch" ? inspect.nonce : 0
+  const watchNonce = inspect && isScreen(inspect) ? inspect.nonce : 0
   useEffect(() => {
     if (!watchNonce) return
     setFold("screening")
@@ -327,7 +330,7 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   }, [voyage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (what: Inspect) => {
-    if (what.kind === "watch") return
+    if (isScreen(what)) return
     setReveal((r) => r + 1)
     if (what.kind === "look") {
       const found = lookAt(what.target, voyage, prefs)

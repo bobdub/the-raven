@@ -448,12 +448,12 @@ describe("the screening wall", () => {
   })
 
   it("opens and takes focus when the cabin screen is clicked", () => {
-    const panel = (inspect: { kind: "watch"; nonce: number } | null) => (
+    const panel = (inspect: { kind: "look"; target: "screen"; nonce: number } | null) => (
       <RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} layout="aboard" inspect={inspect} />
     )
     const { rerender } = render(panel(null))
     expect(screen.queryByRole("button", { name: "Watch episodes here" })).toBeNull()
-    rerender(panel({ kind: "watch", nonce: 1 }))
+    rerender(panel({ kind: "look", target: "screen", nonce: 1 }))
     expect(screen.getByRole("heading", { name: "The screening wall" })).toHaveFocus()
     expect(player()).toBeNull()
   })
