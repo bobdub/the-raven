@@ -137,7 +137,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -178,6 +178,9 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       return isComplete(v, "bed")
         ? { text: "The bunk light is on. The blanket remembers the shape of you.", lines: say([{ speaker: "Roger", text: "Bunk vacated. Bunk remains available." }]) }
         : { text: "The bunk is warm and very comfortable. The floor is about one bunk away.", lines: say([{ speaker: "Mike", text: "Get out of bed is the first thing on the list, dude. One tap." }]) }
+    case "screen":
+      // The ship log opens the screening wall for this one (RavenPanel); the words are for hosts that don't.
+      return { text: "A screen on the cabin wall, tuned to Dude, Where’s My Wallet? Open Watch DWMW in the ship log to play an episode.", lines: [] }
     case "towel":
       return isComplete(v, "wash")
         ? { text: "Bob has moved to the second towel. Damp paw prints lead across the floor.", lines: say([{ speaker: "Bob", text: "Don’t look at me. Look at the towel." }]) }
