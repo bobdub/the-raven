@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 22 December 2026 · proposed constellations · branch `claude/project-thread-so23az`
+Last updated 22 December 2026 · proposed constellations; doors in view in every room, and the paw prints through the control room · branch `claude/project-thread-so23az`
 
 ## Where the game lives for now
 
@@ -56,6 +56,7 @@ npm run dev
 | Walking aboard | The tavern, the control room and the galley can be walked around: WASD, arrows or the on-screen pad move the view (arrow keys inside the ship log still scroll it). The pad shows in every room but the cabin, above the log on phones. The ship log keeps a one-tap route to every goal. | bobdub's walking-around direction (20 Dec) |
 | The crew's pace | Five paces: Finding your sea legs, Steady hand, Able crew, Bosun, First mate. The pace rises one step only after a genuine trend: 14 days since the last change, 5 of the last 7 days active, last week's effort over the pace's bar, the week before at three quarters of it, and last week holding or rising. Effort per job: smaller 0.5, usual or another route 1, stretch 1.5. It eases one step, quietly, when last week's effort falls below the pace's floor (at most every 3 days), so an absence brings the easy seas back. Stars already earned never change. A rise is announced on the next visit with the new rules in plain words; easing is only noted on the pace card. | bobdub, 21 December 2026: “a sliding scale of achievement of stars”. The tiers, bars and rules are Claude's numbers (`PACE` in `pace.ts`), for bobdub to tune. |
 | Ship rooms | The control room (the bridge) and the galley open with Voyage 2, whatever course was chosen, so a flower-first player has somewhere to go too. Each offers three optional crew jobs from the catalogue (`room`, no `chapter`). A job's first completion changes the room for good: a console lamp, the stove, a mug or a list jar on the shelf. | bobdub, 21 December 2026: “let us build the control room now” and “we need a galley” |
+| The way to the tavern | Bob's paw prints go through the control room: out of the cabin door, across the control room floor to a TAVERN door, and on from the tavern door to the floorboard. The tavern's door leads back to the control room. The ship log keeps its one-tap **Follow the paw prints to the tavern**. Before the tavern course is taken, the TAVERN door is there with a dark lamp and says when it opens. | bobdub, 22 December 2026: “there should be pawprints on the other side of the door and another door in the control room that leads to the tavern”; the closed door is Claude's default |
 | The chest | Botty's old sea chest stands in the control room with SAFE stencilled on the lid, which is what his note under the floorboard meant. The brass key from the tavern finale opens it (**Open the chest with the brass key**, or click the chest in 3D). Set once and kept (`chestOpen`). Without the key it stays locked and says where the key is. Inside: the star book and Botty's second note, “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.” The wallet stays missing. | bobdub, 21 December 2026: “there should be a chest for the brass key”. The story is Claude's, for bobdub to approve. |
 | The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
@@ -91,7 +92,7 @@ Also: make it smaller, another route, stretch, later, reorder, rename, split, Go
 2. **Under the floorboard** (paw prints): Bob leads the crew to The Green Cat & Red Dragon. Six jobs: Robert (eat something), Mike (move for five minutes), Lord Edworthy (open one letter), Bob (brush your teeth), Dan (listen to a song), Captain Otto (choose tomorrow's first job). Each has smaller, other and stretch versions, a first-time scene with its clue and two later-day scenes.
 3. **Flower-Song** (flower): Dan's flower goes to seed. Six jobs: Dan (notice one thing you like), Lord Edworthy (send someone a kind line), Mike (rest by a window), Robert (drink a glass of water), Bob (get some fresh air), Captain Otto (note one thing that went right). Each opens its own flower on the porthole frame.
 4. **The finales** and the other heading, so a player can play both chapters.
-5. **A 3D tavern you can walk around**: timber floor and beams, the hearth with a flickering fire and the dragon skull, tables, the bar, Mike, Robert, Edworthy and Otto on screens, Bob moving to the warm board once clues start, the board glowing more with each clue and coming up at the finale with the key in the gap. Bob's green paw trail in the cabin leads there; the tavern door leads back. Floorboard and hearth are new things to look at.
+5. **A 3D tavern you can walk around**: timber floor and beams, the hearth with a flickering fire and the dragon skull, tables, the bar, Mike, Robert, Edworthy and Otto on screens, Bob moving to the warm board once clues start, the board glowing more with each clue and coming up at the finale with the key in the gap. Bob's green paw trail in the cabin leads there by way of the control room (since 22 December); the tavern door leads back to the control room. Floorboard and hearth are new things to look at.
 6. **Ship log**: a chapter card (fold aboard) with the crew's offers, clues found, a meter to three, keepsakes and the other heading; **Follow the paw prints to the tavern** and **Back to your cabin** aboard.
 
 Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rules in `voyage.ts`, scenes in `scenes.ts`, `RavenTavern.tsx` (new), rooms and walking in `RavenCabin.tsx` and `RavenStandInScene.tsx`, the chapter card in `RavenPanel.tsx`, `scripts/voyage2-check.cjs` (new).
@@ -106,6 +107,12 @@ Files: `questCatalogue.ts`, `chapters.ts`, `voyage2.test.ts` (new), Voyage 2 rul
 6. Three new things to look at: the control room, the chest, the galley.
 
 Files: `rooms.ts`, `starBook.ts`, `rooms.test.ts`, `RavenBridge.tsx`, `RavenGalley.tsx` and `scripts/voyage2-rooms-check.cjs` (new); six jobs in `questCatalogue.ts`; `openChest`, `roomOpen`, `roomFinds` and `hasBrassKey` in `voyage.ts`; room props in `boarding.ts`; the chest scene in `scenes.ts`; looks in `talk.ts`; rooms, signs and per-room walking limits in `RavenCabin.tsx` and `RavenStandInScene.tsx`; room cards and the star book in `RavenPanel.tsx`.
+
+**Fixed 22 December 2026:** bobdub could not get back from the control room to the cabin. The CABIN door was on the side wall behind the view, and the view never turns, so it could not be seen; the ship log's **Back to your cabin** sat below the arrival scene. Now:
+- The control room has a CABIN door and a TAVERN door either side of the console, both in view on arrival. The galley's and the tavern's doors had the same fault and have moved into view too.
+- **Back to cabin** sits in the top bar in every room but the cabin.
+- The green paw prints carry on across the control room to the TAVERN door (`RavenBridge.tsx`), and start at the door in the tavern. The chest moved a little nearer to make room.
+- New thing to look at: the tavern door, while it is closed.
 
 ## The crew's pace (adaptive stars, 21 December 2026)
 
@@ -315,10 +322,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 11 files, 166 tests.
+- `npm test`: 11 files, 167 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
-- `node scripts/voyage2-rooms-check.cjs`: 25 browser checks for the ship rooms: the signs, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
+- `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work

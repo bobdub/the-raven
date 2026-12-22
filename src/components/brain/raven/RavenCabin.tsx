@@ -104,14 +104,14 @@ export function RavenCabin({ voyage, onPick, motion = true, room = "cabin", walk
           walk={walk}
           bounds={bridge ? BRIDGE_BOUNDS : GALLEY_BOUNDS}
         />
-        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
+        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} tavernOpen={chapterOpen(voyage, "tavern")} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
       </Hud>
     )
   }
   return (
     <Hud renderPriority={1}>
       <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} />
-      <CabinRoom scene={scene} animate={animate} pick={pick} tavernOpen={chapterOpen(voyage, "tavern")} />
+      <CabinRoom scene={scene} animate={animate} pick={pick} />
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
         <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
       </Pickable>
@@ -265,7 +265,7 @@ function Ease({ to, animate, children, speed = 3 }: { to: [number, number, numbe
   return <group ref={ref}>{children}</group>
 }
 
-function CabinRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void; tavernOpen: boolean }) {
+function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
   const look = (target: LookTarget) => () => pick({ kind: "look", target })
   return (
     <group name="raven-cabin">
@@ -319,8 +319,9 @@ function CabinRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; an
       </Pickable>
       {scene.pawPrints && <PawTrail from={[-1.4, 0.012, 1.1]} to={[-0.25, 0.012, -1.6]} colour="#3d6b4a" />}
       {scene.pawTrail &&
-        (tavernOpen ? (
-          <Pickable onPick={() => pick({ kind: "room", room: "tavern" })}>
+        // Out of the cabin door, so into the control room; there they carry on to the tavern door.
+        (scene.roomsOpen ? (
+          <Pickable onPick={() => pick({ kind: "room", room: "bridge" })}>
             <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
           </Pickable>
         ) : (
@@ -366,7 +367,7 @@ export function DoorSign({ text, position }: { text: string; position: [number, 
   )
 }
 
-/** A ship's door in plated metal with a sign over it: the way back to your cabin. */
+/** A ship's door in plated metal with a sign on it naming the room beyond. */
 export function ShipDoor({ position, rotationY = 0, sign }: { position: [number, number, number]; rotationY?: number; sign: string }) {
   return (
     <group position={position} rotation-y={rotationY} name="ship-door">
@@ -382,7 +383,8 @@ export function ShipDoor({ position, rotationY = 0, sign }: { position: [number,
         <boxGeometry args={[0.05, 0.25, 0.03]} />
         <meshStandardMaterial color={AMBER} metalness={0.8} roughness={0.3} />
       </mesh>
-      <DoorSign text={sign} position={[0, 2.35, 0.05]} />
+      {/* At eye level on the door itself, so phones show it below the top bar */}
+      <DoorSign text={sign} position={[0, 1.7, 0.05]} />
     </group>
   )
 }
@@ -1074,6 +1076,8 @@ export interface RavenAboardProps {
   onLeave: () => void
   /** Where the player is, in the bar. Defaults to “Aboard The Raven”. */
   title?: string
+  /** In a room other than the cabin: go back to it. Shown in the bar, so the way back is always in view. */
+  onCabin?: () => void
   call?: CallStatus
   /** The ship log (RavenPanel). */
   children?: ReactNode
@@ -1083,7 +1087,7 @@ export interface RavenAboardProps {
  * HTML layer while aboard. Escape or the button leaves. Pointer and wheel
  * events stop here so nothing reaches the world tools underneath.
  */
-export function RavenAboard({ onLeave, title = "Aboard The Raven", call, children }: RavenAboardProps) {
+export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call, children }: RavenAboardProps) {
   const leaveRef = useRef(onLeave)
   leaveRef.current = onLeave
   const leaveButton = useRef<HTMLButtonElement>(null)
@@ -1132,6 +1136,11 @@ export function RavenAboard({ onLeave, title = "Aboard The Raven", call, childre
               {call.muted ? "Unmute" : "Mute"}
             </button>
           </span>
+        )}
+        {onCabin && (
+          <button type="button" style={buttonStyle} onClick={onCabin}>
+            Back to cabin
+          </button>
         )}
         <button ref={leaveButton} type="button" style={{ ...buttonStyle, ...leaveStyle }} onClick={onLeave}>
           Leave the ship
