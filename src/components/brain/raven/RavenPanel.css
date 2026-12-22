@@ -47,6 +47,23 @@
 .raven-panel__list { list-style: none; margin: 0 0 0.5rem; padding: 0; }
 .raven-panel__item { border-top: 1px solid var(--raven-edge); padding-top: 0.5rem; margin-top: 0.5rem; }
 .raven-panel__item:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+/* Finished goals: quiet one-line footnotes with their reward beside the name. */
+.raven-panel__done { border-top: 1px solid var(--raven-edge); margin-top: 0.75rem; padding-top: 0.5rem; font-size: 0.875rem; color: var(--raven-muted); }
+.raven-panel__done h4 { margin: 0; font-size: 0.875rem; font-weight: 600; }
+.raven-panel__done ul { list-style: none; margin: 0; padding: 0; }
+.raven-panel .raven-panel__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.75rem;
+  width: 100%;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  text-align: left;
+}
+.raven-panel .raven-panel__note:hover { background: none; color: var(--raven-ink); }
+.raven-panel__earned { display: flex; flex-wrap: wrap; gap: 0 0.75rem; }
 .raven-panel__lines, .raven-panel__roster { list-style: none; margin: 0 0 0.5rem; padding: 0; }
 .raven-line, .raven-panel__roster li { display: flex; gap: 0.625rem; align-items: flex-start; margin: 0 0 0.5rem; }
 .raven-line p, .raven-panel__roster p { margin: 0; }

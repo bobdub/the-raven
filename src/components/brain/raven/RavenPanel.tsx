@@ -17,6 +17,7 @@ import {
   labelFor,
   localDay,
   occurrenceId,
+  type Completion,
   type Goal,
   type GoalId,
   type RavenPanelProps,
@@ -34,7 +35,7 @@ import {
   slippers,
   type Line,
 } from "../../../lib/raven/crew"
-import { practiceRewards, progress, silverTarget } from "../../../lib/raven/rewards"
+import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { paceSuggestion } from "../../../lib/raven/pace"
 import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
@@ -131,7 +132,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {view === "next" ? (
         next ? (
           <>
-            <GoalControls key={next.id} voyage={voyage} goal={next} index={voyage.goals.indexOf(next)} onAction={onAction} />
+            <GoalControls key={next.id} voyage={voyage} goal={next} onAction={onAction} />
             <CrewAsk goal={next.id} motion={prefs.motion} />
           </>
         ) : (
@@ -139,13 +140,17 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )
       ) : (
         <>
-          <ol className="raven-panel__list" aria-label="Today’s tasks">
-            {voyage.goals.map((g, i) => (
-              <li key={g.id} className="raven-panel__item">
-                <GoalControls voyage={voyage} goal={g} index={i} onAction={onAction} full />
-              </li>
-            ))}
-          </ol>
+          {open.length ? (
+            <ol className="raven-panel__list" aria-label="Today’s tasks">
+              {open.map((g, i) => (
+                <li key={g.id} className="raven-panel__item">
+                  <GoalControls voyage={voyage} goal={g} above={open[i - 1]} below={open[i + 1]} onAction={onAction} full />
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <p>That’s today logged. Nothing is owed tomorrow.</p>
+          )}
           <AddGoal onAction={onAction} />
         </>
       )}
@@ -157,6 +162,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           Whole list
         </button>
       </div>
+      {view === "all" && <DoneToday voyage={voyage} onAction={onAction} />}
     </section>
   )
 
@@ -1028,40 +1034,86 @@ function AddGoal({ onAction }: Pick<RavenPanelProps, "onAction">) {
   )
 }
 
+/** Finished goals, as small footnotes under the list in the order they were logged. */
+function DoneToday({ voyage, onAction }: RavenPanelProps) {
+  const notes = voyage.completed.flatMap((done) => {
+    const goal = done.day === voyage.day ? voyage.goals.find((g) => g.id === done.goal) : undefined
+    return goal ? [{ done, goal }] : []
+  })
+  if (!notes.length) return null
+  return (
+    <div className="raven-panel__done">
+      <h4 id="raven-done">Done today</h4>
+      <ul aria-labelledby="raven-done">
+        {notes.map(({ done, goal }) => (
+          <Footnote key={done.occurrence} voyage={voyage} goal={goal} done={done} onAction={onAction} />
+        ))}
+      </ul>
+    </div>
+  )
+}
+
+/** One finished goal and its reward on a single line. Tapping it shows Gold and "Take off the list". */
+function Footnote({ voyage, goal, done, onAction }: RavenPanelProps & { goal: Goal; done: Completion }) {
+  const [open, setOpen] = useState(false)
+  const label = labelFor(goal)
+  const { stars, silver } = rewardFor(voyage, done.occurrence)
+  const colour = done.gold ? "gold" : "green"
+  return (
+    <li>
+      <button type="button" className="raven-panel__note" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <span>
+          <span aria-hidden="true">✓ </span>
+          {label}
+        </span>{" "}
+        <span className="raven-panel__earned">
+          {stars.length > 0 ? (
+            <span>
+              <span className={`raven-star raven-star--${colour}`} aria-hidden="true">
+                ★
+              </span>{" "}
+              {stars.length === 1 ? `${STAR_NAME[colour]} Star` : `${stars.length} ${STAR_NAME[colour]} Stars`}
+            </span>
+          ) : (
+            <span>{done.gold ? "Logged · Gold" : "Logged"}</span>
+          )}{" "}
+          {silver && (
+            <span>
+              <span className="raven-star raven-star--silver" aria-hidden="true">
+                ★
+              </span>{" "}
+              Silver Star · 1 demo token, no value
+            </span>
+          )}
+        </span>
+      </button>
+      {open && (
+        <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
+          <button type="button" onClick={() => onAction({ type: "markGold", occurrence: done.occurrence })}>
+            {done.gold ? "Remove Gold" : "Mark Gold"}
+          </button>
+          <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
+            Take off the list
+          </button>
+        </div>
+      )}
+    </li>
+  )
+}
+
 interface GoalControlsProps extends RavenPanelProps {
   goal: Goal
-  index: number
+  /** The open goals either side on the whole list. Moving steps past any finished goals in between. */
+  above?: Goal
+  below?: Goal
   full?: boolean
 }
 
-function GoalControls({ voyage, goal, index, full, onAction }: GoalControlsProps) {
+function GoalControls({ voyage, goal, above, below, full, onAction }: GoalControlsProps) {
   const [mode, setMode] = useState<"idle" | "edit" | "split">("idle")
   const label = labelFor(goal)
-  const done = doneToday(voyage, goal.id)
   const steps = goal.steps ?? []
   const inputId = useId()
-
-  if (done) {
-    return (
-      <div className="raven-panel__goal">
-        <p>
-          <span aria-hidden="true">✓ </span>
-          {label} <span className="raven-visually-hidden">done today</span>
-          {done.gold && <strong> · Gold</strong>}
-        </p>
-        <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
-          <button type="button" aria-pressed={done.gold} onClick={() => onAction({ type: "markGold", occurrence: done.occurrence })}>
-            {done.gold ? `Remove Gold from ${label}` : `Mark ${label} Gold`}
-          </button>
-          {full && (
-            <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
-              Take off the list
-            </button>
-          )}
-        </div>
-      </div>
-    )
-  }
 
   const submitEdit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -1127,13 +1179,13 @@ function GoalControls({ voyage, goal, index, full, onAction }: GoalControlsProps
 
       {full && (
         <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
-          <button type="button" disabled={index === 0} onClick={() => onAction({ type: "reorder", id: goal.id, to: index - 1 })}>
+          <button type="button" disabled={!above} onClick={() => above && onAction({ type: "reorder", id: goal.id, to: voyage.goals.indexOf(above) })}>
             Move up
           </button>
           <button
             type="button"
-            disabled={index === voyage.goals.length - 1}
-            onClick={() => onAction({ type: "reorder", id: goal.id, to: index + 1 })}
+            disabled={!below}
+            onClick={() => below && onAction({ type: "reorder", id: goal.id, to: voyage.goals.indexOf(below) })}
           >
             Move down
           </button>

@@ -29,6 +29,8 @@ export interface Progress {
 interface Walk extends Progress {
   /** Goals the Silver Star in progress needs, or null when none is under way. */
   size: number | null
+  /** The occurrence that brought each Silver Star, in order. */
+  reachedBy: string[]
 }
 
 /**
@@ -44,6 +46,7 @@ function walk(v: Pick<Voyage, "completed" | "day">): Walk {
   let milestones = 0
   let remainder = 0
   let size: number | null = null
+  const reachedBy: string[] = []
   for (const c of v.completed) {
     if (seen.has(c.occurrence)) continue
     seen.add(c.occurrence)
@@ -53,11 +56,12 @@ function walk(v: Pick<Voyage, "completed" | "day">): Walk {
     size = size === null ? now : Math.min(size, now)
     if (remainder >= size) {
       milestones++
+      reachedBy.push(c.occurrence)
       remainder = 0
       size = null
     }
   }
-  return { goals, milestones, remainder, size }
+  return { goals, milestones, remainder, size, reachedBy }
 }
 
 export function progress(v: Pick<Voyage, "completed" | "day">): Progress {
@@ -107,4 +111,19 @@ export function practiceRewards(v: Voyage): PracticeReward[] {
   return v.stars
     .filter((s) => s.colour === "silver" && s.source.startsWith("milestone:"))
     .map((s) => ({ source: s.source, label: PRACTICE_REWARD_LABEL, amount: 1, unit: "demo token", simulated: true }))
+}
+
+/** What one logged goal brought: its own stars (one per step if it was split) and any Silver Star it completed. */
+export interface GoalReward {
+  stars: Star[]
+  /** True when this goal was the one that brought a Silver Star, and so a practice reward. */
+  silver: boolean
+}
+
+export function rewardFor(v: Voyage, occurrence: string): GoalReward {
+  const n = walk(v).reachedBy.indexOf(occurrence) + 1
+  return {
+    stars: v.stars.filter((s) => s.occurrence === occurrence),
+    silver: n > 0 && v.stars.some((s) => s.source === milestoneSource(n)),
+  }
 }
