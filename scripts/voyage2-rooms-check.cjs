@@ -96,6 +96,31 @@ async function start(page, label, course) {
     const after = await cameraZ(page)
     check("desktop: W walks forward in the control room", before !== null && after !== null && after < before - 0.4, `${before} → ${after}`)
 
+    // The doors, clicked in the 3D view where they stand from the way in: cabin to port, tavern to starboard.
+    const bar = (title) => seen(page.getByText(title, { exact: true }))
+    const enter = async (name) => {
+      await page.getByRole("button", { name }).click()
+      await page.waitForTimeout(1000)
+    }
+    await enter("Back to cabin")
+    check("desktop: the bar's Back to cabin leaves the control room", await bar("Aboard The Raven"))
+    check("desktop: no Back to cabin button in the cabin", (await page.getByRole("button", { name: "Back to cabin" }).count()) === 0)
+    await enter("Go to the control room")
+    await shot(page, "rooms-7-control-room-doors")
+    await page.mouse.click(105, 330)
+    check("desktop: the CABIN door leads to the cabin", await bar("Aboard The Raven"))
+    await enter("Go to the control room")
+    await page.mouse.click(735, 330)
+    check("desktop: the TAVERN door leads to the tavern", await bar("The Green Cat & Red Dragon"))
+    await page.waitForTimeout(1000)
+    await shot(page, "rooms-8-tavern-door")
+    await page.mouse.click(150, 330)
+    check("desktop: the tavern's door leads back to the control room", await bar("The Raven · control room"))
+    await enter("Go through the hatch to the galley")
+    await page.mouse.click(130, 330)
+    check("desktop: the galley's door leads to the cabin", await bar("Aboard The Raven"))
+    await enter("Go to the control room")
+
     await openFold(page, "The control room")
     await take(page, "Set one reminder")
     await tick(page, "Set one reminder")
@@ -144,6 +169,9 @@ async function start(page, label, course) {
     check("flower: the chest is locked", await seen(page.getByText(/The chest marked SAFE is locked/)))
     check("flower: no open button without the key", (await page.getByRole("button", { name: /Open the chest/ }).count()) === 0)
     check("flower: no star book yet", (await page.locator("summary", { hasText: "Star book" }).count()) === 0)
+    await page.waitForTimeout(1000)
+    await page.mouse.click(735, 330)
+    check("flower: the tavern door says when it opens", await seen(page.getByText(/It opens when Captain Otto sets a heading for the tavern/)))
     check("flower: no page errors", errors.length === 0, errors.join(" | "))
     await ctx.close()
   }
@@ -157,6 +185,7 @@ async function start(page, label, course) {
     await page.waitForTimeout(1000)
     const pad = await page.getByRole("group", { name: "Walk" }).last().boundingBox()
     const vh = page.viewportSize().height
+    check("phone: Back to cabin is on screen in the control room", await page.getByRole("button", { name: "Back to cabin" }).isVisible())
     check("phone: walking pad sits above the ship log", !!pad && pad.y + pad.height <= vh / 2 + 2, JSON.stringify(pad))
     await shot(page, "rooms-6-phone-control-room")
     const wide = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)

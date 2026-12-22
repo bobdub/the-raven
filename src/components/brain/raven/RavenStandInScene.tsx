@@ -210,6 +210,7 @@ function Village3D() {
       {boarding.aboard && (
         <RavenAboard
           title={ROOM_TITLES[room]}
+          onCabin={walking ? () => goTo("cabin") : undefined}
           onLeave={leave}
           call={{ label: "In call with 2 crew (simulated)", muted, onToggleMute: () => setMuted((m) => !m) }}
         >
