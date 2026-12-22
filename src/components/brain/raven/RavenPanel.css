@@ -160,6 +160,10 @@
 .raven-panel__row--views { margin: 0.75rem 0 0; }
 .raven-panel__art { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 0.5rem; margin: 0 0 0.75rem; border: 1px solid var(--raven-edge); }
 
+/* The screening wall */
+.raven-panel__player { box-sizing: border-box; display: block; width: 100%; aspect-ratio: 16 / 9; min-height: 202px; border: 1px solid var(--raven-amber); border-radius: 0.5rem; margin: 0 0 0.75rem; background: #000; }
+.raven-panel__link { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--raven-focus); }
+
 /* Voyage 2 chapters */
 .raven-panel__card--chapter { border-color: var(--raven-amber); }
 .raven-panel__card--chapter h4 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }

@@ -5,7 +5,7 @@ It uses the same stack as `bobdub/swarm-space` (React, TypeScript, React Three F
 Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/raven/` and
 `src/components/brain/raven/` can be copied across later.
 
-All rewards are simulated. Nothing here talks to a server, peer or wallet.
+All rewards are simulated. Nothing here talks to a server, peer or wallet, except that DWMW episodes play from YouTube when you ask for them.
 
 **The plan lives in [`docs/plan/`](docs/plan/README.md).** Start there: it holds the brief, the implementation plan, the design book, the DWMW world guide, and which document wins when they disagree.
 
