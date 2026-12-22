@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 22 December 2026 · proposed constellations; doors in view in every room, and the paw prints through the control room · branch `claude/project-thread-so23az`
+Last updated 22 December 2026 · finished goals drop to footnotes with their reward · branch `claude/project-thread-ugjq9t`
 
 ## Where the game lives for now
 
@@ -28,6 +28,7 @@ npm run dev
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
 | Silver Star | Five distinct completed parent goal occurrences at the starting pace (6, 7, 8 and 10 at the higher paces) earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
 | Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude proposed “the same star turns Gold” so Gold never inflates counts; bobdub confirmed it after the playtest (20 Dec). Easy to change in `markGold`. |
+| Finished goals | On **Whole list**, a finished goal leaves the list and drops to the bottom of the card as a small footnote under “Done today”, in the order logged, with its reward beside it (its Green or Gold Star, how many if it was split, and the Silver Star and demo token on the goal that brought them). Tapping a footnote shows **Mark Gold** and **Take off the list**. Move up and Move down skip finished goals. | bobdub, 22 December 2026; hiding the two buttons until a tap is Claude’s choice, to keep footnotes small |
 | Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
 | Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
 | Cabin extras | In the cabin, the star chart, slippers and clues, look around, talk to the crew, settings and reset are six separate folds. Each opens on its own and opening one closes the others, so only one is ever unfolded. The ship log page still shows them all as cards. | bobdub, after the playtest (20 Dec): opening them all at once was overwhelming. Look around and talk to the crew split in two at bobdub’s request. |
@@ -322,7 +323,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 11 files, 167 tests.
+- `npm test`: 11 files, 169 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
