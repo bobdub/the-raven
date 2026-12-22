@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 21 December 2026 · the control room, Botty's chest, the star book and the galley · branch `claude/project-thread-v1dxq3`
+Last updated 22 December 2026 · proposed constellations · branch `claude/project-thread-so23az`
 
 ## Where the game lives for now
 
@@ -220,6 +220,63 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - The surprise draw should be made where the player can't replay it, for example by the Brain when credits are paid, so reloading the game can't reroll a reward.
 - Whether 5 credits a day suits the Labor Credit pool.
 
+## Proposed: stars that turn into constellations
+
+**Status: a proposal, not built and not decided.** Every number is Claude's suggestion for bobdub to confirm or change.
+
+**Where it came from.** bobdub, 22 December 2026: stars stacking up each day is good, but so many stars would become cumbersome and meaningless. Can they accumulate and convert into something else, under the rules that stop gaming? Rewards should be enough to make someone happy, but not worth aimless clicking, and keep Swarm Space's peer-to-peer, one-to-one ethos even in a big game.
+
+### What the Swarm Space documentation says
+
+Read on 22 December 2026 from `bobdub/swarm-space` (Release 0.205): `docs/SECURITY_MODEL.md`, `docs/SECURITY_AUDIT_2026-03-28.md`, `docs/security/`, the white paper and terms pages, `docs/Achievement-Goalpost.md`, `docs/PROFILE_TOKEN_SYSTEM.md`, `docs/SWARM_BLOCKCHAIN_ARCHITECTURE.md` and `docs/WEIGHTED_COINS_UQRC.md`.
+
+- **The economy's guards** (security audit, layer 4 “Credit/Economic Security”): one-time genesis credits, comment credits capped at 2 a day, transfers limited to 5 a minute and 5,000 credits a day, balance checks, and the **MineHealth gate**: anything that moves value (wrapping credits into SWARM, token swaps, coin deployment) needs an active mining session and live peers.
+- **Rewards follow real participation** (white paper): a peer connection alone earns nothing, blocks made without real content earn half, and new SWARM only ever comes from mining. Credits wrap into SWARM at 100 to 1 through the community pool.
+- **The caps run on each person's device.** Credit limits are kept in the browser's local storage (`src/lib/credits.ts`); the security model lists rate limiting and peer reputation across the mesh as still planned. In a peer-to-peer network there is no server to police clicking, so the real protection is that each click is worth very little.
+- **The ethos** (terms): “The network operates on mutual trust.” Value moves person to person; there are no global rankings in the security or economy documents.
+- **Swarm Space already has a sky game**: four constellations (the Cat, the Dragon, the Pirate Ship and the Flask) and a star hunt from the tavern's charts (`docs/features/constellations.md`).
+
+What this means for The Raven: stars should never convert into credits or tokens. That would open a second tap beside the agreed 5 credits a day, and the only real guard against clicking is keeping each click nearly worthless. So stars convert into meaning instead: a story, a picture of the player's own effort, and something to give one other person.
+
+### The ladder: Green Star, Silver Star, constellation
+
+- **Green Stars** work as now, under the crew's pace.
+- **Silver Stars** work as now: one for every 5 to 10 distinct goals, depending on the pace.
+- **New: a constellation.** **7 Silver Stars, earned on at least 7 different days**, join up into a constellation of the player's own. Captain Otto names it with them, from the life area most of its stars came from (“the Kettle” for galley jobs, “the Long Walk” for exercise), and the player can rename it.
+
+The 7-day rule means nobody can rush a constellation: the fastest is about one a week, however many goals someone ticks. The days don't need to be in a row, and a gap loses nothing.
+
+### What converting does to the display
+
+- **The cabin door** shows only the chart being filled now. When a constellation forms, its stars lift off the door and appear in the control room's window as one shape. The door starts a fresh chart.
+- **Nothing is lost.** Converting changes the display, not the record. The star book keeps every Green, Silver and Gold Star, and a constellation opens to show the stars it was made from and when. That keeps the rule that stars are never taken away.
+- The window fills slowly with a player's own sky: a few shapes in the first months, which mean far more than a wall of 500 stars.
+
+### What a constellation gives
+
+1. **A story.** The crew tell the constellation's legend in DWMW style (Dan's version, Roger's correction). Written once per life area, with a few versions each so two players rarely hear the same one.
+2. **A star-hunt hint.** It points to one of Swarm Space's own sky figures (the Cat, the Dragon, the Pirate Ship or the Flask), as the design book suggests. Finding it still means going outside in the Brain at night. Nobody sees the private constellation that led there.
+3. **A light to pass on.** The one-to-one part. With each constellation the player may send one **light** to one person: a crewmate they are already connected with in Swarm Space. It is a small lantern that appears in that person's cabin, with a line the sender chose or wrote (“You stayed while I got started”).
+   - The light carries no credits, no stars and nothing that counts towards the receiver's own constellations, so it can't be farmed by passing lights back and forth.
+   - Sending is optional and never asked for. Nobody is told when someone didn't send one, and no reply is needed (the design book's helping rules).
+   - It goes directly to that one person over the mesh. There is no public count of lights sent or received, and no leaderboard.
+   - At most one light to the same person each week, so it stays a personal gesture.
+   - Simulated in this repository between fictional crew members (`?member=`), like every other social feature.
+
+### Rules it keeps
+
+- **Not worth aimless clicking.** Constellations come from Silver Stars, which count each goal only once a day and stop counting steps at higher paces. The 7-day rule caps the pace. Nothing on this ladder has a price.
+- **Credits stay where they are.** The only credits are the surprise rewards' 5 a day. A constellation never pays credits or tokens.
+- **No streaks, no loss, no catch-up pressure.** Days don't need to be in a row, and an unfinished constellation waits for as long as it takes.
+- **Private stays private.** A constellation's name, stars and life area stay in the save on the device. Only a light leaves the device: its line and the sender's name, never a goal.
+- **Fits Swarm Space.** Swarm Space's own constellations are untouched. The player's constellations live in The Raven's private layer.
+
+### For bobdub to decide
+
+- 7 Silver Stars on 7 different days per constellation.
+- Whether the light should exist, and the one-light-per-person-per-week limit.
+- Where the sky shows: the control room window (proposed), the porthole, or both.
+
 ## Code map
 
 | File | What it does |
@@ -272,6 +329,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - Which rewards from **Rewards and Swarm Space credits** to write first.
+- The numbers and the light in **Proposed: stars that turn into constellations**: 7 Silver Stars on 7 different days, one light per person per week, and where the player's sky shows.
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
