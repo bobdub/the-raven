@@ -64,6 +64,7 @@ npm run dev
 | Passenger and crew | People take part as a **passenger** (nothing is asked of them) or as **crew**, and can change any day in either direction. A **lieutenant** welcomes newcomers and helps them find their way. **Shipmate** (keeps someone company) is proposed. None of them is a rank. | bobdub, 23 December 2026: “maybe passenger and crew model is better”, replacing “carried”, and “perhaps lieutenant?”, replacing “guide”; shipmate is Claude's proposal |
 | Support between players | Starts only between people who already know each other. Helping someone counts towards stars, at most once a day. Anyone who has done a short practice scene can offer to be a lieutenant. A new voyage every month or two. | Ticked in the long-run plan, 23 December 2026, on Claude's suggestions |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
+| DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the show's episodes and Mythtropica as one list, oldest first, in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. On 23 December he added Mythtropica, then: “do not separate them”. The place and wording are Claude's. |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
 
 ## Finished in Voyage 1
@@ -305,6 +306,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 | `src/lib/raven/rooms.ts` | Ship rooms: the control room and galley, Botty's chest and its scenes. |
 | `src/lib/raven/starBook.ts` | The star book: charts, which chart each star goes on, and search. |
 | `src/components/brain/raven/RavenBridge.tsx`, `RavenGalley.tsx` | 3D control room (with the chest) and galley. |
+| `src/lib/raven/screenings.ts` | The DWMW channel, its episode player address and the crew's lines about the show. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -323,11 +325,12 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - **A new chapter**: a `Course`, an entry in `CHAPTERS`, and its quests in the catalogue.
 - **A new job in a ship room**: one entry in `QUEST_CATALOGUE` with its `room` and no `chapter`.
 - **A new ship room**: a `ShipRoom` in `voyage.ts`, an entry in `SHIP_ROOMS`, a 3D room beside `RavenBridge.tsx` with its bounds and start, and its `RoomId`.
+- **A new episode on the screening wall**: its title and YouTube video id at the end of `DWMW_CHANNEL.episodes` in `screenings.ts`. If bobdub makes one YouTube playlist with everything in it, the player can use that instead and needs no more changes here.
 - **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it.
 
 ## Checks
 
-- `npm test`: 11 files, 169 tests.
+- `npm test`: 11 files, 171 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 34 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
@@ -346,6 +349,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 **Next steps for the game**
 - The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. First pieces suggested: a “keep it gentle” switch, weekly goals and a link to real help.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
+- The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.
 - Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
 - Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.

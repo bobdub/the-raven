@@ -309,6 +309,9 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
           </Pickable>
         </>
       )}
+      <Pickable onPick={() => pick({ kind: "look", target: "screen" })}>
+        <EpisodeScreen />
+      </Pickable>
       <Pickable onPick={look("towel")}>
         <TowelBench />
       </Pickable>
@@ -354,6 +357,45 @@ function useSignTexture(text: string): CanvasTexture {
   }, [text])
   useEffect(() => () => tex.dispose(), [tex])
   return tex
+}
+
+/** The screening wall: a screen on the port wall, above the towels, with a play mark. Episodes open in the ship log. */
+function EpisodeScreen() {
+  const still = useMemo(() => {
+    const t = new TextureLoader().load("/raven/scenes/raven-hull.webp")
+    t.colorSpace = SRGBColorSpace
+    return t
+  }, [])
+  useEffect(() => () => still.dispose(), [still])
+  const play = useMemo(() => {
+    const s = new Shape()
+    s.moveTo(-0.09, -0.12)
+    s.lineTo(0.13, 0)
+    s.lineTo(-0.09, 0.12)
+    s.closePath()
+    return s
+  }, [])
+  return (
+    <group position={[-1.9, 1.72, 0.2]} rotation-y={Math.PI / 2 - 0.75} scale={0.72} name="episode-screen">
+      <mesh position={[0, 0, -0.02]}>
+        <boxGeometry args={[1.2, 0.72, 0.03]} />
+        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+      </mesh>
+      <mesh>
+        <planeGeometry args={[1.1, 0.62]} />
+        <meshBasicMaterial map={still} toneMapped={false} />
+      </mesh>
+      <mesh position={[0, 0, 0.01]}>
+        <circleGeometry args={[0.2, 28]} />
+        <meshBasicMaterial color="#140e08" transparent opacity={0.75} />
+      </mesh>
+      <mesh position={[0, 0, 0.02]}>
+        <shapeGeometry args={[play]} />
+        <meshBasicMaterial color="#ffc56a" toneMapped={false} />
+      </mesh>
+      <DoorSign text="WATCH DWMW" position={[0, 0.48, 0.01]} />
+    </group>
+  )
 }
 
 /** A lit sign over a doorway, naming the room beyond. */
