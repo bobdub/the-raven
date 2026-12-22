@@ -423,3 +423,38 @@ describe("/raven route", () => {
     expect(within(book).getByText(/Clean the kitchen/)).toBeInTheDocument()
   })
 })
+
+describe("the screening wall", () => {
+  const player = () => document.querySelector("iframe")
+
+  it("links to the DWMW channel and loads nothing from YouTube until asked", async () => {
+    const spy = vi.fn()
+    render(<Harness spy={spy} />)
+    expect(screen.getByRole("link", { name: "Open the channel on YouTube" })).toHaveAttribute("href", "https://www.youtube.com/@DudeWheresMyWallet")
+    expect(player()).toBeNull()
+
+    await userEvent.click(screen.getByRole("button", { name: "Watch episodes here" }))
+    expect(player()?.src).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/PpXRIBRxzaM\?playlist=/)
+    // One list: Mythtropica and the main show together.
+    const queued = new URL(player()!.src).searchParams.get("playlist")!.split(",")
+    expect(queued).toEqual(expect.arrayContaining(["NieWGvLflMk", "T--P1ehLpvA"]))
+    expect(queued).toHaveLength(8)
+    expect(queued[0]).toBe("PpXRIBRxzaM")
+
+    await userEvent.click(screen.getByRole("button", { name: "Close the screen" }))
+    expect(player()).toBeNull()
+    // Watching is never recorded or rewarded.
+    expect(spy).not.toHaveBeenCalled()
+  })
+
+  it("opens and takes focus when the cabin screen is clicked", () => {
+    const panel = (inspect: { kind: "look"; target: "screen"; nonce: number } | null) => (
+      <RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} layout="aboard" inspect={inspect} />
+    )
+    const { rerender } = render(panel(null))
+    expect(screen.queryByRole("button", { name: "Watch episodes here" })).toBeNull()
+    rerender(panel({ kind: "look", target: "screen", nonce: 1 }))
+    expect(screen.getByRole("heading", { name: "The screening wall" })).toHaveFocus()
+    expect(player()).toBeNull()
+  })
+})

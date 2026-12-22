@@ -6,7 +6,8 @@
  * the same props, so both views stay in step and a tick in one is already
  * visible in the other.
  *
- * Rules: no canvas, no three.js, no peers, no network. Every game change goes
+ * Rules: no canvas, no three.js, no peers, no network (the one exception is the
+ * YouTube player, loaded only when someone presses play). Every game change goes
  * out through `onAction` as a `VoyageAction`; the parent owns the voyage. The
  * first goal is always the first control after the heading, so a tired player
  * can tick it in one action with no dialogue or animation in the way.
@@ -45,6 +46,7 @@ import { colourName, searchStarBook, starBook, starCount } from "../../../lib/ra
 import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
 import { CLUES_TO_FINALE, MAX_GOALS } from "../../../lib/raven/voyage"
 import { nextTalk } from "../../../lib/raven/talkCount"
+import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import "./RavenPanel.css"
@@ -70,6 +72,9 @@ export interface RavenLogProps extends RavenPanelProps {
 
 /** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
 export type Room = "cabin" | "tavern" | "bridge" | "galley"
+
+/** The cabin screen opens the screening wall instead of a look-around scene. It is a look, not a new kind, so hosts already pass it on. */
+const isScreen = (what: Inspect) => what.kind === "look" && what.target === "screen"
 
 const ROOM_HEADINGS: Record<Room, string> = { cabin: "Your cabin", tavern: "The tavern", bridge: "The control room", galley: "The galley" }
 
@@ -111,6 +116,15 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const [view, setView] = useState<"next" | "all">("next")
   const [fold, setFold] = useState<string | null>(null)
   const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null)
+
+  // The screen in the cabin was clicked: open the screening wall and bring it into view.
+  const [watch, setWatch] = useState(0)
+  const watchNonce = inspect && isScreen(inspect) ? inspect.nonce : 0
+  useEffect(() => {
+    if (!watchNonce) return
+    setFold("screening")
+    setWatch(watchNonce)
+  }, [watchNonce])
 
   const open = voyage.goals.filter((g) => !doneToday(voyage, g.id))
   const next = open[0]
@@ -203,6 +217,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
       <TalkToCrew onPick={scene.show} />
+      <Screening reveal={watch} />
       <Settings storage={storage} />
       {onReset && <Reset onReset={onReset} />}
     </>
@@ -261,6 +276,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             <Fold id="crew" title="Talk to the crew" open={fold} onOpen={setFold}>
               <TalkToCrew onPick={scene.show} />
             </Fold>
+            <Fold id="screening" title="Watch DWMW" open={fold} onOpen={setFold}>
+              <Screening reveal={watch} />
+            </Fold>
             <Fold id="settings" title="Settings" open={fold} onOpen={setFold}>
               <Settings storage={storage} />
             </Fold>
@@ -312,6 +330,7 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   }, [voyage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (what: Inspect) => {
+    if (isScreen(what)) return
     setReveal((r) => r + 1)
     if (what.kind === "look") {
       const found = lookAt(what.target, voyage, prefs)
@@ -841,6 +860,64 @@ function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
           </li>
         ))}
       </ul>
+    </section>
+  )
+}
+
+/**
+ * The screening wall: DWMW episodes in YouTube's own player, and the channel.
+ * Nothing is requested from YouTube until the player presses the button, and
+ * closing the wall (or its fold) stops the episode.
+ */
+function Screening({ reveal = 0 }: { reveal?: number }) {
+  const [prefs] = usePrefs()
+  const [playing, setPlaying] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!reveal) return
+    heading.current?.scrollIntoView?.({ block: "start", behavior: prefs.motion ? "smooth" : "auto" })
+    heading.current?.focus({ preventScroll: true })
+  }, [reveal]) // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <section aria-labelledby="raven-screening" className="raven-panel__card">
+      <h3 id="raven-screening" ref={heading} tabIndex={-1}>
+        The screening wall
+      </h3>
+      {playing ? (
+        <>
+          <iframe
+            className="raven-panel__player"
+            src={episodesPlayerUrl(DWMW_CHANNEL)}
+            title={`${DWMW_CHANNEL.name} episodes on YouTube`}
+            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+          <p className="raven-panel__giver">All {DWMW_CHANNEL.episodes.length} episodes, oldest first. The list button in the player jumps to any of them. If nothing plays, you may be offline.</p>
+        </>
+      ) : (
+        <>
+          <p>Episodes from {DWMW_CHANNEL.name}, the show this ship sailed out of.</p>
+          {prefs.dialogue && (
+            <ul className="raven-panel__lines" aria-label="What the crew says about the show">
+              {SCREENING_LINES.map((l) => (
+                <Speaker key={l.text} line={l} motion={prefs.motion} />
+              ))}
+            </ul>
+          )}
+        </>
+      )}
+      <div className="raven-panel__row">
+        <button type="button" onClick={() => setPlaying(!playing)}>
+          {playing ? "Close the screen" : "Watch episodes here"}
+        </button>
+        <a className="raven-panel__link" href={DWMW_CHANNEL.url} target="_blank" rel="noopener noreferrer">
+          Open the channel on YouTube
+        </a>
+      </div>
+      <p className="raven-panel__giver">
+        Just for fun: watching earns no stars. Episodes play from YouTube, so it sees that you’re watching. It never sees your goals or stars.
+      </p>
     </section>
   )
 }
