@@ -433,7 +433,7 @@ function Chest({ open, keyReady, animate }: { open: boolean; keyReady: boolean; 
           </mesh>
           <pointLight position={[0, 0.4, 0]} intensity={2} distance={2.2} color="#ffcf4a" />
           {/* Botty's second note */}
-          <mesh position={[0.32, 0.0, 0.05]} rotation-x={-Math.PI / 2} rotation-z={0.3}>
+          <mesh position={[0.38, 0.055, 0.05]} rotation-x={-Math.PI / 2} rotation-z={0.3}>
             <planeGeometry args={[0.16, 0.11]} />
             <meshStandardMaterial color="#efe6cf" side={2} />
           </mesh>

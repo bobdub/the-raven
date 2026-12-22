@@ -1,3 +1,4 @@
+import { CHEST_ART } from "./chestArt"
 import { describe, expect, it } from "vitest"
 import { applyAction, finish, hasBrassKey, roomFinds, roomOpen, rollDay, startVoyage, type Voyage } from "./voyage"
 import { questsFor, questsIn } from "./questCatalogue"
@@ -69,6 +70,7 @@ describe("Botty's chest and the brass key", () => {
     expect(hasBrassKey(flowerOnly)).toBe(false)
     expect(applyAction(flowerOnly, { type: "openChest" })).toBe(flowerOnly)
     expect(lookAt("chest", flowerOnly).text).toContain("locked")
+    expect(lookAt("chest", flowerOnly).art).toBe(CHEST_ART.locked)
   })
 
   it("opens once with the brass key from under the floorboard, and the star book comes out", () => {
@@ -76,16 +78,19 @@ describe("Botty's chest and the brass key", () => {
     expect(hasBrassKey(v)).toBe(true)
     expect(cabinScene(v)).toMatchObject({ brassKey: true, chestOpen: false })
     expect(lookAt("chest", v).text).toContain("brass key")
+    expect(lookAt("chest", v).art).toBe(CHEST_ART.key)
     const opened = applyAction(v, { type: "openChest" })
     expect(opened.chestOpen).toBe(true)
     expect(applyAction(opened, { type: "openChest" })).toBe(opened)
     const s = responseFor(v, opened)!
     expect(s.title).toBe("Botty’s chest")
+    expect(s.art).toBe(CHEST_ART.open)
     expect(s.lines.map((l) => l.text)).toContain("WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.")
     expect(s.result).toContain("star book")
     expect(s.result).toContain("The wallet is still missing.")
     expect(cabinScene(opened).chestOpen).toBe(true)
     expect(lookAt("chest", opened).text).toContain("stands open")
+    expect(lookAt("chest", opened).art).toBe(CHEST_ART.open)
   })
 
   it("needs the control room to be open as well as the key", () => {

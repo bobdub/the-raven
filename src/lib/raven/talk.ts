@@ -7,6 +7,7 @@
  * slippers, flower and course), then a pep talk from pep.ts that never repeats.
  * Every talk shows the character's portrait clip as the scene's picture.
  */
+import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
 import { pepTalk } from "./pep"
 import { PORTRAITS, clipFor } from "./portraits"
@@ -250,7 +251,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       return { text: `${SHIP_ROOMS.bridge.arrive}${lit}`, lines: say(SHIP_ROOMS.bridge.arriveLines), art: BRIDGE_ART }
     }
     case "chest":
-      return { ...chestLook(v, prefs), art: BRIDGE_ART }
+      return { ...chestLook(v, prefs), art: chestArt(v) }
     case "galley": {
       const n = roomFinds(v, "galley").length
       const shelf = n ? ` ${n === 1 ? "One thing sits" : `${n} things sit`} on the shelf now.` : ""

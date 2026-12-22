@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
@@ -379,6 +379,9 @@ describe("/raven route", () => {
     expect(screen.queryByRole("region", { name: "The star book" })).toBeNull()
     await user.click(within(room()).getByRole("button", { name: /Open the chest with the brass key/ }))
     expect(screen.getByRole("heading", { name: "Botty’s chest" })).toBeInTheDocument()
+    // A picture that can't load is left out, not shown as a broken frame.
+    fireEvent.error(screen.getByRole("img", { name: /Botty’s sea chest standing open/ }))
+    expect(screen.queryByRole("img", { name: /Botty’s sea chest standing open/ })).toBeNull()
     expect(screen.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.")).toBeInTheDocument()
     expect(within(room()).queryByRole("button", { name: /Open the chest/ })).toBeNull()
     const book = screen.getByRole("region", { name: "The star book" })

@@ -107,6 +107,11 @@ async function start(page, label, course) {
     check("desktop: Botty's second note", await seen(page.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.")))
     await page.waitForTimeout(1500)
     await shot(page, "rooms-3-chest-open")
+    await openFold(page, "Look around")
+    await page.getByRole("button", { name: "Look at the chest marked SAFE" }).click()
+    const chestPicture = page.getByRole("img", { name: /Botty’s sea chest standing open/ })
+    check("desktop: the open chest shows its own picture", (await seen(chestPicture)) && (await chestPicture.evaluate((el) => el.decode().then(() => el.naturalWidth > 0, () => false))))
+    await shot(page, "rooms-3-chest-look")
     await page.getByRole("button", { name: "Close this scene" }).click()
 
     await openFold(page, "Star book")

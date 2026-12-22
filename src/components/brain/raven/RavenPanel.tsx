@@ -330,10 +330,12 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   return { current, show, reveal, clear: () => setCurrent(null) }
 }
 
-/** A scene's illustration: its silent clip when motion is allowed, else the still. */
+/** A scene's illustration: its silent clip when motion is allowed, else the still. A still that can't load is left out. */
 function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
   const reduced = usePrefersReducedMotion()
   const [failed, setFailed] = useState(false)
+  const [missing, setMissing] = useState(false)
+  if (missing) return null
   if (art.video && motion && !reduced && !failed) {
     return (
       <video
@@ -351,7 +353,7 @@ function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
       />
     )
   }
-  return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" />
+  return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" onError={() => setMissing(true)} />
 }
 
 function Speaker({ line, motion }: { line: Line; motion: boolean }) {
@@ -386,7 +388,7 @@ function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motio
           Close
         </button>
       </div>
-      {scene.art && <SceneArtMedia art={scene.art} motion={motion} />}
+      {scene.art && <SceneArtMedia key={scene.art.src} art={scene.art} motion={motion} />}
       {scene.stars.length > 0 && (
         <p className="raven-panel__landed">
           {scene.stars.map((c, i) => (
