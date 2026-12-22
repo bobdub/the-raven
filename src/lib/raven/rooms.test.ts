@@ -47,6 +47,14 @@ describe("the control room and the galley", () => {
     expect(lookTargets(open).map((t) => t.id)).toEqual(expect.arrayContaining(["bridge", "chest", "galley"]))
   })
 
+  it("shows a closed tavern door until a heading is set for the tavern", () => {
+    const flower = rollDay(morning("flower"), DAY2)
+    expect(lookTargets(flower).map((t) => t.id)).toContain("tavernDoor")
+    expect(lookAt("tavernDoor", flower).text).toContain("It opens when Captain Otto sets a heading for the tavern")
+    const tavern = rollDay(morning("tavern"), DAY2)
+    expect(lookTargets(tavern).map((t) => t.id)).not.toContain("tavernDoor")
+  })
+
   it("lights a console lamp or fills the shelf the first time each job is done, for good", () => {
     let v = take(rollDay(morning(), DAY2), [bridge[1], galley[0], galley[2]])
     expect(v.goals.map((g) => g.id)).toEqual(expect.arrayContaining([bridge[1], galley[0], galley[2]]))

@@ -19,7 +19,7 @@ import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import type { Group, Mesh, MeshStandardMaterial, PointLight } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
-import { Bob, CrewScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
+import { Bob, CrewScreen, DoorSign, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
 
 const WOOD = "#5a3a22"
 const WOOD_DARK = "#3a2414"
@@ -69,9 +69,9 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <CrewScreen who="Captain Otto" clipKey="tavern" animate={animate} position={[-3.2, 1.75, -0.6]} rotationY={Math.PI / 2 - 0.6} />
       </Pickable>
-      {/* Bob's paw prints from the door, and the way back to the ship */}
-      <PawTrail from={[-3.1, 0.014, 1.8]} to={[0.2, 0.014, FLOORBOARD_Z + 0.5]} colour="#5fe08a" glow />
-      <Pickable onPick={() => pick({ kind: "room", room: "cabin" })}>
+      {/* Bob's paw prints from the door, which leads back to the control room */}
+      <PawTrail from={[-2.2, 0.014, -1.6]} to={[0.2, 0.014, FLOORBOARD_Z + 0.5]} colour="#5fe08a" glow />
+      <Pickable onPick={() => pick({ kind: "room", room: "bridge" })}>
         <Door />
       </Pickable>
     </group>
@@ -306,10 +306,10 @@ function Bar() {
   )
 }
 
-/** The way back to The Raven, on the left wall, with a green lamp over it. */
+/** The way back to The Raven's control room, angled in the far left corner so it is in view from where you walk in, with a green lamp over it. */
 function Door() {
   return (
-    <group position={[-3.45, 0, 1.8]} rotation-y={Math.PI / 2} name="tavern-door">
+    <group position={[-2.5, 0, -2.1]} rotation-y={0.7} name="tavern-door">
       <mesh position={[0, 1.05, 0]}>
         <boxGeometry args={[1.0, 2.1, 0.08]} />
         <meshStandardMaterial color="#2f1d10" roughness={0.9} />
@@ -318,6 +318,7 @@ function Door() {
         <sphereGeometry args={[0.05, 8, 6]} />
         <meshStandardMaterial color="#d9a84a" metalness={0.8} roughness={0.3} />
       </mesh>
+      <DoorSign text="CONTROL ROOM" position={[0, 1.7, 0.06]} />
       <mesh position={[0, 2.3, 0.08]}>
         <sphereGeometry args={[0.08, 10, 8]} />
         <meshBasicMaterial color="#5fe08a" toneMapped={false} />
