@@ -10,35 +10,48 @@
  */
 import type { Line } from "./crew"
 
-/** One series on a channel: a playlist the channel keeps on YouTube. */
-export interface Series {
-  name: string
-  playlistId: string
+export interface Episode {
+  title: string
+  /** The id in the episode's YouTube address, after "watch?v=". */
+  videoId: string
 }
 
 export interface Channel {
   name: string
   /** The public channel page. */
   url: string
-  /** What the screening wall offers, in order. */
-  series: readonly Series[]
+  /** Every episode the screening wall plays, oldest first, as one list. */
+  episodes: readonly Episode[]
 }
 
+/**
+ * Mythtropica and the main show play as one list (bobdub, 23 December 2026).
+ * They are separate playlists on YouTube, and its player takes only one, so the
+ * episodes are named here. Add a new episode at the end. The channel's whole
+ * uploads list is no substitute: it is mostly live streams of up to 12 hours.
+ */
 export const DWMW_CHANNEL: Channel = {
   name: "Dude, Where’s My Wallet?",
   url: "https://www.youtube.com/@DudeWheresMyWallet",
-  series: [
-    { name: "Dude, Where’s My Wallet?", playlistId: "PLMlYa8Kt0Br8" },
-    { name: "Mythtropica", playlistId: "PLTiA1tKh5vxI" },
+  episodes: [
+    { title: "Mythtropica Episode 1", videoId: "PpXRIBRxzaM" },
+    { title: "Mythtropica Episode 2: Plato Wings", videoId: "CqZNxCr806c" },
+    { title: "The Volcano of Imagination", videoId: "NieWGvLflMk" },
+    { title: "Can You Hear Me?", videoId: "XLYR1Vgn0Fo" },
+    { title: "Sucked into the Feed", videoId: "c1NHuY8JYFg" },
+    { title: "Nothing To Trade With", videoId: "1XctRJN94N0" },
+    { title: "Botty Learns Trading", videoId: "v33NXFZDOlE" },
+    { title: "The Dragon's Liquidity", videoId: "T--P1ehLpvA" },
   ],
 }
 
 /**
- * The player address for a series. An episode added to the
- * playlist on YouTube appears in the game without a change here.
+ * The player address: starts at the first episode, then plays the rest in
+ * order. The first is in the list as well, or YouTube skips to the second.
  */
-export function episodesPlayerUrl(series: Series): string {
-  return `https://www.youtube-nocookie.com/embed/videoseries?list=${series.playlistId}&playsinline=1&rel=0`
+export function episodesPlayerUrl(channel: Channel): string {
+  const ids = channel.episodes.map((e) => e.videoId)
+  return `https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.join(",")}&playsinline=1&rel=0`
 }
 
 export const SCREENING_LINES: Line[] = [
