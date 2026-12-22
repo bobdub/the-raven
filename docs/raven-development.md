@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 22 December 2026 · doors in view in every room, and the paw prints through the control room · branch `claude/project-thread-n2d2oo`
+Last updated 22 December 2026 · DWMW episodes on the screening wall · branch `claude/project-thread-cvqcu5`
 
 ## Where the game lives for now
 
@@ -60,6 +60,7 @@ npm run dev
 | The chest | Botty's old sea chest stands in the control room with SAFE stencilled on the lid, which is what his note under the floorboard meant. The brass key from the tavern finale opens it (**Open the chest with the brass key**, or click the chest in 3D). Set once and kept (`chestOpen`). Without the key it stays locked and says where the key is. Inside: the star book and Botty's second note, “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.” The wallet stays missing. | bobdub, 21 December 2026: “there should be a chest for the brass key”. The story is Claude's, for bobdub to approve. |
 | The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
+| DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the channel's “Dude Where's My Wallet Episodes” playlist in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. The place and wording are Claude's. |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
 
 ## Finished in Voyage 1
@@ -243,6 +244,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 | `src/lib/raven/rooms.ts` | Ship rooms: the control room and galley, Botty's chest and its scenes. |
 | `src/lib/raven/starBook.ts` | The star book: charts, which chart each star goes on, and search. |
 | `src/components/brain/raven/RavenBridge.tsx`, `RavenGalley.tsx` | 3D control room (with the chest) and galley. |
+| `src/lib/raven/screenings.ts` | The DWMW channel, its episode player address and the crew's lines about the show. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -261,11 +263,12 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - **A new chapter**: a `Course`, an entry in `CHAPTERS`, and its quests in the catalogue.
 - **A new job in a ship room**: one entry in `QUEST_CATALOGUE` with its `room` and no `chapter`.
 - **A new ship room**: a `ShipRoom` in `voyage.ts`, an entry in `SHIP_ROOMS`, a 3D room beside `RavenBridge.tsx` with its bounds and start, and its `RoomId`.
+- **A different episode list**: `episodesPlayerUrl` in `screenings.ts`. It uses the channel's own episode playlist, so an episode added there on YouTube needs no change here. The channel also has Roleplay Adventures and Mythtropica playlists, not shown in the game yet.
 - **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it.
 
 ## Checks
 
-- `npm test`: 11 files, 167 tests.
+- `npm test`: 11 files, 169 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
@@ -282,6 +285,7 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 
 **Next steps for the game**
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
+- The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.
 - Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
 - Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.

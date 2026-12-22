@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react"
 import { BrowserRouter, Link, Navigate, Route, Routes } from "react-router-dom"
 
 import { ravenEnabled } from "./lib/raven/feature"
+import { DWMW_CHANNEL } from "./lib/raven/screenings"
 
 /**
  * Reversible feature switch (src/lib/raven/feature.ts). `VITE_RAVEN=off` at
@@ -38,11 +39,16 @@ function Home() {
                 Open the ship log (works without 3D and offline)
               </Link>
             </li>
+            <li>
+              <a href={DWMW_CHANNEL.url} target="_blank" rel="noopener noreferrer" style={link}>
+                Watch {DWMW_CHANNEL.name} on YouTube
+              </a>
+            </li>
           </ul>
         ) : (
           <p>The Raven is switched off in this browser. Add ?raven=on to the address to switch it back on. Your saved stars are untouched.</p>
         )}
-        <p style={{ color: "#d2bf9f", fontSize: 14 }}>Playtest build. Rewards are simulated and nothing leaves this device.</p>
+        <p style={{ color: "#d2bf9f", fontSize: 14 }}>Playtest build. Rewards are simulated and your goals never leave this device.</p>
       </div>
     </main>
   )
