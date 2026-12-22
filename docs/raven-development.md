@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · the long-run direction; finished goals drop to footnotes with their reward · branch `claude/project-thread-n2d2oo`
+Last updated 23 December 2026 · keep it gentle, weekly goals and a link to real help · branch `claude/project-thread-n2d2oo`
 
 ## Where the game lives for now
 
@@ -62,6 +62,9 @@ npm run dev
 | The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | A game for life | The Raven is something people can do forever. Someone may start out needing support and later become a supporter who guides others. What knocked a person off course is not relevant and the game doesn't ask; everyone takes part at their own level of self-care. | bobdub, 23 December 2026 |
 | Passenger and crew | People take part as a **passenger** (nothing is asked of them) or as **crew**, and can change any day in either direction. A **lieutenant** welcomes newcomers and helps them find their way. **Shipmate** (keeps someone company) is proposed. None of them is a rank. | bobdub, 23 December 2026: “maybe passenger and crew model is better”, replacing “carried”, and “perhaps lieutenant?”, replacing “guide”; shipmate is Claude's proposal |
+| Keep it gentle | A switch in Settings holds the crew's pace at its easiest for as long as the player likes. On starts today; off starts tomorrow, and the trend then counts afresh. Stars already earned never change. | First piece of the long-run plan; details are Claude's default |
+| Weekly goals | Any goal can be once a week (Monday to Sunday), on any day. It is never shown as the next task, so it can't stand in the way of finishing a day, and an unfinished week leaves nothing owed. One completion a week counts towards stars. | First piece of the long-run plan; details are Claude's default |
+| Real help | **Talk to a real person** sits below the next task in every view, outside the story. It says to call the local emergency number in danger, links [Find a Helpline](https://findahelpline.com) (free helplines by country) and suggests a doctor or someone trusted. It never opens or changes because of anything in the log. | First piece of the long-run plan; wording is Claude's, for bobdub to approve |
 | Support between players | Starts only between people who already know each other. Helping someone counts towards stars, at most once a day. Anyone who has done a short practice scene can offer to be a lieutenant. A new voyage every month or two. | Ticked in the long-run plan, 23 December 2026, on Claude's suggestions |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
@@ -326,7 +329,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 11 files, 169 tests.
+- `npm test`: 12 files, 182 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
@@ -343,7 +346,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - The numbers and the light in **Proposed: stars that turn into constellations**: 7 Silver Stars on 7 different days, one light per person per week, and where the player's sky shows.
 
 **Next steps for the game**
-- The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. First pieces suggested: a “keep it gentle” switch, weekly goals and a link to real help.
+- The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) are built; constellations are next, once their numbers are agreed.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
 - Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
