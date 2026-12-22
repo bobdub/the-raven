@@ -8,7 +8,7 @@
  *
  * How it works:
  * - Each completed job adds effort to its day: the smaller version 0.5, the
- *   usual or another route 1, a stretch 1.5. Gold changes nothing.
+ *   usual or another route 1, a stretch 1.5. A star rank changes nothing.
  * - A day's pace depends only on the jobs logged *before* that day, so it
  *   never shifts in the middle of a day and a reload can't change it.
  * - Up one tier needs a genuine trend: at least 14 days since the last change,

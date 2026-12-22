@@ -290,7 +290,16 @@ export const OWN_GOAL_LINES: Line[][] = [
   [{ speaker: "Bob", text: "(watches you do it, then looks at the star, then back at you)" }],
 ]
 
-export const GOLD_LINES: Line[] = [{ speaker: "Captain Otto", text: "Gold, then. The log will remember why, even if nobody else needs to." }]
+/** Said after a goal the player ranked "Hard for me now". Used in turn. */
+export const HARD_LINES: Line[][] = [
+  [{ speaker: "Captain Otto", text: "You marked that one hard. The log says so, next to the word “done”." }],
+  [
+    { speaker: "Roger", text: "Three stars of difficulty. I have used the heavier pen." },
+    { speaker: "Mike", text: "He’s been saving that pen, dude." },
+  ],
+  [{ speaker: "Dan", text: "Some flowers open in a second. Some push through a road first. That was a road one." }],
+  [{ speaker: "Lord Edworthy", text: "A difficult item, dealt with. I shall hold the next one off for a minute. Sit down." }],
+]
 
 /** A default goal's quest, or a Voyage 2 catalogue quest the player accepted. */
 const questFor = (id: GoalId): CrewQuest | undefined => {

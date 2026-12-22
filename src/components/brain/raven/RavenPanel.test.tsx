@@ -114,7 +114,7 @@ describe("RavenPanel", () => {
     expect(screen.getByText(/0 stars/)).toBeInTheDocument()
   })
 
-  it("shows the whole list with reorder, rename, split and Gold", async () => {
+  it("shows the whole list with reorder, rename, split and a star rank", async () => {
     const user = userEvent.setup()
     const spy = vi.fn()
     render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} spy={spy} />)
@@ -123,9 +123,11 @@ describe("RavenPanel", () => {
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(5)
 
     await user.click(screen.getByRole("button", { name: /Get out of bed Green Star/ }))
-    await user.click(screen.getByRole("button", { name: "Mark Gold" }))
-    expect(spy).toHaveBeenLastCalledWith({ type: "markGold", occurrence: "2026-12-19:bed" })
-    expect(screen.getByText(/1 star: 0 Green, 0 Silver, 1 Gold/)).toBeInTheDocument()
+    await user.click(within(screen.getByRole("group", { name: "Arrange Get out of bed" })).getByRole("button", { name: "Rank: not set" }))
+    await user.click(screen.getByRole("button", { name: "Hard for me now" }))
+    expect(spy).toHaveBeenLastCalledWith({ type: "rank", id: "bed", rank: 3 })
+    expect(screen.getByRole("button", { name: /Get out of bed Green Star Hard for me now/ })).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 Green, 0 Silver/)).toBeInTheDocument()
 
     const work = within(screen.getByRole("group", { name: "Arrange Start work" }))
     await user.click(work.getByRole("button", { name: "Move up" }))
@@ -154,7 +156,6 @@ describe("RavenPanel", () => {
     expect(within(tasks).getAllByRole("listitem")).toHaveLength(1)
     const notes = () => within(screen.getByRole("list", { name: "Done today" })).getAllByRole("listitem").map((li) => li.textContent)
     expect(notes()).toEqual(["✓ Start work ★ Green Star ", "✓ Get out of bed ★ Green Star ", "✓ Shower and put on clean clothes ★ Green Star ", "✓ Send a greeting ★ Green Star "])
-    expect(screen.queryByRole("button", { name: "Mark Gold" })).toBeNull()
 
     await user.click(within(tasks).getByRole("button", { name: "Clean the kitchen" }))
     expect(notes()[4]).toBe("✓ Clean the kitchen ★ Green Star ★ Silver Star · 1 demo token, no value")
@@ -173,6 +174,29 @@ describe("RavenPanel", () => {
     await user.click(within(screen.getByRole("group", { name: "Arrange Start work" })).getByRole("button", { name: "Move down" }))
     const order = within(screen.getByRole("list", { name: "Today’s tasks" })).getAllByRole("group", { name: /^Arrange/ })
     expect(order.map((g) => g.getAttribute("aria-label"))).toEqual(["Arrange Get out of bed", "Arrange Start work", "Arrange Send a greeting"])
+  })
+
+  it("explains star ranks in a popup, and lets the player set, change and clear one", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    expect(screen.queryByRole("dialog")).toBeNull()
+    await user.click(screen.getByRole("button", { name: "Rank: not set" }))
+    const popup = screen.getByRole("dialog", { name: "How hard is this for you?" })
+    expect(popup).toHaveTextContent("Get out of bed")
+    expect(popup).toHaveTextContent("Change them whenever you like")
+    expect(popup).toHaveTextContent("only you know what a job takes")
+    await user.click(within(popup).getByRole("button", { name: "Hard for me now" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Rank: Hard for me now" }))
+    expect(screen.getByRole("button", { name: "Hard for me now" })).toHaveAttribute("aria-pressed", "true")
+    await user.click(screen.getByRole("button", { name: "Easy now" }))
+    await user.click(screen.getByRole("button", { name: "Rank: Easy now" }))
+    await user.click(screen.getByRole("button", { name: "Clear rank" }))
+    await user.click(screen.getByRole("button", { name: "Rank: not set" }))
+    await user.click(screen.getByRole("button", { name: "Close" }))
+    expect(screen.queryByRole("dialog")).toBeNull()
+    expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
   })
 
   it("lets the player change their goal at any time", async () => {

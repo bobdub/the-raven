@@ -27,11 +27,24 @@ export type GoalId = "bed" | "wash" | "galley" | "work" | "greeting" | (string &
 /** Change the size or shape of a task. `null` is the default version. */
 export type Route = "smaller" | "alt" | "stretch"
 
+/** How hard a goal is for this player right now. Theirs to set and change; missing until they do. */
+export type Rank = 1 | 2 | 3
+
+export const RANKS: ReadonlyArray<{ rank: Rank; label: string }> = [
+  { rank: 1, label: "Easy now" },
+  { rank: 2, label: "Takes effort" },
+  { rank: 3, label: "Hard for me now" },
+]
+
+export const rankLabel = (rank: Rank) => RANKS[rank - 1].label
+
 export interface Goal {
   id: GoalId
   /** Player's own wording, if they edited it. Falls back to the default label. */
   label?: string
   route?: Route | null
+  /** The player's star rank. Carries from day to day until they change it. */
+  rank?: Rank
   /** Step ids when a goal is split into small jobs (task 2). Finishing every step completes the parent once. */
   steps?: string[]
 }
@@ -41,8 +54,11 @@ export interface Completion {
   occurrence: string
   goal: GoalId
   day: LocalDay
+  /** Set only on saves from before star ranks replaced "Mark Gold". Those stars stay gold. */
   gold: boolean
   route: Route | null
+  /** The star rank the goal had that day. */
+  rank?: Rank
 }
 
 export type StarColour = "green" | "silver" | "gold"
@@ -91,7 +107,7 @@ export type VoyageAction =
   | { type: "split"; id: GoalId; steps: string[] }
   | { type: "replace"; id: GoalId; route: Route | null }
   | { type: "defer"; id: GoalId }
-  | { type: "markGold"; occurrence: string }
+  | { type: "rank"; id: GoalId; rank: Rank | null }
   | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
   | { type: "add"; label: string }
@@ -177,7 +193,7 @@ export function goalFor(v: Voyage, id: string): Goal | undefined {
 /** Record a goal's occurrence for today and award any Silver milestone it reaches. */
 function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage {
   const occurrence = occurrenceId(v.day, goal.id)
-  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null }
+  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null, ...(goal.rank ? { rank: goal.rank } : {}) }
   return awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] })
 }
 
@@ -320,7 +336,7 @@ export function setOff(v: Voyage): Voyage {
 
 /**
  * Add a crew member's quest from an open chapter to the end of the list. It
- * becomes an ordinary goal, so every route, split, Gold and star rule applies.
+ * becomes an ordinary goal, so every route, split, rank and star rule applies.
  */
 export function acceptQuest(v: Voyage, id: GoalId): Voyage {
   const q = catalogueQuest(id)
@@ -385,16 +401,33 @@ export function replaceRoute(v: Voyage, id: GoalId, route: Route | null): Voyage
   return mapGoal(v, id, (g) => ({ ...g, route }))
 }
 
-/** Toggle Gold recognition on a completed occurrence. Never changes counts or rewards. */
-export function markGold(v: Voyage, occurrence: string): Voyage {
-  const c = v.completed.find((x) => x.occurrence === occurrence)
-  if (!c) return v
-  const gold = !c.gold
+/**
+ * Set how hard a goal is for the player, or clear it with null. Allowed at any
+ * time. If the goal is already done today, today's entry takes the new rank
+ * too; earlier days keep the rank they were logged at. Never changes how many
+ * stars there are, any count or any reward.
+ */
+export function rankGoal(v: Voyage, id: GoalId, rank: Rank | null): Voyage {
+  if (rank !== null && !RANKS.some((r) => r.rank === rank)) return v
+  const goal = v.goals.find((g) => g.id === id)
+  const occurrence = occurrenceId(v.day, id)
+  const done = v.completed.find((c) => c.occurrence === occurrence)
+  if (!goal || ((goal.rank ?? null) === rank && (!done || (done.rank ?? null) === rank))) return v
+  const set = <T extends { rank?: Rank }>({ rank: _old, ...rest }: T) => (rank ? { ...rest, rank } : rest) as T
   return {
     ...v,
-    completed: v.completed.map((x) => (x.occurrence === occurrence ? { ...x, gold } : x)),
-    stars: v.stars.map((s) => (s.occurrence === occurrence ? { ...s, colour: gold ? "gold" : "green" } : s)),
+    goals: v.goals.map((g) => (g.id === id ? set(g) : g)),
+    completed: v.completed.map((c) => (c.occurrence === occurrence ? set(c) : c)),
   }
+}
+
+/** The rank a star was earned at, or null for unranked goals and Silver Stars. */
+export function starRank(v: Voyage, star: Star): Rank | null {
+  if (!star.occurrence) return null
+  const done = v.completed.find((c) => c.occurrence === star.occurrence)
+  if (done) return done.rank ?? null
+  // A finished step of a goal still under way today.
+  return v.goals.find((g) => occurrenceId(v.day, g.id) === star.occurrence)?.rank ?? null
 }
 
 export const MAX_GOALS = 30
@@ -433,7 +466,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "reorder": return reorderGoal(v, a.id, a.to)
     case "replace": return replaceRoute(v, a.id, a.route)
     case "defer": return deferGoal(v, a.id)
-    case "markGold": return markGold(v, a.occurrence)
+    case "rank": return rankGoal(v, a.id, a.rank)
     case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)

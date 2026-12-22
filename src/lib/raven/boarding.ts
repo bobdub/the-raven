@@ -5,7 +5,7 @@
  * it never changes sailing state, room membership, the call or the player's
  * public body. Ports to swarm-space at src/lib/raven/boarding.ts.
  */
-import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, type Course, type StarColour, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, starRank, type Course, type Rank, type StarColour, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
 export interface BoardingContext {
@@ -126,6 +126,8 @@ export interface CabinScene {
   flower: "bunk" | "desk" | null
   /** Star colours pinned to the chart, oldest first, at most CHART_SLOTS. */
   chart: StarColour[]
+  /** The star rank of each star on the chart, in the same order. Harder ones are drawn bigger. */
+  chartRanks: (Rank | null)[]
   porthole: PortholeView
   /** Tavern course: green paw prints lead out of the cabin door. */
   pawTrail: boolean
@@ -165,6 +167,7 @@ export function cabinScene(v: Voyage): CabinScene {
     slipperOnDesk: desk,
     flower: ever(v, "greeting") ? (bunk ? "bunk" : desk ? "desk" : null) : null,
     chart: v.stars.slice(-CHART_SLOTS).map((s) => s.colour),
+    chartRanks: v.stars.slice(-CHART_SLOTS).map((s) => starRank(v, s)),
     porthole: v.course === "flower" || v.laterCourse === "flower" ? "flower" : v.course ?? "orbit",
     pawTrail: v.course === "tavern" || v.laterCourse === "tavern",
     blooms: cluesFound(v, "flower"),

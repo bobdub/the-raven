@@ -5,7 +5,7 @@
  * goals lives here, so new quests, chapters and characters are added as
  * entries, never as new code paths. When a player accepts a quest it joins
  * their list as an ordinary goal (id `q-…`), so stars, milestones, routes,
- * splitting, Gold and "Later" all work on it unchanged.
+ * splitting, star ranks and "Later" all work on it unchanged.
  *
  * Writing rules are the same as crew.ts: each character wants something
  * different, nobody says "great job", the joke is in what changes aboard.

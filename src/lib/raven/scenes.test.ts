@@ -69,12 +69,15 @@ describe("crew responses", () => {
     expect(s.lines[0].speaker).toBe("Robert")
   })
 
-  it("recognises Gold without a payment", () => {
-    const v = finish(startVoyage("2026-12-19"), "bed")
-    const s = responseFor(v, applyAction(v, { type: "markGold", occurrence: "2026-12-19:bed" }))!
-    expect(s.title).toBe("Get out of bed · Gold")
-    expect(s.reward).toBe(false)
-    expect(s.result).toContain("count and rewards stay the same")
+  it("notices a job ranked hard when it is done, and stays quiet about ranking itself", () => {
+    const v = startVoyage("2026-12-19")
+    const hard = applyAction(v, { type: "rank", id: "bed", rank: 3 })
+    expect(responseFor(v, hard)).toBeNull()
+    const s = responseFor(hard, finish(hard, "bed"))!
+    expect(s.lines.map((l) => l.text).join(" ")).toContain("You marked that one hard")
+    expect(s.stars).toEqual(["green"])
+    const easy = applyAction(v, { type: "rank", id: "bed", rank: 1 })
+    expect(responseFor(easy, finish(easy, "bed"))!.lines).toEqual(responseFor(v, finish(v, "bed"))!.lines)
   })
 
   it("describes the course choice and that the wallet is still missing", () => {
