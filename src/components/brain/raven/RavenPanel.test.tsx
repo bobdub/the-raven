@@ -398,8 +398,12 @@ describe("the screening wall", () => {
     expect(screen.getByRole("link", { name: "Open the channel on YouTube" })).toHaveAttribute("href", "https://www.youtube.com/@DudeWheresMyWallet")
     expect(player()).toBeNull()
 
-    await userEvent.click(screen.getByRole("button", { name: "Watch episodes here" }))
+    await userEvent.click(screen.getByRole("button", { name: "Watch Dude, Where’s My Wallet?" }))
     expect(player()?.src).toMatch(/^https:\/\/www\.youtube-nocookie\.com\/embed\/videoseries\?list=PLMlYa8Kt0Br8&/)
+
+    await userEvent.click(screen.getByRole("button", { name: "Watch Mythtropica" }))
+    expect(document.querySelectorAll("iframe")).toHaveLength(1)
+    expect(player()?.src).toMatch(/list=PLTiA1tKh5vxI&/)
 
     await userEvent.click(screen.getByRole("button", { name: "Close the screen" }))
     expect(player()).toBeNull()
@@ -412,7 +416,7 @@ describe("the screening wall", () => {
       <RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} layout="aboard" inspect={inspect} />
     )
     const { rerender } = render(panel(null))
-    expect(screen.queryByRole("button", { name: "Watch episodes here" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Watch Dude, Where’s My Wallet?" })).toBeNull()
     rerender(panel({ kind: "watch", nonce: 1 }))
     expect(screen.getByRole("heading", { name: "The screening wall" })).toHaveFocus()
     expect(player()).toBeNull()

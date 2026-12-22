@@ -10,26 +10,35 @@
  */
 import type { Line } from "./crew"
 
+/** One series on a channel: a playlist the channel keeps on YouTube. */
+export interface Series {
+  name: string
+  playlistId: string
+}
+
 export interface Channel {
   name: string
   /** The public channel page. */
   url: string
-  /** The channel's own playlist of episodes. */
-  playlistId: string
+  /** What the screening wall offers, in order. */
+  series: readonly Series[]
 }
 
 export const DWMW_CHANNEL: Channel = {
   name: "Dude, Where’s My Wallet?",
   url: "https://www.youtube.com/@DudeWheresMyWallet",
-  playlistId: "PLMlYa8Kt0Br8",
+  series: [
+    { name: "Dude, Where’s My Wallet?", playlistId: "PLMlYa8Kt0Br8" },
+    { name: "Mythtropica", playlistId: "PLTiA1tKh5vxI" },
+  ],
 }
 
 /**
- * The player address for a channel's episode playlist. An episode added to the
+ * The player address for a series. An episode added to the
  * playlist on YouTube appears in the game without a change here.
  */
-export function episodesPlayerUrl(channel: Channel): string {
-  return `https://www.youtube-nocookie.com/embed/videoseries?list=${channel.playlistId}&playsinline=1&rel=0`
+export function episodesPlayerUrl(series: Series): string {
+  return `https://www.youtube-nocookie.com/embed/videoseries?list=${series.playlistId}&playsinline=1&rel=0`
 }
 
 export const SCREENING_LINES: Line[] = [

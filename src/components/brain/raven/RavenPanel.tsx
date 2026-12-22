@@ -45,7 +45,7 @@ import { colourName, searchStarBook, starBook, starCount } from "../../../lib/ra
 import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
 import { CLUES_TO_FINALE, MAX_GOALS } from "../../../lib/raven/voyage"
 import { nextTalk } from "../../../lib/raven/talkCount"
-import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
+import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl, type Series } from "../../../lib/raven/screenings"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import "./RavenPanel.css"
@@ -857,12 +857,12 @@ function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
 
 /**
  * The screening wall: DWMW episodes in YouTube's own player, and the channel.
- * Nothing is requested from YouTube until the player presses the button, and
+ * Nothing is requested from YouTube until the player picks a series, and
  * closing the wall (or its fold) stops the episode.
  */
 function Screening({ reveal = 0 }: { reveal?: number }) {
   const [prefs] = usePrefs()
-  const [playing, setPlaying] = useState(false)
+  const [playing, setPlaying] = useState<Series | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     if (!reveal) return
@@ -878,8 +878,8 @@ function Screening({ reveal = 0 }: { reveal?: number }) {
         <>
           <iframe
             className="raven-panel__player"
-            src={episodesPlayerUrl(DWMW_CHANNEL)}
-            title={`${DWMW_CHANNEL.name} episodes on YouTube`}
+            src={episodesPlayerUrl(playing)}
+            title={`${playing.name} episodes on YouTube`}
             allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
             allowFullScreen
             referrerPolicy="strict-origin-when-cross-origin"
@@ -888,7 +888,7 @@ function Screening({ reveal = 0 }: { reveal?: number }) {
         </>
       ) : (
         <>
-          <p>Episodes of {DWMW_CHANNEL.name}, the show this ship sailed out of.</p>
+          <p>Episodes from {DWMW_CHANNEL.name}, the show this ship sailed out of.</p>
           {prefs.dialogue && (
             <ul className="raven-panel__lines" aria-label="What the crew says about the show">
               {SCREENING_LINES.map((l) => (
@@ -899,9 +899,16 @@ function Screening({ reveal = 0 }: { reveal?: number }) {
         </>
       )}
       <div className="raven-panel__row">
-        <button type="button" onClick={() => setPlaying(!playing)}>
-          {playing ? "Close the screen" : "Watch episodes here"}
-        </button>
+        {DWMW_CHANNEL.series.map((s) => (
+          <button key={s.playlistId} type="button" aria-pressed={playing === s} onClick={() => setPlaying(s)}>
+            Watch {s.name}
+          </button>
+        ))}
+        {playing && (
+          <button type="button" onClick={() => setPlaying(null)}>
+            Close the screen
+          </button>
+        )}
         <a className="raven-panel__link" href={DWMW_CHANNEL.url} target="_blank" rel="noopener noreferrer">
           Open the channel on YouTube
         </a>
