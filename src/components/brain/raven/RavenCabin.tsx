@@ -26,12 +26,14 @@ import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boa
 import { giverFor } from "../../../lib/raven/crew"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
 import type { CrewId, LookTarget } from "../../../lib/raven/talk"
-import { chapterOpen, nextGoal, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
+import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
+/** Harder jobs hang bigger on the cabin door. Unranked stars are the middle size. */
+const RANK_SCALE = { 1: 0.8, 2: 1, 3: 1.3 } as const
 const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a" }
 
 const AMBER = "#e9a94c"
@@ -282,7 +284,7 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
         {scene.slipperUnderBunk && <Slipper position={[-0.85, 0.05, -0.2]} rotation={0.6} flower={scene.flower === "bunk"} animate={animate} />}
       </Pickable>
       <Pickable onPick={look("chart")}>
-        <CabinDoor stars={scene.chart} />
+        <CabinDoor stars={scene.chart} ranks={scene.chartRanks} />
       </Pickable>
       <Pickable onPick={look("porthole")}>
         <Porthole view={scene.porthole} blooms={scene.blooms} animate={animate} />
@@ -600,7 +602,7 @@ function starShape(r: number) {
 }
 
 /** The cabin door, covered in paper star charts. The new chart hangs at eye level. */
-function CabinDoor({ stars }: { stars: StarColour[] }) {
+function CabinDoor({ stars, ranks }: { stars: StarColour[]; ranks: (Rank | null)[] }) {
   const shape = useMemo(() => starShape(0.07), [])
   return (
     <group position={[-0.25, 0, -1.97]} name="chart">
@@ -631,7 +633,7 @@ function CabinDoor({ stars }: { stars: StarColour[] }) {
           const x = -0.3 + (i % 5) * 0.15
           const y = 0.25 - Math.floor(i / 5) * 0.22
           return (
-            <mesh key={i} position={[x, y, 0.005]}>
+            <mesh key={i} position={[x, y, 0.005]} scale={RANK_SCALE[ranks[i] ?? 2]}>
               <shapeGeometry args={[shape]} />
               <meshStandardMaterial
                 color={colour ? STAR_COLOURS[colour] : "#d3c4a0"}

@@ -30,7 +30,7 @@ Branch `claude/project-thread-cz5wjj`, based on `main` at `76217a2`. Checked 19 
 
 Before the panel existed, `RavenPanel.test.tsx` failed because the module was missing.
 
-`RavenPanel.test.tsx` covers: starting without a canvas; ticking the bunk, seeing one Green Star and the slipper clue, then the shower offer; the whole morning by keyboard; Make it smaller, back to the usual and Later with no lost stars; the whole list with Gold, Move up, Rename and Split; changing the goal ("Start my day"); Otto's course choice once a Silver Star exists; every button having a text name; and `/raven` lazy-loading the log with no canvas.
+`RavenPanel.test.tsx` covers: starting without a canvas; ticking the bunk, seeing one Green Star and the slipper clue, then the shower offer; the whole morning by keyboard; Make it smaller, back to the usual and Later with no lost stars; the whole list with a star rank, Move up, Rename and Split; changing the goal ("Start my day"); Otto's course choice once a Silver Star exists; every button having a text name; and `/raven` lazy-loading the log with no canvas.
 
 ## Manual checks (Playwright Chromium, `vite preview`, WebGL disabled)
 
