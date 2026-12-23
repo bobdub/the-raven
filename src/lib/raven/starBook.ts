@@ -12,7 +12,7 @@
  */
 import { giverFor } from "./crew"
 import { catalogueQuest, type LifeArea } from "./questCatalogue"
-import { DEFAULT_GOALS, labelFor, rankLabel, starRank, type GoalId, type Rank, type StarColour, type Voyage } from "./voyage"
+import { DEFAULT_GOALS, labelFor, rankLabel, type GoalId, type Rank, type StarColour, type Voyage } from "./voyage"
 
 export type ChartId = "first-steps" | "shipshape" | "galley" | "miles" | "promises" | "friends" | "poems" | "own" | "silver"
 
@@ -100,7 +100,7 @@ export function starBook(v: Voyage): StarPage[] {
       const goal = s.occurrence.slice(11)
       const step = s.source.length > s.occurrence.length ? s.source.slice(s.occurrence.length + 1) : null
       chart = chartFor(goal)
-      entry = { source: s.source, colour: s.colour, label: goalLabel(v, goal), step, day, giver: giverFor(goal), rank: starRank(v, s) }
+      entry = { source: s.source, colour: s.colour, label: goalLabel(v, goal), step, day, giver: giverFor(goal), rank: s.rank ?? null }
     }
     byChart.set(chart, [...(byChart.get(chart) ?? []), entry])
   }

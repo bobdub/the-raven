@@ -5,7 +5,6 @@ import {
   labelFor,
   localDay,
   rankGoal,
-  starRank,
   nextGoal,
   rollDay,
   startVoyage,
@@ -106,12 +105,12 @@ describe("player choices", () => {
   it("ranks a goal, keeps the rank from day to day, and never rewrites earlier days", () => {
     let v = finish(rankGoal(startVoyage("2026-12-19"), "bed", 3), "bed")
     v = finish(rollDay(v, "2026-12-20"), "bed")
-    expect(v.stars.map((s) => starRank(v, s))).toEqual([3, 3])
+    expect(v.stars.map((s) => s.rank ?? null)).toEqual([3, 3])
     // Changed after it was done: today follows, yesterday keeps its rank.
     v = rankGoal(v, "bed", 1)
-    expect(v.stars.map((s) => starRank(v, s))).toEqual([3, 1])
+    expect(v.stars.map((s) => s.rank ?? null)).toEqual([3, 1])
     v = rankGoal(v, "bed", null)
-    expect(v.stars.map((s) => starRank(v, s))).toEqual([3, null])
+    expect(v.stars.map((s) => s.rank ?? null)).toEqual([3, null])
     expect(v.goals[0]).toEqual({ id: "bed" })
   })
 
@@ -125,9 +124,24 @@ describe("player choices", () => {
   it("keeps the rank through a split, and shows it on each finished step", () => {
     let v = applyAction(rankGoal(startVoyage("2026-12-19"), "galley", 3), { type: "split", id: "galley", steps: ["cup", "bench"] })
     v = finish(v, "cup")
-    expect(starRank(v, v.stars[0])).toBe(3)
+    expect(v.stars[0].rank).toBe(3)
     v = finish(v, "bench")
-    expect(v.stars.map((s) => starRank(v, s))).toEqual([3, 3])
+    expect(v.stars.map((s) => s.rank ?? null)).toEqual([3, 3])
+  })
+
+  it("keeps a finished step's rank when its goal is left unfinished overnight", () => {
+    let v = applyAction(rankGoal(startVoyage("2026-12-19"), "galley", 3), { type: "split", id: "galley", steps: ["cup", "bench"] })
+    v = rankGoal(rollDay(finish(v, "cup"), "2026-12-20"), "galley", 1)
+    expect(v.stars[0].rank).toBe(3)
+  })
+
+  it("re-ranks a weekly goal's star all week, then leaves it alone", () => {
+    // 2026-12-14 is a Monday.
+    let v = applyAction(startVoyage("2026-12-14"), { type: "repeat", id: "galley", every: "week" })
+    v = rankGoal(rollDay(finish(v, "galley"), "2026-12-16"), "galley", 3)
+    expect([v.stars[0].rank, v.completed[0].rank]).toEqual([3, 3])
+    v = rankGoal(rollDay(v, "2026-12-21"), "galley", 1)
+    expect([v.stars[0].rank, v.completed[0].rank]).toEqual([3, 3])
   })
 
   it("finishes a split goal once all its steps are done", () => {

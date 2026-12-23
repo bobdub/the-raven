@@ -72,9 +72,10 @@ describe("stars and milestones", () => {
   it("earns exactly the same stars however goals are ranked", () => {
     const plain = run(startVoyage("2026-12-19"), MORNING)
     const ranked = run(MORNING.reduce((v, id) => rankGoal(v, id, 3), startVoyage("2026-12-19")), MORNING)
-    expect(ranked.stars).toEqual(plain.stars)
+    const sources = (v: Voyage) => v.stars.map((s) => s.source)
+    expect(sources(ranked)).toEqual(sources(plain))
     expect(progress(ranked)).toEqual(progress(plain))
-    expect(rankGoal(ranked, "bed", 1).stars).toEqual(plain.stars)
+    expect(sources(rankGoal(ranked, "bed", 1))).toEqual(sources(plain))
   })
 
   it("offers each milestone once", () => {

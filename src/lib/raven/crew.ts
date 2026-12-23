@@ -21,6 +21,7 @@ import { catalogueQuest } from "./questCatalogue"
 import {
   DEFAULT_GOALS,
   isComplete,
+  isStepDone,
   labelFor,
   type Course,
   type GoalId,
@@ -363,7 +364,7 @@ export function printableList(v: Voyage): string[] {
     const tick = isComplete(v, g.id) ? "[x]" : "[ ]"
     out.push(`${tick} ${labelFor(g)} · ${giverFor(g.id)}`)
     for (const s of g.steps ?? []) {
-      const done = isComplete(v, g.id) || v.steps.includes(`${v.day}:${g.id}:${s}`)
+      const done = isComplete(v, g.id) || isStepDone(v, g, s)
       out.push(`    ${done ? "[x]" : "[ ]"} ${s}`)
     }
   }

@@ -18,6 +18,8 @@
  * - The pace eases one tier, quietly, when the last week's effort falls below
  *   the tier's floor (at most once every 3 days). Nobody is told off, no star
  *   is ever taken away, and an absence simply brings the easy seas back.
+ * - "Keep it gentle" holds the starting pace for as long as the player likes.
+ *   Afterwards the trend starts counting afresh from there.
  *
  * Pure and framework-free, with type-only imports, so voyage.ts and
  * rewards.ts can call it without an import cycle.
@@ -111,6 +113,15 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
   },
 }
 
+/** Days the player kept the pace gentle, both ends included. No `to` while the switch is on. */
+export interface GentleSpan {
+  from: LocalDay
+  to?: LocalDay
+}
+
+/** What the pace is worked out from. */
+type Log = Pick<Voyage, "completed" | "day" | "gentle">
+
 export const TREND_DAYS = 7
 export const ACTIVE_DAYS_TO_RISE = 5
 export const DAYS_BETWEEN_RISES = 14
@@ -140,6 +151,7 @@ export interface PaceState {
 const START: PaceState = { tier: 1, changedOn: null, direction: null, lastWeek: 0, activeDays: 0 }
 
 interface History {
+  gentle: GentleSpan[] | undefined
   first: number
   /** Pace for each day from the first logged day, by offset. */
   states: PaceState[]
@@ -148,10 +160,10 @@ interface History {
 const cache = new WeakMap<Completion[], History>()
 
 /** Replay every day from the first logged job to `until`, inclusive. Cached per completions list. */
-function history(completed: Completion[], until: number): History {
+function history(completed: Completion[], gentle: GentleSpan[] | undefined, until: number): History {
   const known = cache.get(completed)
-  if (known && known.first + known.states.length - 1 >= until) return known
-  if (!completed.length) return { first: until, states: [START] }
+  if (known && known.gentle === gentle && known.first + known.states.length - 1 >= until) return known
+  if (!completed.length) return { gentle, first: until, states: [START] }
 
   const effort = new Map<number, number>()
   let first = Infinity
@@ -162,6 +174,7 @@ function history(completed: Completion[], until: number): History {
     effort.set(n, (effort.get(n) ?? 0) + effortOf(c))
   }
   const e = (n: number) => effort.get(n) ?? 0
+  const kept = (gentle ?? []).map((g) => [toNum(g.from), g.to ? toNum(g.to) : Infinity])
   const states: PaceState[] = []
   let s: PaceState = START
   let changed = first
@@ -173,6 +186,12 @@ function history(completed: Completion[], until: number): History {
       last += e(d - k)
       prev += e(d - k - TREND_DAYS)
       if (e(d - k) > 0) active++
+    }
+    if (kept.some(([from, to]) => d >= from && d <= to)) {
+      s = { ...START, lastWeek: last, activeDays: active }
+      changed = d
+      states.push(s)
+      continue
     }
     const rules = PACE[s.tier]
     let tier = s.tier
@@ -196,20 +215,20 @@ function history(completed: Completion[], until: number): History {
     }
     states.push(s)
   }
-  const h = { first, states }
+  const h = { gentle, first, states }
   cache.set(completed, h)
   return h
 }
 
 /** The crew's pace on `day` (defaults to the voyage's current day). */
-export function paceOn(v: Pick<Voyage, "completed" | "day">, day: LocalDay = v.day): PaceState {
+export function paceOn(v: Log, day: LocalDay = v.day): PaceState {
   const n = toNum(day)
-  const h = history(v.completed, n)
+  const h = history(v.completed, v.gentle, n)
   if (n < h.first) return START
   return h.states[n - h.first] ?? START
 }
 
-export const paceRules = (v: Pick<Voyage, "completed" | "day">, day: LocalDay = v.day): PaceRules => PACE[paceOn(v, day).tier]
+export const paceRules = (v: Log, day: LocalDay = v.day): PaceRules => PACE[paceOn(v, day).tier]
 
 /** Does finishing this goal (or one step of it) earn a Green Star at today's pace? */
 export function earnsStar(v: Voyage, goal: Goal, step: boolean): boolean {
