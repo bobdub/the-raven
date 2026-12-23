@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · Voyage 3, company · branch `claude/project-thread-uyb5g9`
+Last updated 23 December 2026 · plan for spending and trading tokens · branch `claude/project-thread-b0g5em`
 
 ## Where the game lives for now
 
@@ -81,6 +81,7 @@ npm run dev
 | DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the show's episodes and Mythtropica as one list, oldest first, in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. On 23 December he added Mythtropica, then: “do not separate them”. The place and wording are Claude's. |
 | The tavern screen | The screen left of the CONTROL ROOM door in the tavern plays DWMW, with the same player and episode list as the screening wall. One click fills the window and starts playing; **Back to the tavern** or Escape closes it. It used to be a screen for talking to Captain Otto; he is still in **Talk to the crew** and on the control room console. | bobdub, 23 December 2026: “remove the click on the screen as a talk to otto option and make it a play DWMW option and I think that it should maximize when you click it” |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
+| Tokens are for using | Players should be able to spend mined SWARM in the game (drinks, clothes, lures, tool upgrades, gardens, flower seeds and more), reward each other and trade with each other. Each member can also make their own token. The aim is prosocial behaviour and connection: “the tokens are a tool to use to promote mentally healthy interactions”. How it works is a proposal, not decided: see **Next steps for the game**. | bobdub, 23 December 2026 |
 
 ## Finished in Voyage 1
 
@@ -406,6 +407,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 **Next steps for the game**
 - Voyage 3, next slices: the shared sky for two people, then lieutenants (the practice scene first).
 - The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) and constellations are built.
+- Spending, giving and trading (a proposal, not decided): [The Raven: spending, giving and trading tokens](https://claude.ai/artifact/Qmmeukqz4anEUv27YoA5Fj) moves the shop, gifts and trading from Voyage 6 into Voyage 4, all in pretend tokens, ahead of sponsor-paid claims. It includes a first privacy pass. Stars still never turn into credits or tokens. Nothing is built.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - When porting lights: replace `lights.ts` with real connections, send over the mesh to one person, and check the weekly limit on the receiving side too, since a sender's device can't be trusted to. Blocking someone must stop their lights.
 - The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.
