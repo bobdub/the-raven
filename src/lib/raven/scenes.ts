@@ -30,6 +30,7 @@ import { catalogueQuest } from "./questCatalogue"
 import { CHEST } from "./rooms"
 import { FORMING_LINES, constellations, huntHint, namedLine } from "./constellations"
 import { crewmateName } from "./lights"
+import { CHEST_ART } from "./chestArt"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
 
 export interface Scene {
@@ -206,7 +207,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     title = "Botty’s chest"
     lines.push(...speak(CHEST.opening, prefs))
     results.push(CHEST.openingResult)
-    chapterArt = SCENE_ART.milestone
+    chapterArt = CHEST_ART.open
   }
 
   if (!title && !results.length) return null

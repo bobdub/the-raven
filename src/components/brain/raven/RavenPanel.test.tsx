@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
@@ -476,6 +476,9 @@ describe("/raven route", () => {
     expect(screen.queryByRole("region", { name: "The star book" })).toBeNull()
     await user.click(within(room()).getByRole("button", { name: /Open the chest with the brass key/ }))
     expect(screen.getByRole("heading", { name: "Botty’s chest" })).toBeInTheDocument()
+    // A picture that can't load is left out, not shown as a broken frame.
+    fireEvent.error(screen.getByRole("img", { name: /Botty’s sea chest standing open/ }))
+    expect(screen.queryByRole("img", { name: /Botty’s sea chest standing open/ })).toBeNull()
     expect(screen.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.")).toBeInTheDocument()
     expect(within(room()).queryByRole("button", { name: /Open the chest/ })).toBeNull()
     const book = screen.getByRole("region", { name: "The star book" })
@@ -518,5 +521,25 @@ describe("the screening wall", () => {
     rerender(panel({ kind: "look", target: "screen", nonce: 1 }))
     expect(screen.getByRole("heading", { name: "The screening wall" })).toHaveFocus()
     expect(player()).toBeNull()
+  })
+  it("fills the window and plays when the tavern's screen is clicked, every time", async () => {
+    // jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")) }
+    const spy = vi.fn()
+    const panel = (nonce: number) => (
+      <RavenPanel voyage={startVoyage("2026-12-19")} onAction={spy} layout="aboard" inspect={nonce ? { kind: "look", target: "tavernScreen", nonce } : null} />
+    )
+    const { rerender } = render(panel(0))
+    for (const nonce of [1, 2, 3]) {
+      rerender(panel(nonce))
+      const cinema = screen.getByRole("dialog", { name: /on the tavern screen/ })
+      expect(within(cinema).getByTitle(/episodes on YouTube/)).toHaveAttribute("src", expect.stringContaining("autoplay=1"))
+      expect(document.querySelectorAll("iframe")).toHaveLength(1)
+      await userEvent.click(within(cinema).getByRole("button", { name: "Back to the tavern" }))
+      expect(player()).toBeNull()
+    }
+    expect(screen.queryByText(/Talking with Captain Otto/)).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
   })
 })

@@ -48,10 +48,11 @@ export const DWMW_CHANNEL: Channel = {
 /**
  * The player address: starts at the first episode, then plays the rest in
  * order. The first is in the list as well, or YouTube skips to the second.
+ * `autoplay` is for a click that already means “play”.
  */
-export function episodesPlayerUrl(channel: Channel): string {
+export function episodesPlayerUrl(channel: Channel, autoplay = false): string {
   const ids = channel.episodes.map((e) => e.videoId)
-  return `https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.join(",")}&playsinline=1&rel=0`
+  return `https://www.youtube-nocookie.com/embed/${ids[0]}?playlist=${ids.join(",")}&playsinline=1&rel=0${autoplay ? "&autoplay=1" : ""}`
 }
 
 export const SCREENING_LINES: Line[] = [

@@ -7,6 +7,7 @@
  * slippers, flower and course), then a pep talk from pep.ts that never repeats.
  * Every talk shows the character's portrait clip as the scene's picture.
  */
+import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
 import { pepTalk } from "./pep"
 import { PORTRAITS, clipFor } from "./portraits"
@@ -139,7 +140,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "sky" | "lantern"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "tavernScreen" | "sky" | "lantern"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -185,6 +186,9 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     case "screen":
       // The ship log opens the screening wall for this one (RavenPanel); the words are for hosts that don't.
       return { text: "A screen on the cabin wall, tuned to Dude, Where’s My Wallet? Open Watch DWMW in the ship log to play an episode.", lines: [] }
+    case "tavernScreen":
+      // The ship log fills the window with the player for this one; the words are for hosts that don't.
+      return { text: "The tavern’s screen, tuned to Dude, Where’s My Wallet? Open Watch DWMW in the ship log to play an episode.", lines: [] }
     case "towel":
       return isComplete(v, "wash")
         ? { text: "Bob has moved to the second towel. Damp paw prints lead across the floor.", lines: say([{ speaker: "Bob", text: "Don’t look at me. Look at the towel." }]) }
@@ -279,7 +283,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       }
     }
     case "chest":
-      return { ...chestLook(v, prefs), art: BRIDGE_ART }
+      return { ...chestLook(v, prefs), art: chestArt(v) }
     case "tavernDoor":
       return {
         text: "The door from the control room to The Green Cat & Red Dragon. The lamp over it is dark. It opens when Captain Otto sets a heading for the tavern.",
