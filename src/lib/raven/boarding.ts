@@ -5,6 +5,8 @@
  * it never changes sailing state, room membership, the call or the player's
  * public body. Ports to swarm-space at src/lib/raven/boarding.ts.
  */
+import { constellations } from "./constellations"
+import { chartStars } from "./sky"
 import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, type Course, type Rank, type StarColour, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
@@ -124,7 +126,7 @@ export interface CabinScene {
   slipperOnDesk: boolean
   /** Where Dan's flower grows, once there is a slipper to grow in. */
   flower: "bunk" | "desk" | null
-  /** Star colours pinned to the chart, oldest first, at most CHART_SLOTS. */
+  /** Star colours on the chart being filled now, oldest first, at most CHART_SLOTS. A new constellation starts a fresh one. */
   chart: StarColour[]
   /** The star rank of each star on the chart, in the same order. Harder ones are drawn bigger. */
   chartRanks: (Rank | null)[]
@@ -147,9 +149,14 @@ export interface CabinScene {
   chestOpen: boolean
   /** The player has the brass key (the tavern finale). */
   brassKey: boolean
+  /** Control room window: the player's newest constellations, oldest first, at most SKY_SLOTS. */
+  sky: { id: string; points: readonly (readonly [number, number])[]; lines: readonly (readonly number[])[] }[]
+  /** A light someone sent is hanging in the cabin. */
+  lantern: boolean
 }
 
 export const CHART_SLOTS = 15
+export const SKY_SLOTS = 5
 
 const ever = (v: Voyage, goal: string) => v.completed.some((c) => c.goal === goal)
 
@@ -166,8 +173,8 @@ export function cabinScene(v: Voyage): CabinScene {
     slipperUnderBunk: bunk,
     slipperOnDesk: desk,
     flower: ever(v, "greeting") ? (bunk ? "bunk" : desk ? "desk" : null) : null,
-    chart: v.stars.slice(-CHART_SLOTS).map((s) => s.colour),
-    chartRanks: v.stars.slice(-CHART_SLOTS).map((s) => s.rank ?? null),
+    chart: chartStars(v).slice(-CHART_SLOTS).map((s) => s.colour),
+    chartRanks: chartStars(v).slice(-CHART_SLOTS).map((s) => s.rank ?? null),
     porthole: v.course === "flower" || v.laterCourse === "flower" ? "flower" : v.course ?? "orbit",
     pawTrail: v.course === "tavern" || v.laterCourse === "tavern",
     blooms: cluesFound(v, "flower"),
@@ -178,5 +185,7 @@ export function cabinScene(v: Voyage): CabinScene {
     galleyFinds: roomFinds(v, "galley"),
     chestOpen: !!v.chestOpen,
     brassKey: hasBrassKey(v),
+    sky: constellations(v).slice(-SKY_SLOTS).map((c) => ({ id: c.until, points: c.told.points, lines: c.told.lines })),
+    lantern: !!v.lanterns?.length,
   }
 }

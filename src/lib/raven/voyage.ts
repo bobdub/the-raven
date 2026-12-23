@@ -16,6 +16,7 @@
 import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor, questsIn } from "./questCatalogue"
 import { earnsStar, type GentleSpan } from "./pace"
+import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
 export const VOYAGE_VERSION = 1 as const
 
@@ -100,6 +101,10 @@ export interface Voyage {
   chestOpen?: boolean
   /** When the player has kept the pace gentle, oldest first. The last span has no `to` while it is on. */
   gentle?: GentleSpan[]
+  /** The player's own constellations, oldest first (sky.ts). */
+  sky?: SkyEntry[]
+  /** Lights other people sent, oldest first: small lanterns in the cabin. */
+  lanterns?: Lantern[]
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -124,6 +129,10 @@ export type VoyageAction =
   | { type: "acceptQuest"; id: GoalId }
   | { type: "chooseLaterCourse"; course: Course }
   | { type: "openChest" }
+  | { type: "nameConstellation"; until: string; name: string; legend?: string }
+  | { type: "sendLight"; until: string; to: string; line: string }
+  | { type: "hangLantern"; lantern: Lantern }
+  | { type: "stowLantern"; id: string }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -216,11 +225,11 @@ export function goalFor(v: Voyage, id: string): Goal | undefined {
   return v.goals.find((g) => g.id === id || (g.steps ?? []).includes(id))
 }
 
-/** Record a goal's occurrence for today and award any Silver milestone it reaches. */
+/** Record a goal's occurrence for today and award any Silver milestone, and so any constellation, it reaches. */
 function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage {
   const occurrence = occurrenceId(v.day, goal.id)
   const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null, ...(goal.rank ? { rank: goal.rank } : {}) }
-  return awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] })
+  return formConstellations(awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] }))
 }
 
 const greenStar = (goal: Goal, source: string, occurrence: string): Star => ({
@@ -537,5 +546,9 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "acceptQuest": return acceptQuest(v, a.id)
     case "chooseLaterCourse": return chooseLaterCourse(v, a.course)
     case "openChest": return openChest(v)
+    case "nameConstellation": return nameConstellation(v, a.until, a.name, a.legend)
+    case "sendLight": return sendLight(v, a.until, a.to, a.line)
+    case "hangLantern": return hangLantern(v, a.lantern)
+    case "stowLantern": return stowLantern(v, a.id)
   }
 }

@@ -28,6 +28,8 @@ import { PACE, PACE_RISE_LINES, paceLine, paceOn, paceRoseSinceLastJob } from ".
 import { CHAPTERS, finaleLines, openingLines, progressText } from "./chapters"
 import { catalogueQuest } from "./questCatalogue"
 import { CHEST } from "./rooms"
+import { FORMING_LINES, constellations, huntHint, namedLine } from "./constellations"
+import { crewmateName } from "./lights"
 import { CHEST_ART } from "./chestArt"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
 
@@ -135,6 +137,33 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     if (after.course === null) lines.push(...speak(COURSE_OFFER, prefs))
   }
 
+  // ── The player's own sky ──
+  const sky = constellations(after)
+  const formed = sky.slice(before.sky?.length ?? 0)
+  if (formed.length) {
+    const c = formed[formed.length - 1]
+    const silvers = c.stars.filter((s) => s.colour === "silver").length
+    lines.push(...speak([...FORMING_LINES[(c.number - 1) % FORMING_LINES.length]], prefs))
+    results.push(`Your last ${silvers} Silver Stars have joined into a constellation of your own. It hangs in the control room window, and the cabin door starts a fresh chart. Every star is still yours, under “Your sky”.`)
+  }
+  const named = sky.find((c) => c.name && before.sky?.some((b) => b.until === c.until && !b.name))
+  if (named) {
+    title = named.title
+    lines.push(...speak([namedLine(named.title), ...named.told.story, huntHint(named).line], prefs))
+    results.push(`${named.title} is in your sky. Its hint for the star hunt in Swarm Space: look for ${huntHint(named).figure}.`)
+  }
+  const lit = after.sky?.find((e) => e.light && before.sky?.some((b) => b.until === e.until && !b.light))
+  if (lit?.light) {
+    title = "A light, passed on"
+    lines.push(...speak([{ speaker: "Roger", text: "One lantern has left the ship. I have not asked where it is going. I would like that noted." }], prefs))
+    results.push(`A small lantern is on its way to ${crewmateName(lit.light.to)}’s cabin with your line on it. That’s all it says.`)
+  }
+  const hung = after.lanterns?.find((l) => !before.lanterns?.some((b) => b.id === l.id))
+  if (hung) {
+    title = `A light from ${hung.from}`
+    results.push(`There’s a small lantern in your cabin. The line on it reads: “${hung.line}” No reply is needed.`)
+  }
+
   if (after.course && !before.course) {
     const option = COURSES[after.course]
     title = option.label
@@ -232,7 +261,7 @@ export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFA
   const last = v.completed.reduce((d, c) => (c.day > d ? c.day : d), v.completed[0].day)
   const away = Math.max(0, daysBetween(last, today))
   const stars = v.stars.length
-  const result = `Your ${stars} ${stars === 1 ? "star is" : "stars are"} still on the chart.`
+  const result = `Your ${stars} ${stars === 1 ? "star is" : "stars are"} still ${v.sky?.length ? "here" : "on the chart"}.`
   const rose = paceRoseSinceLastJob(v, today)
   if (rose && rose > 1) {
     const rules = PACE[rose]
