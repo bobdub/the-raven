@@ -49,6 +49,7 @@ export default function RavenLog() {
           onAction={log.dispatch}
           storage={log.status === "temporary" ? "demo" : "private"}
           crewmates={log.crewmates}
+          company={log.company}
           onReset={log.reset}
         />
       )}
