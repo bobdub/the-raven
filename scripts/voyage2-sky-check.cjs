@@ -73,7 +73,7 @@ const fold = (page, title) => page.locator("summary", { hasText: title }).first(
   const naming = page.getByRole("region", { name: "A constellation of your own" })
   check("the seventh day’s Silver Star forms one", await seen(naming))
   check("Captain Otto offers three names", (await naming.getByRole("group", { name: "Captain Otto’s ideas" }).getByRole("button").count()) === 3)
-  check("the chart starts afresh", await seen(page.getByText("0 stars: 0 Green, 0 Silver, 0 Gold")))
+  check("the chart starts afresh", await seen(page.getByText("0 stars: 0 Green, 0 Silver")))
   await naming.scrollIntoViewIfNeeded()
   await shot(page, "sky-naming")
 

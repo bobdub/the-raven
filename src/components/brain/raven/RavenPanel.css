@@ -122,6 +122,26 @@
 .raven-star--green { color: #4cd07d; }
 .raven-star--silver { color: #d9dde8; }
 .raven-star--gold { color: #ffcf4a; }
+/* Star ranks: the harder the player said it was, the bigger the star. */
+.raven-star--rank1 { font-size: 0.8em; }
+.raven-star--rank3 { font-size: 1.35em; text-shadow: 0 0 0.35em currentColor; }
+.raven-panel__stars { align-items: center; }
+.raven-rank { letter-spacing: 0.05em; color: var(--raven-muted); white-space: nowrap; }
+.raven-rank__on { color: var(--raven-accent); }
+.raven-panel .raven-rank__popup {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: 0;
+  overflow: auto;
+  color: var(--raven-ink);
+  background: var(--raven-card);
+  border: 1px solid var(--raven-amber);
+  border-radius: 0.75rem;
+}
+.raven-rank__popup::backdrop { background: rgba(0, 0, 0, 0.6); }
+.raven-rank__body { padding: 1rem; }
+.raven-rank__choices { display: grid; gap: 0.5rem; margin: 0.75rem 0; }
+.raven-panel .raven-rank__choices button { text-align: left; }
 .raven-star { animation: raven-pop 300ms ease-out; }
 @keyframes raven-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .raven-star { animation: none; } }

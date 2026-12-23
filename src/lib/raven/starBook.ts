@@ -5,14 +5,14 @@
  * star the player has ever earned, sorted onto the design book's charts
  * (First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends
  * Aboard, First Poems, your own heading, Silver Stars) and searchable by
- * job, date, crew member, chart or colour. Pages never run out and nothing
+ * job, date, crew member, chart, colour or star rank. Pages never run out and nothing
  * on them can be lost.
  *
  * Private: built only from the save on this device. Pure, so it ports as-is.
  */
 import { giverFor } from "./crew"
 import { catalogueQuest, type LifeArea } from "./questCatalogue"
-import { DEFAULT_GOALS, labelFor, type GoalId, type StarColour, type Voyage } from "./voyage"
+import { DEFAULT_GOALS, labelFor, rankLabel, type GoalId, type Rank, type StarColour, type Voyage } from "./voyage"
 
 export type ChartId = "first-steps" | "shipshape" | "galley" | "miles" | "promises" | "friends" | "poems" | "own" | "silver"
 
@@ -68,6 +68,8 @@ export interface StarEntry {
   day: string | null
   /** Who gave the job. */
   giver: string | null
+  /** How hard the player said it was that day, if they did. */
+  rank: Rank | null
 }
 
 export interface StarPage {
@@ -92,13 +94,13 @@ export function starBook(v: Voyage): StarPage[] {
     let entry: StarEntry
     if (!s.occurrence) {
       chart = "silver"
-      entry = { source: s.source, colour: s.colour, label: `Silver Star ${s.source.split(":")[1] ?? ""}`.trim(), step: null, day: null, giver: "Botty" }
+      entry = { source: s.source, colour: s.colour, label: `Silver Star ${s.source.split(":")[1] ?? ""}`.trim(), step: null, day: null, giver: "Botty", rank: null }
     } else {
       const day = s.occurrence.slice(0, 10)
       const goal = s.occurrence.slice(11)
       const step = s.source.length > s.occurrence.length ? s.source.slice(s.occurrence.length + 1) : null
       chart = chartFor(goal)
-      entry = { source: s.source, colour: s.colour, label: goalLabel(v, goal), step, day, giver: giverFor(goal) }
+      entry = { source: s.source, colour: s.colour, label: goalLabel(v, goal), step, day, giver: giverFor(goal), rank: s.rank ?? null }
     }
     byChart.set(chart, [...(byChart.get(chart) ?? []), entry])
   }
@@ -106,11 +108,11 @@ export function starBook(v: Voyage): StarPage[] {
 }
 
 /** The text a search looks through for one entry. */
-const haystack = (page: StarPage, e: StarEntry) => [page.chart.title, e.label, e.step ?? "", e.day ?? "", e.giver ?? "", COLOUR_NAME[e.colour]].join(" ").toLowerCase()
+const haystack = (page: StarPage, e: StarEntry) => [page.chart.title, e.label, e.step ?? "", e.day ?? "", e.giver ?? "", COLOUR_NAME[e.colour], e.rank ? rankLabel(e.rank) : ""].join(" ").toLowerCase()
 
 /**
- * Search by job, date ("2026-12" finds a month), crew member, chart or colour.
- * Every word must match. An empty search returns the whole book.
+ * Search by job, date ("2026-12" finds a month), crew member, chart, colour
+ * or star rank ("hard"). Every word must match. An empty search returns the whole book.
  */
 export function searchStarBook(pages: StarPage[], query: string): StarPage[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean)

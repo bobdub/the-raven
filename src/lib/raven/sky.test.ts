@@ -64,7 +64,7 @@ describe("forming a constellation", () => {
   it("starts a fresh chart on the cabin door", () => {
     const v = week()
     expect(chartStars(v)).toEqual([])
-    expect(cabinScene(v).chart).toEqual([])
+    expect(cabinScene(v)).toMatchObject({ chart: [], chartRanks: [] })
     expect(cabinScene(v).sky).toHaveLength(1)
     expect(cabinScene(finish(v, "bed")).chart).toEqual(["green"])
     expect(lookAt("chart", v).text).toMatch(/fresh chart/i)

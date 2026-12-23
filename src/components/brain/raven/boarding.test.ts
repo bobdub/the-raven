@@ -89,6 +89,7 @@ describe("cabinScene", () => {
       slipperOnDesk: false,
       flower: null,
       chart: [],
+      chartRanks: [],
       porthole: "orbit",
       pawTrail: false,
       blooms: [],

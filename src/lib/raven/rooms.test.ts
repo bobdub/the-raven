@@ -125,18 +125,17 @@ describe("the star book", () => {
     expect(chartFor("own-3")).toBe("own")
   })
 
-  it("searches by job, date, crew member, chart and colour", () => {
+  it("searches by job, date, crew member, chart, colour and star rank", () => {
     let v = withKey()
-    const gold = v.completed.find((c) => c.goal === "bed")!.occurrence
-    v = applyAction(v, { type: "markGold", occurrence: gold })
+    v = finish(applyAction(v, { type: "rank", id: "bed", rank: 3 }), "bed")
     const book = starBook(v)
     const count = (q: string) => searchStarBook(book, q).reduce((n, p) => n + p.entries.length, 0)
     expect(count("")).toBe(v.stars.length)
     expect(count("kitchen")).toBe(1)
     expect(count("robert")).toBe(2) // Clean the kitchen and Eat something
-    expect(count(DAY2)).toBe(3)
+    expect(count(DAY2)).toBe(4)
     expect(count("2026-12")).toBe(v.stars.length - 1) // all but the Silver Star
-    expect(count("gold")).toBe(1)
+    expect(count("hard for me")).toBe(1) // only the day it was ranked
     expect(count("galley robert")).toBe(2)
     expect(count("friends")).toBe(1)
     expect(count("no such thing")).toBe(0)

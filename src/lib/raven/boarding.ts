@@ -7,7 +7,7 @@
  */
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
-import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, type Course, type StarColour, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, roomFinds, roomOpen, type Course, type Rank, type StarColour, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
 export interface BoardingContext {
@@ -128,6 +128,8 @@ export interface CabinScene {
   flower: "bunk" | "desk" | null
   /** Star colours on the chart being filled now, oldest first, at most CHART_SLOTS. A new constellation starts a fresh one. */
   chart: StarColour[]
+  /** The star rank of each star on the chart, in the same order. Harder ones are drawn bigger. */
+  chartRanks: (Rank | null)[]
   porthole: PortholeView
   /** Tavern course: green paw prints lead out of the cabin door. */
   pawTrail: boolean
@@ -172,6 +174,7 @@ export function cabinScene(v: Voyage): CabinScene {
     slipperOnDesk: desk,
     flower: ever(v, "greeting") ? (bunk ? "bunk" : desk ? "desk" : null) : null,
     chart: chartStars(v).slice(-CHART_SLOTS).map((s) => s.colour),
+    chartRanks: chartStars(v).slice(-CHART_SLOTS).map((s) => s.rank ?? null),
     porthole: v.course === "flower" || v.laterCourse === "flower" ? "flower" : v.course ?? "orbit",
     pawTrail: v.course === "tavern" || v.laterCourse === "tavern",
     blooms: cluesFound(v, "flower"),

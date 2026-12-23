@@ -18,7 +18,7 @@ import { PACE, paceOn } from "./pace"
 export const MILESTONE_SIZE = PACE[1].silverEvery
 
 export interface Progress {
-  /** Distinct completed parent occurrences. Steps, Gold and repeats never add to this. */
+  /** Distinct completed parent occurrences. Steps, ranks and repeats never add to this. */
   goals: number
   /** Silver milestones reached. */
   milestones: number
