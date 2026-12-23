@@ -40,7 +40,7 @@ interface Walk extends Progress {
  * and a harder pace waits for the next Silver Star. Past Silver Stars never
  * change, because a day's pace depends only on the days before it.
  */
-function walk(v: Pick<Voyage, "completed" | "day">): Walk {
+function walk(v: Pick<Voyage, "completed" | "day" | "gentle">): Walk {
   const seen = new Set<string>()
   let goals = 0
   let milestones = 0
@@ -64,13 +64,13 @@ function walk(v: Pick<Voyage, "completed" | "day">): Walk {
   return { goals, milestones, remainder, size, reachedBy }
 }
 
-export function progress(v: Pick<Voyage, "completed" | "day">): Progress {
+export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progress {
   const { goals, milestones, remainder } = walk(v)
   return { goals, milestones, remainder }
 }
 
 /** Goals the next Silver Star needs in all, at today's pace. Always more than the goals already logged towards it. */
-export function silverTarget(v: Pick<Voyage, "completed" | "day">): number {
+export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): number {
   const { remainder, size } = walk(v)
   const today = PACE[paceOn(v).tier].silverEvery
   return Math.max(remainder + 1, size === null ? today : Math.min(size, today))

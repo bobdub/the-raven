@@ -44,6 +44,44 @@ describe("RavenPanel", () => {
     expect(scroll).toHaveBeenCalled()
   })
 
+  it("adds a weekly goal that waits until the day is logged", async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: "Whole list" }))
+    await userEvent.click(screen.getByRole("button", { name: "Add my own goal" }))
+    await userEvent.type(screen.getByLabelText("New goal"), "Parkrun")
+    await userEvent.click(screen.getByLabelText("Once a week"))
+    await userEvent.click(screen.getByRole("button", { name: "Add goal" }))
+    expect(screen.getByText("Once this week, any day you like")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "One task" }))
+    for (const name of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen", "Start work", "Send a greeting"]) {
+      expect(screen.queryByRole("button", { name: "Parkrun" })).toBeNull()
+      await userEvent.click(screen.getByRole("button", { name }))
+    }
+    expect(screen.getByText(/That’s today logged/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Parkrun" }))
+    expect(screen.queryByText("This week, if a day suits")).toBeNull()
+  })
+
+  it("keeps the pace gentle from Settings", async () => {
+    render(<Harness />)
+    await userEvent.click(screen.getByRole("button", { name: "Keep it gentle off" }))
+    expect(screen.getByRole("button", { name: "Keep it gentle on" })).toHaveAttribute("aria-pressed", "true")
+    expect(screen.getByText(/You’ve asked the crew to keep it gentle/)).toBeInTheDocument()
+  })
+
+  it("offers real help in both layouts, after the first goal, and only as a link", () => {
+    for (const layout of ["log", "aboard"] as const) {
+      const { unmount } = render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} layout={layout} />)
+      const help = screen.getByText("Talk to a real person")
+      expect(help.closest("details")).not.toHaveAttribute("open")
+      expect(screen.getByRole("button", { name: "Get out of bed" }).compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      const link = screen.getByText("Find a Helpline")
+      expect(link).toHaveAttribute("href", "https://findahelpline.com")
+      expect(link).toHaveAttribute("rel", "noopener noreferrer")
+      unmount()
+    }
+  })
+
   it("lets the player begin without a canvas", () => {
     render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} />)
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()

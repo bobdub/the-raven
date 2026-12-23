@@ -15,7 +15,7 @@
  */
 import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor, questsIn } from "./questCatalogue"
-import { earnsStar } from "./pace"
+import { earnsStar, type GentleSpan } from "./pace"
 
 export const VOYAGE_VERSION = 1 as const
 
@@ -34,6 +34,8 @@ export interface Goal {
   route?: Route | null
   /** Step ids when a goal is split into small jobs (task 2). Finishing every step completes the parent once. */
   steps?: string[]
+  /** Once a week instead of every day: one completion counts for the whole Monday-to-Sunday week. */
+  every?: "week"
 }
 
 /** One completed scheduled occurrence of a goal. `occurrence` is unique: `${day}:${goal}`. */
@@ -78,6 +80,8 @@ export interface Voyage {
   laterCourse?: Course
   /** Voyage 2: the brass key has opened the chest in the control room, and the star book is out. */
   chestOpen?: boolean
+  /** When the player has kept the pace gentle, oldest first. The last span has no `to` while it is on. */
+  gentle?: GentleSpan[]
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -94,7 +98,9 @@ export type VoyageAction =
   | { type: "markGold"; occurrence: string }
   | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
-  | { type: "add"; label: string }
+  | { type: "add"; label: string; every?: "week" }
+  | { type: "repeat"; id: GoalId; every: "day" | "week" }
+  | { type: "keepGentle"; on: boolean }
   | { type: "remove"; id: GoalId }
   | { type: "setOff" }
   | { type: "acceptQuest"; id: GoalId }
@@ -148,6 +154,12 @@ export function localDay(date: Date): LocalDay {
 
 export const occurrenceId = (day: LocalDay, goal: GoalId) => `${day}:${goal}`
 
+/** The Monday that starts the day's week. */
+export function weekStart(day: LocalDay): LocalDay {
+  const t = Date.parse(`${day}T12:00:00Z`)
+  return new Date(t - ((new Date(t).getUTCDay() + 6) % 7) * 86_400_000).toISOString().slice(0, 10)
+}
+
 const isDay = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s)
 
 export function startVoyage(day: LocalDay): Voyage {
@@ -164,9 +176,21 @@ export function startVoyage(day: LocalDay): Voyage {
   }
 }
 
+/** Done for the day, or for a weekly goal, on any day of that week. */
 export function isComplete(v: Voyage, goal: GoalId, day: LocalDay = v.day): boolean {
+  if (v.goals.find((g) => g.id === goal)?.every === "week") {
+    const week = weekStart(day)
+    return v.completed.some((c) => c.goal === goal && weekStart(c.day) === week)
+  }
   const occ = occurrenceId(day, goal)
   return v.completed.some((c) => c.occurrence === occ)
+}
+
+/** Is this step of a split goal logged today, or for a weekly goal, on any day this week? */
+export function isStepDone(v: Voyage, goal: Goal, step: string): boolean {
+  if (goal.every !== "week") return v.steps.includes(`${occurrenceId(v.day, goal.id)}:${step}`)
+  const week = weekStart(v.day)
+  return v.steps.some((k) => k.slice(11) === `${goal.id}:${step}` && weekStart(k.slice(0, 10)) === week)
 }
 
 /** The goal a step id or goal id belongs to. */
@@ -185,8 +209,7 @@ function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage
 const parentStar = (v: Voyage, goal: Goal, stars: Star[], occurrence: string): Star[] =>
   earnsStar(v, goal, false) ? [...stars, { source: occurrence, colour: "green", occurrence }] : stars
 
-const allStepsDone = (steps: string[], done: string[], occurrence: string) =>
-  steps.length > 0 && steps.every((s) => done.includes(`${occurrence}:${s}`))
+const allStepsDone = (v: Voyage, goal: Goal, steps: string[]) => steps.length > 0 && steps.every((s) => isStepDone(v, goal, s))
 
 /**
  * Tick a goal (or one step of a split goal) for today's occurrence.
@@ -205,10 +228,10 @@ export function finish(v: Voyage, id: string): Voyage {
   if (steps.length) {
     if (id === goal.id) return v // a split goal is finished through its steps
     const key = `${occurrence}:${id}`
-    if (v.steps.includes(key)) return v
+    if (isStepDone(v, goal, id)) return v
     const nextSteps = [...v.steps, key]
     const stars: Star[] = earnsStar(v, goal, true) ? [...v.stars, { source: key, colour: "green", occurrence }] : v.stars
-    if (!allStepsDone(steps, nextSteps, occurrence)) return { ...v, steps: nextSteps, stars }
+    if (!allStepsDone({ ...v, steps: nextSteps }, goal, steps)) return { ...v, steps: nextSteps, stars }
     return complete(v, goal, parentStar(v, goal, stars, occurrence), nextSteps)
   }
 
@@ -235,7 +258,7 @@ export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
   const next: Goal = clean.length ? { ...rest, steps: clean } : rest
   const split = { ...v, goals: v.goals.map((g) => (g.id === id ? next : g)) }
   const occurrence = occurrenceId(v.day, id)
-  return allStepsDone(clean, v.steps, occurrence) ? complete(split, next, parentStar(split, next, v.stars, occurrence), v.steps) : split
+  return allStepsDone(split, next, clean) ? complete(split, next, parentStar(split, next, v.stars, occurrence), v.steps) : split
 }
 
 /**
@@ -337,9 +360,12 @@ export function chooseLaterCourse(v: Voyage, course: Course): Voyage {
   return { ...v, laterCourse: course }
 }
 
-/** The first goal in the player's order still open today, or null when the morning is logged. */
+/**
+ * The first goal in the player's order still open today, or null when the day
+ * is logged. Weekly goals are never "next": they wait for a day that suits.
+ */
 export function nextGoal(v: Voyage): GoalId | null {
-  return v.goals.find((g) => !isComplete(v, g.id))?.id ?? null
+  return v.goals.find((g) => g.every !== "week" && !isComplete(v, g.id))?.id ?? null
 }
 
 /**
@@ -403,7 +429,7 @@ export const MAX_GOALS = 30
  * Add the player's own goal to the end of the list. Ids are `own-1`, `own-2`…
  * and never reused, so a removed goal's past stars can never be claimed again.
  */
-export function addGoal(v: Voyage, label: string): Voyage {
+export function addGoal(v: Voyage, label: string, every?: "week"): Voyage {
   const text = label.trim().slice(0, 80)
   if (!text || v.goals.length >= MAX_GOALS) return v
   const used = [...v.goals.map((g) => g.id), ...v.completed.map((c) => c.goal)]
@@ -411,7 +437,37 @@ export function addGoal(v: Voyage, label: string): Voyage {
     const m = /^own-(\d+)$/.exec(String(id))
     return m ? Math.max(max, Number(m[1])) : max
   }, 0)
-  return { ...v, goals: [...v.goals, { id: `own-${n + 1}`, label: text }] }
+  return { ...v, goals: [...v.goals, { id: `own-${n + 1}`, label: text, ...(every === "week" ? { every } : {}) }] }
+}
+
+/**
+ * Make a goal weekly, or daily again. Not while it is already logged for the
+ * day or week, so switching back and forth can't log one job twice.
+ */
+export function repeatGoal(v: Voyage, id: GoalId, every: "day" | "week"): Voyage {
+  const goal = v.goals.find((g) => g.id === id)
+  if (!goal || isComplete(v, id) || (goal.every ?? "day") === every) return v
+  return mapGoal(v, id, ({ every: _old, ...g }) => (every === "week" ? { ...g, every } : g))
+}
+
+/**
+ * Hold the crew's pace at its gentlest, or let it follow the log again.
+ * On takes effect today. Off takes effect tomorrow, so nothing gets harder in
+ * the middle of a day and Silver Stars already reached never change.
+ */
+export function keepGentle(v: Voyage, on: boolean): Voyage {
+  const spans = v.gentle ?? []
+  const last = spans[spans.length - 1]
+  if (on === gentleOn(v)) return v
+  if (!on) return { ...v, gentle: [...spans.slice(0, -1), { ...last, to: v.day }] }
+  if (last?.to === v.day) return { ...v, gentle: [...spans.slice(0, -1), { from: last.from }] }
+  return { ...v, gentle: [...spans, { from: v.day }] }
+}
+
+/** The switch is on: the pace stays gentle until the player turns it off. */
+export const gentleOn = (v: Pick<Voyage, "gentle">): boolean => {
+  const last = v.gentle?.[v.gentle.length - 1]
+  return !!last && !last.to
 }
 
 /** Take a goal off the list. Stars and completions already earned stay on the chart. */
@@ -437,7 +493,9 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)
-    case "add": return addGoal(v, a.label)
+    case "add": return addGoal(v, a.label, a.every)
+    case "repeat": return repeatGoal(v, a.id, a.every)
+    case "keepGentle": return keepGentle(v, a.on)
     case "remove": return removeGoal(v, a.id)
     case "setOff": return setOff(v)
     case "acceptQuest": return acceptQuest(v, a.id)
