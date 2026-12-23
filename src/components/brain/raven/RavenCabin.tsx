@@ -361,8 +361,20 @@ function useSignTexture(text: string): CanvasTexture {
   return tex
 }
 
-/** The screening wall: a screen on the port wall, above the towels, with a play mark. Episodes open in the ship log. */
-function EpisodeScreen() {
+/**
+ * A DWMW screen with a play mark. By default the one on the cabin's port wall,
+ * above the towels, which opens the screening wall in the ship log. The one in
+ * the tavern plays over the whole window.
+ */
+export function EpisodeScreen({
+  position = [-1.9, 1.72, 0.2],
+  rotationY = Math.PI / 2 - 0.75,
+  scale = 0.72,
+}: {
+  position?: [number, number, number]
+  rotationY?: number
+  scale?: number
+}) {
   const still = useMemo(() => {
     const t = new TextureLoader().load("/raven/scenes/raven-hull.webp")
     t.colorSpace = SRGBColorSpace
@@ -378,7 +390,7 @@ function EpisodeScreen() {
     return s
   }, [])
   return (
-    <group position={[-1.9, 1.72, 0.2]} rotation-y={Math.PI / 2 - 0.75} scale={0.72} name="episode-screen">
+    <group position={position} rotation-y={rotationY} scale={scale} name="episode-screen">
       <mesh position={[0, 0, -0.02]}>
         <boxGeometry args={[1.2, 0.72, 0.03]} />
         <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />

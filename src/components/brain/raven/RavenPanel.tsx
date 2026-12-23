@@ -80,6 +80,8 @@ export type Room = "cabin" | "tavern" | "bridge" | "galley"
 
 /** The cabin screen opens the screening wall instead of a look-around scene. It is a look, not a new kind, so hosts already pass it on. */
 const isScreen = (what: Inspect) => what.kind === "look" && what.target === "screen"
+/** The tavern's screen plays over the whole window straight away. */
+const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 const ROOM_HEADINGS: Record<Room, string> = { cabin: "Your cabin", tavern: "The tavern", bridge: "The control room", galley: "The galley" }
 
@@ -132,6 +134,15 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     setFold("screening")
     setWatch(watchNonce)
   }, [watchNonce])
+
+  // The screen in the tavern was clicked: play over the whole window.
+  const [cinema, setCinema] = useState(false)
+  const cinemaNonce = inspect && isTavernScreen(inspect) ? inspect.nonce : 0
+  useEffect(() => {
+    if (!cinemaNonce) return
+    setFold((f) => (f === "screening" ? null : f)) // never two players at once
+    setCinema(true)
+  }, [cinemaNonce])
 
   const open = voyage.goals.filter((g) => !isComplete(voyage, g.id))
   // Weekly goals never stand in the way of today: they wait below for a day that suits.
@@ -256,6 +267,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {nextTask}
       <RealHelp />
       {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
+      {cinema && <Cinema onClose={() => setCinema(false)} />}
 
       {layout === "aboard" ? (
         <>
@@ -350,7 +362,7 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   }, [voyage]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const show = (what: Inspect) => {
-    if (isScreen(what)) return
+    if (isScreen(what) || isTavernScreen(what)) return
     setReveal((r) => r + 1)
     if (what.kind === "look") {
       const found = lookAt(what.target, voyage, prefs)
@@ -375,10 +387,12 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   return { current, show, reveal, clear: () => setCurrent(null) }
 }
 
-/** A scene's illustration: its silent clip when motion is allowed, else the still. */
+/** A scene's illustration: its silent clip when motion is allowed, else the still. A still that can't load is left out. */
 function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
   const reduced = usePrefersReducedMotion()
   const [failed, setFailed] = useState(false)
+  const [missing, setMissing] = useState(false)
+  if (missing) return null
   if (art.video && motion && !reduced && !failed) {
     return (
       <video
@@ -396,7 +410,7 @@ function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
       />
     )
   }
-  return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" />
+  return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" onError={() => setMissing(true)} />
 }
 
 function Speaker({ line, motion }: { line: Line; motion: boolean }) {
@@ -431,7 +445,7 @@ function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motio
           Close
         </button>
       </div>
-      {scene.art && <SceneArtMedia art={scene.art} motion={motion} />}
+      {scene.art && <SceneArtMedia key={scene.art.src} art={scene.art} motion={motion} />}
       {scene.stars.length > 0 && (
         <p className="raven-panel__landed">
           {scene.stars.map((c, i) => (
@@ -891,6 +905,50 @@ function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
   )
 }
 
+function EpisodesPlayer({ className, autoplay = false }: { className: string; autoplay?: boolean }) {
+  return (
+    <iframe
+      className={className}
+      src={episodesPlayerUrl(DWMW_CHANNEL, autoplay)}
+      title={`${DWMW_CHANNEL.name} episodes on YouTube`}
+      allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+      allowFullScreen
+      referrerPolicy="strict-origin-when-cross-origin"
+    />
+  )
+}
+
+/**
+ * The tavern's screen, filling the window. A modal dialog, so it covers the 3D
+ * view and the ship log in any host. Escape or the button closes it and stops
+ * the episode. Keys stay in here, so Escape does not also leave the ship.
+ */
+function Cinema({ onClose }: { onClose: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = dialog.current
+    if (d && !d.open) d.showModal()
+  }, [])
+  return (
+    <dialog
+      ref={dialog}
+      className="raven-cinema"
+      aria-label={`${DWMW_CHANNEL.name} on the tavern screen`}
+      onClose={onClose}
+      onKeyDown={(e) => e.stopPropagation()}
+    >
+      <div className="raven-cinema__bar">
+        <strong>{DWMW_CHANNEL.name}</strong>
+        <button type="button" onClick={() => dialog.current?.close()}>
+          Back to the tavern
+        </button>
+      </div>
+      <EpisodesPlayer className="raven-cinema__player" autoplay />
+      <p>Plays from YouTube, so it sees that you’re watching. It never sees your goals or stars. Watching earns no stars.</p>
+    </dialog>
+  )
+}
+
 /**
  * The screening wall: DWMW episodes in YouTube's own player, and the channel.
  * Nothing is requested from YouTube until the player presses the button, and
@@ -912,14 +970,7 @@ function Screening({ reveal = 0 }: { reveal?: number }) {
       </h3>
       {playing ? (
         <>
-          <iframe
-            className="raven-panel__player"
-            src={episodesPlayerUrl(DWMW_CHANNEL)}
-            title={`${DWMW_CHANNEL.name} episodes on YouTube`}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-            referrerPolicy="strict-origin-when-cross-origin"
-          />
+          <EpisodesPlayer className="raven-panel__player" />
           <p className="raven-panel__giver">All {DWMW_CHANNEL.episodes.length} episodes, oldest first. The list button in the player jumps to any of them. If nothing plays, you may be offline.</p>
         </>
       ) : (
