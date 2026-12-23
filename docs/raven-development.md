@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · keep it gentle, weekly goals and a link to real help · branch `claude/project-thread-n2d2oo`
+Last updated 23 December 2026 · star ranks replace Mark Gold; keep it gentle, weekly goals and a link to real help · branch `claude/project-thread-9u2efl`
 
 ## Where the game lives for now
 
@@ -27,8 +27,9 @@ npm run dev
 | Green Star | One for every completed action, including each step of a split goal, **at the starting pace**. As the crew's pace rises, steps and then the smaller version stop earning their own star (see “The crew's pace”). | bobdub, Voyage 1 brief; changed by bobdub's sliding scale, 21 December 2026 |
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
 | Silver Star | Five distinct completed parent goal occurrences at the starting pace (6, 7, 8 and 10 at the higher paces) earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
-| Gold Star | The player marks any completed goal Gold. The star on the chart turns Gold (it does not add a second star), counts and rewards are unchanged, and it can be removed. | bobdub (Gold for personally significant achievements); “replace or sit beside” was open, Claude proposed “the same star turns Gold” so Gold never inflates counts; bobdub confirmed it after the playtest (20 Dec). Easy to change in `markGold`. |
-| Finished goals | On **Whole list**, a finished goal leaves the list and drops to the bottom of the card as a small footnote under “Done today”, in the order logged, with its reward beside it (its Green or Gold Star, how many if it was split, and the Silver Star and demo token on the goal that brought them). Tapping a footnote shows **Mark Gold** and **Take off the list**. Move up and Move down skip finished goals. | bobdub, 22 December 2026; hiding the two buttons until a tap is Claude’s choice, to keep footnotes small |
+| Star rank | The player can rank any task by how hard it is for them now: ★ Easy now, ★★ Takes effort, ★★★ Hard for me now. A **Rank** button on every task, open or done today, opens a small popup that says how and why, with the three choices. The rank can be changed or cleared at any time and carries from day to day. Changing it after a task is done updates today's star; earlier days keep the rank they were logged at (for a weekly goal, the current week updates). Harder stars are drawn bigger on the chart, the cabin door and in the star book, which can search by rank. It never changes how many stars, Silver Stars or tokens are earned. | bobdub, 22 December 2026: “rank all tasks according to stars and change the rank when they want to”, with “a little popup instruction on how and why”. The three levels are the ones in the agreed rewards plan (**Star levels**). Bigger stars, no extra reward and opening the popup only when asked are Claude's choices. |
+| Gold Star | Retired: star ranks replace **Mark Gold**, so there is one way to say a task was hard. Stars already marked Gold in older saves stay gold. | bobdub asked why the button existed (22 December 2026); replacing it is Claude's reading of the star rank request |
+| Finished goals | On **Whole list**, a finished goal leaves the list and drops to the bottom of the card as a small footnote under “Done today”, in the order logged, with its reward beside it (its Green Star and rank, how many if it was split, and the Silver Star and demo token on the goal that brought them). Tapping a footnote shows its **Rank** and **Take off the list**. Move up and Move down skip finished goals. | bobdub, 22 December 2026; hiding the two buttons until a tap is Claude’s choice, to keep footnotes small |
 | Order of work | HTML ship log first, 3D cabin second, same props and save. | bobdub |
 | Feature switch | `VITE_RAVEN=off` at build time, or `?raven=off` in a browser (remembered; `?raven=on` undoes it). Saves are never touched. | bobdub |
 | Cabin extras | In the cabin, the star chart, slippers and clues, look around, talk to the crew, settings and reset are six separate folds. Each opens on its own and opening one closes the others, so only one is ever unfolded. The ship log page still shows them all as cards. | bobdub, after the playtest (20 Dec): opening them all at once was overwhelming. Look around and talk to the crew split in two at bobdub’s request. |
@@ -49,7 +50,7 @@ npm run dev
 | Bob aboard ship | The friendly green cat. The archer form is reserved for Roleplay Adventures. | Art pack continuity |
 | Voyage 2 order | The tavern chapter first (the paw-print course), with Dan's flower chapter alongside so every player's course leads somewhere. Ship rooms and quests, the star book, Sick Bay and surprise rewards come in later slices. | bobdub, 21 December 2026 (decision card) |
 | “Day 2” | Voyage 2 opens on the morning after the course is chosen (`setOffDay`, the next local day). **Set off now** opens it the same day. Saves from before Voyage 2 open straight away. Waiting costs nothing. | Claude's reading of bobdub's “what happens on day 2?”, stated in the thread |
-| Chapter quests | Crew quests come from a catalogue (`questCatalogue.ts`). Taking one adds it to the end of the list as an ordinary goal (`q-…` id), so stars, Silver, routes, splits, Gold and Later all apply. All optional; they stay on the list until removed. | Implementation plan, Voyage 2 (data-driven quests) |
+| Chapter quests | Crew quests come from a catalogue (`questCatalogue.ts`). Taking one adds it to the end of the list as an ordinary goal (`q-…` id), so stars, Silver, routes, splits, ranks and Later all apply. All optional; they stay on the list until removed. | Implementation plan, Voyage 2 (data-driven quests) |
 | Clues and blooms | A quest's first completion adds its clue (tavern) or bloom (flower), for good, even if the quest is later removed. Three bring the finale; further ones still count. Story is derived from completions, so it can't be lost or farmed. | Claude, from the “no penalty” rule |
 | The finales | Tavern: the third board from the hearth comes up; under it a brass key and Botty's note “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFE.” Flower: the porthole becomes a garden; a petal lands on the tavern. After either, Otto offers the other heading (`laterCourse`). The wallet stays missing; the safe and key wait for the next slice. | Claude's story, for bobdub to approve |
 | Life areas | Each catalogue quest has a private area from the design book's trails (rest, personal care, galley, movement, home, work, connection, creative). Shown only to the player; ready for the proposed reward classes. | Design book trails |
@@ -66,7 +67,7 @@ npm run dev
 | Weekly goals | Any goal can be once a week (Monday to Sunday), on any day. It is never shown as the next task, so it can't stand in the way of finishing a day, and an unfinished week leaves nothing owed. One completion a week counts towards stars. | First piece of the long-run plan; details are Claude's default |
 | Real help | **Talk to a real person** sits below the next task in every view, outside the story. It says to call the local emergency number in danger, links [Find a Helpline](https://findahelpline.com) (free helplines by country) and suggests a doctor or someone trusted. It never opens or changes because of anything in the log. | First piece of the long-run plan; wording is Claude's, for bobdub to approve |
 | Support between players | Starts only between people who already know each other. Helping someone counts towards stars, at most once a day. Anyone who has done a short practice scene can offer to be a lieutenant. A new voyage every month or two. | Ticked in the long-run plan, 23 December 2026, on Claude's suggestions |
-| Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
+| Accidental double taps | For 0.6 s after a goal is ticked, further ticks are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 | DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the show's episodes and Mythtropica as one list, oldest first, in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. On 23 December he added Mythtropica, then: “do not separate them”. The place and wording are Claude's. |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
 
@@ -85,7 +86,7 @@ npm run dev
 11. **Choose what happens next.** Captain Otto offers the paw prints to the tavern or Dan planting the flower. The choice changes the cabin for good (a glowing paw-print trail, or a flowering porthole) and sets the next voyage’s heading. The wallet is still missing.
 12. **Leave and return.** Progress is saved privately after every action. Coming back gives Roger’s welcome (same day, a new morning, or a long absence, never a list of what was missed).
 
-Also: make it smaller, another route, stretch, later, reorder, rename, split, Gold, change the day’s goal, **add and remove your own goals**, crew dialogue and motion switches (reduced-motion systems start with motion off), WebGL fallback to the full ship log, offline play from cache.
+Also: make it smaller, another route, stretch, later, reorder, rename, split, star ranks (Gold until 22 December 2026), change the day’s goal, **add and remove your own goals**, crew dialogue and motion switches (reduced-motion systems start with motion off), WebGL fallback to the full ship log, offline play from cache.
 
 **Fixed 20 December 2026:** the ship log's look-around and talk buttons sit at the bottom of the log while their scene appears near the top, so on a long log a click seemed to do nothing. The scene card now scrolls into view and takes focus (`RavenPanel.tsx`, with a test).
 **Fixed 20 December 2026:** turning **Motion on** while aboard threw you out of the ship. The cabin only asked about the system's reduced-motion setting while motion was on, so switching it changed React's hook order, the cabin crashed and its safety net sent you ashore. The check now runs every time (`RavenCabin.tsx`). Checked in a browser: board, switch motion off and on, and you stay aboard.
@@ -143,7 +144,7 @@ bobdub asked for a sliding scale: really easy and encouraging at first, then, as
 
 Files: `src/lib/raven/pace.ts` (new: paces, trend replay, suggestions, lines), `pace.test.ts` (new), star rules in `voyage.ts`, Silver counting in `rewards.ts`, scenes in `scenes.ts`, the pace card in `RavenPanel.tsx`.
 
-Rules this keeps: no lost stars, no streak that breaks, no disappointed crew after an absence (the pace simply eases), and Gold untouched. It changes the brief's “a Green Star for each completed action” at the higher paces, at bobdub's request.
+Rules this keeps: no lost stars, no streak that breaks, no disappointed crew after an absence (the pace simply eases), and star ranks untouched. It changes the brief's “a Green Star for each completed action” at the higher paces, at bobdub's request.
 
 ## Rewards and Swarm Space credits (agreed plan)
 
@@ -153,7 +154,7 @@ Rules this keeps: no lost stars, no streak that breaks, no disappointed crew aft
 
 ### Two layers: stars you can count on, rewards that surprise
 
-- **Stars stay predictable.** Every goal still earns its Green Star straight away, every five goals a Silver Star, and Gold still works. The player always knows where they stand.
+- **Stars stay predictable.** Every goal still earns its Green Star straight away, every five goals a Silver Star. The player always knows where they stand.
 - **Rewards are surprises.** After a goal is ticked, the crew may bring a reward. The player doesn't know whether one will come or what kind it will be.
 
 ### Kinds of reward
@@ -172,7 +173,7 @@ Cabin items (a second towel, a hat, a choice of tea), star chart finds and crew 
 
 ### How a surprise is decided
 
-Each completed goal occurrence (`${day}:${goal}`) gets one chance, once a day. Unticking and ticking again, splitting into steps or marking Gold never gives a second chance.
+Each completed goal occurrence (`${day}:${goal}`) gets one chance, once a day. Unticking and ticking again, splitting into steps or changing a rank never gives a second chance.
 
 | Rule | Proposed number |
 | --- | --- |
@@ -187,6 +188,8 @@ Each completed goal occurrence (`${day}:${goal}`) gets one chance, once a day. U
 5 credits a day is 5 times the first draft. It is more than a Swarm Space post earns (`POST_CREATE: 1`), so the Swarm Space lead developer should agree it before credits are real.
 
 ### Star levels
+
+**Choosing, showing and changing a level was built on 22 December 2026 as the star rank** (see Decisions). Still to come with surprise rewards: the higher chance for harder levels, and a crew member asking once whether a goal still feels as hard. When that chance is built, the popup's wording must mention it.
 
 When a player adds or edits a goal, they choose how hard it is for them now:
 
@@ -332,7 +335,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 12 files, 184 tests.
+- `npm test`: 12 files, 189 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.

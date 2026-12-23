@@ -11,7 +11,7 @@ import {
   COURSE_OFFER,
   DISCOVERIES,
   FIRST_REWARD_LINES,
-  GOLD_LINES,
+  HARD_LINES,
   LATER_REWARD_LINES,
   MILESTONE_LINES,
   everDone,
@@ -75,8 +75,8 @@ const timesDone = (v: Voyage, goal: GoalId) => v.completed.filter((c) => c.goal 
 
 /**
  * The scene for whatever changed between `before` and `after`: a finished
- * goal or step, Gold, a milestone, a course. Null when nothing visible changed
- * (a reorder, an edit, a double tap).
+ * goal or step, a milestone, a course. Null when nothing visible changed
+ * (a reorder, an edit, a new rank, a double tap).
  */
 export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): Scene | null {
   if (before === after) return null
@@ -92,6 +92,10 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     title = `${goal ? labelFor(goal) : String(c.goal)} · logged`
     lines.push(...doneLines(c.goal, prefs, timesDone(after, c.goal)))
     results.push(resultFor(c.goal))
+    if (c.rank === 3) {
+      const hard = after.completed.filter((x) => x.rank === 3).length
+      lines.push(...speak(HARD_LINES[(hard - 1) % HARD_LINES.length], prefs))
+    }
     const pace = paceOn(after)
     const nudge = paceLine(pace.tier, after.completed.length - 1)
     if (nudge) lines.push(...speak([nudge], prefs))
@@ -119,14 +123,6 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
         ? "One small job done. A Green Star lands on the chart."
         : "One small job done and logged. At this pace, the Green Star lands when every step is finished.",
     )
-  }
-
-  const goldNow = after.completed.filter((c) => c.gold && !before.completed.find((b) => b.occurrence === c.occurrence)?.gold)
-  if (goldNow.length && !newDone.length) {
-    const goal = after.goals.find((g) => g.id === goldNow[0].goal)
-    title = `${goal ? labelFor(goal) : "This goal"} · Gold`
-    lines.push(...speak(GOLD_LINES, prefs))
-    results.push("The star turns Gold. Your count and rewards stay the same.")
   }
 
   const reached = progress(after).milestones > progress(before).milestones

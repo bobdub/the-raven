@@ -13,7 +13,7 @@ import {
   applyAction,
   chooseCourse,
   finish,
-  markGold,
+  rankGoal,
   replaceRoute,
   rollDay,
   splitGoal,
@@ -69,15 +69,13 @@ describe("stars and milestones", () => {
     expect(progress(v).milestones).toBe(1)
   })
 
-  it("lets Gold mark the first action without changing the count", () => {
-    const a = finish(startVoyage("2026-12-19"), "bed")
-    const g = markGold(a, "2026-12-19:bed")
-    expect(g.stars[0].colour).toBe("gold")
-    expect(progress(g)).toEqual(progress(a))
-    const full = run(g, MORNING)
-    expect(progress(full)).toEqual({ goals: 5, milestones: 1, remainder: 0 })
-    expect(full.stars).toHaveLength(6)
-    expect(silver(markGold(full, "2026-12-19:bed"))).toHaveLength(1)
+  it("earns exactly the same stars however goals are ranked", () => {
+    const plain = run(startVoyage("2026-12-19"), MORNING)
+    const ranked = run(MORNING.reduce((v, id) => rankGoal(v, id, 3), startVoyage("2026-12-19")), MORNING)
+    const sources = (v: Voyage) => v.stars.map((s) => s.source)
+    expect(sources(ranked)).toEqual(sources(plain))
+    expect(progress(ranked)).toEqual(progress(plain))
+    expect(sources(rankGoal(ranked, "bed", 1))).toEqual(sources(plain))
   })
 
   it("offers each milestone once", () => {

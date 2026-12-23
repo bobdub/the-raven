@@ -19,8 +19,11 @@ import {
   isStepDone,
   labelFor,
   localDay,
+  RANKS,
+  rankLabel,
   type Completion,
   type Goal,
+  type Rank,
   type GoalId,
   type RavenPanelProps,
   type Route,
@@ -90,6 +93,9 @@ const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
 
 const STAR_NAME: Record<Star["colour"], string> = { green: "Green", silver: "Silver", gold: "Gold" }
 
+/** Harder jobs get a bigger star. */
+const rankClass = (rank: Rank | null | undefined) => (rank ? ` raven-star--rank${rank}` : "")
+
 /** An international directory of helplines. Opened only when the player follows the link. */
 const HELPLINES = "https://findahelpline.com"
 
@@ -102,10 +108,10 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   const latest = useRef(onAction)
   latest.current = onAction
   return useCallback((action) => {
-    if (action.type === "finish" || action.type === "markGold") {
+    if (action.type === "finish") {
       const now = performance.now()
       if (now - last.current < TAP_GUARD_MS) return
-      if (action.type === "finish") last.current = now
+      last.current = now
     }
     latest.current(action)
   }, [])
@@ -616,7 +622,7 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 function StarChart({ voyage }: { voyage: Voyage }) {
   const stars = voyage.stars
   const count = (c: Star["colour"]) => stars.filter((s) => s.colour === c).length
-  const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver, ${count("gold")} Gold`
+  const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver${count("gold") ? `, ${count("gold")} Gold` : ""}`
   return (
     <section aria-labelledby="raven-chart" className="raven-panel__card">
       <h3 id="raven-chart">Cabin door star chart</h3>
@@ -624,7 +630,7 @@ function StarChart({ voyage }: { voyage: Voyage }) {
       {stars.length > 0 && (
         <ul className="raven-panel__stars" aria-label="Stars on the chart">
           {stars.map((s) => (
-            <li key={s.source} className={`raven-star raven-star--${s.colour}`} title={starTitle(s, voyage)}>
+            <li key={s.source} className={`raven-star raven-star--${s.colour}${rankClass(s.rank)}`} title={starTitle(s, voyage)}>
               <span aria-hidden="true">★</span>
               <span className="raven-visually-hidden">
                 {STAR_NAME[s.colour]} Star, {starTitle(s, voyage)}
@@ -643,7 +649,8 @@ function starTitle(s: Star, v: Voyage): string {
   const [day, goalId] = [s.occurrence.slice(0, 10), s.occurrence.slice(11)]
   const goal = v.goals.find((g) => g.id === goalId)
   const step = s.source.length > s.occurrence.length ? ` (${s.source.slice(s.occurrence.length + 1)})` : ""
-  return `${goal ? labelFor(goal) : "a goal"}${step}, ${day}`
+  const rank = s.rank
+  return `${goal ? labelFor(goal) : "a goal"}${step}, ${day}${rank ? `, ${rankLabel(rank).toLowerCase()}` : ""}`
 }
 
 function Aboard({ voyage }: { voyage: Voyage }) {
@@ -823,7 +830,7 @@ function StarBook({ voyage }: { voyage: Voyage }) {
           <ul className="raven-book__entries">
             {p.entries.map((e) => (
               <li key={e.source}>
-                <span className={`raven-star raven-star--${e.colour}`} aria-hidden="true">
+                <span className={`raven-star raven-star--${e.colour}${rankClass(e.rank)}`} aria-hidden="true">
                   ★
                 </span>{" "}
                 <span className="raven-visually-hidden">{colourName(e.colour)} Star: </span>
@@ -832,6 +839,7 @@ function StarBook({ voyage }: { voyage: Voyage }) {
                 <span className="raven-panel__giver">
                   {e.day ? ` · ${e.day}` : ""}
                   {e.giver ? ` · ${e.giver}` : ""}
+                  {e.rank ? ` · ${rankLabel(e.rank)}` : ""}
                 </span>
               </li>
             ))}
@@ -1124,7 +1132,7 @@ function DoneToday({ voyage, onAction }: RavenPanelProps) {
   )
 }
 
-/** One finished goal and its reward on a single line. Tapping it shows Gold and "Take off the list". */
+/** One finished goal and its reward on a single line. Tapping it shows its star rank and "Take off the list". */
 function Footnote({ voyage, goal, done, onAction }: RavenPanelProps & { goal: Goal; done: Completion }) {
   const [open, setOpen] = useState(false)
   const label = labelFor(goal)
@@ -1140,7 +1148,7 @@ function Footnote({ voyage, goal, done, onAction }: RavenPanelProps & { goal: Go
         <span className="raven-panel__earned">
           {stars.length > 0 ? (
             <span>
-              <span className={`raven-star raven-star--${colour}`} aria-hidden="true">
+              <span className={`raven-star raven-star--${colour}${rankClass(done.rank)}`} aria-hidden="true">
                 ★
               </span>{" "}
               {stars.length === 1 ? `${STAR_NAME[colour]} Star` : `${stars.length} ${STAR_NAME[colour]} Stars`}
@@ -1148,6 +1156,7 @@ function Footnote({ voyage, goal, done, onAction }: RavenPanelProps & { goal: Go
           ) : (
             <span>{done.gold ? "Logged · Gold" : "Logged"}</span>
           )}{" "}
+          {done.rank && <span>{rankLabel(done.rank)} </span>}
           {silver && (
             <span>
               <span className="raven-star raven-star--silver" aria-hidden="true">
@@ -1160,15 +1169,105 @@ function Footnote({ voyage, goal, done, onAction }: RavenPanelProps & { goal: Go
       </button>
       {open && (
         <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
-          <button type="button" onClick={() => onAction({ type: "markGold", occurrence: done.occurrence })}>
-            {done.gold ? "Remove Gold" : "Mark Gold"}
-          </button>
+          <RankPicker goal={goal} onAction={onAction} />
           <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
             Take off the list
           </button>
         </div>
       )}
     </li>
+  )
+}
+
+/** Three stars, filled up to the rank. Decorative: the words beside it carry the meaning. */
+function RankStars({ rank }: { rank: Rank | null }) {
+  return (
+    <span className="raven-rank" aria-hidden="true">
+      {RANKS.map((r) => (
+        <span key={r.rank} className={rank && r.rank <= rank ? "raven-rank__on" : undefined}>
+          {rank && r.rank <= rank ? "★" : "☆"}
+        </span>
+      ))}
+    </span>
+  )
+}
+
+/**
+ * A goal's star rank, and the little popup that says how and why to set it.
+ * It only opens when the player asks, so it never sits between them and a tick.
+ */
+function RankPicker({ goal, onAction }: { goal: Goal } & Pick<RavenPanelProps, "onAction">) {
+  const [open, setOpen] = useState(false)
+  const rank = goal.rank ?? null
+  return (
+    <>
+      <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        Rank: <RankStars rank={rank} /> <span className={rank ? undefined : "raven-visually-hidden"}>{rank ? rankLabel(rank) : "not set"}</span>
+      </button>
+      {open && <RankPopup goal={goal} rank={rank} onAction={onAction} onClose={() => setOpen(false)} />}
+    </>
+  )
+}
+
+function RankPopup({ goal, rank, onAction, onClose }: { goal: Goal; rank: Rank | null; onClose: () => void } & Pick<RavenPanelProps, "onAction">) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const id = useId()
+  useEffect(() => {
+    const d = dialog.current
+    if (d && !d.open) d.showModal()
+  }, [])
+  // Closing the element itself first hands focus back to the Rank button.
+  const close = () => {
+    dialog.current?.close()
+    onClose()
+  }
+  const pick = (next: Rank | null) => {
+    onAction({ type: "rank", id: goal.id, rank: next })
+    close()
+  }
+  return (
+    <dialog
+      ref={dialog}
+      className="raven-rank__popup"
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-why`}
+      onClose={onClose}
+      // Escape closes the popup only; aboard, the same key would leave the ship.
+      onKeyDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.target === e.currentTarget && close()}
+    >
+      <div className="raven-rank__body">
+        <h3 id={`${id}-title`}>How hard is this for you?</h3>
+        <p>
+          <strong>{labelFor(goal)}</strong>
+        </p>
+        <div id={`${id}-why`}>
+          <p>
+            <strong>How:</strong> pick the stars that fit today. Change them whenever you like, before or after you’ve done it.
+          </p>
+          <p>
+            <strong>Why:</strong> only you know what a job takes. Harder ones shine bigger on your chart, and you can look back and see what got easier. A rank never changes how many stars you earn.
+          </p>
+        </div>
+        <div className="raven-rank__choices" role="group" aria-label="Star rank">
+          {RANKS.map((r) => (
+            <button key={r.rank} type="button" aria-pressed={rank === r.rank} onClick={() => pick(r.rank)}>
+              <RankStars rank={r.rank} /> {r.label}
+            </button>
+          ))}
+        </div>
+        <div className="raven-panel__row">
+          {rank && (
+            <button type="button" onClick={() => pick(null)}>
+              Clear rank
+            </button>
+          )}
+          <button type="button" onClick={close}>
+            Close
+          </button>
+        </div>
+      </div>
+    </dialog>
   )
 }
 
@@ -1246,6 +1345,7 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
         <button type="button" onClick={() => onAction({ type: "defer", id: goal.id })}>
           Later
         </button>
+        <RankPicker goal={goal} onAction={onAction} />
         {!full && !steps.length && toggle("split")}
       </div>
 
