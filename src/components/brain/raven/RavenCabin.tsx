@@ -320,6 +320,11 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
           <Bob animate={animate} />
         </Ease>
       </Pickable>
+      {scene.lantern && (
+        <Pickable onPick={look("lantern")}>
+          <HangingLantern animate={animate} />
+        </Pickable>
+      )}
       {scene.pawPrints && <PawTrail from={[-1.4, 0.012, 1.1]} to={[-0.25, 0.012, -1.6]} colour="#3d6b4a" />}
       {scene.pawTrail &&
         // Out of the cabin door, so into the control room; there they carry on to the tavern door.
@@ -357,6 +362,33 @@ function useSignTexture(text: string): CanvasTexture {
   }, [text])
   useEffect(() => () => tex.dispose(), [tex])
   return tex
+}
+
+/** A light somebody sent: a small lantern on a hook from the ceiling, between the door and the bunk. */
+function HangingLantern({ animate }: { animate: boolean }) {
+  const swing = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (swing.current) swing.current.rotation.z = animate ? Math.sin(clock.getElapsedTime() * 1.1) * 0.05 : 0
+  })
+  return (
+    <group ref={swing} position={[-1.0, 2.75, -1.2]} name="lantern">
+      <mesh position={[0, -0.18, 0]}>
+        <cylinderGeometry args={[0.008, 0.008, 0.36, 6]} />
+        <meshStandardMaterial color={AMBER} metalness={0.8} roughness={0.3} />
+      </mesh>
+      {[-0.38, -0.64].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <cylinderGeometry args={y > -0.5 ? [0.05, 0.12, 0.06, 8] : [0.12, 0.12, 0.04, 8]} />
+          <meshStandardMaterial color="#6b5230" metalness={0.8} roughness={0.35} />
+        </mesh>
+      ))}
+      <mesh position={[0, -0.51, 0]}>
+        <cylinderGeometry args={[0.09, 0.09, 0.2, 12]} />
+        <meshBasicMaterial color="#ffcf6a" transparent opacity={0.9} toneMapped={false} />
+      </mesh>
+      <pointLight position={[0, -0.5, 0.2]} intensity={2} distance={2.5} color="#ffcf6a" />
+    </group>
+  )
 }
 
 /** The screening wall: a screen on the port wall, above the towels, with a play mark. Episodes open in the ship log. */

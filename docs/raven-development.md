@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · keep it gentle, weekly goals and a link to real help · branch `claude/project-thread-n2d2oo`
+Last updated 23 December 2026 · constellations · branch `claude/project-thread-n2d2oo`
 
 ## Where the game lives for now
 
@@ -66,6 +66,8 @@ npm run dev
 | Weekly goals | Any goal can be once a week (Monday to Sunday), on any day. It is never shown as the next task, so it can't stand in the way of finishing a day, and an unfinished week leaves nothing owed. One completion a week counts towards stars. | First piece of the long-run plan; details are Claude's default |
 | Real help | **Talk to a real person** sits below the next task in every view, outside the story. It says to call the local emergency number in danger, links [Find a Helpline](https://findahelpline.com) (free helplines by country) and suggests a doctor or someone trusted. It never opens or changes because of anything in the log. | First piece of the long-run plan; wording is Claude's, for bobdub to approve |
 | Support between players | Starts only between people who already know each other. Helping someone counts towards stars, at most once a day. Anyone who has done a short practice scene can offer to be a lieutenant. A new voyage every month or two. | Ticked in the long-run plan, 23 December 2026, on Claude's suggestions |
+| Constellations | Seven Silver Stars from seven different days join into a constellation of the player's own, named with Captain Otto (three ideas, or their own name). It hangs in the control room window and the cabin door starts a fresh chart; no star is lost. Each has a legend, a star-hunt hint and one optional light for one person. | bobdub, 23 December 2026: “I really love it that stars turn into constellations and that Otto helps name them”. The numbers are Claude's proposal and **still open to change**: they are three constants at the top of `sky.ts`. |
+| Constellations stay formed | The save records the Silver Star that completed each one, so changing the numbers later only affects the next constellation, never an existing sky. | Claude, from the “nothing is lost” rule |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks and Gold taps are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 | DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the show's episodes and Mythtropica as one list, oldest first, in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. On 23 December he added Mythtropica, then: “do not separate them”. The place and wording are Claude's. |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
@@ -235,9 +237,18 @@ A player or creator can fund a reward in their own token, for example MTCG or bo
 - The surprise draw should be made where the player can't replay it, for example by the Brain when credits are paid, so reloading the game can't reroll a reward.
 - Whether 5 credits a day suits the Labor Credit pool.
 
-## Proposed: stars that turn into constellations
+## Stars that turn into constellations
 
-**Status: a proposal, not built and not decided.** Every number is Claude's suggestion for bobdub to confirm or change.
+**Status: built on 23 December 2026 with the proposed numbers, which bobdub can still change.** The design below is what was built. The details it left open:
+
+- **More than seven Silver Stars** in seven days all go into the same constellation; none are left over or wasted.
+- **Ties.** Someone who does the same five goals each morning has a tie between areas, so the area that has named the fewest constellations goes first.
+- **Names** are three per star-book chart, 24 in all (`legends.ts`), each with its own seven-star shape and story. Once all three for a chart are used, they come back as “The Second Kettle”. With a name of the player's own, the legend is Otto's first idea.
+- **The window** shows the newest five. **Your sky** in the ship log lists all of them, with the stars in each by day.
+- **Naming can wait** for as long as the player likes. The card sits below the next task.
+- **The star-hunt hints** go round the Cat, the Dragon, the Pirate Ship and the Flask in turn.
+- **Lights are simulated** between three fictional crewmates (Fern, Moss, Juniper) through this browser's storage (`lights.ts`). Open `?member=fern` to find the lantern in Fern's cabin. A lantern can be put away, and the sender isn't told. A week runs Monday to Sunday.
+- **Saves from before this** join up their Silver Stars the next time a goal is finished.
 
 **Where it came from.** bobdub, 22 December 2026: stars stacking up each day is good, but so many stars would become cumbersome and meaningless. Can they accumulate and convert into something else, under the rules that stop gaming? Rewards should be enough to make someone happy, but not worth aimless clicking, and keep Swarm Space's peer-to-peer, one-to-one ethos even in a big game.
 
@@ -286,11 +297,11 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - **Private stays private.** A constellation's name, stars and life area stay in the save on the device. Only a light leaves the device: its line and the sender's name, never a goal.
 - **Fits Swarm Space.** Swarm Space's own constellations are untouched. The player's constellations live in The Raven's private layer.
 
-### For bobdub to decide
+### Still open for bobdub to change
 
-- 7 Silver Stars on 7 different days per constellation.
-- Whether the light should exist, and the one-light-per-person-per-week limit.
-- Where the sky shows: the control room window (proposed), the porthole, or both.
+- 7 Silver Stars (`SILVERS_PER_CONSTELLATION`) on 7 different days (`DAYS_PER_CONSTELLATION`).
+- One light to the same person each week (`LIGHTS_PER_PERSON_PER_WEEK`), and whether the light should exist. Without a `crewmates` prop on `RavenPanel`, sending is hidden.
+- Where the sky shows: the control room window (built), the porthole, or both.
 
 ## Code map
 
@@ -308,6 +319,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 | `src/lib/raven/rooms.ts` | Ship rooms: the control room and galley, Botty's chest and its scenes. |
 | `src/lib/raven/starBook.ts` | The star book: charts, which chart each star goes on, and search. |
 | `src/components/brain/raven/RavenBridge.tsx`, `RavenGalley.tsx` | 3D control room (with the chest) and galley. |
+| `src/lib/raven/sky.ts` | Constellations and lights: the numbers, when one forms, naming, sending a light, lanterns. |
+| `src/lib/raven/constellations.ts`, `legends.ts` | Each constellation read back from the save (stars, area, Otto's names, hint), and the 24 legends and shapes. |
+| `src/lib/raven/lights.ts` | Pretend crewmates and letterbox, standing in for Swarm Space connections. |
+| `src/components/brain/raven/RavenSky.tsx` | Naming card and Your sky, in the ship log. |
 | `src/lib/raven/screenings.ts` | The DWMW channel, its episode player address and the crew's lines about the show. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
@@ -328,14 +343,16 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - **A new job in a ship room**: one entry in `QUEST_CATALOGUE` with its `room` and no `chapter`.
 - **A new ship room**: a `ShipRoom` in `voyage.ts`, an entry in `SHIP_ROOMS`, a 3D room beside `RavenBridge.tsx` with its bounds and start, and its `RoomId`.
 - **A new episode on the screening wall**: its title and YouTube video id at the end of `DWMW_CHANNEL.episodes` in `screenings.ts`. If bobdub makes one YouTube playlist with everything in it, the player can use that instead and needs no more changes here.
-- **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it.
+- **A new legend**: an entry in `LEGENDS` with its name, seven points, lines and story.
+- **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it, and its legends in `LEGENDS`.
 
 ## Checks
 
-- `npm test`: 12 files, 184 tests.
+- `npm test`: 13 files, 203 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 33 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, and the control room on a phone.
+- `node scripts/voyage2-sky-check.cjs`: 20 browser checks for constellations: seven days lived with the page's clock moved, naming one with Otto, its legend and stars, renaming, a light to Fern, the control room window, Fern's lantern on a phone, putting it away, and no sideways scroll.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
@@ -346,11 +363,12 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - Which rewards from **Rewards and Swarm Space credits** to write first.
-- The numbers and the light in **Proposed: stars that turn into constellations**: 7 Silver Stars on 7 different days, one light per person per week, and where the player's sky shows.
+- The numbers and the light in **Stars that turn into constellations** (built, easy to change), and approval of the 24 legends.
 
 **Next steps for the game**
-- The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) are built; constellations are next, once their numbers are agreed.
+- The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) and constellations are built.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
+- When porting lights: replace `lights.ts` with real connections, send over the mesh to one person, and check the weekly limit on the receiving side too, since a sender's device can't be trusted to. Blocking someone must stop their lights.
 - The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.
 - Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
 - Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.

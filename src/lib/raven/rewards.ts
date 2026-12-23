@@ -8,7 +8,7 @@
  * Only type imports from voyage.ts, so voyage.ts can call into this file
  * without an import cycle.
  */
-import type { Star, Voyage } from "./voyage"
+import type { LocalDay, Star, Voyage } from "./voyage"
 import { PACE, paceOn } from "./pace"
 
 /**
@@ -68,6 +68,9 @@ export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progr
   const { goals, milestones, remainder } = walk(v)
   return { goals, milestones, remainder }
 }
+
+/** The day each Silver Star was reached, in order. */
+export const silverDays = (v: Pick<Voyage, "completed" | "day" | "gentle">): LocalDay[] => walk(v).reachedBy.map((o) => o.slice(0, 10))
 
 /** Goals the next Silver Star needs in all, at today's pace. Always more than the goals already logged towards it. */
 export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): number {

@@ -63,7 +63,7 @@ function NoWebGL({ crashed }: { crashed: boolean }) {
         </p>
         {message && <p role="status">{message}</p>}
       </div>
-      {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} />}
+      {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} crewmates={log.crewmates} />}
     </main>
   )
 }
@@ -225,6 +225,7 @@ function Village3D() {
               inspect={inspect}
               room={room}
               onRoom={goTo}
+              crewmates={log.crewmates}
             />
           )}
         </RavenAboard>

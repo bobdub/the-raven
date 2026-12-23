@@ -35,7 +35,6 @@ import {
   giverFor,
   sceneCues,
   slippers,
-  type Line,
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { paceSuggestion } from "../../../lib/raven/pace"
@@ -47,10 +46,15 @@ import { SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib
 import { colourName, searchStarBook, starBook, starCount } from "../../../lib/raven/starBook"
 import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
 import { CLUES_TO_FINALE, MAX_GOALS, weekStart } from "../../../lib/raven/voyage"
+import { chartStars } from "../../../lib/raven/sky"
+import { unnamed } from "../../../lib/raven/constellations"
+import type { Crewmate } from "../../../lib/raven/lights"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
+import { Speaker } from "./CrewLine"
+import { NameSky, SkyCard } from "./RavenSky"
 import "./RavenPanel.css"
 
 /** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
@@ -65,6 +69,8 @@ export interface RavenLogProps extends RavenPanelProps {
   onReset?: () => void | Promise<void>
   /** A look or talk request from outside the panel (the 3D cabin). `nonce` changes on every click. */
   inspect?: (Inspect & { nonce: number }) | null
+  /** The people a light can go to: the player's own connections. Lights are hidden when not provided. */
+  crewmates?: readonly Crewmate[]
   /** The player's local day, for the welcome-back line. Defaults to today. */
   today?: string
   /** Aboard with 3D: which room the view shows, and a way to walk between them. Hidden when not provided. */
@@ -111,7 +117,7 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   }, [])
 }
 
-export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom }: RavenLogProps) {
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom, crewmates }: RavenLogProps) {
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const [view, setView] = useState<"next" | "all">("next")
@@ -215,8 +221,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   const rooms = roomsOpen ? SHIP_ROOM_IDS.map((r) => roomState(voyage, r)) : []
 
+  const waitingName = unnamed(voyage)
+  const naming = waitingName && <NameSky key={waitingName.until} constellation={waitingName} onAction={onAction} />
+  // Worth showing from the first Silver Star, or if somebody has sent a light.
+  const sky = (progress(voyage).milestones > 0 || !!voyage.lanterns?.length) && <SkyCard voyage={voyage} onAction={onAction} crewmates={crewmates} />
+
   const rest = (
     <>
+      {naming}
       <Milestone voyage={voyage} onAction={onAction} />
       <Pace voyage={voyage} onAction={onAction} />
       {chapters.map((c) => (
@@ -227,6 +239,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       ))}
       {voyage.chestOpen && <StarBook voyage={voyage} />}
       <StarChart voyage={voyage} />
+      {sky}
       <Aboard voyage={voyage} />
       <LookAround voyage={voyage} onPick={scene.show} />
       <TalkToCrew onPick={scene.show} />
@@ -254,12 +267,15 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {layout === "aboard" ? (
         <>
           <p className="raven-panel__summary">
-            {voyage.stars.length} {voyage.stars.length === 1 ? "star" : "stars"} on the chart · slippers found: {slippers(voyage).found} of 2
+            {chartStars(voyage).length} {chartStars(voyage).length === 1 ? "star" : "stars"} on the chart
+            {voyage.sky?.length ? ` · ${voyage.sky.length} ${voyage.sky.length === 1 ? "constellation" : "constellations"} in your sky` : ""} · slippers found: {slippers(voyage).found} of 2
             {courseOffered(voyage) ? " · Captain Otto is waiting for your choice" : ""}
+            {voyage.lanterns?.length ? " · someone left a lantern in your cabin" : ""}
             {chapters.map((c) => (c.open ? ` · ${c.found.length} ${c.chapter.unit === "clue" ? "clue" : "bloom"}${c.found.length === 1 ? "" : "s"} found` : ""))}
           </p>
           {walk}
           {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
+          {naming}
           <div className="raven-panel__folds">
             {chapters.map((c) => (
               <Fold key={c.chapter.course} id={`chapter-${c.chapter.course}`} title={c.chapter.title} open={fold} onOpen={setFold}>
@@ -281,6 +297,11 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
               <Pace voyage={voyage} onAction={onAction} />
               <StarChart voyage={voyage} />
             </Fold>
+            {sky && (
+              <Fold id="sky" title="Your sky" open={fold} onOpen={setFold}>
+                {sky}
+              </Fold>
+            )}
             <Fold id="slippers" title="Slippers and clues" open={fold} onOpen={setFold}>
               <Aboard voyage={voyage} />
             </Fold>
@@ -391,18 +412,6 @@ function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
     )
   }
   return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" />
-}
-
-function Speaker({ line, motion }: { line: Line; motion: boolean }) {
-  const action = line.text.startsWith("(")
-  return (
-    <li className="raven-line">
-      <CrewPortrait who={line.speaker} size={2.5} motion={motion} />
-      <p>
-        <strong>{line.speaker}</strong> <span className={action ? "raven-line__action" : undefined}>{line.text}</span>
-      </p>
-    </li>
-  )
 }
 
 function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motion: boolean; onClose: () => void; reveal?: number }) {
@@ -614,13 +623,14 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 }
 
 function StarChart({ voyage }: { voyage: Voyage }) {
-  const stars = voyage.stars
+  const stars = chartStars(voyage)
   const count = (c: Star["colour"]) => stars.filter((s) => s.colour === c).length
   const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver, ${count("gold")} Gold`
   return (
     <section aria-labelledby="raven-chart" className="raven-panel__card">
       <h3 id="raven-chart">Cabin door star chart</h3>
       <p>{summary}</p>
+      {!!voyage.sky?.length && <p className="raven-panel__giver">A fresh chart. Your earlier stars are in your sky, and every one is still yours.</p>}
       {stars.length > 0 && (
         <ul className="raven-panel__stars" aria-label="Stars on the chart">
           {stars.map((s) => (

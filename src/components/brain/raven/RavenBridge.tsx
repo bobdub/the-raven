@@ -50,6 +50,11 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
         <Console lamps={scene.bridgeLamps} animate={animate} />
         <HelmChair />
       </Pickable>
+      {scene.sky.length > 0 && (
+        <Pickable onPick={() => pick({ kind: "look", target: "sky" })}>
+          <OwnSky sky={scene.sky} animate={animate} />
+        </Pickable>
+      )}
       {/* Captain Otto and Roger on the console screens until they have 3D models */}
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <CrewScreen who="Captain Otto" clipKey="bridge" animate={animate} position={[-1.55, 1.6, WINDOW_Z + 0.75]} rotationY={0.25} />
@@ -241,6 +246,65 @@ function Window({ animate }: { animate: boolean }) {
           <meshBasicMaterial color="#3a3430" />
         </mesh>
       </group>
+    </group>
+  )
+}
+
+/** Where the player's constellations hang in the window: x, y and size. The first takes the middle; later ones fill in around it. */
+const SKY_PLACES: readonly [number, number, number][] = [
+  [0, 2.64, 0.6],
+  [-1.35, 2.66, 0.6],
+  [1.35, 2.66, 0.6],
+  [-0.42, 1.98, 0.5],
+  [0.42, 1.98, 0.5],
+]
+/** The very first one has the window to itself. */
+const FIRST_PLACE: (typeof SKY_PLACES)[number] = [0, 2.42, 0.95]
+
+/** The player's own constellations: seven bright stars each, joined up. */
+function OwnSky({ sky, animate }: { sky: CabinScene["sky"]; animate: boolean }) {
+  return (
+    <group position={[0, 0, WINDOW_Z - 0.2]} name="own-sky" userData={{ shapes: sky.length }}>
+      {sky.map((c, i) => {
+        const [x, y, size] = sky.length === 1 ? FIRST_PLACE : SKY_PLACES[i]
+        return <Shape key={c.id} points={c.points} lines={c.lines} position={[x, y, 0]} size={size} animate={animate} phase={i * 1.7} />
+      })}
+    </group>
+  )
+}
+
+function Shape({ points, lines, position, size, animate, phase }: Omit<CabinScene["sky"][number], "id"> & { position: [number, number, number]; size: number; animate: boolean; phase: number }) {
+  const stars = useRef<(Mesh | null)[]>([])
+  useFrame(({ clock }) => {
+    if (!animate) return
+    const t = clock.getElapsedTime()
+    stars.current.forEach((m, i) => m?.scale.setScalar(1 + Math.sin(t * 1.3 + phase + i * 2.1) * 0.18))
+  })
+  const at = ([x, y]: readonly [number, number]): [number, number] => [(x / 10 - 0.5) * size, (y / 10 - 0.5) * size]
+  return (
+    <group position={position}>
+      {/* Something to click between the stars */}
+      <mesh visible={false}>
+        <planeGeometry args={[size, size]} />
+      </mesh>
+      {lines.flatMap((path, p) =>
+        path.slice(1).map((to, i) => {
+          const [ax, ay] = at(points[path[i]])
+          const [bx, by] = at(points[to])
+          return (
+            <mesh key={`${p}-${i}`} position={[(ax + bx) / 2, (ay + by) / 2, 0]} rotation-z={Math.atan2(by - ay, bx - ax)}>
+              <planeGeometry args={[Math.hypot(bx - ax, by - ay), 0.008]} />
+              <meshBasicMaterial color="#8fb4e8" transparent opacity={0.6} toneMapped={false} />
+            </mesh>
+          )
+        }),
+      )}
+      {points.map((point, i) => (
+        <mesh key={i} ref={(m) => (stars.current[i] = m)} position={[...at(point), 0.005]}>
+          <circleGeometry args={[0.022, 12]} />
+          <meshBasicMaterial color="#fff3cf" toneMapped={false} />
+        </mesh>
+      ))}
     </group>
   )
 }

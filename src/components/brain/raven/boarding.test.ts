@@ -99,6 +99,8 @@ describe("cabinScene", () => {
       galleyFinds: [],
       chestOpen: false,
       brassKey: false,
+      sky: [],
+      lantern: false,
     })
   })
 

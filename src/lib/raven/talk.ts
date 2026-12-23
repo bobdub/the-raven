@@ -13,6 +13,8 @@ import { PORTRAITS, clipFor } from "./portraits"
 import type { SceneArt } from "./scenes"
 import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, roomFinds, roomOpen, type Voyage } from "./voyage"
 import { SHIP_ROOMS, chestLook } from "./rooms"
+import { constellations } from "./constellations"
+import { chartStars } from "./sky"
 
 export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
 
@@ -137,7 +139,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "sky" | "lantern"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -160,6 +162,8 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
   { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
   { id: "tavernDoor", label: "Look at the tavern door", when: (v) => roomOpen(v) && !chapterOpen(v, "tavern") },
+  { id: "sky", label: "Look at your sky", when: (v) => !!v.sky?.length },
+  { id: "lantern", label: "Look at the lantern", when: (v) => !!v.lanterns?.length },
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
 ]
 
@@ -220,9 +224,14 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       }
     }
     case "chart": {
-      const n = v.stars.length
+      const n = chartStars(v).length
+      if (!n && v.sky?.length)
+        return {
+          text: "A fresh chart on the cabin door. The last one’s stars are in your sky now.",
+          lines: say([{ speaker: "Roger", text: "I have kept the old pins. They are warm." }]),
+        }
       return {
-        text: n ? `${n} ${n === 1 ? "star" : "stars"} on your cabin door chart. Each one stays.` : "Your cabin door chart is empty. The first star is one tap away.",
+        text: n ? `${n} ${n === 1 ? "star" : "stars"} on your cabin door chart. Each one stays yours.` : "Your cabin door chart is empty. The first star is one tap away.",
         lines: say([{ speaker: "Roger", text: n ? "I have logged every one. In order." : "I have the pins ready." }]),
       }
     }
@@ -252,6 +261,22 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       const lamps = roomFinds(v, "bridge").length
       const lit = lamps ? ` ${lamps === 1 ? "One lamp is" : `${lamps} lamps are`} lit along the console.` : " The lamps along the console are dark, waiting for a job."
       return { text: `${SHIP_ROOMS.bridge.arrive}${lit}`, lines: say(SHIP_ROOMS.bridge.arriveLines), art: BRIDGE_ART }
+    }
+    case "sky": {
+      const sky = constellations(v)
+      if (!sky.length) return { text: "The usual stars, and room for some of your own.", lines: [] }
+      return {
+        text: `Your own sky, through the control room window: ${sky.map((c) => c.title).join(", ")}. Open “Your sky” for the stories and the stars in each.`,
+        lines: say([{ speaker: "Roger", text: "They are not on any official chart. I have checked the official charts and written “incomplete” on them." }]),
+      }
+    }
+    case "lantern": {
+      const l = v.lanterns?.[v.lanterns.length - 1]
+      if (!l) return { text: "An empty hook. It isn’t waiting for anything.", lines: [] }
+      return {
+        text: `A small lantern from ${l.from}. The line on it reads: “${l.line}”`,
+        lines: say([{ speaker: "Bob", text: "It’s warm. I’ve decided to sit near it." }]),
+      }
     }
     case "chest":
       return { ...chestLook(v, prefs), art: BRIDGE_ART }
