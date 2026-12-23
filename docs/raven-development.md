@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · constellations · branch `claude/project-thread-n2d2oo`
+Last updated 23 December 2026 · Voyage 3, company · branch `claude/project-thread-uyb5g9`
 
 ## Where the game lives for now
 
@@ -67,6 +67,12 @@ npm run dev
 | Weekly goals | Any goal can be once a week (Monday to Sunday), on any day. It is never shown as the next task, so it can't stand in the way of finishing a day, and an unfinished week leaves nothing owed. One completion a week counts towards stars. | First piece of the long-run plan; details are Claude's default |
 | Real help | **Talk to a real person** sits below the next task in every view, outside the story. It says to call the local emergency number in danger, links [Find a Helpline](https://findahelpline.com) (free helplines by country) and suggests a doctor or someone trusted. It never opens or changes because of anything in the log. | First piece of the long-run plan; wording is Claude's, for bobdub to approve |
 | Support between players | Starts only between people who already know each other. Helping someone counts towards stars, at most once a day. Anyone who has done a short practice scene can offer to be a lieutenant. A new voyage every month or two. | Ticked in the long-run plan, 23 December 2026, on Claude's suggestions |
+| Next phase | Voyage 3, “Give and receive support”, built in this repository with pretend crewmates. `bobdub/swarm-space` is untouched; it gets copied across once bobdub says so. | bobdub, 23 December 2026: “shall we move on to the next phase of the development plan”; that this means Voyage 3, and doing it here first, is Claude's reading |
+| Company: consent | Nobody can be asked until they set a signal for the day (**Company welcome**, **I can help**), and it switches off when the day ends. Both must say yes; either can leave at once, without a reason. An unanswered invitation goes after 5 minutes. After a no or no answer the same person can't be asked again until tomorrow, checked on both sides. Someone blocked sees only “no signal”. | Implementation plan, Voyage 3; the numbers and the one-day signal are Claude's (`company.ts`) |
+| Company: what counts | One Green Star a day under “Company”, at every pace, for the first of: asking, offering, saying yes, or saying “not today”. The other person's answer never matters, and ignoring an invitation neither earns nor costs. | “Counts towards stars, at most once a day” is ticked in the long-run plan; giving a no the same star is Claude's choice, so nobody is pressed into a yes |
+| Free stars between friends | One per person per day, with an optional line, to someone whose signal is on or who kept company that day. They count towards nothing. | Implementation plan, Voyage 3; the limit is Claude's |
+| A night out | Opens with the first constellation: go with the crew, or invite one person, who is told only that you're going to look at the stars. The Raven never records a sighting; the Cat, Dragon, Pirate Ship and Flask still have to be spotted in Swarm Space. | Implementation plan, Voyage 3 |
+| When company appears | From the first Silver Star, so nothing social meets a new player on their first morning. | Claude's default |
 | Constellations | Seven Silver Stars from seven different days join into a constellation of the player's own, named with Captain Otto (three ideas, or their own name). It hangs in the control room window and the cabin door starts a fresh chart; no star is lost. Each has a legend, a star-hunt hint and one optional light for one person. | bobdub, 23 December 2026: “I really love it that stars turn into constellations and that Otto helps name them”. The numbers are Claude's proposal and **still open to change**: they are three constants at the top of `sky.ts`. |
 | Constellations stay formed | The save records the Silver Star that completed each one, so changing the numbers later only affects the next constellation, never an existing sky. | Claude, from the “nothing is lost” rule |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
@@ -128,6 +134,23 @@ Files: `rooms.ts`, `starBook.ts`, `rooms.test.ts`, `RavenBridge.tsx`, `RavenGall
 - **Back to cabin** sits in the top bar in every room but the cabin.
 - The green paw prints carry on across the control room to the TAVERN door (`RavenBridge.tsx`), and start at the door in the tavern. The chest moved a little nearer to make room.
 - New thing to look at: the tavern door, while it is closed.
+
+## Voyage 3 · Give and receive support (first slice, 23 December 2026)
+
+1. **Company**, a card in the ship log (a fold aboard): today's signal, **No advice**, who is around with their signals, and **Offer company** or **Ask for company** where a signal allows it.
+2. **Mike's quiet company.** Ten minutes, each doing something of their own. Neither sees the other's list or is asked what they're doing. Then Roger asks whether to keep the channel open, close it or send a star.
+3. **Free stars** with a line, kept under **Stars from friends** until put away.
+4. **A night out under the stars** after a constellation, with the crew or one person.
+5. **Safety:** blocking from every place a person appears, with unblock; a blocked person's lights stop too. The company card says plainly that players are company, not carers, and points to **Talk to a real person**.
+6. **Pretend crewmates** answer by themselves (`companyLink.ts`): Fern would like company and says yes, Moss helps and says yes, Juniper says “not today”, Wren (new) is having a quiet day. Set your own signal and Moss or Fern comes to you.
+
+**Playing both sides:** open `/raven` in one tab and `/raven?member=fern` in another, in the same browser. A real tab takes the pretend crewmate's place.
+
+**Known limits:** company lives only while the page is open, so reloading or closing the tab ends it for both. The save keeps who, the day and the outcome, encrypted on the device; only company that happened is ever shown.
+
+**When porting to Swarm Space:** copy `company.ts`, `companyDesk.ts`, `useCompany.ts` and `CompanyPanel.tsx` too, and write a `CompanyLink` over the mesh in place of `companyLink.ts`. Without a `company` prop on `RavenPanel`, all of this stays hidden. The link must vouch for who sent each message, pass on only people the player already knows, and feed Swarm Space's own mute and block lists in.
+
+**Not built from the plan:** showing constellations to a friend in a shared sky, lieutenants and their practice scene, and scheduled or group company.
 
 ## The crew's pace (adaptive stars, 21 December 2026)
 
@@ -330,6 +353,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 | `src/lib/raven/constellations.ts`, `legends.ts` | Each constellation read back from the save (stars, area, Otto's names, hint), and the 24 legends and shapes. |
 | `src/lib/raven/lights.ts` | Pretend crewmates and letterbox, standing in for Swarm Space connections. |
 | `src/components/brain/raven/RavenSky.tsx` | Naming card and Your sky, in the ship log. |
+| `src/lib/raven/company.ts` | Company: the numbers, signals, who may ask whom, what counts for a star, the records and the crew's lines. |
+| `src/lib/raven/companyDesk.ts`, `useCompany.ts` | The live side: invitations, the ten minutes, messages between two players. Nothing here is saved. |
+| `src/lib/raven/companyLink.ts` | Stand-in for real connections: other tabs of this browser, and pretend crewmates. |
+| `src/components/brain/raven/CompanyPanel.tsx` | The company card, and the invitation or company under way. |
 | `src/lib/raven/screenings.ts` | The DWMW channel, its episode player address and the crew's lines about the show. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
@@ -355,11 +382,12 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 13 files, 209 tests.
+- `npm test`: 14 files, 238 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 46 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, the control room on a phone, and the tavern's DWMW screen on a desktop and a phone.
 - `node scripts/voyage2-sky-check.cjs`: 20 browser checks for constellations: seven days lived with the page's clock moved, naming one with Otto, its legend and stars, renaming, a light to Fern, the control room window, Fern's lantern on a phone, putting it away, and no sideways scroll.
+- `node scripts/voyage3-company-check.cjs`: 25 browser checks for company, with two players in two tabs: signals, asking, ten minutes, a star, a no, blocking, a reload, the pretend crewmates on a phone, and the cabin.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
 ## Remaining work
@@ -373,7 +401,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - Which rewards from **Rewards and Swarm Space credits** to write first.
 - The numbers and the light in **Stars that turn into constellations** (built, easy to change), and approval of the 24 legends.
 
+- Voyage 3: the numbers at the top of `company.ts` (10 minutes, 5 minutes, one free star a day), whether a “not today” should earn the same star as a yes, and the new lines.
+
 **Next steps for the game**
+- Voyage 3, next slices: the shared sky for two people, then lieutenants (the practice scene first).
 - The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) and constellations are built.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - When porting lights: replace `lights.ts` with real connections, send over the mesh to one person, and check the weekly limit on the receiving side too, since a sender's device can't be trusted to. Blocking someone must stop their lights.
@@ -386,8 +417,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 **Ideas for later voyages**
 
-Borrowed from [Finch's new user guide](https://help.finchcare.com/hc/en-us/articles/42149821015693-New-User-Guide), a self-care pet game. Added 20 December 2026 at bobdub's request. None of these is built or decided yet.
+Borrowed from [Finch's new user guide](https://help.finchcare.com/hc/en-us/articles/42149821015693-New-User-Guide), a self-care pet game. Added 20 December 2026 at bobdub's request. Only the last is built.
 
 - **Crew who remember what you like.** In Finch the pet comes back from adventures with likes and dislikes it remembers. Aboard The Raven, a crew member could remember a choice you made (Dan remembers you picked “a moth”, Robert remembers your favourite cup) and bring it up later. Keep these memories private on the device, like the rest of the save.
 - **Gentle consistency, not streaks.** Finch has streaks with free repairs. The Raven's standing rule is no broken streaks and no penalty after an absence, so a streak that can break, even with repairs, would clash with it. A version that fits: a count of days aboard that only ever goes up, and a crew welcome back that never mentions the gap. bobdub to decide.
-- **Encouragement between crew.** Finch friends send each other encouragement. Players could send a free star or a one-tap note (“You stayed while I got started”), as in Voyage 3's company quests: opt-in, never showing private goals, with no reward for sending or a reply required.
+- **Encouragement between crew.** Finch friends send each other encouragement. **Built in Voyage 3** as free stars and quiet company.
