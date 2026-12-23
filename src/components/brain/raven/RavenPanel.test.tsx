@@ -460,4 +460,24 @@ describe("the screening wall", () => {
     expect(screen.getByRole("heading", { name: "The screening wall" })).toHaveFocus()
     expect(player()).toBeNull()
   })
+  it("fills the window and plays when the tavern's screen is clicked, every time", async () => {
+    // jsdom has no modal dialogs.
+    HTMLDialogElement.prototype.showModal = function () { this.open = true }
+    HTMLDialogElement.prototype.close = function () { this.open = false; this.dispatchEvent(new Event("close")) }
+    const spy = vi.fn()
+    const panel = (nonce: number) => (
+      <RavenPanel voyage={startVoyage("2026-12-19")} onAction={spy} layout="aboard" inspect={nonce ? { kind: "look", target: "tavernScreen", nonce } : null} />
+    )
+    const { rerender } = render(panel(0))
+    for (const nonce of [1, 2, 3]) {
+      rerender(panel(nonce))
+      const cinema = screen.getByRole("dialog", { name: /on the tavern screen/ })
+      expect(within(cinema).getByTitle(/episodes on YouTube/)).toHaveAttribute("src", expect.stringContaining("autoplay=1"))
+      expect(document.querySelectorAll("iframe")).toHaveLength(1)
+      await userEvent.click(within(cinema).getByRole("button", { name: "Back to the tavern" }))
+      expect(player()).toBeNull()
+    }
+    expect(screen.queryByText(/Talking with Captain Otto/)).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
+  })
 })

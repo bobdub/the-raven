@@ -19,7 +19,7 @@ import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import type { Group, Mesh, MeshStandardMaterial, PointLight } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
-import { Bob, CrewScreen, DoorSign, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
+import { Bob, CrewScreen, DoorSign, EpisodeScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
 
 const WOOD = "#5a3a22"
 const WOOD_DARK = "#3a2414"
@@ -66,8 +66,9 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Pickable onPick={() => pick({ kind: "talk", crew: "edworthy" })}>
         <CrewScreen who="Lord Edworthy" clipKey="tavern" animate={animate} position={[3.2, 1.75, 0.9]} rotationY={-Math.PI / 2 + 0.6} />
       </Pickable>
-      <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
-        <CrewScreen who="Captain Otto" clipKey="tavern" animate={animate} position={[-3.2, 1.75, -0.6]} rotationY={Math.PI / 2 - 0.6} />
+      {/* The tavern's own screen: one click fills the window with an episode */}
+      <Pickable onPick={() => pick({ kind: "look", target: "tavernScreen" })}>
+        <EpisodeScreen position={[-3.1, 1.75, -0.6]} rotationY={Math.PI / 2 - 0.6} scale={0.85} />
       </Pickable>
       {/* Bob's paw prints from the door, which leads back to the control room */}
       <PawTrail from={[-2.2, 0.014, -1.6]} to={[0.2, 0.014, FLOORBOARD_Z + 0.5]} colour="#5fe08a" glow />

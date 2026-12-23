@@ -199,6 +199,45 @@ async function start(page, label, course) {
     await ctx.close()
   }
 
+  // The tavern's DWMW screen: one click fills the window, every time, and never talks to Otto. YouTube is stubbed.
+  for (const [label, options, x, y] of [["desktop", { viewport: { width: 1280, height: 800 } }, 330, 280], ["phone", { ...devices["Pixel 7"] }, 165, 183]]) {
+    const ctx = await browser.newContext(options)
+    const page = await ctx.newPage()
+    let asked = 0
+    await page.route(/youtube/, (r) => (asked++, r.fulfill({ contentType: "text/html", body: "<body style='background:#234'>" })))
+    const errors = await start(page, `cinema-${label}`, "tavern")
+    await page.getByRole("button", { name: "Follow the paw prints to the tavern" }).click()
+    await page.waitForTimeout(800)
+    // All the way to the left wall, so the screen is in the same place on a slow machine.
+    await page.keyboard.down("a")
+    await page.waitForTimeout(5000)
+    await page.keyboard.up("a")
+    await page.waitForTimeout(500)
+    await shot(page, `rooms-9-tavern-screen-${label}`)
+    check(`${label}: nothing is asked of YouTube before the click`, asked === 0)
+    const cinema = page.getByRole("dialog", { name: /on the tavern screen/ })
+    let opened = 0
+    for (let i = 0; i < 3; i++) {
+      await page.mouse.click(x, y)
+      if (await seen(cinema)) opened++
+      if (i === 0) {
+        const box = await cinema.boundingBox()
+        const view = page.viewportSize()
+        const player = await cinema.locator("iframe").boundingBox()
+        check(`${label}: the episode fills the window`, !!box && box.width >= view.width - 1 && box.height >= view.height - 1 && player.height > view.height * 0.6, JSON.stringify(player))
+        await shot(page, `rooms-10-cinema-${label}`)
+        await cinema.getByRole("button", { name: "Back to the tavern" }).focus()
+        await page.keyboard.press("Escape")
+      } else await cinema.getByRole("button", { name: "Back to the tavern" }).click()
+      await cinema.waitFor({ state: "detached" })
+    }
+    check(`${label}: the tavern screen opens on every click`, opened === 3, `${opened} of 3`)
+    check(`${label}: closing it, by Escape too, stays in the tavern`, await seen(page.getByText("The Green Cat & Red Dragon", { exact: true })))
+    check(`${label}: the screen never talks to Otto`, (await page.getByText("Talking with Captain Otto").count()) === 0)
+    check(`${label}: no page errors in the tavern`, errors.length === 0, errors.join(" | "))
+    await ctx.close()
+  }
+
   await browser.close()
   const failed = results.filter((r) => !r.ok).length
   console.log(`\n${results.length - failed} passed, ${failed} failed`)
