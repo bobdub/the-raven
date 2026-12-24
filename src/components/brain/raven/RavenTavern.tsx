@@ -22,6 +22,7 @@ import type { Group, Mesh, MeshStandardMaterial } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, EpisodeScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { Otto } from "./RavenOtto"
 import { Storyella } from "./RavenStoryella"
 import { TavernDoor } from "./RavenTavernDoor"
 import { Candles, Fire, Mug, SkyCharts } from "./RavenTavernDressing"
@@ -79,6 +80,11 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Pickable onPick={() => pick({ kind: "talk", crew: "botty" })}>
         <group position={[2.68, 1.15, -1.15]} rotation-y={-0.75} scale={1.1}>
           <Botty animate={animate} />
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
+        <group position={[-1.0, 0, -0.35]} rotation-y={0.3}>
+          <Otto animate={animate} />
         </group>
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "storyella" })}>
