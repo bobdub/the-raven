@@ -38,6 +38,7 @@ async function morning(page, url) {
 ;(async () => {
   const browser = await chromium.launch({ args: GL })
   const ctx = await browser.newContext({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: SHOTS ? 2 : 1 })
+  await ctx.addInitScript(() => window === top && localStorage.setItem("raven.adult", "yes"))
   const errors = []
   ctx.on("page", (p) => p.on("pageerror", (e) => errors.push(e.message)))
 
@@ -97,6 +98,7 @@ async function morning(page, url) {
 
   // ── Alone, with the pretend crewmates ──
   const solo = await browser.newContext({ ...(({ defaultBrowserType: _b, ...d }) => d)(devices["Pixel 7"]) })
+  await solo.addInitScript(() => window === top && localStorage.setItem("raven.adult", "yes"))
   const phone = await solo.newPage()
   phone.on("pageerror", (e) => errors.push(e.message))
   await phone.clock.install()

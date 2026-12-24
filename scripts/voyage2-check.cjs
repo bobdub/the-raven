@@ -62,6 +62,7 @@ async function play(page, label) {
   // Desktop: the whole tavern chapter, walking, the finale and the flower.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = await play(page, "desktop")
     await openFold(page, "Voyage 2 · Under the floorboard")
@@ -118,6 +119,7 @@ async function play(page, label) {
   // Phone: the chapter and the tavern fit, and the pad sits above the log.
   {
     const ctx = await browser.newContext({ ...devices["Pixel 7"] })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = await play(page, "phone")
     await page.getByRole("button", { name: "Follow the paw prints to the tavern" }).click()

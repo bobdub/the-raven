@@ -33,6 +33,7 @@ async function board(page) {
   // 1. Board from the village, tick at once, see the crew and the star, leave and come back.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = []
     page.on("pageerror", (e) => errors.push(e.message))
@@ -94,6 +95,7 @@ async function board(page) {
   // 2. Offline: cold launch after one online visit.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     await page.goto(`${BASE}/raven?member=offline`)
     await page.waitForFunction(() => navigator.serviceWorker && navigator.serviceWorker.controller !== null, null, { timeout: 20000 }).catch(() => {})
@@ -125,6 +127,7 @@ async function board(page) {
   {
     const nogl = await chromium.launch({ args: ["--disable-webgl", "--disable-3d-apis"] })
     const page = await nogl.newPage({ viewport: { width: 1280, height: 800 } })
+    await page.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     await page.goto(`${BASE}/dock.html?member=nogl`)
     check("no-WebGL fallback explains itself", await seen(page.getByText(/can’t start on this device/)))
     await page.getByRole("button", { name: "Get out of bed" }).click()
@@ -137,6 +140,7 @@ async function board(page) {
   // 4. Phone at 360 px, reduced motion, 200% text, keyboard.
   {
     const ctx = await browser.newContext({ ...devices["Pixel 7"], viewport: { width: 360, height: 780 }, reducedMotion: "reduce" })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     await page.goto(`${BASE}/raven?member=phone`)
     const noScroll = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)

@@ -424,6 +424,11 @@ describe("/raven route", () => {
         <AppRoutes />
       </MemoryRouter>,
     )
+    // Adults only, here as well as at the front door, and nothing of the game is shown before the answer.
+    const yes = await screen.findByRole("button", { name: "I’m 18 or over. Carry on" })
+    expect(screen.queryByText(/Voyage 1/)).toBeNull()
+    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    await userEvent.click(yes)
     expect(await screen.findByRole("heading", { name: "Ship log" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
     expect(document.querySelector("canvas")).toBeNull()
