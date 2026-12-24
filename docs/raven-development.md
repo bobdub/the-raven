@@ -15,6 +15,8 @@ Last updated 24 December 2026 · Save and restore, the two paths and Join the cr
 - **Bob (PR 60).** “bob goes and lies down after she greets a new user” (bobdub).
 - **Wallet activities (PR 61).** Nine more, making twelve. What to accept, and where the Swarm papers and code differ, are in `docs/wallet-learning.md`. Check: `scripts/wallet-check.cjs`.
 - **DWMW world (PR 64).** Pictures of Bob in the five places, shown with her stories. In the crew chat: hand Dan two things, ask Robert's orb for a puzzle or give up, play Otto's bass (sound only when a string is pressed). None of it is saved or scored. Storyella flies in the tavern, which gains a fire with a pot, candles, mugs and the four sky charts. Check: `scripts/hands-check.cjs` (phone, or ship as the third argument). The wording and drawings are Proposed in `docs/dwmw-canon.md`.
+- **DWMW world (PR 65).** Captain Otto sits by the tavern fire with his bass as a 3D figure, and pressing him starts a talk. Each creator shelf has a plain sign on its spine and beside its name in the ship log, drawn for the app and not the creators' logos.
+- **DWMW world (PR 66).** Mike stands in the control room and Dan sits in the tavern as 3D figures, after their approved pictures. The approved pictures and screens stay.
 
 ## The self-care app (24 December 2026)
 
