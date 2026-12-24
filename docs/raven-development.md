@@ -31,7 +31,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Bob's greeting, finished:** Bob gets up and greets each arrival (`RavenBob.tsx`, used by the cabin's `home` option). She used to lie facing away from the player.
 
-**Hosting, live:** first published 24 December 2026 from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
+**Hosting, live:** last published 24 December 2026 from `256bcd2` (save and restore, the two paths, Join the crew, and the DWMW work), when bobdub said “publish”. The paths, app and ship checks pass on the live page, and a save made in the version before it opened intact in this one. First published the same day from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
 **What the app is for, decided:** it teaches people to be self-sufficient enough to use Swarm Space with their friends, and the shared ship there is for people who graduate from it (bobdub, 24 December 2026).
 
