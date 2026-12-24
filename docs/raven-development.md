@@ -52,6 +52,14 @@ Remaining, in order:
 - A copy can't be opened when the save itself won't open (a damaged or locked save), because the app shows only a notice then.
 - Ask Q about the Swarm Space changes, starting with Offline Mode, which still connects.
 
+**Dude, Where's My Wallet?, designed (24 December 2026, not built):** a third optional path where people do each thing first and hear its name afterwards. [The design](https://claude.ai/artifact/2SLjitkco85z3bfNdcNun5) has twelve five-minute activities with a practice wallet (your wallet, your Creator Token, trading, the purse), then the same skills for real in Swarm Space, in twos. It builds on [the learning plan](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27).
+
+- **Waiting for bobdub:** where people earn tokens, the real launch price of a Creator Token, the path's name, and the crew's parts. No building before the first is answered.
+- **Agreed with the Join the crew work:** that path keeps the account, password, recovery and first visit, and “Look, don't buy”. The wallet path imports `FIRST_VISIT` and `MAKE_IT_YOURS` from `lessons.ts` for its real steps, and edits neither `lessons.ts` nor `RavenJoin.tsx`.
+- **Firm rules:** no stars, treasures or tokens for self-care. No box for typing a recovery phrase, not even a made-up one: the practice uses picture cards. The market moves only when someone presses. Nobody finds Mike's wallet.
+- **For whoever builds it:** the new path defaults to off. The code assumes two paths in `PathBook`, `shipPage` and `lastPath` (`paths.ts`), `RavenPaths.tsx`, the welcome in `RavenCare.tsx`, the page list in `RavenPanel.tsx` and `voyageShape` in `backup.ts`. With every path on there are seven tabs, so check them at 200% text.
+- **First steps:** bobdub and a friend try two activities with paper cards and buttons, then the switch, the page and the three wallet activities get built.
+
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
 ## Where the game lives for now
@@ -79,6 +87,7 @@ npm run dev
 | SWARM | SWARM is the native token of Swarm Space, earned by taking part. “It is not real money but it takes real effort and so it is valuable.” | bobdub, 24 December 2026. The plan now proposes earned SWARM as the pilot's reward, with MintMe after it |
 | Purpose of the token economy | “we are not trying to make money - we are trying to teach money and trading skills through a token economy which we build by mining in participation.” | bobdub, 24 December 2026 |
 | Creator Tokens | They are called creator tokens, not pretend tokens, “because the creator earns them by putting effort into the community.” | bobdub, 24 December 2026. Inside this app the word “practice” goes on the wallet, never on the token |
+| A hands-on wallet programme | “design a separate thread that can run alongside the self care app and the onboarding pathway that will be a Dude Where's My Wallet familiarizing technique programme to enlighten and empower people by doing not talking.” | bobdub, 24 December 2026. [The design](https://claude.ai/artifact/2SLjitkco85z3bfNdcNun5) is Claude's, for bobdub to approve. Nothing is built |
 | Swarm Space papers read | The plan now follows the white paper, token guides and neural network paper. New SWARM only comes from mining, which needs other people connected. The papers and code disagree on what a Creator Token costs to launch (white paper 1,000 Credits; guides 25 Credits plus 5 SWARM; code 100 SWARM or at least 10,000 Credits) and how fast it unlocks. | Asked for by bobdub, 24 December 2026. Nothing was changed in Swarm Space |
 | Canon answers | “Dan”. Robert has an orb and no wand. “Sucked into the Feed”. Dan's masked picture is his look aboard. MindsGaming is happy for Ember. | bobdub, 24 December 2026 |
 | Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
