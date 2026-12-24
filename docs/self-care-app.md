@@ -89,14 +89,16 @@ Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. Th
 
 ## Rewards
 
-Stars and treasures only, for looking after yourself. The optional **Dude, Where's My Wallet?** path has its own Raven Gems and trophies, which stay in the game and can't be turned into SWARM.
+Stars, treasures and doubloons only, for looking after yourself. The optional **Dude, Where's My Wallet?** path has its own Raven Gems and trophies, which stay in the game and can't be turned into SWARM.
 
 - **Green Star:** for each thing done.
 - **Silver Star:** for every five goals at the starting pace, over as many days as it takes.
 - **Treasure:** one with each Silver Star, such as Robert's forty-fourth teaspoon. There are 14, and then the shelf is full.
 - **Constellation:** seven Silver Stars from seven different days, named by the person with Captain Otto.
 
-Nothing has a price, nothing can be missed, and ticking faster gains nothing extra. The treasure idea is a “maybe” from bobdub, so it is kept in one file and stores nothing.
+- **Doubloons:** pirate treasure Bob brings home from her adventures. They buy things for the cabin, and can be given to the crew or to a friend.
+
+Only the things for the cabin have a price, in doubloons. Nothing can be missed, and ticking faster gains nothing extra. The treasure idea is a “maybe” from bobdub, so it is kept in one file and stores nothing.
 
 ## Rules it keeps
 

@@ -1,5 +1,6 @@
 import { IDBFactory, IDBObjectStore } from "fake-indexeddb"
 import { contents, copyName, makeCopy, openCopy } from "./backup"
+import { newCode, purse } from "./doubloons"
 import { isLocked, lock, unlock } from "./lockbox"
 import { configureSaves, readVoyage, SaveError, writeVoyage } from "./save"
 import { PlayerStore, resetPlayers } from "./useVoyage"
@@ -30,6 +31,17 @@ describe("a saved copy", () => {
     expect(o).toEqual({ is: "copy", copy: { saved: NOW, voyage: v } })
     expect(contents(v)).toBe("6 stars, 1 written page and 1 Sick Bay note")
     expect(copyName(new Date(2026, 0, 5))).toBe("my-voyage-2026-01-05.json")
+  })
+
+  it("carries doubloons spent and given, and refuses a purse that owes less than nothing", async () => {
+    let v: Voyage = { ...full(), care: { trips: Array.from({ length: 3 }, () => ({ day: "2026-12-20", back: 0, heard: true as const })) } }
+    v = applyAction(v, { type: "doubloons", change: { do: "buy", id: "flag" } })
+    v = applyAction(v, { type: "doubloons", change: { do: "giveCrew", crew: "bob", amount: 1 } })
+    v = applyAction(v, { type: "doubloons", change: { do: "wrap", code: newCode(5) } })
+    expect(purse(v)).toBe(4)
+    expect(await openCopy(await makeCopy(v, NOW, PHRASE), PHRASE)).toEqual({ is: "copy", copy: { saved: NOW, voyage: v } })
+    const bad = { ...v, doubloons: { bought: [{ id: "flag", paid: -900, day: "2026-12-20" }] } }
+    expect((await openCopy(await makeCopy(bad, NOW, PHRASE), PHRASE)).is).not.toBe("copy")
   })
 
   it("shows nothing private without the phrase", async () => {

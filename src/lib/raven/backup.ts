@@ -98,6 +98,14 @@ const voyageShape = shape({
       reminders: list(shape({ id: str, text: str, date: day, time: str, repeat: (x) => x === "once" || x === "day" || x === "week", seen: opt(str) })),
     }),
   ),
+  doubloons: opt(
+    shape({
+      bought: opt(list(shape({ id: str, paid: (x) => num(x) && (x as number) >= 0, day }))),
+      crew: opt((x) => obj(x) && Object.values(x).every((n) => num(n) && (n as number) >= 0)),
+      sent: opt(list(shape({ code: str, day }))),
+      opened: opt(list(shape({ code: str, day }))),
+    }),
+  ),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
 
