@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 75. Pull request 72 is live.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 75, which is live.
 
 ## What The Raven is
 
@@ -14,7 +14,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 
 ## Rules that hold everywhere
 
-1. **bobdub decides** what merges, what is published and any change to Swarm Space. Nothing here changes `bobdub/swarm-space`.
+1. **bobdub decides** the direction and any change to Swarm Space. Since 25 December 2026, tested pull requests are merged when they are ready, and the app is published when it needs it, without waiting for bobdub. Nothing here changes `bobdub/swarm-space`.
 2. **Private.** Everything stays encrypted on the person's device. No accounts, tracking or messages sent. Videos load from YouTube only when someone presses play.
 3. **Nothing real is bought, sold, sent or minted.** Practice wallets use sample balances. SWARM is earned only in Swarm Space.
 4. **No punishment.** No streaks, overdue lists, lost stars or disappointed crew.
