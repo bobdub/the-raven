@@ -8,7 +8,9 @@ Last updated 24 December 2026 · The Raven becomes a self-care app · branch `cl
 
 This repository is now bobdub's own self-care app, without 3D. The plan is [`self-care-app.md`](self-care-app.md); where older sections of this log disagree with it, it wins. Those sections describe the earlier game, which still runs at `/dock.html` and `/raven`.
 
-**First version, finished:** the app opens at `/` with four pages (Today, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
+**First version, finished:** the app opens at `/` with five pages (Today, Care, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
+
+**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember shows as an emoji until there is a picture.
 
 **Ready to publish, not published:** the app works from any web address, including a folder such as `/the-raven/` (`src/lib/raven/asset.ts` builds every file address). `.github/workflows/publish.yml` can put it on GitHub Pages. It only runs when started by hand from `main`, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions).
 
@@ -36,6 +38,8 @@ npm run dev
 | --- | --- | --- |
 | What this is | bobdub's own self-care app for people to use. Not 3D, and not a collaboration. | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
 | What the app is for | Like Finch, with DWMW themes and characters, as the way in for people who may later join the full community in Swarm Space. The Swarm Space ship built with Q continues separately. | bobdub, 24 December 2026: “I see my app as the version for people who are onbaoarding to a full community experience” |
+| Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a baby dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
+| Real help and moods | “Talk to a real person” still never opens or moves by itself, but Bob's card now points to it after a Stormy or Rainy check-in. | Claude's default, changing the 23 December rule that nothing in the log affects it |
 | App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
 | Testing and release | bobdub and Otto test it through a Swarm Space project, then it is released to the public. A Swarm Space project can't run an app itself (it has a feed, members and a planner), so where the app is hosted is still to be chosen. | bobdub, 24 December 2026: “I want otto and I to be able to access it to do testing and development and then release the app to the public” |
 | Other players in the app | Left out for now: company and lights only have pretend crewmates, which would mislead real users. | Claude's default |
@@ -399,7 +403,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 15 files, 242 tests.
+- `npm test`: 16 files, 252 tests.
+- `node scripts/app-check.cjs`: 26 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 46 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, the control room on a phone, and the tavern's DWMW screen on a desktop and a phone.

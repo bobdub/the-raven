@@ -55,6 +55,7 @@ import { unnamed } from "../../../lib/raven/constellations"
 import { COMPANY_GOAL, COMPANY_LABEL } from "../../../lib/raven/company"
 import type { CompanyControls } from "../../../lib/raven/useCompany"
 import type { Crewmate } from "../../../lib/raven/lights"
+import { friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
 import { usePrefs } from "../../../lib/raven/prefs"
@@ -62,6 +63,7 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
+import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import "./RavenPanel.css"
 
 /** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
@@ -99,9 +101,10 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 /** The self-care app's pages, in the order of the bar at the bottom. */
-type Page = "today" | "crew" | "stars" | "you"
+type Page = "today" | "care" | "crew" | "stars" | "you"
 const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string }> = [
   { id: "today", label: "Today", icon: "☀" },
+  { id: "care", label: "Care", icon: "♥" },
   { id: "crew", label: "Crew", icon: "☕" },
   { id: "stars", label: "Stars", icon: "★" },
   { id: "you", label: "You", icon: "⚙" },
@@ -153,6 +156,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   // A new page starts at its top, without the last page's scene.
   const [page, setPage] = useState<Page>("today")
+  // Half-written pages survive a look at another page.
+  const [draft, setDraft] = useState("")
   const pageTitle = useRef<HTMLHeadingElement>(null)
   const turnTo = (to: Page) => {
     if (to === page) return
@@ -279,13 +284,28 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
+        <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
       </>
     ),
+    care: (
+      <>
+        <MoodCheckIn voyage={voyage} onAction={onAction} motion={prefs.motion} />
+        <Breathing onAction={onAction} motion={prefs.motion} />
+        <Reflections voyage={voyage} onAction={onAction} motion={prefs.motion} draft={draft} onDraft={setDraft} />
+      </>
+    ),
     crew: (
       <>
-        <TalkToCrew onPick={scene.show} />
+        <TalkToCrew
+          voyage={voyage}
+          onPick={(what) => {
+            scene.show(what)
+            if (what.kind === "talk") onAction({ type: "care", change: { do: "talk", crew: what.crew } })
+          }}
+        />
+        <Screening reveal={watch} />
         {chapters.map((c) => (
           <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
         ))}
@@ -294,7 +314,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         ))}
         <Aboard voyage={voyage} />
         <LookAround voyage={voyage} onPick={scene.show} />
-        <Screening reveal={watch} />
       </>
     ),
     stars: (
@@ -339,6 +358,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {onReset && <Reset onReset={onReset} />}
     </>
   )
+
+  if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} />
 
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
@@ -1023,7 +1044,8 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
   )
 }
 
-function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
+/** With a voyage (the self-care app), it also shows friendships. */
+function TalkToCrew({ onPick, voyage }: { onPick: (what: Inspect) => void; voyage?: Voyage }) {
   return (
     <section aria-labelledby="raven-talk" className="raven-panel__card">
       <h3 id="raven-talk">Talk to the crew</h3>
@@ -1036,7 +1058,11 @@ function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
               <button type="button" onClick={() => onPick({ kind: "talk", crew: c.id })}>
                 {c.aboard ? `Talk to ${c.name}` : `Invite ${c.name} for tea`}
               </button>
-              <p className="raven-panel__giver">{c.role}</p>
+              <p className="raven-panel__giver">
+                {voyage && friendLabel(voyage, c.id) && <strong className="raven-care__friend">{friendLabel(voyage, c.id)}. </strong>}
+                {c.role}
+              </p>
+              {voyage && <FriendNote voyage={voyage} crew={c.id} />}
             </div>
           </li>
         ))}

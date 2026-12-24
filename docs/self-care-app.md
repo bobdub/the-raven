@@ -19,16 +19,36 @@ So there are two Ravens, and both continue:
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
-## The four pages
+## The five pages
 
 | Page | What is there |
 | --- | --- |
-| **Today** | The next task, the whole list, and what the crew say when something is ticked |
-| **Crew** | Talking to the crew, their optional jobs and story chapters, looking around, and DWMW episodes |
+| **Today** | The next task, the whole list, what the crew say when something is ticked, and Bob |
+| **Care** | The mood check-in, breathing with Bob, and somewhere to write |
+| **Crew** | Talking to the crew and becoming friends, DWMW episodes, their optional jobs and story chapters, and looking around |
 | **Stars** | Silver Stars, the treasure shelf, the star chart, constellations and the star book |
 | **You** | Settings, “Keep it gentle”, and starting again |
 
 **Talk to a real person** is on every page, in the same place.
+
+## Bob, the crew and Ember
+
+From bobdub, 24 December 2026: “Bob must be the companion - and so must the DWMW crew - you must be able to talk to them be friends with them and watch their youtube videos”.
+
+- **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, and what's here. Each part can be skipped, and **Straight to my day** is always there.
+- **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, ten stories so far.
+- **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
+- **Ember** is a baby dragon people earn. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
+
+Bob never gets hungry, ill or sad, and an absence changes nothing.
+
+## Care
+
+- **Mood check-in:** five kinds of weather. Every one counts the same. After the two lowest, Bob's card points to **Talk to a real person**.
+- **Breathing:** three exercises, for 1, 3 or 5 minutes. The first follows [the NHS exercise](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/), five in and five out. Stopping early still counts.
+- **Reflections:** a question from the crew and a page to write on. Pages can be thrown away for good.
+
+None of these earns a star, so nobody is paid for a mood or for what they write.
 
 ## Rewards
 
@@ -47,7 +67,7 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 - **No punishment.** No streaks, no overdue list, no disappointed crew.
 - **Never rewarded:** eating less, weight, or any medical choice.
 - **Not a clinic.** The crew are made up, and the app says so where it points to real help.
-- **Works on a tired day.** The first button is the next task. No sign-up or questions first.
+- **Works on a tired day.** After Bob's welcome, the first button is always the next task. No sign-up.
 
 ## Carried over from the earlier game
 
@@ -59,4 +79,5 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 
 - Where it is hosted, for testing with Otto through a Swarm Space project and then for the public: its own web address, or a page inside Swarm Space. It has no public address yet.
 - Whether to remove the 3D code from this repository.
-- What comes next. A breathing exercise is one candidate, since this project began as a breathing app.
+- **Ember and the Embers stories.** bobdub wants Ember to lead into the Ember stories and the MintMe universe. The app needs to know which stories, who wrote them and whether they may be used, and what Ember looks like. Until then Ember has no backstory here, and nothing links to MintMe.
+- The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.
