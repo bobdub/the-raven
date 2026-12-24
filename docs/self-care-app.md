@@ -15,7 +15,7 @@ From bobdub, 24 December 2026: an app like Finch, with DWMW's themes and charact
 So there are two Ravens, and both continue:
 
 - **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
-- **The ship in Swarm Space** is the full community, built with Q. It carries on separately.
+- **The ship in Swarm Space** is the full community, built with Q. It carries on separately. In bobdub's words, it “is for people who graduate from this program”.
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
@@ -86,8 +86,15 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 - **In 3D, as before:** the cabin, control room, galley, tavern and Botty's chest.
 - **Left out:** tokens, and company or lights between players, which only ever had pretend crewmates.
 
+## Where it lives
+
+Decided by bobdub, 24 December 2026: its own web page, on GitHub Pages, at `https://bobdub.github.io/the-raven/`.
+
+- A post in the Bob's Raven project in Swarm Space links to it. Otto opens the project, taps the link, and the app opens. Swarm Space's code does not change.
+- Anyone with the address can open it. Each person's save stays on their own device, so testers don't see each other inside the app. They meet in the Swarm Space project.
+- To update it: merge to `main`, then run **Publish the app** in the repository's Actions. Merging alone never publishes.
+
 ## Still to decide
 
-- **Where it is hosted.** bobdub wants to build it here, enter it through the Bob's Raven project in Swarm Space for testing, and says “it will need its own webpage”. The choice is its own web address that the project links to (Claude's recommendation), or a page inside Swarm Space. It has no public address yet.
 - **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links. In the cabin Ember is a small orange dragon made for this app, as a stand-in, and an emoji on the page. The wider MintMe universe is not linked yet.
 - The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.
