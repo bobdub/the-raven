@@ -3,7 +3,8 @@
 .raven-panel .raven-copy input:not([type="checkbox"]) { display: block; box-sizing: border-box; width: 100%; margin: 0 0 0.5rem; }
 .raven-panel.raven-panel--damaged { flex: 1 0 100%; max-width: none; margin: 0; padding: 0; background: none; }
 .raven-panel .raven-copy input[type="file"] { background: none; color: inherit; }
-.raven-copy .raven-panel__check { display: flex; margin: 0 0 0.5rem; }
+.raven-copy input[type="file"]::file-selector-button { max-width: 100%; font: inherit; font-size: min(1em, 1.25rem); }
+.raven-copy .raven-panel__check { display: flex; margin: 0 0 0.5rem; white-space: normal; }
 .raven-copy p { overflow-wrap: anywhere; }
 .raven-copy p:empty { margin: 0; }
 .raven-copy button[aria-disabled="true"] { opacity: 0.5; cursor: default; }

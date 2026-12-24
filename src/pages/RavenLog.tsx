@@ -13,6 +13,9 @@ import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
 import { asset } from "../lib/raven/asset"
 import { useShipLog } from "../lib/raven/useShipLog"
 
+/** Tall enough to press with a thumb. */
+const WAY = { display: "inline-flex", alignItems: "center", minHeight: 44, color: "#ffd166" }
+
 export default function RavenLog() {
   return (
     <AdultGate>
@@ -28,11 +31,11 @@ function Log() {
       <div style={{ maxWidth: "42rem", margin: "0 auto", padding: "1rem 1rem 0", fontFamily: "system-ui, sans-serif" }}>
         <h1 style={{ margin: 0, fontSize: "1.75rem", color: "#e9a94c" }}>The Raven</h1>
         <p style={{ margin: "0.25rem 0", color: "#d2bf9f" }}>Voyage 1 · Dude, Where’s My Other Slipper?</p>
-        <p style={{ margin: "0.5rem 0", display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-          <a href={asset("dock.html")} style={{ color: "#ffd166" }}>
+        <p style={{ margin: "0.5rem 0", display: "flex", flexWrap: "wrap", gap: "0 1rem" }}>
+          <a href={asset("dock.html")} style={WAY}>
             Board The Raven in 3D
           </a>
-          <Link to="/" style={{ color: "#ffd166" }}>
+          <Link to="/" style={WAY}>
             Open the app
           </Link>
         </p>

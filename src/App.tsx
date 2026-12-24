@@ -15,6 +15,9 @@ export const RAVEN_LOG_ENABLED = ravenEnabled()
 const RavenLog = lazy(() => import("./pages/RavenLog"))
 const RavenApp = lazy(() => import("./pages/RavenApp"))
 
+/** The page behind it is nearly black before the app's own styles arrive. */
+const LOADING = { margin: 0, padding: 24, background: "#120e0b", color: "#f6ecd9", font: "1rem/1.5 system-ui, sans-serif" }
+
 /** Shown at "/" only while the feature switch is off. */
 function SwitchedOff() {
   return (
@@ -32,7 +35,7 @@ export function AppRoutes() {
         path="/"
         element={
           RAVEN_LOG_ENABLED ? (
-            <Suspense fallback={<p style={{ padding: 24 }}>Opening The Raven…</p>}>
+            <Suspense fallback={<p role="status" style={LOADING}>Opening The Raven…</p>}>
               <RavenApp />
             </Suspense>
           ) : (
@@ -44,7 +47,7 @@ export function AppRoutes() {
         path="/raven"
         element={
           RAVEN_LOG_ENABLED ? (
-            <Suspense fallback={<p style={{ padding: 24 }}>Opening the ship log…</p>}>
+            <Suspense fallback={<p role="status" style={LOADING}>Opening the ship log…</p>}>
               <RavenLog />
             </Suspense>
           ) : (

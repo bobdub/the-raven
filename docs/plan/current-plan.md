@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 70, which is live.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 75. Pull request 72 is live.
 
 ## What The Raven is
 
@@ -30,7 +30,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Stars, clusters, constellations, treasures | My voyage | Nothing else. A reminder of effort |
 | Flags | Join the crew lessons | Nothing else |
 | Doubloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
-| Raven Gems and trophies | Wallet activities | Nothing yet |
+| Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
 ## Who is doing what
@@ -53,6 +53,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Ask if someone is 18 or over at the earlier game's addresses too (PR 67)
 - [x] Run every check on `main` with everything merged, and on the live page after publishing
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
+- [x] Open the newest version when offline, not the first one visited (PR 73)
+- [x] Make every page usable on very small and sideways phones and with large text (PR 74)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
@@ -62,15 +64,15 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Mike in the control room and Dan in the tavern as 3D figures (PR 66)
 - [x] 3D figures for Roger, Robert, Edworthy and Death (PR 69)
 - [x] Videos on the shelves for Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada (PR 70)
-- [ ] Death's own videos on the shelves (PR 71, waiting to be merged)
+- [x] Death's own videos on the shelves (PR 71)
 - [ ] The creators' own logos, if they would like them used
 - [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
 - [ ] More to do in the cabin, control room and galley, from the canon
 - [ ] Hear Otto's bass, and try the new figures, on a real phone
 
 **Wallet learning**
-- [ ] A use for Raven Gems
-- [ ] A link to free money advice
+- [x] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75)
+- [x] Links to money advice in five countries (PR 75)
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when
 

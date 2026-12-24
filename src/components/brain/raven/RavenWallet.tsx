@@ -26,17 +26,28 @@ import {
   type Reply,
   type WalletChange,
 } from "../../../lib/raven/wallet"
+import { cover, inWallet } from "../../../lib/raven/walletShelf"
 import { SUPPLY } from "../../../lib/raven/walletLessons"
 import { bold } from "./RavenJoin"
 import { Says } from "./RavenPaths"
 import { AskForIt, Jars, Vote } from "./RavenWalletPurse"
 import { Named, Won, type DoProps } from "./RavenWalletParts"
+import { Shelf } from "./RavenWalletShelf"
 import { Effort, NameIt, KeepPromise } from "./RavenWalletToken"
 import { SevenDays, Stall, ThereAndBack } from "./RavenWalletTrade"
 import "./RavenPaths.css"
 import "./RavenWallet.css"
 
 const cardOf = (id: CardId) => CARDS.find((c) => c.id === id)!
+
+/** Checked 25 December 2026. Public or not-for-profit services only, and the ones that can charge say so. */
+const MONEY_HELP = [
+  { where: "New Zealand", name: "MoneyTalks", href: "https://www.moneytalks.co.nz/introducing-moneytalks/", about: "A free, confidential helpline." },
+  { where: "Australia", name: "Financial counselling", href: "https://moneysmart.gov.au/managing-debt/financial-counselling", about: "Free and confidential, by phone or chat." },
+  { where: "United Kingdom", name: "MoneyHelper", href: "https://www.moneyhelper.org.uk/en/about-us/who-we-are", about: "Free guidance, backed by the government." },
+  { where: "United States", name: "Consumer Financial Protection Bureau", href: "https://www.consumerfinance.gov/ask-cfpb/what-is-credit-counseling-en-1451/", about: "How to find a credit counselor. Some charge, so ask first." },
+  { where: "Canada", name: "Financial Consumer Agency", href: "https://www.canada.ca/en/financial-consumer-agency/services/debt/debt-help.html", about: "How to find a credit counsellor. Some charge, so ask first." },
+] as const
 
 export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & { motion: boolean }) {
   const book = voyage.paths?.purse
@@ -54,7 +65,7 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
         {book.lost ? (
           <p className="raven-lesson__wallet">It isn’t here. You lost it on purpose. Mike has your cards.</p>
         ) : (
-          <div className="raven-lesson__wallet">
+          <div className={`raven-lesson__wallet raven-wallet--${cover(book)?.id ?? "plain"}`}>
             <strong className="raven-wallet__address">{book.address}</strong>
             <span>
               {GEMS} {gems(book)}
@@ -65,6 +76,11 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
                 {book.token.name} ({book.token.symbol}) {SUPPLY.yours}
               </span>
             )}
+            {inWallet(book).map((t) => (
+              <span key={t.id}>
+                <span aria-hidden="true">{t.icon}</span> {t.name}
+              </span>
+            ))}
           </div>
         )}
         {book.done.length > 0 && (
@@ -79,6 +95,7 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
             </ul>
           </>
         )}
+        {!book.lost && <Shelf book={book} change={change} motion={motion} />}
         <p className="raven-panel__giver">Only for practice. {GEMS} and trophies are part of this game and stay aboard. They can’t be sold or turned into SWARM.</p>
       </section>
 
@@ -137,6 +154,22 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
             </a>
           </p>
           <p className="raven-panel__giver">It’s a separate website. Your {GEMS} and trophies stay here.</p>
+        </details>
+        <details className="raven-panel__more">
+          <summary>Talk to someone about real money</summary>
+          <p>The crew can’t advise you, and Botty takes beans. These services are real.</p>
+          <ul className="raven-wallet__money">
+            {MONEY_HELP.map((h) => (
+              <li key={h.where}>
+                {h.where}:{" "}
+                <a href={h.href} target="_blank" rel="noopener noreferrer">
+                  {h.name}
+                </a>
+                . {h.about}
+              </li>
+            ))}
+          </ul>
+          <p className="raven-panel__giver">Each link opens a separate website. Nothing from here goes with it.</p>
         </details>
         <Again onClear={() => (setOpen(null), change({ do: "clear" }))} />
       </section>
@@ -430,7 +463,7 @@ function Again({ onClear }: { onClear: () => void }) {
   return (
     <details className="raven-panel__more">
       <summary>Start again with a new wallet</summary>
-      <p>This clears the practice wallet, its {GEMS} and its trophies. Everything else aboard stays as it is.</p>
+      <p>This clears the practice wallet, its {GEMS}, its trophies and anything from Botty’s shelf. Everything else aboard stays as it is.</p>
       {sure ? (
         <div className="raven-panel__row">
           <button type="button" onClick={() => (setSure(false), onClear())}>

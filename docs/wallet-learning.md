@@ -23,6 +23,14 @@ The design is in [the programme document](https://claude.ai/artifact/2SLjitkco85
 
 Trading uses Botty's beans, so nothing suggests what a real token is worth.
 
+## What Raven Gems are for
+
+Botty's shelf, on the wallet page, has six small things for the practice wallet: three for the pocket and three covers. They change how it looks and nothing else. All six cost 180 gems and there are 120 to earn, so there is a choice to make. Anything can go back for exactly what it cost. The code is `src/lib/raven/walletShelf.ts`.
+
+## Real money help
+
+The page links to a public or not-for-profit service for New Zealand, Australia, the United Kingdom, the United States and Canada. The American and Canadian pages explain how to find a counsellor, and some of those charge, so the links say so. Checked on 25 December 2026. Look at them again before a public release.
+
 ## Acceptance tests
 
 Unit tests: `npx vitest run src/lib/raven/wallet src/components/brain/raven/RavenWallet`.
@@ -32,8 +40,8 @@ Browser: `node scripts/wallet-check.cjs [base] [screenshot folder] phone|desktop
 2. The word is never on screen before the thing is done.
 3. No recovery words are ever typed in. Cards are used instead.
 4. No price, launch cost or unlock rate from Swarm Space is stated, and no gain is promised.
-5. A trophy and its ten Raven Gems are given once. Stars never change.
-6. Only the trophies, the wallet's address and cards, and the token's name are saved. Poems, lines and proposals are not.
+5. A trophy and its ten Raven Gems are given once. Stars never change. Gems spent on the shelf always come back in full.
+6. Only the trophies, the wallet's address and cards, the token's name and things from the shelf are saved. Poems, lines and proposals are not.
 7. Nothing contacts another server.
 8. Everything can be played on a phone, on a desktop and with large text, without scrolling sideways.
 
@@ -63,4 +71,3 @@ None of these holds up the activities. They matter before anybody is shown a rea
 3. **Whether Credits turn into SWARM**, and at what rate. The guide and the source say opposite things.
 4. **Whether one person can earn alone.** The app says it takes two, which fits earning by taking part together.
 5. **How a real council would count votes**: by head, by tokens or some other way. The activity shows both and recommends neither.
-6. **What Raven Gems are for.** At the moment they are only counted.
