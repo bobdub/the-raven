@@ -34,7 +34,7 @@ import "./RavenPaths.css"
 type JoinProps = RavenPanelProps & { motion: boolean }
 
 /** Words between asterisks are the ones on Swarm Space's own buttons. */
-const bold = (text: string): ReactNode[] => text.split("*").map((s, i) => (i % 2 ? <strong key={i}>{s}</strong> : s))
+export const bold = (text: string): ReactNode[] => text.split("*").map((s, i) => (i % 2 ? <strong key={i}>{s}</strong> : s))
 
 export function JoinCrew(props: JoinProps) {
   const [open, setOpen] = useState<LessonId | null>(null)

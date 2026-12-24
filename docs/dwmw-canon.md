@@ -93,6 +93,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | 24 constellation legends and 14 treasures | `legends.ts`, `treasures.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
+| The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
 
 **A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character. Those are bobdub's to write.
