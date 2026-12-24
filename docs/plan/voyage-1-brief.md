@@ -1,5 +1,7 @@
 # Claude — Let's build The Raven
 
+> **Archived 24 December 2026.** This is history, not a plan. The plan is [`current-plan.md`](current-plan.md).
+
 _bobdub's brief of 19 December 2026, copied as sent. It accompanied the DWMW world guide (`dwmw-world-guide.pdf`) and the game art pack (206 images, not stored in this repository)._
 
 I have now supplied the missing creative and visual context for The Raven.

@@ -1,5 +1,7 @@
 # The Raven
 
+> **Archived 24 December 2026.** This is history, not a plan. The plan is [`current-plan.md`](current-plan.md).
+
 **The Raven is the ship that carries us.**
 
 Some days we take the helm. Some days we barely make it out of our bunks. We’re part of the crew either way.

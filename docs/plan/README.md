@@ -1,20 +1,14 @@
 # The Raven · plan
 
-**Since 24 December 2026, this repository is bobdub's own self-care app.** Its plan is [`../self-care-app.md`](../self-care-app.md). The documents below were written for the earlier game inside Swarm Space. Use them for the crew, the story, the voice and the care rules.
-
-Everything that defines what The Raven is and how it gets built. Read this folder before starting any work in this repository.
+**Start with [the current plan](current-plan.md).** It is short, it says what is decided, who edits which files and what is left to do, and it wins over every other page here.
 
 ## Which document wins
 
-When two documents disagree, use the first one in this list.
-
 1. **bobdub's newest instruction** in the conversation you are working from.
-2. **[`../self-care-app.md`](../self-care-app.md)**: what the app is, and what is in and out of it.
-3. **[`../raven-development.md`](../raven-development.md)**: the living development log. Its Decisions table records every rule agreed since the plan was written.
-   For who somebody is, how they look, or what happened in an episode, use **[`../dwmw-canon.md`](../dwmw-canon.md)**. It keeps established DWMW lore apart from what was made up for this app.
-4. **[`voyage-1-brief.md`](voyage-1-brief.md)**: bobdub's 19 December brief, with the decisions on stars, build order, the feature switch, reset and storage.
-5. **[`implementation-plan.md`](implementation-plan.md)**, **[`design-book.md`](design-book.md)** and **[`dwmw-world-guide.pdf`](dwmw-world-guide.pdf)**: the engineering tickets, the game design, and the DWMW characters, worlds and voice.
-6. **[`plan-analysis.md`](plan-analysis.md)**, **[`swarm-space-integration.md`](swarm-space-integration.md)** and **[`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md)**: Claude's review of the plan, the route into Swarm Space, and how people learn to use it with friends. These are advice, not decisions.
+2. **[`current-plan.md`](current-plan.md)**.
+3. **[`../dwmw-canon.md`](../dwmw-canon.md)** for who somebody is, how they look and what happened in an episode, and **[`../self-care-app.md`](../self-care-app.md)** for how My voyage works.
+4. **[`../raven-development.md`](../raven-development.md)**, the log of what was built and why. Newer entries win over older ones.
+5. Everything else in this folder is **archived**: use it for the voice and the history, not as a plan.
 
 ## The documents
 

@@ -1,5 +1,7 @@
 # Plan: bring The Raven into Swarm Space
 
+> **Archived 24 December 2026.** This is history, not a plan. The plan is [`current-plan.md`](current-plan.md).
+
 Dec 20, 2026 · @bobdub
 
 ## Now: a local experiment, not an integration

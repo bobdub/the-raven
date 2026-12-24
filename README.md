@@ -2,7 +2,7 @@
 
 **The Raven is a self-care app**: one small thing at a time, with the crew of a slightly lost spaceship for company. No accounts, no tokens. Everything stays on the person's own device.
 
-Run `npm install` and `npm run dev`, then open `http://localhost:5173/`. The plan is [`docs/self-care-app.md`](docs/self-care-app.md).
+Run `npm install` and `npm run dev`, then open `http://localhost:5173/`. The plan is [`docs/plan/current-plan.md`](docs/plan/current-plan.md).
 
 You arrive in a meadow at dusk with The Raven overhead, step through the portal into your own 3D cabin, and walk to the control room and the galley. Devices that can't draw 3D get the same pages without it.
 
@@ -17,7 +17,7 @@ Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/ra
 
 All rewards are simulated. Nothing here talks to a server, peer or wallet, except that DWMW episodes play from YouTube when you ask for them.
 
-**The plan lives in [`docs/plan/`](docs/plan/README.md).** Start there: it holds the brief, the implementation plan, the design book, the DWMW world guide, and which document wins when they disagree.
+**The earlier game's plans are archived in [`docs/plan/`](docs/plan/README.md)**, with the DWMW world guide.
 
 ## Play Voyage 1 · Dude, Where’s My Other Slipper?
 

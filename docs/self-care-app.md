@@ -120,7 +120,9 @@ Decided by bobdub, 24 December 2026: its own web page, on GitHub Pages, at `http
 - Anyone with the address can open it. Each person's save stays on their own device, so testers don't see each other inside the app. They meet in the Swarm Space project.
 - To update it: merge to `main`, then run **Publish the app** in the repository's Actions. Merging alone never publishes.
 
-## Still to decide
+## Notes on what's undecided
+
+What bobdub still has to decide is in [the current plan](plan/current-plan.md#only-bobdub-can-decide). These are the details behind it.
 
 - **A web address of the app's own.** Other GitHub Pages sites on the same account could read its saves, and moving later leaves saves behind. See [the privacy review](sick-bay-privacy.md).
 - **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; MindsGaming is happy for Ember to be here (bobdub, 24 December 2026). The app links to the books and copies no text or cover art. Her picture is an original drawing. The wider MintMe universe is not linked yet.
