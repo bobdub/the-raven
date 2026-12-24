@@ -30,7 +30,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Stars, clusters, constellations, treasures | My voyage | Nothing else. A reminder of effort |
 | Flags | Join the crew lessons | Nothing else |
 | Doubloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
-| Raven Gems and trophies | Wallet activities | Nothing yet |
+| Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
 ## Who is doing what
@@ -71,8 +71,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [ ] Hear Otto's bass, and try the new figures, on a real phone
 
 **Wallet learning**
-- [ ] A use for Raven Gems
-- [ ] A link to free money advice
+- [ ] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75, waiting to be merged)
+- [ ] Links to money advice in five countries (PR 75, waiting to be merged)
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when
 
