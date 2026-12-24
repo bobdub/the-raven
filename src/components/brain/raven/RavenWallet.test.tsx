@@ -2,7 +2,7 @@ import { useState } from "react"
 import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { PracticeWallet } from "./RavenWallet"
-import { CARDS } from "../../../lib/raven/wallet"
+import { ACTIVITIES, CARDS, NAMES } from "../../../lib/raven/wallet"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 
 let now: Voyage
@@ -66,4 +66,88 @@ describe("the wallet page", () => {
     await press("See who else is asking")
     expect(screen.getByText(/Prize Department/)).toBeInTheDocument()
   })
+
+  it("does every activity, names each one only afterwards, and keeps nothing that was written", async () => {
+    const net = vi.spyOn(globalThis, "fetch")
+    const type = (label: string, text: string) => userEvent.type(screen.getByLabelText(label), text)
+    const run: [string, () => Promise<void>][] = [
+      ["Name it", async () => {
+        await type("Its name", "Moth Money")
+        await type("Three to five letters for short", "moth")
+        await press("Make it")
+      }],
+      ["Put some effort in", async () => {
+        await type("What turns up?", "a secretwarm lantern")
+        await press("Hang it on the wall")
+      }],
+      ["Keep your promise", async () => {
+        await press("A two-line poem")
+        await press("5")
+        await type("A two-line poem", "secretpoem")
+        await press("Hand it over")
+        expect(screen.getByText(/4 more people are at the door/)).toBeInTheDocument()
+      }],
+      ["There and back", async () => {
+        await press("Swap them for beans")
+        await press("Swap them back")
+        expect(screen.getByText("Tokens 99.0025")).toBeInTheDocument()
+      }],
+      ["Name your price", async () => {
+        for (let i = 0; i < 8; i++) await press("Ask for less")
+        await press("Open the stall for a day")
+        await press("Wait another day")
+        expect(screen.getByText(/hands over 2 beans/)).toBeInTheDocument()
+      }],
+      ["Seven strange days", async () => {
+        await press("25 of 100 beans")
+        for (let i = 0; i < 7; i++) {
+          expect(!!screen.queryByText(/Browkoski comes through/)).toBe(i === 2)
+          await press("Do nothing")
+        }
+        expect(screen.getByText(/came out with 85/)).toBeInTheDocument()
+        await press("Same choices, a different week")
+        expect(screen.getByText(/you come out with 130/)).toBeInTheDocument()
+      }],
+      ["Three jars", async () => {
+        expect(screen.getByRole("button", { name: "Have the week" })).toBeDisabled()
+        for (let i = 0; i < 20; i++) await press("Put one in Spending")
+        await press("Have the week")
+        expect(screen.getByText(/You take 7 from Spending/)).toBeInTheDocument()
+        expect(screen.getByText(/The jar’s empty, so you put in nothing/)).toBeInTheDocument()
+      }],
+      ["Not enough for everyone", async () => {
+        await press("Robert")
+        expect(screen.getByText("Dan gets the 30.")).toBeInTheDocument()
+        await press("Count them again, by tokens held")
+        expect(screen.getByText("Lord Edworthy gets the 30.")).toBeInTheDocument()
+      }],
+      ["Ask for it yourself", async () => {
+        await type("What will you make or do?", "secretsong")
+        await type("Who does it help?", "the galley")
+        await type("How will people know it’s done well?", "three verses")
+        await type("How much of the 50 would you need?", "90")
+        await press("Read it to the crew")
+        expect(screen.getByRole("button", { name: "That’s my page" })).toBeDisabled()
+        await userEvent.clear(screen.getByLabelText("How much of the 50 would you need?"))
+        await type("How much of the 50 would you need?", "20")
+        await press("That’s my page")
+        expect(screen.getByTestId("proposal")).toHaveTextContent("secretsong")
+      }],
+    ]
+    render(<Wallet />)
+    for (const [title, play] of run) {
+      await activity(title)
+      const word = NAMES[ACTIVITIES.find((a) => a.title === title)!.id].word
+      expect(document.querySelector(".raven-lesson__why"), title).toBeNull()
+      await play()
+      expect(document.querySelector(".raven-lesson__why strong"), title).toHaveTextContent(word)
+      expect(screen.getAllByText(/is yours, and there are 10 Raven Gems/), title).toHaveLength(1)
+      await activity(title)
+    }
+    expect(now.paths?.purse?.done).toHaveLength(9)
+    expect(now.paths?.purse?.token).toEqual({ name: "Moth Money", symbol: "MOTH" })
+    expect(JSON.stringify(now)).not.toMatch(/secret/)
+    expect(now.stars).toHaveLength(0)
+    expect(net).not.toHaveBeenCalled()
+  }, 30000)
 })
