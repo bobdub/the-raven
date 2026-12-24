@@ -92,7 +92,7 @@ describe("the crew's pace", () => {
     expect(after.stars.filter((s) => s.occurrence === `${v.day}:galley`)).toHaveLength(1)
   })
 
-  it("logs the smaller version without a star at the bosun pace, and says why", () => {
+  it("gives the smaller version its star, even at the bosun pace", () => {
     let v = play(startVoyage("2026-12-01"), 30, MORNING, "stretch")
     while (paceOn(v).tier < 4) v = play(v, 1, [...MORNING], "stretch")
     v = rollDay(v, nextDay(v.day))
@@ -101,8 +101,7 @@ describe("the crew's pace", () => {
     const small = replaceRoute(v, "bed", "smaller")
     const done = finish(small, "bed")
     expect(progress(done).goals).toBe(goals + 1)
-    expect(done.stars.filter((s) => s.occurrence === `${v.day}:bed`)).toHaveLength(0)
-    expect(responseFor(small, done)!.result).toMatch(/smaller version earns no Green Star/)
+    expect(done.stars.filter((s) => s.occurrence === `${v.day}:bed`)).toHaveLength(1)
     const full = finish(v, "bed")
     expect(full.stars.filter((s) => s.occurrence === `${v.day}:bed`)).toHaveLength(1)
   })

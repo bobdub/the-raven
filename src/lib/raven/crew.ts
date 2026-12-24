@@ -295,17 +295,6 @@ export const OWN_GOAL_LINES: Line[][] = [
   [{ speaker: "Bob", text: "(watches you do it, then looks at the star, then back at you)" }],
 ]
 
-/** Said after a goal the player ranked "Hard for me now". Used in turn. */
-export const HARD_LINES: Line[][] = [
-  [{ speaker: "Captain Otto", text: "You marked that one hard. The log says so, next to the word “done”." }],
-  [
-    { speaker: "Roger", text: "Three stars of difficulty. I have used the heavier pen." },
-    { speaker: "Mike", text: "He’s been saving that pen, dude." },
-  ],
-  [{ speaker: "Dan", text: "Some flowers open in a second. Some push through a road first. That was a road one." }],
-  [{ speaker: "Lord Edworthy", text: "A difficult item, dealt with. I shall hold the next one off for a minute. Sit down." }],
-]
-
 /** A default goal's quest, or a Voyage 2 catalogue quest the player accepted. */
 const questFor = (id: GoalId): CrewQuest | undefined => {
   const own = (CREW as Record<string, CrewQuest>)[id]
@@ -344,7 +333,7 @@ export function stepLines(id: GoalId, prefs: CrewPrefs = DEFAULT_PREFS): Line[] 
 }
 
 /** Plain description of what changed aboard. Always available, whatever the preferences. */
-export const resultFor = (id: GoalId): string => questFor(id)?.result ?? "Logged. A Green Star lands on the chart."
+export const resultFor = (id: GoalId): string => questFor(id)?.result ?? "Logged. Its star lands on the chart."
 
 /** Labels for the five choices every task offers. */
 export const ROUTE_CHOICES: ReadonlyArray<{ action: Route | "later" | "done"; label: string }> = [
@@ -375,9 +364,9 @@ export function printableList(v: Voyage): string[] {
   return out
 }
 
-/** Otto's line when a Silver Star joins the chart. */
+/** Otto's line when a star cluster joins the chart. */
 export const MILESTONE_LINES: Line[] = [
-  { speaker: "Captain Otto", text: "Another full run of goals in the log. A Silver Star for the chart." },
+  { speaker: "Captain Otto", text: "Another full run of goals in the log. They’ve drawn together. A star cluster for the chart." },
 ]
 
 /** The first practice reward, with Botty doing the accounts. */
@@ -472,7 +461,7 @@ export function slippers(v: Voyage): { found: 0 | 1 | 2; flower: boolean } {
  * Everything the cabin should show right now, in a stable order. Today's
  * routine cues (bunk light, towels, hatch, list) start fresh each morning with
  * no mess or penalty for yesterday. Story discoveries (slippers, the flower),
- * Silver Stars and the chosen course persist.
+ * star clusters and the chosen course persist.
  */
 export function sceneCues(v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): Cue[] {
   const cues: Cue[] = []
@@ -484,7 +473,7 @@ export function sceneCues(v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): Cue[] {
   }
   if (everDone(v, "work")) cues.push(toCue({ id: "slipperOnDesk", text: "The other slipper sits on the desk.", animated: false }, prefs))
   if (story.flower) cues.push(toCue({ id: "flowerInSlipper", text: "A flower grows in a slipper.", animated: true }, prefs))
-  if (progress(v).milestones > 0) cues.push(toCue({ id: "silverStar", text: "A Silver Star shines on the cabin chart.", animated: true }, prefs))
+  if (progress(v).milestones > 0) cues.push(toCue({ id: "silverStar", text: "A star cluster shines on the cabin chart.", animated: true }, prefs))
   if (v.course) cues.push(toCue(COURSES[v.course].cue, prefs))
   return cues
 }

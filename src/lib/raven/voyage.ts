@@ -6,7 +6,7 @@
  * the network, peers or a wallet.
  *
  * Ownership for the parallel tracks:
- * - task 2: `finish` awards Silver milestones (counting in rewards.ts),
+ * - task 2: `finish` brings star clusters (counting in rewards.ts),
  *   `splitGoal` and `chooseCourse` back the "split" and "chooseCourse"
  *   actions, and crew.ts holds dialogue, labels and scene cues.
  * - task 3 (save.ts, useVoyage.ts) persists `Voyage` as-is.
@@ -34,23 +34,23 @@ export type GoalId = "bed" | "wash" | "galley" | "work" | "greeting" | (string &
 /** Change the size or shape of a task. `null` is the default version. */
 export type Route = "smaller" | "alt" | "stretch"
 
-/** How hard a goal is for this player right now. Theirs to set and change; missing until they do. */
+/**
+ * How hard a goal was, on stars from before 24 December 2026. People now choose
+ * a star's colour for reasons of their own, so nothing new is ranked and old
+ * stars keep theirs.
+ */
 export type Rank = 1 | 2 | 3
 
-export const RANKS: ReadonlyArray<{ rank: Rank; label: string }> = [
-  { rank: 1, label: "Easy now" },
-  { rank: 2, label: "Takes effort" },
-  { rank: 3, label: "Hard for me now" },
-]
-
-export const rankLabel = (rank: Rank) => RANKS[rank - 1].label
+export const rankLabel = (rank: Rank) => ["Easy now", "Takes effort", "Hard for me now"][rank - 1]
 
 export interface Goal {
   id: GoalId
   /** Player's own wording, if they edited it. Falls back to the default label. */
   label?: string
   route?: Route | null
-  /** The player's star rank. Carries from day to day until they change it. */
+  /** The star the player gives it, for reasons they keep to themselves. Green until they choose. Carries from day to day. */
+  star?: StarColour
+  /** From older saves. No longer read. */
   rank?: Rank
   /** Step ids when a goal is split into small jobs (task 2). Finishing every step completes the parent once. */
   steps?: string[]
@@ -66,11 +66,14 @@ export interface Completion {
   /** Set only on saves from before star ranks replaced "Mark Gold". Those stars stay gold. */
   gold: boolean
   route: Route | null
-  /** The star rank the goal had that day. */
+  /** From older saves: the star rank the goal had that day. */
   rank?: Rank
 }
 
 export type StarColour = "green" | "silver" | "gold"
+
+/** In the order they are offered. None is worth more than another. */
+export const STAR_CHOICES: readonly StarColour[] = ["gold", "silver", "green"]
 
 export interface Star {
   /** Unique source: an occurrence id, a step key (`${occurrence}:${step}`) or `milestone:${n}`. */
@@ -81,6 +84,13 @@ export interface Star {
   /** How hard the player said the goal was when it was earned. Missing when unranked. */
   rank?: Rank
 }
+
+/**
+ * How a star looks: the colour the player chose, or a cluster. Clusters were
+ * called Silver Stars at first, so every save holds them as silver with no goal.
+ */
+export type StarLook = StarColour | "cluster"
+export const lookOf = (s: Pick<Star, "colour" | "occurrence">): StarLook => (s.occurrence ? s.colour : "cluster")
 
 export type Course = "tavern" | "flower"
 
@@ -136,7 +146,7 @@ export type VoyageAction =
   | { type: "split"; id: GoalId; steps: string[] }
   | { type: "replace"; id: GoalId; route: Route | null }
   | { type: "defer"; id: GoalId }
-  | { type: "rank"; id: GoalId; rank: Rank | null }
+  | { type: "star"; id: GoalId; colour: StarColour }
   | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
   | { type: "add"; label: string; every?: "week" }
@@ -249,32 +259,27 @@ export function goalFor(v: Voyage, id: string): Goal | undefined {
   return v.goals.find((g) => g.id === id || (g.steps ?? []).includes(id))
 }
 
-/** Record a goal's occurrence for today and award any Silver milestone, and so any constellation, it reaches. */
+/** Record a goal's occurrence for today and add any star cluster, and so any constellation, it brings. */
 function complete(v: Voyage, goal: Goal, stars: Star[], steps: string[]): Voyage {
   const occurrence = occurrenceId(v.day, goal.id)
-  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null, ...(goal.rank ? { rank: goal.rank } : {}) }
+  const completion: Completion = { occurrence, goal: goal.id, day: v.day, gold: false, route: goal.route ?? null }
   return formConstellations(awardMilestones({ ...v, steps, stars, completed: [...v.completed, completion] }))
 }
 
-const greenStar = (goal: Goal, source: string, occurrence: string): Star => ({
-  source,
-  colour: "green",
-  occurrence,
-  ...(goal.rank ? { rank: goal.rank } : {}),
-})
+const goalStar = (goal: Goal, source: string, occurrence: string): Star => ({ source, colour: goal.star ?? "green", occurrence })
 
-/** Add the goal's own Green Star when today's pace gives one. */
+/** Add the finished goal's own star, unless its steps have already brought theirs. */
 const parentStar = (v: Voyage, goal: Goal, stars: Star[], occurrence: string): Star[] =>
-  earnsStar(v, goal, false) ? [...stars, greenStar(goal, occurrence, occurrence)] : stars
+  earnsStar(v, goal, false) ? [...stars, goalStar(goal, occurrence, occurrence)] : stars
 
 const allStepsDone = (v: Voyage, goal: Goal, steps: string[]) => steps.length > 0 && steps.every((s) => isStepDone(v, goal, s))
 
 /**
  * Tick a goal (or one step of a split goal) for today's occurrence.
- * At the starting pace every tick earns a Green Star; as the crew's pace
- * rises (pace.ts), steps and the smaller version stop earning their own.
+ * Every finished goal earns the star its player chose for it. At the gentler
+ * paces (pace.ts) each step of a split goal earns one too.
  * The parent occurrence counts once towards milestones however many steps
- * it has, and is always logged whether or not a star lands.
+ * it has.
  * Idempotent: a double tap or a replayed action returns the same voyage object.
  */
 export function finish(v: Voyage, id: string): Voyage {
@@ -288,7 +293,7 @@ export function finish(v: Voyage, id: string): Voyage {
     const key = `${occurrence}:${id}`
     if (isStepDone(v, goal, id)) return v
     const nextSteps = [...v.steps, key]
-    const stars: Star[] = earnsStar(v, goal, true) ? [...v.stars, greenStar(goal, key, occurrence)] : v.stars
+    const stars: Star[] = earnsStar(v, goal, true) ? [...v.stars, goalStar(goal, key, occurrence)] : v.stars
     if (!allStepsDone({ ...v, steps: nextSteps }, goal, steps)) return { ...v, steps: nextSteps, stars }
     return complete(v, goal, parentStar(v, goal, stars, occurrence), nextSteps)
   }
@@ -297,7 +302,7 @@ export function finish(v: Voyage, id: string): Voyage {
 }
 
 /**
- * Break a goal into small jobs. Each step earns its own Green Star; finishing
+ * Break a goal into small jobs. Each step can earn its own star; finishing
  * every step completes the parent once. An empty list joins the goal back up.
  *
  * Unchanged when the goal is already done today, or when a step id clashes
@@ -320,7 +325,7 @@ export function splitGoal(v: Voyage, id: GoalId, steps: string[]): Voyage {
 }
 
 /**
- * Captain Otto's choice after the first Silver Star: follow the paw prints to
+ * Captain Otto's choice after the first star cluster: follow the paw prints to
  * the tavern, or ask Dan to plant the flower. Only offered once a milestone is
  * reached, and set once per save so the chosen story persists.
  */
@@ -486,25 +491,24 @@ export function replaceRoute(v: Voyage, id: GoalId, route: Route | null): Voyage
 }
 
 /**
- * Set how hard a goal is for the player, or clear it with null. Allowed at any
- * time. Whatever the goal has already earned today (this week, for a weekly
- * goal) takes the new rank too; earlier days keep the rank they were logged
- * at. Never changes how many stars there are, any count or any reward.
+ * Choose a goal's star. Allowed at any time. Whatever the goal has already
+ * earned today (this week, for a weekly goal) changes too; earlier days keep
+ * the star they were given. All three count the same, so it never changes how
+ * many stars there are, any count or any reward.
  */
-export function rankGoal(v: Voyage, id: GoalId, rank: Rank | null): Voyage {
+export function starGoal(v: Voyage, id: GoalId, colour: StarColour): Voyage {
   const goal = v.goals.find((g) => g.id === id)
-  if (!goal || (rank !== null && !RANKS.some((r) => r.rank === rank)) || (goal.rank ?? null) === rank) return v
+  if (!goal || !STAR_CHOICES.includes(colour)) return v
   const current = (occurrence: string | null) => {
     if (occurrence?.slice(11) !== id) return false
     const day = occurrence.slice(0, 10)
     return day === v.day || (goal.every === "week" && weekStart(day) === weekStart(v.day))
   }
-  const set = <T extends { rank?: Rank }>({ rank: _old, ...rest }: T) => (rank ? { ...rest, rank } : rest) as T
+  if ((goal.star ?? "green") === colour && v.stars.every((s) => !current(s.occurrence) || s.colour === colour)) return v
   return {
     ...v,
-    goals: v.goals.map((g) => (g.id === id ? set(g) : g)),
-    completed: v.completed.map((c) => (current(c.occurrence) ? set(c) : c)),
-    stars: v.stars.map((s) => (current(s.occurrence) ? set(s) : s)),
+    goals: v.goals.map((g) => (g.id === id ? { ...g, star: colour } : g)),
+    stars: v.stars.map((s) => (current(s.occurrence) ? { ...s, colour } : s)),
   }
 }
 
@@ -538,7 +542,7 @@ export function repeatGoal(v: Voyage, id: GoalId, every: "day" | "week"): Voyage
 /**
  * Hold the crew's pace at its gentlest, or let it follow the log again.
  * On takes effect today. Off takes effect tomorrow, so nothing gets harder in
- * the middle of a day and Silver Stars already reached never change.
+ * the middle of a day and star clusters already reached never change.
  */
 export function keepGentle(v: Voyage, on: boolean): Voyage {
   const spans = v.gentle ?? []
@@ -576,7 +580,7 @@ export function companyChange(v: Voyage, change: CompanyChange): Voyage {
   const occurrence = occurrenceId(v.day, COMPANY_GOAL)
   if (!countsForStar(v, next, change) || next.completed.some((c) => c.occurrence === occurrence)) return next
   const goal: Goal = { id: COMPANY_GOAL }
-  return complete(next, goal, [...next.stars, greenStar(goal, occurrence, occurrence)], next.steps)
+  return complete(next, goal, [...next.stars, goalStar(goal, occurrence, occurrence)], next.steps)
 }
 
 /** Single entry point for UI dispatch. Usable directly as a React reducer. */
@@ -587,7 +591,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "reorder": return reorderGoal(v, a.id, a.to)
     case "replace": return replaceRoute(v, a.id, a.route)
     case "defer": return deferGoal(v, a.id)
-    case "rank": return rankGoal(v, a.id, a.rank)
+    case "star": return starGoal(v, a.id, a.colour)
     case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)

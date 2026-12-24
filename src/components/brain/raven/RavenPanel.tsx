@@ -19,7 +19,8 @@ import {
   isStepDone,
   labelFor,
   localDay,
-  RANKS,
+  STAR_CHOICES,
+  lookOf,
   rankLabel,
   type Completion,
   type Goal,
@@ -48,7 +49,7 @@ import { SCENE_ART, openingScene, responseFor, welcomeScene, type Scene, type Sc
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
 import { LAST_PAGE, SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
-import { colourName, editionFor, searchStarBook, sheets, starBook, starCount, type StarEntry } from "../../../lib/raven/starBook"
+import { editionFor, searchStarBook, sheets, starBook, starCount, starName, starTotals, type StarEntry } from "../../../lib/raven/starBook"
 import { canTurnLastPage, hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
 import { CLUES_TO_FINALE, weekStart } from "../../../lib/raven/voyage"
 import { chartStars } from "../../../lib/raven/sky"
@@ -139,7 +140,6 @@ const ROUTES: ReadonlyArray<{ route: Route; label: string }> = [
   { route: "stretch", label: "Give me a stretch" },
 ]
 
-const STAR_NAME: Record<Star["colour"], string> = { green: "Green", silver: "Silver", gold: "Gold" }
 
 /** Harder jobs get a bigger star. */
 const rankClass = (rank: Rank | null | undefined) => (rank ? ` raven-star--rank${rank}` : "")
@@ -338,10 +338,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   const waitingName = unnamed(voyage)
   const naming = waitingName && <NameSky key={waitingName.until} constellation={waitingName} onAction={onAction} />
-  // Worth showing from the first Silver Star, or if somebody has sent a light.
+  // Worth showing from the first star cluster, or if somebody has sent a light.
   const sky = (progress(voyage).milestones > 0 || !!voyage.lanterns?.length) && <SkyCard voyage={voyage} onAction={onAction} crewmates={crewmates} standalone={app} />
 
-  // From the first Silver Star, so nothing social meets a new player on their first morning.
+  // From the first star cluster, so nothing social meets a new player on their first morning.
   const friends = company && friendsShown(voyage) && <CompanyCard voyage={voyage} company={company} onAction={onAction} />
 
   const pages: Record<Page, ReactNode> = {
@@ -480,7 +480,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {app && page === home && walk}
       <RealHelp />
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
-      {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
+      {scene.current && <CrewScene scene={scene.current.scene} voyage={voyage} onAction={onAction} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
       {cinema && <Cinema onClose={() => setCinema(false)} />}
 
       {app ? (
@@ -661,7 +661,10 @@ function SceneArtMedia({ art, motion }: { art: SceneArt; motion: boolean }) {
   return <img className="raven-panel__art" src={art.src} alt={art.alt} decoding="async" onError={() => setMissing(true)} />
 }
 
-function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motion: boolean; onClose: () => void; reveal?: number }) {
+function CrewScene({ scene, voyage, onAction, motion, onClose, reveal = 0 }: { scene: Scene; motion: boolean; onClose: () => void; reveal?: number } & RavenPanelProps) {
+  // The star can still be changed while its scene is up, so its colour is read from the goal.
+  const goal = scene.stars.length ? voyage.goals.find((g) => g.id === scene.goal) : undefined
+  const landed = scene.stars.map((c) => (goal && c !== "cluster" ? (goal.star ?? "green") : c))
   const card = useRef<HTMLElement>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   // The look-around buttons sit at the bottom of the log, the scene near the
@@ -682,15 +685,19 @@ function CrewScene({ scene, motion, onClose, reveal = 0 }: { scene: Scene; motio
         </button>
       </div>
       {scene.art && <SceneArtMedia key={scene.art.src} art={scene.art} motion={motion} />}
-      {scene.stars.length > 0 && (
+      {landed.length > 0 && (
         <p className="raven-panel__landed">
-          {scene.stars.map((c, i) => (
-            <span key={i} className={`raven-star raven-star--${c}`} aria-hidden="true">
-              ★
-            </span>
+          {landed.map((c, i) => (
+            <StarMark key={i} look={c} />
           ))}{" "}
-          {scene.stars.map((c) => `${STAR_NAME[c]} Star`).join(" and ")} on your chart
+          {landed.map(starName).join(" and ")} on your chart
         </p>
+      )}
+      {goal && (
+        <>
+          <p className="raven-panel__giver">Which star is this one? You choose, for your own reasons.</p>
+          <StarChoice goal={goal} onAction={onAction} />
+        </>
       )}
       {scene.lines.length > 0 && (
         <ul className="raven-panel__lines" aria-label="What the crew says">
@@ -765,19 +772,19 @@ function Milestone({ voyage, onAction, tokens = true }: { tokens?: boolean } & R
   if (!rewards.length) {
     return (
       <section aria-labelledby="raven-progress" className="raven-panel__card">
-        <h3 id="raven-progress">Towards a Silver Star</h3>
+        <h3 id="raven-progress">Towards your first star cluster</h3>
         <p>
           {remainder} of {target} goals logged. Every goal counts once, whichever day you log it.
         </p>
-        <Meter value={remainder} max={target} label={`${remainder} of ${target} goals towards the next Silver Star`} />
-        {goals === 0 && <p className="raven-panel__giver">Small steps earn their own stars too. Nothing is lost by stopping.</p>}
+        <Meter value={remainder} max={target} label={`${remainder} of ${target} goals towards the next star cluster`} />
+        {goals === 0 && <p className="raven-panel__giver">Every goal earns a star, and you choose which. Small steps can earn their own too. Nothing is lost by stopping.</p>}
         {remainder > 0 && target - remainder === 1 && <p className="raven-panel__giver">One more goal brings it.</p>}
       </section>
     )
   }
   return (
     <section aria-labelledby="raven-milestone" className="raven-panel__card raven-panel__card--milestone">
-      <h3 id="raven-milestone">{tokens ? "Silver Stars and practice rewards" : "Silver Stars"}</h3>
+      <h3 id="raven-milestone">{tokens ? "Star clusters and practice rewards" : "Star clusters"}</h3>
       {tokens ? (
         <>
           <ul className="raven-panel__rewards">
@@ -789,11 +796,11 @@ function Milestone({ voyage, onAction, tokens = true }: { tokens?: boolean } & R
         </>
       ) : (
         <p>
-          {rewards.length} {rewards.length === 1 ? "Silver Star" : "Silver Stars"} so far.
+          {rewards.length} {rewards.length === 1 ? "star cluster" : "star clusters"} so far. Seven, from seven different days, make a constellation.
         </p>
       )}
       <p>
-        Next Silver Star: {remainder} of {target} goals.
+        Next star cluster: {remainder} of {target} goals.
       </p>
       {voyage.course ? (
         <p>
@@ -834,7 +841,7 @@ function Pace({ voyage, onAction }: RavenPanelProps) {
         </p>
       ) : p.rules.tier === 1 ? (
         <p className="raven-panel__giver">
-          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and stars that take more earning. If things get harder, it eases by itself. To stay at this pace, choose Keep it gentle in Settings.
+          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and more goals to each star cluster. If things get harder, it eases by itself. To stay at this pace, choose Keep it gentle in Settings.
         </p>
       ) : (
         <p className="raven-panel__giver">
@@ -874,7 +881,7 @@ function TreasureShelf({ voyage }: { voyage: Voyage }) {
     <section aria-labelledby="raven-treasures" className="raven-panel__card">
       <h3 id="raven-treasures">Your treasure shelf</h3>
       {found.length === 0 ? (
-        <p>An empty shelf, dusted by nobody. A treasure turns up with your first Silver Star.</p>
+        <p>An empty shelf, dusted by nobody. A treasure turns up with your first star cluster.</p>
       ) : (
         <ul className="raven-treasures" aria-label="Treasures">
           {found.map((x) => (
@@ -890,7 +897,7 @@ function TreasureShelf({ voyage }: { voyage: Voyage }) {
           ))}
         </ul>
       )}
-      {found.length === TREASURES.length && <p className="raven-panel__giver">The shelf is full. Silver Stars carry on without it.</p>}
+      {found.length === TREASURES.length && <p className="raven-panel__giver">The shelf is full. Star clusters carry on without it.</p>}
     </section>
   )
 }
@@ -908,12 +915,10 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 function StarChart({ voyage }: { voyage: Voyage }) {
   const [prefs, setPrefs] = usePrefs()
   const stars = chartStars(voyage)
-  const count = (c: Star["colour"]) => stars.filter((s) => s.colour === c).length
-  const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver${count("gold") ? `, ${count("gold")} Gold` : ""}`
   return (
     <section aria-labelledby="raven-chart" className="raven-panel__card">
       <h3 id="raven-chart">Cabin door star chart</h3>
-      <p>{summary}</p>
+      <p>{starTotals(stars)}</p>
       {!!voyage.sky?.length && <p className="raven-panel__giver">A fresh chart. Your earlier stars are in your sky, and every one is still yours.</p>}
       {stars.length > 0 && (
         <button type="button" aria-pressed={!!prefs.quiet} onClick={() => setPrefs({ quiet: !prefs.quiet })}>
@@ -924,9 +929,9 @@ function StarChart({ voyage }: { voyage: Voyage }) {
         <ul className="raven-panel__stars" aria-label="Stars on the chart">
           {stars.map((s) => (
             <li key={s.source} title={starTitle(s, voyage)}>
-              <StarMark colour={s.colour} rank={s.rank} edition={s.colour === "green" && s.occurrence ? editionFor(s.occurrence.slice(11)) : null} />
+              <StarMark look={lookOf(s)} rank={s.rank} edition={s.colour === "green" && s.occurrence ? editionFor(s.occurrence.slice(11)) : null} />
               <span className="raven-visually-hidden">
-                {STAR_NAME[s.colour]} Star, {starTitle(s, voyage)}
+                {starName(lookOf(s))}, {starTitle(s, voyage)}
               </span>
             </li>
           ))}
@@ -938,7 +943,7 @@ function StarChart({ voyage }: { voyage: Voyage }) {
 
 /** What a star was for and when, so a star tapped a year later finds its day. */
 function starTitle(s: Star, v: Voyage): string {
-  if (!s.occurrence) return `milestone ${s.source.split(":")[1]}`
+  if (!s.occurrence) return `number ${s.source.split(":")[1]}`
   const [day, goalId] = [s.occurrence.slice(0, 10), s.occurrence.slice(11)]
   const goal = v.goals.find((g) => g.id === goalId)
   const step = s.source.length > s.occurrence.length ? ` (${s.source.slice(s.occurrence.length + 1)})` : ""
@@ -1126,8 +1131,8 @@ function BookEntries({ entries }: { entries: StarEntry[] }) {
     <ul className="raven-book__entries">
       {entries.map((e) => (
         <li key={e.source}>
-          <StarMark colour={e.colour} rank={e.rank} edition={e.edition} />{" "}
-          <span className="raven-visually-hidden">{colourName(e.colour)} Star: </span>
+          <StarMark look={e.look} rank={e.rank} edition={e.edition} />{" "}
+          <span className="raven-visually-hidden">{starName(e.look)}: </span>
           {e.label}
           {e.step ? ` (${e.step})` : ""}
           <span className="raven-panel__giver">
@@ -1529,12 +1534,12 @@ function DoneToday({ voyage, onAction, tokens = true }: { tokens?: boolean } & R
   )
 }
 
-/** One finished goal and its reward on a single line. Tapping it shows its star rank and "Take off the list". */
+/** One finished goal and its reward on a single line. Tapping it shows its star and "Take off the list". */
 function Footnote({ voyage, goal, done, onAction, tokens }: RavenPanelProps & { goal: Goal; done: Completion; tokens: boolean }) {
   const [open, setOpen] = useState(false)
   const label = labelFor(goal)
-  const { stars, silver } = rewardFor(voyage, done.occurrence)
-  const colour = done.gold ? "gold" : "green"
+  const { stars, cluster } = rewardFor(voyage, done.occurrence)
+  const colour = stars[0]?.colour ?? "green"
   return (
     <li>
       <button type="button" className="raven-panel__note" aria-expanded={open} onClick={() => setOpen(!open)}>
@@ -1548,25 +1553,22 @@ function Footnote({ voyage, goal, done, onAction, tokens }: RavenPanelProps & { 
               <span className={`raven-star raven-star--${colour}${rankClass(done.rank)}`} aria-hidden="true">
                 ★
               </span>{" "}
-              {stars.length === 1 ? `${STAR_NAME[colour]} Star` : `${stars.length} ${STAR_NAME[colour]} Stars`}
+              {stars.length === 1 ? starName(colour) : `${stars.length} ${starName(colour)}s`}
             </span>
           ) : (
             <span>{done.gold ? "Logged · Gold" : "Logged"}</span>
           )}{" "}
           {done.rank && <span>{rankLabel(done.rank)} </span>}
-          {silver && (
+          {cluster && (
             <span>
-              <span className="raven-star raven-star--silver" aria-hidden="true">
-                ★
-              </span>{" "}
-              Silver Star{tokens && " · 1 demo token, no value"}
+              <StarMark look="cluster" /> Star cluster{tokens && " · 1 demo token, no value"}
             </span>
           )}
         </span>
       </button>
       {open && (
         <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
-          <RankPicker goal={goal} onAction={onAction} />
+          <StarPicker goal={goal} onAction={onAction} />
           <button type="button" onClick={() => onAction({ type: "remove", id: goal.id })}>
             Take off the list
           </button>
@@ -1576,56 +1578,57 @@ function Footnote({ voyage, goal, done, onAction, tokens }: RavenPanelProps & { 
   )
 }
 
-/** Three stars, filled up to the rank. Decorative: the words beside it carry the meaning. */
-function RankStars({ rank }: { rank: Rank | null }) {
+/** Gold, silver or green, side by side. What each one means is the player's own business. */
+function StarChoice({ goal, onAction, onPicked }: { goal: Goal; onPicked?: () => void } & Pick<RavenPanelProps, "onAction">) {
   return (
-    <span className="raven-rank" aria-hidden="true">
-      {RANKS.map((r) => (
-        <span key={r.rank} className={rank && r.rank <= rank ? "raven-rank__on" : undefined}>
-          {rank && r.rank <= rank ? "★" : "☆"}
-        </span>
+    <div className="raven-panel__row" role="group" aria-label={`Star for ${labelFor(goal)}`}>
+      {STAR_CHOICES.map((c) => (
+        <button
+          key={c}
+          type="button"
+          aria-pressed={(goal.star ?? "green") === c}
+          onClick={() => {
+            onAction({ type: "star", id: goal.id, colour: c })
+            onPicked?.()
+          }}
+        >
+          <StarMark look={c} /> {starName(c).replace(" Star", "")}
+        </button>
       ))}
-    </span>
+    </div>
   )
 }
 
-/**
- * A goal's star rank, and the little popup that says how and why to set it.
- * It only opens when the player asks, so it never sits between them and a tick.
- */
-function RankPicker({ goal, onAction }: { goal: Goal } & Pick<RavenPanelProps, "onAction">) {
+/** A goal's star, and the little popup for choosing it. It only opens when the player asks, so it never sits between them and a tick. */
+function StarPicker({ goal, onAction }: { goal: Goal } & Pick<RavenPanelProps, "onAction">) {
   const [open, setOpen] = useState(false)
-  const rank = goal.rank ?? null
+  const star = goal.star ?? "green"
   return (
     <>
       <button type="button" aria-haspopup="dialog" onClick={() => setOpen(true)}>
-        Rank: <RankStars rank={rank} /> <span className={rank ? undefined : "raven-visually-hidden"}>{rank ? rankLabel(rank) : "not set"}</span>
+        Star: <StarMark look={star} /> {star}
       </button>
-      {open && <RankPopup goal={goal} rank={rank} onAction={onAction} onClose={() => setOpen(false)} />}
+      {open && <StarPopup goal={goal} onAction={onAction} onClose={() => setOpen(false)} />}
     </>
   )
 }
 
-function RankPopup({ goal, rank, onAction, onClose }: { goal: Goal; rank: Rank | null; onClose: () => void } & Pick<RavenPanelProps, "onAction">) {
+function StarPopup({ goal, onAction, onClose }: { goal: Goal; onClose: () => void } & Pick<RavenPanelProps, "onAction">) {
   const dialog = useRef<HTMLDialogElement>(null)
   const id = useId()
   useEffect(() => {
     const d = dialog.current
     if (d && !d.open) d.showModal()
   }, [])
-  // Closing the element itself first hands focus back to the Rank button.
+  // Closing the element itself first hands focus back to the Star button.
   const close = () => {
     dialog.current?.close()
     onClose()
   }
-  const pick = (next: Rank | null) => {
-    onAction({ type: "rank", id: goal.id, rank: next })
-    close()
-  }
   return (
     <dialog
       ref={dialog}
-      className="raven-rank__popup"
+      className="raven-choose__popup"
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-why`}
       onClose={onClose}
@@ -1633,32 +1636,14 @@ function RankPopup({ goal, rank, onAction, onClose }: { goal: Goal; rank: Rank |
       onKeyDown={(e) => e.stopPropagation()}
       onClick={(e) => e.target === e.currentTarget && close()}
     >
-      <div className="raven-rank__body">
-        <h3 id={`${id}-title`}>How hard is this for you?</h3>
+      <div className="raven-choose__body">
+        <h3 id={`${id}-title`}>Which star is this one?</h3>
         <p>
           <strong>{labelFor(goal)}</strong>
         </p>
-        <div id={`${id}-why`}>
-          <p>
-            <strong>How:</strong> pick the stars that fit today. Change them whenever you like, before or after you’ve done it.
-          </p>
-          <p>
-            <strong>Why:</strong> only you know what a job takes. Harder ones shine bigger on your chart, and you can look back and see what got easier. A rank never changes how many stars you earn.
-          </p>
-        </div>
-        <div className="raven-rank__choices" role="group" aria-label="Star rank">
-          {RANKS.map((r) => (
-            <button key={r.rank} type="button" aria-pressed={rank === r.rank} onClick={() => pick(r.rank)}>
-              <RankStars rank={r.rank} /> {r.label}
-            </button>
-          ))}
-        </div>
+        <p id={`${id}-why`}>You decide what each star means. Nobody sees your reasons, the crew won’t ask, and all three count the same. Change it whenever you like, before or after you’ve done it.</p>
+        <StarChoice goal={goal} onAction={onAction} onPicked={close} />
         <div className="raven-panel__row">
-          {rank && (
-            <button type="button" onClick={() => pick(null)}>
-              Clear rank
-            </button>
-          )}
           <button type="button" onClick={close}>
             Close
           </button>
@@ -1742,7 +1727,7 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
         <button type="button" onClick={() => onAction({ type: "defer", id: goal.id })}>
           Later
         </button>
-        <RankPicker goal={goal} onAction={onAction} />
+        <StarPicker goal={goal} onAction={onAction} />
         {!full && !steps.length && toggle("split")}
       </div>
 

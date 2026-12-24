@@ -44,7 +44,7 @@ async function morning(page, url) {
   const me = await ctx.newPage()
   await me.clock.install()
   await me.goto(`${BASE}/raven`)
-  check("company waits until the first Silver Star", !(await card(me).count()))
+  check("company waits until the first star cluster", !(await card(me).count()))
   await morning(me, `${BASE}/raven`)
   check("then it is in the ship log", await seen(card(me)))
   check("Fern would like company, without advice", await seen(card(me).getByText("Company welcome · No advice, please")))

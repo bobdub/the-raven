@@ -1,5 +1,5 @@
 /**
- * The Raven · turning Silver Stars into constellations, and the light that
+ * The Raven · turning star clusters into constellations, and the light that
  * can go with one.
  *
  * Rules only: what the save holds and how it changes. The names, stories and
@@ -13,9 +13,9 @@ import { milestoneSource, silverDays } from "./rewards"
 import { weekStart, type LocalDay, type Star, type Voyage } from "./voyage"
 
 /** ── The numbers. bobdub's to change. ── */
-/** Silver Stars in one constellation. */
+/** star clusters in one constellation. */
 export const SILVERS_PER_CONSTELLATION = 7
-/** Different days those Silver Stars must come from. They need not be in a row. */
+/** Different days those star clusters must come from. They need not be in a row. */
 export const DAYS_PER_CONSTELLATION = 7
 /** Lights one person can be sent by the same player in a Monday-to-Sunday week. */
 export const LIGHTS_PER_PERSON_PER_WEEK = 1
@@ -27,7 +27,7 @@ export const MAX_LANTERNS = 12
 
 /** A constellation in the save. Its stars are those after the previous one, up to and including `until`. */
 export interface SkyEntry {
-  /** The Silver Star that completed it. Unique, so it is also the constellation's id. */
+  /** The star cluster that completed it. Unique, so it is also the constellation's id. */
   until: string
   /** The day it formed. */
   day: LocalDay
@@ -64,7 +64,7 @@ export function skyProgress(v: Voyage): { silvers: number; days: number } {
   return { silvers: days.length, days: new Set(days).size }
 }
 
-/** Join up every constellation the Silver Stars have reached. Returns the same object when there is none. */
+/** Join up every constellation the star clusters have reached. Returns the same object when there is none. */
 export function formConstellations(v: Voyage): Voyage {
   const last = lastFormed(v)
   const days = silverDays(v)

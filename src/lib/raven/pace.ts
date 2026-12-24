@@ -8,7 +8,7 @@
  *
  * How it works:
  * - Each completed job adds effort to its day: the smaller version 0.5, the
- *   usual or another route 1, a stretch 1.5. A star rank changes nothing.
+ *   usual or another route 1, a stretch 1.5. A star's colour changes nothing.
  * - A day's pace depends only on the jobs logged *before* that day, so it
  *   never shifts in the middle of a day and a reload can't change it.
  * - Up one tier needs a genuine trend: at least 14 days since the last change,
@@ -32,12 +32,10 @@ export interface PaceRules {
   tier: PaceTier
   /** The crew's name for this pace. */
   name: string
-  /** Distinct goals for the next Silver Star. */
+  /** Distinct goals for the next star cluster. */
   silverEvery: number
-  /** Each step of a split goal earns its own Green Star. Otherwise only the finished goal does. */
+  /** Each step of a split goal earns its own star. Otherwise only the finished goal does. */
   stepStars: boolean
-  /** The "Make it smaller" version earns a Green Star. Otherwise it is logged and counts towards Silver, without a star. */
-  smallerStars: boolean
   /** Jobs the crew suggests for a day, or null for no suggestion. */
   dailyTarget: number | null
   /** How many goals the crew suggests stretching. */
@@ -56,60 +54,55 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
     name: "Finding your sea legs",
     silverEvery: 5,
     stepStars: true,
-    smallerStars: true,
     dailyTarget: null,
     stretches: 0,
     up: 20,
     floor: null,
-    summary: "Every job and every small step earns a Green Star. The smaller version counts in full.",
+    summary: "Every job and every small step earns a star. The smaller version counts in full.",
   },
   2: {
     tier: 2,
     name: "Steady hand",
     silverEvery: 6,
     stepStars: true,
-    smallerStars: true,
     dailyTarget: 4,
     stretches: 1,
     up: 21,
     floor: 7,
-    summary: "Every job and every step still earns a Green Star. Silver now comes every 6 goals.",
+    summary: "Every job and every step still earns a star. A star cluster now comes every 6 goals.",
   },
   3: {
     tier: 3,
     name: "Able crew",
     silverEvery: 7,
     stepStars: false,
-    smallerStars: true,
     dailyTarget: 5,
     stretches: 1,
     up: 28,
     floor: 11,
-    summary: "A split goal earns its Green Star when every step is done, not for each step. Silver comes every 7 goals.",
+    summary: "Every job earns its star. A split goal earns it when every step is done, not for each step. A star cluster comes every 7 goals.",
   },
   4: {
     tier: 4,
     name: "Bosun",
     silverEvery: 8,
     stepStars: false,
-    smallerStars: false,
     dailyTarget: 6,
     stretches: 2,
     up: 36,
     floor: 16,
-    summary: "The smaller version is logged and counts towards Silver, but only the usual version, another route or a stretch earns a Green Star. Split goals earn one star when finished. Silver comes every 8 goals.",
+    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 8 goals.",
   },
   5: {
     tier: 5,
     name: "First mate",
     silverEvery: 10,
     stepStars: false,
-    smallerStars: false,
     dailyTarget: 7,
     stretches: 3,
     up: null,
     floor: 22,
-    summary: "Only the usual version, another route or a stretch earns a Green Star, and a split goal earns one when finished. Silver comes every 10 goals.",
+    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 10 goals.",
   },
 }
 
@@ -230,12 +223,14 @@ export function paceOn(v: Log, day: LocalDay = v.day): PaceState {
 
 export const paceRules = (v: Log, day: LocalDay = v.day): PaceRules => PACE[paceOn(v, day).tier]
 
-/** Does finishing this goal (or one step of it) earn a Green Star at today's pace? */
+/**
+ * Does finishing this goal (or one step of it) earn a star at today's pace?
+ * A finished goal always has one: bobdub, 24 December 2026, "all self care
+ * tasks are marked achieved with a gold or a silver or a green star".
+ */
 export function earnsStar(v: Voyage, goal: Goal, step: boolean): boolean {
-  const rules = paceRules(v)
-  if (step) return rules.stepStars && (rules.smallerStars || goal.route !== "smaller")
-  if ((goal.steps ?? []).length && rules.stepStars) return false // its steps already earned theirs
-  return rules.smallerStars || goal.route !== "smaller"
+  const { stepStars } = paceRules(v)
+  return step ? stepStars : !(goal.steps?.length && stepStars) // at the gentler paces its steps already earned theirs
 }
 
 // ── Suggestions ─────────────────────────────────────────────────────────
@@ -355,23 +350,23 @@ export function paceLine(tier: PaceTier, n: number): Said | null {
 export const PACE_RISE_LINES: Readonly<Record<Exclude<PaceTier, 1>, ReadonlyArray<Said>>> = {
   2: [
     say("Captain Otto", "I’ve watched the log for two weeks. You’re not finding your sea legs any more. You’ve found them."),
-    say("Roger", "Adjusting the pace. Silver Stars now need 6 goals. Every job and step still earns its Green Star."),
+    say("Roger", "Adjusting the pace. Star clusters now need 6 goals. Every job and step still earns its star."),
     say("Mike", "And we’re gonna start suggesting stuff. Bigger stuff. Sorry. Not sorry."),
   ],
   3: [
     say("Captain Otto", "Able crew. That’s what the log says, and the log doesn’t flatter."),
-    say("Roger", "New pace: split goals earn one Green Star when every step is done. Silver needs 7 goals."),
+    say("Roger", "New pace: split goals earn one star when every step is done. A star cluster needs 7 goals."),
     say("Death", "We’ll be asking how things feel, too. Not to pry. Because you’re ready to notice."),
   ],
   4: [
     say("Captain Otto", "Bosun. You run the deck now. I’m going to expect more of you, because you’ve shown me more."),
-    say("Roger", "New pace: the smaller version is logged and counts towards Silver, but earns no Green Star. Silver needs 8 goals."),
-    say("Bob", "You don’t need the tiny version. Did you know that?"),
+    say("Roger", "New pace: a star cluster needs 8 goals. Every job still earns its star, whatever its size."),
+    say("Bob", "You don’t always need the tiny version. Did you know that?"),
     say("Mike", "If a day goes sideways, the pace eases by itself. Nobody’s keeping score of the bad days. Just the stars."),
   ],
   5: [
     say("Captain Otto", "First mate. I’ve not said that to anyone since the duck."),
-    say("Roger", "Highest pace: Silver needs 10 goals, and only the full versions earn Green Stars. The crew will expect you to steer."),
+    say("Roger", "Highest pace: a star cluster needs 10 goals. The crew will expect you to steer."),
     say("Lord Edworthy", "I have had a new chair made for you on the bridge. It is slightly less comfortable than mine. Tradition."),
   ],
 }

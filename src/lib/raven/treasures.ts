@@ -2,12 +2,12 @@
  * The Raven · treasures, for the self-care app.
  *
  * bobdub's direction (24 December 2026): “maybe we just use stars and treasure
- * items in this game”. Each Silver Star brings one treasure the crew has
- * turned up. Worked out from the Silver Stars on every read, so nothing extra
+ * items in this game”. Each star cluster brings one treasure the crew has
+ * turned up. Worked out from the star clusters on every read, so nothing extra
  * is saved, none can be lost or farmed, and the idea is easy to change or drop.
  *
  * Treasures have no price and can't be bought, sold or missed. The list ends:
- * after the last one, Silver Stars go on without them.
+ * after the last one, star clusters go on without them.
  */
 import type { Line } from "./crew"
 import { progress } from "./rewards"
@@ -43,7 +43,7 @@ export const TREASURES: readonly Treasure[] = [
   t("lamp", "🪔", "The lamp from the first cabin", "Someone left it lit for whoever came next.", "Roger", "It has been on the shelf since before my records begin. Now it is on yours."),
 ]
 
-/** One for each Silver Star, oldest first, until the list ends. */
+/** One for each star cluster, oldest first, until the list ends. */
 export function treasures(v: Voyage): readonly Treasure[] {
   return TREASURES.slice(0, progress(v).milestones)
 }

@@ -14,7 +14,7 @@ import {
   COURSE_OFFER,
   DISCOVERIES,
   FIRST_REWARD_LINES,
-  HARD_LINES,
+  
   LATER_REWARD_LINES,
   MILESTONE_LINES,
   everDone,
@@ -35,7 +35,7 @@ import { FORMING_LINES, constellations, huntHint, namedLine } from "./constellat
 import { COMPANY_DONE, COMPANY_GOAL, COMPANY_LABEL } from "./company"
 import { crewmateName } from "./lights"
 import { CHEST_ART } from "./chestArt"
-import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, type Course, type GoalId, type LocalDay, type StarColour, type Voyage } from "./voyage"
+import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, lookOf, type Course, type GoalId, type LocalDay, type StarLook, type Voyage } from "./voyage"
 
 export interface Scene {
   /** Short heading, e.g. "Get out of bed · logged". */
@@ -45,8 +45,10 @@ export interface Scene {
   /** Plain description of what changed aboard. Always present. */
   result: string
   /** Stars that landed with this action, in order. */
-  stars: StarColour[]
-  /** True when this action reached a Silver milestone and its practice reward. */
+  stars: StarLook[]
+  /** The goal just finished, so its star can be chosen beside it. */
+  goal?: GoalId
+  /** True when this action brought a star cluster and its practice reward. */
   reward: boolean
   /** An illustrated panel from the art pack for big moments. */
   art?: SceneArt
@@ -83,7 +85,7 @@ const timesDone = (v: Voyage, goal: GoalId) => v.completed.filter((c) => c.goal 
 /**
  * The scene for whatever changed between `before` and `after`: a finished
  * goal or step, a milestone, a course. Null when nothing visible changed
- * (a reorder, an edit, a new rank, a double tap).
+ * (a reorder, an edit, a new star, a double tap).
  *
  * `standalone` is for the self-care app: the same stars and stories, with
  * treasures instead of practice tokens and no mention of Swarm Space.
@@ -104,16 +106,9 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     if (company) lines.push(...speak([...COMPANY_DONE[(timesDone(after, c.goal) - 1) % COMPANY_DONE.length]], prefs))
     else lines.push(...doneLines(c.goal, prefs, timesDone(after, c.goal)))
     results.push(company ? "Today’s Company star lands on the chart. It’s yours whatever the answer." : resultFor(c.goal))
-    if (c.rank === 3) {
-      const hard = after.completed.filter((x) => x.rank === 3).length
-      lines.push(...speak(HARD_LINES[(hard - 1) % HARD_LINES.length], prefs))
-    }
     const pace = paceOn(after)
     const nudge = c.goal === COMPANY_GOAL ? null : paceLine(pace.tier, after.completed.length - 1)
     if (nudge) lines.push(...speak([nudge], prefs))
-    if (!after.stars.some((s) => s.occurrence === c.occurrence)) {
-      results.push(`Logged and counted towards your next Silver Star. At the ${PACE[pace.tier].name.toLowerCase()} pace, the smaller version earns no Green Star; the usual version or a stretch does.`)
-    }
     const was = slippers(before)
     const now = slippers(after)
     if (c.goal === "bed" && !everDone(before, "bed")) lines.push(...speak(DISCOVERIES.firstSlipper, prefs))
@@ -132,8 +127,8 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     lines.push(...stepLines(goalId, prefs))
     results.push(
       newStars.length
-        ? "One small job done. A Green Star lands on the chart."
-        : "One small job done and logged. At this pace, the Green Star lands when every step is finished.",
+        ? "One small job done. Its star lands on the chart."
+        : "One small job done and logged. At this pace, the star lands when every step is finished.",
     )
   }
 
@@ -144,7 +139,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     const treasure = standalone ? TREASURES[n - 1] : undefined
     if (treasure) lines.push(...speak([treasure.found], prefs))
     if (!standalone) lines.push(...speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
-    results.push(standalone ? `A Silver Star joins the chart.${treasure ? ` With it comes a treasure for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.` : ""}` : "A Silver Star joins the chart. Practice reward · 1 demo token · no value.")
+    results.push(standalone ? `Your stars have drawn together, and a cluster joins the chart.${treasure ? ` With it comes a treasure for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.` : ""}` : "A star cluster joins the chart. Practice reward · 1 demo token · no value.")
     if (after.course === null) lines.push(...speak(COURSE_OFFER, prefs))
   }
 
@@ -153,9 +148,9 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const formed = sky.slice(before.sky?.length ?? 0)
   if (formed.length) {
     const c = formed[formed.length - 1]
-    const silvers = c.stars.filter((s) => s.colour === "silver").length
+    const clusters = c.stars.filter((s) => lookOf(s) === "cluster").length
     lines.push(...speak([...FORMING_LINES[(c.number - 1) % FORMING_LINES.length]], prefs))
-    results.push(`Your last ${silvers} Silver Stars have joined into a constellation of your own. It hangs in the control room window, and the cabin door starts a fresh chart. Every star is still yours, under “Your sky”.`)
+    results.push(`Your last ${clusters} star clusters have joined into a constellation of your own, to remind you of the effort and the intention in them. It hangs in the control room window, and the cabin door starts a fresh chart. Every star is still yours, under “Your sky”.`)
   }
   const named = sky.find((c) => c.name && before.sky?.some((b) => b.until === c.until && !b.name))
   if (named) {
@@ -239,15 +234,16 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (standalone && under > 0) results.push(`There were ${under} doubloons under it. They’re in your sea chest.`)
 
   if (!title && !results.length) return null
-  // The first practice token gets the MTCG flight; later Silver Stars keep the bridge crew.
+  // The first practice token gets the MTCG flight; later star clusters keep the bridge crew.
   const firstToken = !standalone && reached && progress(after).milestones === 1
   const art = chapterArt ?? (after.course && !before.course ? SCENE_ART[after.course] : undefined) ?? (firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined)
   return {
     title: title || "Ship’s log",
     lines,
     result: results.join(" "),
-    stars: newStars.map((s) => s.colour),
+    stars: newStars.map(lookOf),
     reward: reached,
+    ...(newDone.length && newDone[0].goal !== COMPANY_GOAL ? { goal: newDone[0].goal } : {}),
     ...(art ? { art } : {}),
   }
 }

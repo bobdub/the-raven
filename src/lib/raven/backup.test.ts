@@ -12,6 +12,7 @@ const NOW = new Date("2026-12-24T09:00:00Z")
 /** A made-up voyage with something in every private corner. */
 function full(): Voyage {
   let v = ["bed", "wash", "galley", "work", "greeting"].reduce(finish, startVoyage("2026-12-20"))
+  v = applyAction(v, { type: "star", id: "bed", colour: "gold" })
   v = applyAction(v, { type: "chooseCourse", course: "tavern" })
   v = applyAction(v, { type: "care", change: { do: "reflect", id: "r1", prompt: "What was warm?", text: "The kettle was kind" } })
   v = applyAction(v, { type: "care", change: { do: "mood", id: "m1", mood: 2 } })

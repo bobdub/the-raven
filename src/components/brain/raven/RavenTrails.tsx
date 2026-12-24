@@ -10,15 +10,15 @@ import { LIFE_AREAS, catalogueQuest, type CatalogueQuest } from "../../../lib/ra
 import { SIGIL_DAYS, SIGIL_LINES, sigils } from "../../../lib/raven/sigils"
 import type { Edition } from "../../../lib/raven/starBook"
 import { trailStates } from "../../../lib/raven/trails"
-import { MAX_GOALS, type Rank, type RavenPanelProps, type StarColour, type Voyage } from "../../../lib/raven/voyage"
+import { MAX_GOALS, type Rank, type RavenPanelProps, type StarLook, type Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait } from "./CrewPortrait"
 
-/** One star as it looks: its colour, its size for the rank, and the edition its giver makes. */
-export function StarMark({ colour, rank, edition }: { colour: StarColour; rank?: Rank | null; edition?: Edition | null }) {
+/** One star as it looks: its colour, its size if an older save ranked it, and the edition its giver makes. */
+export function StarMark({ look, rank, edition }: { look: StarLook; rank?: Rank | null; edition?: Edition | null }) {
   return (
-    <span className={`raven-star raven-star--${edition?.id ?? colour}${rank ? ` raven-star--rank${rank}` : ""}`} aria-hidden="true">
-      {edition?.id === "paw" ? <Paw /> : edition ? `${edition.mark}\uFE0E` : "★"}
+    <span className={`raven-star raven-star--${edition?.id ?? look}${rank ? ` raven-star--rank${rank}` : ""}`} aria-hidden="true">
+      {edition?.id === "paw" ? <Paw /> : edition ? `${edition.mark}\uFE0E` : look === "cluster" ? "✦" : "★"}
     </span>
   )
 }
