@@ -6,7 +6,7 @@ export function Speaker({ line, motion, clip }: { line: Line; motion: boolean; c
   const action = line.text.startsWith("(")
   return (
     <li className="raven-line">
-      <CrewPortrait who={line.speaker} size={2.5} clip={clip} motion={motion} />
+      <CrewPortrait who={line.speaker} size={2.5} clip={clip} motion={motion} decorative />
       <p>
         <strong>{line.speaker}</strong> <span className={action ? "raven-line__action" : undefined}>{line.text}</span>
       </p>

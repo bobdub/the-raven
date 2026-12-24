@@ -16,6 +16,7 @@ import { SceneBoundary } from "../components/brain/raven/RavenWalk"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
 import { isAdult } from "../lib/raven/paths"
 import { usePrefs } from "../lib/raven/prefs"
+import { useBoardingFocus } from "../components/brain/raven/useBoardingFocus"
 import { useShipLog, type ShipLog } from "../lib/raven/useShipLog"
 import { webglAvailable } from "../lib/raven/webgl"
 
@@ -63,7 +64,7 @@ export default function RavenApp() {
   return (
     <>
       {!aboard && (
-        <RavenArrival onAboard={() => go(true)} meadow={ship}>
+        <RavenArrival onAboard={() => go(true)} meadow={ship} back={boarded}>
           <div className="raven-panel raven-arrival__help">
             <RealHelp />
           </div>
@@ -86,10 +87,13 @@ export default function RavenApp() {
 
 /** The app without the 3D ship. */
 function Pages({ log, onLeave, ashore, crashed }: { log: ShipLog; onLeave: () => void; ashore: boolean; crashed: boolean }) {
+  const title = useBoardingFocus(ashore, log.error === "corrupt")
   return (
     <main hidden={ashore} className="raven-app">
       <div className="raven-app__head">
-        <h1>The Raven</h1>
+        <h1 ref={title} tabIndex={-1}>
+          The Raven
+        </h1>
         <button type="button" onClick={onLeave}>
           Leave the ship
         </button>

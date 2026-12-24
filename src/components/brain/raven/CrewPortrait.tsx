@@ -20,14 +20,16 @@ export interface CrewPortraitProps {
   /** Edge length in rem. */
   size?: number
   className?: string
+  /** Beside the character's name, where describing the picture would only say it twice. */
+  decorative?: boolean
 }
 
-export function CrewPortrait({ who, clipKey, clip, motion = true, size = 4, className }: CrewPortraitProps) {
+export function CrewPortrait({ who, clipKey, clip, motion = true, size = 4, className, decorative = false }: CrewPortraitProps) {
   const portrait = portraitFor(who)
   const reduced = usePrefersReducedMotion()
   const [failed, setFailed] = useState(false)
   if (!portrait || failed) return null
-  return <PortraitMedia portrait={portrait} clipKey={clipKey ?? who} clip={clip} animate={motion && !reduced} size={size} className={className} onError={() => setFailed(true)} />
+  return <PortraitMedia portrait={portrait} clipKey={clipKey ?? who} clip={clip} animate={motion && !reduced} size={size} className={className} decorative={decorative} onError={() => setFailed(true)} />
 }
 
 function PortraitMedia({
@@ -37,6 +39,7 @@ function PortraitMedia({
   animate,
   size,
   className,
+  decorative,
   onError,
 }: {
   portrait: Portrait
@@ -45,6 +48,7 @@ function PortraitMedia({
   animate: boolean
   size: number
   className?: string
+  decorative: boolean
   onError: () => void
 }) {
   const c = (clip === undefined ? undefined : portrait.clips[clip]) ?? clipFor(portrait, clipKey)
@@ -70,13 +74,12 @@ function PortraitMedia({
       loop
       playsInline
       preload="metadata"
-      aria-label={portrait.alt}
-      role="img"
+      {...(decorative ? { "aria-hidden": true } : { role: "img", "aria-label": portrait.alt })}
       onError={onError}
       data-crew={portrait.id}
     />
   ) : (
-    <img className={className} style={style} src={c.still} alt={portrait.alt} loading="lazy" decoding="async" onError={onError} data-crew={portrait.id} />
+    <img className={className} style={style} src={c.still} alt={decorative ? "" : portrait.alt} loading="lazy" decoding="async" onError={onError} data-crew={portrait.id} />
   )
 }
 

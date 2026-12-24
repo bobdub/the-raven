@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react"
 import { applyAction, localDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "./voyage"
-import { deleteVoyage, readVoyage, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
+import { deleteVoyage, readVoyage, replaceDamaged, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
 
 /**
  * - loading: reading the member's save.
@@ -32,7 +32,10 @@ export interface UseVoyage extends VoyageState {
   retry: () => void
   /** Private "reset my voyage": erase this member's save on this device and start a fresh voyage. */
   reset: () => Promise<void>
-  /** Open a saved copy (backup.ts) in place of this voyage. Rejects, changing nothing, when it can't be saved. */
+  /**
+   * Open a saved copy (backup.ts) in place of this voyage, or of a save that is damaged, which is kept aside.
+   * Rejects, changing nothing, when it can't be saved.
+   */
   replace: (voyage: Voyage) => Promise<void>
   /** Move to a new local day if the calendar has turned (on focus or return). Never saves on its own. */
   refreshDay: () => void
@@ -153,11 +156,21 @@ export class PlayerStore {
   replace = async (voyage: Voyage) => {
     const next = rollDay(voyage, today())
     if (this.state.status === "temporary") return this.set({ voyage: next })
-    if (this.owner === null || !this.state.voyage || this.replacing) throw new SaveError("unavailable", "no voyage to replace")
+    const damaged = !this.state.voyage && this.state.error === "corrupt"
+    if (this.owner === null || (!this.state.voyage && !damaged) || this.replacing) throw new SaveError("unavailable", "no voyage to replace")
     this.replacing = true
     try {
       await this.inflight
-      for (let tries = 0; ; tries++) {
+      if (damaged) {
+        try {
+          this.revision = await replaceDamaged(this.owner, next)
+        } catch (e) {
+          // It can be read after all, perhaps because another tab repaired it: show that one, and replace nothing.
+          if (codeOf(e) === "stale") void this.load()
+          throw e
+        }
+      }
+      for (let tries = 0; !damaged; tries++) {
         try {
           this.revision = await writeVoyage(this.owner, next, this.revision)
           break

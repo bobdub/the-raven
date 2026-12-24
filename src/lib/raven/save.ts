@@ -263,12 +263,80 @@ export async function writeVoyage(owner: string, value: Voyage, expectedRevision
   return revision
 }
 
-/** Delete a member's save and key on this device. */
+/** Damaged saves are kept beside the live one, under the member's hash and a number. */
+const asideKey = (ownerHash: string, n: number) => `${ownerHash}:damaged-${n}`
+const isAside = (ownerHash: string) => (key: IDBValidKey) => typeof key === "string" && key.startsWith(`${ownerHash}:damaged-`)
+
+/**
+ * Store `value` where the member's save can't be read. The damaged record is
+ * moved aside, never deleted, in the same transaction, so a failure leaves
+ * everything as it was. Returns the new revision.
+ * Throws SaveError "stale" if the save turns out to be readable after all.
+ */
+export async function replaceDamaged(owner: string, value: Voyage): Promise<number> {
+  if (!isVoyage(value)) throw new TypeError("not a voyage")
+  try {
+    await readVoyage(owner)
+    throw new SaveError("stale", "the save can be read")
+  } catch (e) {
+    if (!(e instanceof SaveError) || e.code !== "corrupt") throw e
+  }
+  const ownerHash = await hashOwner(owner)
+  const db = await openDb()
+  const key = await keyFor(ownerHash)
+  const damaged = await getRecord(db, ownerHash)
+  const last = (r: SavedRecord | undefined) => (Number.isSafeInteger(r?.revision) ? r!.revision : 0)
+  const revision = last(damaged) + 1
+  const iv = globalThis.crypto.getRandomValues(new Uint8Array(12))
+  const plain: Plain = { owner, revision, value }
+  let data: ArrayBuffer
+  try {
+    data = await subtle().encrypt({ name: "AES-GCM", iv, additionalData: aad(ownerHash, revision) }, key, enc.encode(JSON.stringify(plain)))
+  } catch (cause) {
+    throw new SaveError("locked", "key unusable", { cause })
+  }
+  const record: SavedRecord = { v: VOYAGE_VERSION, revision, iv, data }
+
+  let stale = false
+  try {
+    const tx = db.transaction(RECORDS, "readwrite")
+    const store = tx.objectStore(RECORDS)
+    const done = new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve()
+      tx.onabort = () => reject(tx.error)
+      tx.onerror = () => reject(tx.error)
+    })
+    const current = store.get(ownerHash)
+    current.onsuccess = () => {
+      // Another tab got here first.
+      if (last(current.result as SavedRecord | undefined) !== last(damaged)) {
+        stale = true
+        tx.abort()
+        return
+      }
+      const keys = store.getAllKeys()
+      keys.onsuccess = () => {
+        store.put(current.result, asideKey(ownerHash, keys.result.filter(isAside(ownerHash)).length + 1))
+        store.put(record, ownerHash)
+      }
+    }
+    await done
+  } catch (cause) {
+    if (stale) throw new SaveError("stale", "stale save: another write came first")
+    throw new SaveError("denied", "storage denied", { cause })
+  }
+  return revision
+}
+
+/** Delete a member's save, any damaged ones set aside, and their key on this device. */
 export async function deleteVoyage(owner: string): Promise<void> {
   const ownerHash = await hashOwner(owner)
   const db = await openDb()
   const tx = db.transaction([RECORDS, KEYS], "readwrite")
-  tx.objectStore(RECORDS).delete(ownerHash)
+  const records = tx.objectStore(RECORDS)
+  records.delete(ownerHash)
+  const keys = records.getAllKeys()
+  keys.onsuccess = () => keys.result.filter(isAside(ownerHash)).forEach((k) => records.delete(k))
   tx.objectStore(KEYS).delete(ownerHash)
   await new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve()

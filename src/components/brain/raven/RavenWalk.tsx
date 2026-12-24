@@ -3,6 +3,7 @@
  * keeps a failed 3D scene from taking the page with it. Shared by the
  * self-care app's ship and the stand-in village.
  */
+import { useThree } from "@react-three/fiber"
 import { Component, useEffect, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
 import type { WalkDir } from "./RavenCabin"
 
@@ -83,6 +84,38 @@ const padStyle: CSSProperties = {
   background: "rgba(26,20,48,0.8)",
   color: "#ece8f7",
   touchAction: "none",
+}
+
+/** How long a lost 3D picture has to come back while someone is looking at it. */
+const LOST_FOR = 4000
+
+/**
+ * Goes inside the canvas. A device can take 3D away (a phone short of memory,
+ * a graphics driver restarting), which leaves a black room without an error.
+ * If it doesn't come back while the page is in view, the host is told.
+ */
+export function LostScene({ onLost }: { onLost: () => void }) {
+  const canvas = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    let lost = false
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const wait = () => {
+      clearTimeout(timer)
+      if (lost && document.visibilityState === "visible") timer = setTimeout(onLost, LOST_FOR)
+    }
+    const gone = () => ((lost = true), wait())
+    const back = () => ((lost = false), wait())
+    canvas.addEventListener("webglcontextlost", gone)
+    canvas.addEventListener("webglcontextrestored", back)
+    document.addEventListener("visibilitychange", wait)
+    return () => {
+      clearTimeout(timer)
+      canvas.removeEventListener("webglcontextlost", gone)
+      canvas.removeEventListener("webglcontextrestored", back)
+      document.removeEventListener("visibilitychange", wait)
+    }
+  }, [canvas, onLost])
+  return null
 }
 
 /** Draws nothing and tells the host when the 3D inside it throws. */

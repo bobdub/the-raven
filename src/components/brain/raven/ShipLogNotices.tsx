@@ -1,7 +1,9 @@
 /** The Raven · what the player needs to know about their save: loading, locked, not saved, or a demo that resets. */
+import { DamagedSave } from "./RavenBackup"
+import { RealHelp } from "./RavenPanel"
 import { statusMessage, type ShipLog } from "../../../lib/raven/useShipLog"
 
-export function ShipLogNotices({ log }: { log: Pick<ShipLog, "status" | "error" | "retry"> }) {
+export function ShipLogNotices({ log }: { log: Pick<ShipLog, "status" | "error" | "retry" | "voyage" | "replace"> }) {
   const message = statusMessage(log)
   return (
     <>
@@ -19,6 +21,12 @@ export function ShipLogNotices({ log }: { log: Pick<ShipLog, "status" | "error" 
             </button>
           )}
         </p>
+      )}
+      {log.status === "save-error" && !log.voyage && (
+        <div className="raven-panel raven-panel--damaged">
+          {log.error === "corrupt" && <DamagedSave onRestore={log.replace} />}
+          <RealHelp />
+        </div>
       )}
     </>
   )
