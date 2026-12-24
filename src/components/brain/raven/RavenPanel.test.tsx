@@ -342,7 +342,7 @@ describe("Voyage 1 play", () => {
     for (let i = 0; i < 6; i++) {
       await user.click(screen.getByRole("button", { name: "Talk to Bob the Green Cat" }))
       const scene = screen.getByRole("region", { name: "Talking with Bob the Green Cat" })
-      expect(within(scene).getAllByRole("img", { name: /Bob the Green Cat, a large fluffy green cat/ }).length).toBeGreaterThan(0)
+      expect(scene.querySelector('[data-crew="bob"]')).not.toBeNull()
       said.push(within(scene).getByRole("list", { name: "What the crew says" }).textContent ?? "")
     }
     expect(new Set(said).size).toBe(6)

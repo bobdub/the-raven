@@ -1,6 +1,7 @@
 /**
  * Browser check for keeping people's voyages safe: a damaged save and the copy
- * that replaces it, the earlier game's addresses, and 3D that stops working.
+ * that replaces it, the reading position for keyboards and screen readers, the
+ * earlier game's addresses, and 3D that stops working.
  * Against `npx vite preview --port 4173`.
  * Usage: node scripts/reliability-check.cjs [base] [screenshot folder] [phone|desktop]
  */
@@ -117,8 +118,37 @@ const records = () =>
   check("and both damaged saves are kept", (await page.evaluate(records)).filter((k) => /:damaged-/.test(k)).length === 2)
   await ctx.setOffline(false)
 
-  // ── The earlier game's addresses open the same save ──
+  // ── Finding your place without seeing the page ──
+  const at = () => page.evaluate(() => document.activeElement?.textContent || document.activeElement?.labels?.[0]?.textContent || document.activeElement?.tagName)
+  const lands = async (name, text) => {
+    const ok = await page.waitForFunction((t) => (document.activeElement !== document.body && (document.activeElement?.labels?.[0]?.textContent || document.activeElement?.textContent) || "").trim().startsWith(t), text, { timeout: 5000 }).then(() => true, () => false)
+    check(`reading position: ${name}${ok ? "" : ` (${await at()})`}`, ok)
+  }
+  await button("Leave the ship").click()
+  await lands("leaving starts at the ship's name", "The Raven")
+  await button("Step aboard").click()
+  await lands("and so does coming aboard", "The Raven")
+  await button("Hello, Bob").click()
+  await lands("Bob's question", "What would you like to do here?")
+  check("Bob is described once, not beside every line", (await page.getByRole("img", { name: /^Bob the Green Cat/ }).count()) === 1)
+  await page.getByRole("button", { name: /^My voyage/ }).click()
+  await button("Carry on").click()
   await button("Straight to my day").click()
+  await lands("the first page after the welcome", "Today")
+  await nav.getByRole("button", { name: "You" }).click()
+  await page.getByText("Open a copy", { exact: true }).click()
+  await open("not the phrase")
+  await lands("a wrong phrase goes back to its box", "Its phrase")
+  await page.getByLabel("Its phrase").fill(PHRASE)
+  await button("Unlock it").click()
+  await lands("a copy that opens says what is in it", "It opens.")
+  await button("Use this copy").click()
+  await lands("and then that it is in place", "That copy is your voyage now")
+  await button("Put back what was here before").click()
+  await lands("and that it was undone", "Everything is back as it was")
+  await nav.getByRole("button", { name: "Today" }).click()
+
+  // ── The earlier game's addresses open the same save ──
   await button("Get out of bed").click()
   await page.waitForTimeout(700)
   await page.goto(`${BASE}/raven`)

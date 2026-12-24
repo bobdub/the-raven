@@ -185,6 +185,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const wasMet = useRef(met)
   const opened = useRef(false)
   useEffect(() => {
+    // The welcome's last button has gone, so a keyboard or screen reader needs a place to carry on from.
+    if (met && !wasMet.current) pageTitle.current?.focus({ preventScroll: true })
     if ((met && !wasMet.current) || !tabs.some((t) => t.id === page)) setPage(home)
     // The opening scene is about the bunk and the first job, so it waits on My voyage.
     if (met && !opened.current) {

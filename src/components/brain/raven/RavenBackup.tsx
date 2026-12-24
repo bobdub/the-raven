@@ -5,7 +5,7 @@
  * first, replaces nothing until the player says so, and can be undone while
  * the page is open.
  */
-import { useId, useRef, useState, type FormEvent } from "react"
+import { useEffect, useId, useRef, useState, type FormEvent } from "react"
 import { MAX_COPY_BYTES, contents, copyName, lastCopied, makeCopy, noteCopied, openCopy, type Copy } from "../../../lib/raven/backup"
 import { MIN_PHRASE, lockSupported, phraseLongEnough } from "../../../lib/raven/lockbox"
 import { localDay, startVoyage, type Voyage } from "../../../lib/raven/voyage"
@@ -23,13 +23,21 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [last, setLast] = useState(lastCopied)
-  const [said, setSaid] = useState<{ text: string; bad?: boolean } | null>(null)
+  const [said, setSaid] = useState<{ text: string; bad?: "phrase" | "again" | "file" } | null>(null)
+  const first = useRef<HTMLInputElement>(null)
+  const second = useRef<HTMLInputElement>(null)
   if (!lockSupported()) return <p>This browser can’t lock a file, so it can’t save a copy safely. Try another browser.</p>
 
   const save = async (e: FormEvent) => {
     e.preventDefault()
-    if (!phraseLongEnough(phrase)) return setSaid({ bad: true, text: `Use at least ${MIN_PHRASE} letters. Four or five ordinary words are easy to keep.` })
-    if (phrase !== again) return setSaid({ bad: true, text: "The two phrases are different. Try the second one again." })
+    if (busy) return
+    // Straight to the box that needs changing, which then reads out what is wrong with it.
+    const fix = (bad: "phrase" | "again", text: string) => {
+      setSaid({ bad, text })
+      ;(bad === "phrase" ? first : second).current?.focus()
+    }
+    if (!phraseLongEnough(phrase)) return fix("phrase", `Use at least ${MIN_PHRASE} letters. Four or five ordinary words are easy to keep.`)
+    if (phrase !== again) return fix("again", "The two phrases are different. Try the second one again.")
     setBusy(true)
     setSaid(null)
     try {
@@ -49,12 +57,13 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
       setSaid({ text: `Look for ${name} in your downloads. Keep it somewhere other than this device, and check that it opens.` })
       onSaved?.()
     } catch {
-      setSaid({ bad: true, text: "This browser wouldn’t make the file. Nothing was changed." })
+      setSaid({ bad: "file", text: "This browser wouldn’t make the file. Nothing was changed." })
     } finally {
       setBusy(false)
     }
   }
   const type = show ? "text" : "password"
+  const wrong = (field: "phrase" | "again") => (said?.bad === field ? { "aria-invalid": true, "aria-describedby": `${id}-said` } : {})
   return (
     <form onSubmit={save} className="raven-copy">
       <p>
@@ -64,16 +73,20 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
         <strong>Nobody can reset the phrase.</strong> If you forget it, the file can’t be opened.
       </p>
       <label htmlFor={`${id}-phrase`}>Choose a phrase</label>
-      <input id={`${id}-phrase`} type={type} value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="new-password" autoCapitalize="none" spellCheck={false} />
+      <input id={`${id}-phrase`} ref={first} {...wrong("phrase")} type={type} value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="new-password" autoCapitalize="none" spellCheck={false} />
       <label htmlFor={`${id}-again`}>The same phrase again</label>
-      <input id={`${id}-again`} type={type} value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" autoCapitalize="none" spellCheck={false} />
+      <input id={`${id}-again`} ref={second} {...wrong("again")} type={type} value={again} onChange={(e) => setAgain(e.target.value)} autoComplete="new-password" autoCapitalize="none" spellCheck={false} />
       <label className="raven-panel__check">
         <input type="checkbox" checked={show} onChange={() => setShow(!show)} /> Show the phrase
       </label>
-      <button type="submit" className="raven-panel__primary" disabled={busy}>
+      <button type="submit" className="raven-panel__primary" aria-disabled={busy}>
         {busy ? "Locking the file…" : "Save a copy"}
       </button>
-      <p role={said?.bad ? "alert" : "status"}>{said?.text}</p>
+      {/* Both are here before there is anything to say: a screen reader can miss one that arrives with its words. */}
+      <p role="status">{!said?.bad && said?.text}</p>
+      <p role="alert" id={`${id}-said`}>
+        {said?.bad && said.text}
+      </p>
       {last && <p className="raven-panel__giver">Last copy made in this browser: {longDate(last)}.</p>}
     </form>
   )
@@ -89,6 +102,15 @@ export function OpenCopy({ voyage, onRestore, onProved }: { /** Null when the sa
   const [busy, setBusy] = useState(false)
   const [bad, setBad] = useState("")
   const file = useRef<HTMLInputElement>(null)
+  const key = useRef<HTMLInputElement>(null)
+  const result = useRef<HTMLDivElement>(null)
+  const started = useRef(false)
+  // Each step takes away the control that was just used, so carry on from what replaced it.
+  useEffect(() => {
+    if (busy) started.current = true
+    if (busy || !started.current || (document.activeElement && document.activeElement !== document.body)) return
+    ;(step.is === "phrase" ? key : step.is === "pick" ? file : result).current?.focus()
+  }, [busy, step.is])
 
   const read = async (text: string, key?: string) => {
     const o = await openCopy(text, key)
@@ -145,13 +167,13 @@ export function OpenCopy({ voyage, onRestore, onProved }: { /** Null when the sa
           }}
         >
           <label htmlFor={`${id}-key`}>Its phrase</label>
-          <input id={`${id}-key`} type="password" autoFocus value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+          <input id={`${id}-key`} ref={key} type="password" autoFocus value={phrase} onChange={(e) => setPhrase(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
           <button type="submit" disabled={busy || !phrase.trim()}>
             {busy ? "Trying the lock…" : "Unlock it"}
           </button>
         </form>
       )}
-      <div role="status">
+      <div role="status" ref={result} tabIndex={-1}>
         {step.is === "ready" && (
           <>
             <p>
