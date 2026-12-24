@@ -5,9 +5,10 @@
  * under layered leather shoulders, a studded strap. He plays without a sound
  * and nods along when motion is on. The bass you can hear is in his chat.
  */
-import { useMemo, useRef } from "react"
+import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
-import { CatmullRomCurve3, Vector2, Vector3, type Group } from "three"
+import { Vector2, type Group } from "three"
+import { Ball, Tube, type V } from "./RavenFigure"
 
 const ROBE = "#5e1a1c"
 const ROBE_DARK = "#3a1114"
@@ -15,26 +16,6 @@ const LEATHER = "#5a3520"
 const BRASS = "#b98a42"
 const SKIN = "#c98f6c"
 const HAIR = "#cfc6b8"
-
-type V = readonly [number, number, number]
-
-/** A round tube through some points: sleeves, locks of hair, the strap. */
-function Tube({ through, r, colour, metal = 0 }: { through: readonly V[]; r: number; colour: string; metal?: number }) {
-  const curve = useMemo(() => new CatmullRomCurve3(through.map((p) => new Vector3(...p))), [through])
-  return (
-    <mesh>
-      <tubeGeometry args={[curve, 14, r, 9, false]} />
-      <meshStandardMaterial color={colour} roughness={0.9} metalness={metal} />
-    </mesh>
-  )
-}
-
-const Ball = ({ at, r, colour, scale = [1, 1, 1] }: { at: V; r: number; colour: string; scale?: V }) => (
-  <mesh position={[at[0], at[1], at[2]]} scale={[scale[0], scale[1], scale[2]]}>
-    <sphereGeometry args={[r, 18, 14]} />
-    <meshStandardMaterial color={colour} roughness={0.88} />
-  </mesh>
-)
 
 const ROBE_SHAPE = [[0.33, 0], [0.35, 0.05], [0.33, 0.2], [0.27, 0.36], [0.2, 0.46], [0.205, 0.6], [0.23, 0.72], [0.2, 0.82], [0.08, 0.88]].map(([x, y]) => new Vector2(x, y))
 const FRET_ARM: readonly V[] = [[0.22, 0.76, 0.02], [0.36, 0.62, 0.12], [0.43, 0.68, 0.28]]

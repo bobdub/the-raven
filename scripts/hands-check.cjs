@@ -48,8 +48,12 @@ const check = (name, ok) => {
     await page.mouse.click(240, 430)
     check("pressing Otto starts a talk with him", await seen(page.getByRole("heading", { name: /Captain Otto/ })))
     await shot("2-otto")
+    await page.mouse.click(612, 455)
+    check("pressing Dan starts a talk with him", await seen(page.getByRole("heading", { name: "Talking with Dan" })))
     await button("Go to the control room").click()
     await page.waitForTimeout(4000)
+    await page.mouse.click(402, 430)
+    check("pressing Mike starts a talk with him", await seen(page.getByRole("heading", { name: "Talking with Mike" })))
     await shot("3-control-room")
   } else {
     await page.waitForTimeout(2500)

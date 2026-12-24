@@ -22,6 +22,7 @@ import type { Group, Mesh, MeshStandardMaterial } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, EpisodeScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { Dan } from "./RavenDan"
 import { Otto } from "./RavenOtto"
 import { Storyella } from "./RavenStoryella"
 import { TavernDoor } from "./RavenTavernDoor"
@@ -67,7 +68,7 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
           <Bob animate={animate} />
         </group>
       </Pickable>
-      {/* The crew, on screens until they have 3D models */}
+      {/* Some of the crew are on screens */}
       <Pickable onPick={() => pick({ kind: "talk", crew: "mike" })}>
         <CrewScreen who="Mike" clipKey="tavern" animate={animate} position={[-1.5, 1.45, -2.2]} rotationY={0.35} />
       </Pickable>
@@ -85,6 +86,11 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <group position={[-1.0, 0, -0.35]} rotation-y={0.3}>
           <Otto animate={animate} />
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "dan" })}>
+        <group position={[1.12, 0, -0.4]} rotation-y={-0.25}>
+          <Dan animate={animate} />
         </group>
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "storyella" })}>

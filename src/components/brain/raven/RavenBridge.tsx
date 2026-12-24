@@ -22,6 +22,7 @@ import type { CabinScene } from "../../../lib/raven/boarding"
 import { CREATOR_SHELVES } from "../../../lib/raven/creators"
 import { Bob, CrewScreen, DoorSign, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { Mike } from "./RavenMike"
 import { TavernDoor } from "./RavenTavernDoor"
 
 const METAL = "#1d1813"
@@ -58,7 +59,7 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
           <OwnSky sky={scene.sky} animate={animate} />
         </Pickable>
       )}
-      {/* Captain Otto and Roger on the console screens until they have 3D models */}
+      {/* Captain Otto and Roger on the console screens */}
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <CrewScreen who="Captain Otto" clipKey="bridge" animate={animate} position={[-1.55, 1.6, WINDOW_Z + 0.75]} rotationY={0.25} />
       </Pickable>
@@ -72,6 +73,11 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
           <group position={[0, 0.02, 0]}>
             <Bob animate={animate} />
           </group>
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "mike" })}>
+        <group position={[-0.1, 0, -0.1]} rotation-y={-0.4}>
+          <Mike animate={animate} />
         </group>
       </Pickable>
       <Pickable onPick={() => (scene.brassKey && !scene.chestOpen ? pick({ kind: "openChest" }) : pick({ kind: "look", target: "chest" }))}>
