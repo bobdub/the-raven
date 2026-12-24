@@ -44,6 +44,13 @@ describe("a saved copy", () => {
     expect((await openCopy(await makeCopy(bad, NOW, PHRASE), PHRASE)).is).not.toBe("copy")
   })
 
+  it("carries the wallet path's own token, and refuses one that isn't a token", async () => {
+    const wallet = (token: unknown) => ({ ...full(), paths: { wallet: true, purse: { address: "RAVEN-1", done: [], token } } }) as Voyage
+    const v = wallet({ name: "Moth Lamp", symbol: "MOTH" })
+    expect(await openCopy(await makeCopy(v, NOW, PHRASE), PHRASE)).toEqual({ is: "copy", copy: { saved: NOW, voyage: v } })
+    expect((await openCopy(await makeCopy(wallet({ name: 5 }), NOW, PHRASE), PHRASE)).is).not.toBe("copy")
+  })
+
   it("shows nothing private without the phrase", async () => {
     const text = await makeCopy(full(), NOW, PHRASE)
     for (const secret of ["kettle", "headache", "bed", "stars", "mike", PHRASE]) expect(text).not.toContain(secret)
