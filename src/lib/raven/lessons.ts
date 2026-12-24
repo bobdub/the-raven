@@ -67,7 +67,7 @@ export const LESSONS = [
     title: "Look, don’t buy",
     who: "Bob",
     about: "Meet a pretend wallet, and leave it where it is.",
-    lines: [line("Bob", "There’s a wallet in there. I sat on it. Nothing happened.")],
+    lines: [line("Bob", "There’s a pretend wallet in there. It isn’t Mike’s. I sat on it. Nothing happened.")],
     why: "Swarm Space has a real wallet and real tokens. You can visit, talk and make friends without touching either.",
   },
 ] as const satisfies ReadonlyArray<{ id: string; title: string; who: string; about: string; lines: readonly Line[]; why: string }>
