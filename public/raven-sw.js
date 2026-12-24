@@ -12,7 +12,7 @@ const CACHE = "raven-v1"
 self.addEventListener("install", (event) => {
   event.waitUntil(
     (async () => {
-      const res = await fetch("/raven-precache.json", { cache: "no-store" })
+      const res = await fetch("raven-precache.json", { cache: "no-store" })
       const { version, files } = await res.json()
       const cache = await caches.open(`${CACHE}-${version}`)
       // One file failing (a clip, say) must not stop the rest from caching.
@@ -50,7 +50,7 @@ self.addEventListener("fetch", (event) => {
         } catch {
           const cache = await latest()
           const url = new URL(req.url)
-          const hit = cache && ((await cache.match(url.pathname)) || (await cache.match(url.pathname.endsWith(".html") ? url.pathname : "/index.html")))
+          const hit = cache && ((await cache.match(url.pathname)) || (await cache.match(url.pathname.endsWith(".html") ? url.pathname : new URL("index.html", self.registration.scope).pathname)))
           return hit || Response.error()
         }
       })(),

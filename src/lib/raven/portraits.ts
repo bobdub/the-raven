@@ -11,6 +11,8 @@
  * not by name, so reassigning a portrait is a one-line change here.
  */
 
+import { asset } from "./asset"
+
 export interface PortraitClip {
   /** Silent looping clip, H.264 MP4, 640×360. Characters drawn from the art pack have stills only. */
   video?: string
@@ -34,7 +36,7 @@ export interface CrewPortrait {
   clips: PortraitClip[]
 }
 
-const BASE = "/raven/"
+const BASE = asset("raven/")
 
 const clip = (look: string, n: number, focus = "50% 30%"): PortraitClip => ({
   video: `${BASE}crew/${look}/${n}.mp4`,

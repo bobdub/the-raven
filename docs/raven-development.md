@@ -2,7 +2,19 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · Voyage 3, company · branch `claude/project-thread-uyb5g9`
+Last updated 24 December 2026 · The Raven becomes a self-care app · branch `claude/project-thread-5592qf`
+
+## The self-care app (24 December 2026)
+
+This repository is now bobdub's own self-care app, without 3D. The plan is [`self-care-app.md`](self-care-app.md); where older sections of this log disagree with it, it wins. Those sections describe the earlier game, which still runs at `/dock.html` and `/raven`.
+
+**First version, finished:** the app opens at `/` with five pages (Today, Care, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
+
+**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember shows as an emoji until there is a picture, and links to four of MindsGaming's Embers books on Wattpad.
+
+**Ready to publish, not published:** the app works from any web address, including a folder such as `/the-raven/` (`src/lib/raven/asset.ts` builds every file address). `.github/workflows/publish.yml` can put it on GitHub Pages. It only runs when started by hand from `main`, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions).
+
+Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
 ## Where the game lives for now
 
@@ -24,6 +36,14 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
+| What this is | bobdub's own self-care app for people to use. Not 3D, and not a collaboration. | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
+| What the app is for | Like Finch, with DWMW themes and characters, as the way in for people who may later join the full community in Swarm Space. The Swarm Space ship built with Q continues separately. | bobdub, 24 December 2026: “I see my app as the version for people who are onbaoarding to a full community experience” |
+| Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a baby dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
+| Real help and moods | “Talk to a real person” still never opens or moves by itself, but Bob's card now points to it after a Stormy or Rainy check-in. | Claude's default, changing the 23 December rule that nothing in the log affects it |
+| App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
+| Testing and release | bobdub and Otto test it through a Swarm Space project, then it is released to the public. A Swarm Space project can't run an app itself (it has a feed, members and a planner), so where the app is hosted is still to be chosen. | bobdub, 24 December 2026: “I want otto and I to be able to access it to do testing and development and then release the app to the public” |
+| Other players in the app | Left out for now: company and lights only have pretend crewmates, which would mislead real users. | Claude's default |
+| 3D code | Kept but not linked from the app. Not deleted. | Claude's default, until bobdub decides |
 | Green Star | One for every completed action, including each step of a split goal, **at the starting pace**. As the crew's pace rises, steps and then the smaller version stop earning their own star (see “The crew's pace”). | bobdub, Voyage 1 brief; changed by bobdub's sliding scale, 21 December 2026 |
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
 | Silver Star | Five distinct completed parent goal occurrences at the starting pace (6, 7, 8 and 10 at the higher paces) earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
@@ -77,10 +97,11 @@ npm run dev
 | Constellations stay formed | The save records the Silver Star that completed each one, so changing the numbers later only affects the next constellation, never an existing sky. | Claude, from the “nothing is lost” rule |
 | Accidental double taps | For 0.6 s after a goal is ticked, further ticks are ignored (`TAP_GUARD_MS` in `RavenPanel.tsx`), so a double tap no longer ticks the next goal that appears under the finger. Every other button works straight away. | bobdub asked for it after the playtest (20 Dec). |
 | Pressing people and objects on the Swarm Space ship | Stays as it is: hold E, or press and hold the on-screen prompt, to talk, open the ship log or use a station. Clicking the person or object itself was considered and dropped, because Swarm Space made talking aboard a hold so that a quick press does nothing. | bobdub, 24 December 2026, chose “Leave it as it is” |
-| Tavern door and DWMW screen on the Swarm Space ship | bobdub asked for both, to be built here rather than by the lead dev, and approved pushing them after Swarm Space PR 647. The bridge gets a door to the real pub and back, with green paw prints on both sides; the bunk room gets a screen that plays DWMW. bobdub's rule: the door is a teleporter that works wherever the ship is, in space too, so anyone can leave or join a journey late with no penalty. (Claude first limited it to when she had landed; that was wrong.) She still has seven places, so an eighth person is refused; bobdub has not said otherwise. [Swarm Space PR 649](https://github.com/bobdub/swarm-space/pull/649) is merged with the old limit; [PR 652](https://github.com/bobdub/swarm-space/pull/652) removes it, and is open. |
+| Tavern door and DWMW screen on the Swarm Space ship | bobdub asked for both, to be built here rather than by the lead dev, and approved pushing them after Swarm Space PR 647. The bridge gets a door to the real pub and back, with green paw prints on both sides; the bunk room gets a screen that plays DWMW. bobdub's rule: the door is a teleporter that works wherever the ship is, in space too, so anyone can leave or join a journey late with no penalty. (Claude first limited it to when she had landed; that was wrong.) She still has seven places, so an eighth person is refused; bobdub has not said otherwise. [Swarm Space PR 649](https://github.com/bobdub/swarm-space/pull/649) had the old limit; [PR 652](https://github.com/bobdub/swarm-space/pull/652) removed it. Both are merged. |
 | DWMW episodes | A **Watch DWMW** fold in the cabin (a card on the ship log page) plays the show's episodes and Mythtropica as one list, oldest first, in YouTube's own player and links to [the channel](https://www.youtube.com/@DudeWheresMyWallet), which the home page links to as well. In 3D, a screen on the cabin wall opens it. Always available, from the first morning. No star, credit or token for watching, and nothing about it is saved: YouTube's rules forbid rewarding views. The player loads only when someone presses **Watch episodes here**, from YouTube's privacy-enhanced address; it is the one part of the game that talks to a server. | bobdub, 22 December 2026: “there should be a link somewhere in the game to DWMW on youtube and people should be able to view episodes”. On 23 December he added Mythtropica, then: “do not separate them”. The place and wording are Claude's. |
 | The tavern screen | The screen left of the CONTROL ROOM door in the tavern plays DWMW, with the same player and episode list as the screening wall. One click fills the window and starts playing; **Back to the tavern** or Escape closes it. It used to be a screen for talking to Captain Otto; he is still in **Talk to the crew** and on the control room console. | bobdub, 23 December 2026: “remove the click on the screen as a talk to otto option and make it a play DWMW option and I think that it should maximize when you click it” |
 | Rewards and credits | Surprise rewards on top of predictable stars: a 1 in 3 chance per goal once a day (×1.5 / ×2 for star levels 2 and 3, ×1.5 for a class not done in 7 days), a guaranteed reward after 4 empty goals, five equal kinds (encouragement, credits, quests or stories, unique conversations, player tokens), and at most 5 simulated credits a day with no carry-over. Details in **Rewards and Swarm Space credits**. | bobdub approved the merged plan on 21 December 2026, “fine for now, we can change them later”. |
+| Tokens are for using | Players should be able to spend mined SWARM in the game (drinks, clothes, lures, tool upgrades, gardens, flower seeds and more), reward each other and trade with each other. Each member can also make their own token. The aim is prosocial behaviour and connection: “the tokens are a tool to use to promote mentally healthy interactions”. How it works is a proposal, not decided: see **Next steps for the game**. | bobdub, 23 December 2026 |
 
 ## Finished in Voyage 1
 
@@ -382,7 +403,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 14 files, 238 tests.
+- `npm test`: 16 files, 252 tests.
+- `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 46 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, the control room on a phone, and the tavern's DWMW screen on a desktop and a phone.
@@ -393,7 +415,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ## Remaining work
 
 **Needs bobdub’s judgement**
-- Swarm Space ship, after PR 652 merges: check DWMW playback, the tavern door on a phone, and the door with people on separate internet connections. Two linked browsers on one machine went through it at once without trouble.
+- The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
+- Swarm Space ship, now PR 652 is merged: check DWMW playback, the tavern door on a phone, and the door with people on separate internet connections. Two linked browsers on one machine went through it at once without trouble.
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
@@ -406,6 +429,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 **Next steps for the game**
 - Voyage 3, next slices: the shared sky for two people, then lieutenants (the practice scene first).
 - The long run (a proposal, not decided): [The Raven for the long run](https://claude.ai/artifact/FnyWams5P8Fig14M4y2ccs) covers moving between needing and giving support, what keeps the game going for years, safety between players, and a build order. The first pieces (keep it gentle, weekly goals and the link to real help) and constellations are built.
+- Spending, giving and trading (a proposal, not decided): [The Raven: spending, giving and trading tokens](https://claude.ai/artifact/Qmmeukqz4anEUv27YoA5Fj) moves the shop, gifts and trading from Voyage 6 into Voyage 4, all in pretend tokens, ahead of sponsor-paid claims. It includes a first privacy pass. Stars still never turn into credits or tokens. Nothing is built.
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - When porting lights: replace `lights.ts` with real connections, send over the mesh to one person, and check the weekly limit on the receiving side too, since a sender's device can't be trusted to. Blocking someone must stop their lights.
 - The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.

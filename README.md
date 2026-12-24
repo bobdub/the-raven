@@ -1,5 +1,13 @@
 # The Raven
 
+**The Raven is a self-care app**: one small thing at a time, with the crew of a slightly lost spaceship for company. No 3D, no accounts, no tokens. Everything stays on the person's own device.
+
+Run `npm install` and `npm run dev`, then open `http://localhost:5173/`. The plan is [`docs/self-care-app.md`](docs/self-care-app.md).
+
+The rest of this page describes the earlier 3D game this grew from, which is still in the repository.
+
+## The earlier game
+
 Standalone prototype of **The Raven**, the morning-voyage game planned for Swarm Space.
 It uses the same stack as `bobdub/swarm-space` (React, TypeScript, React Three Fiber, Drei,
 Three.js, React Router, IndexedDB, Vitest) and mirrors its paths, so `src/lib/raven/` and

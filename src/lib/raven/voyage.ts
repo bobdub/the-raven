@@ -17,6 +17,7 @@ import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor, questsIn } from "./questCatalogue"
 import { earnsStar, type GentleSpan } from "./pace"
 import { COMPANY_GOAL, changeCompany, countsForStar, type CompanyBook, type CompanyChange } from "./company"
+import { changeCare, type CareBook, type CareChange } from "./care"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
 export const VOYAGE_VERSION = 1 as const
@@ -108,6 +109,8 @@ export interface Voyage {
   lanterns?: Lantern[]
   /** Voyage 3: today's signal, company kept and stars from friends (company.ts). */
   company?: CompanyBook
+  /** The self-care app: Bob, check-ins, reflections, friendships and Ember (care.ts). */
+  care?: CareBook
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -137,6 +140,7 @@ export type VoyageAction =
   | { type: "hangLantern"; lantern: Lantern }
   | { type: "stowLantern"; id: string }
   | { type: "company"; change: CompanyChange }
+  | { type: "care"; change: CareChange }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -568,5 +572,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "hangLantern": return hangLantern(v, a.lantern)
     case "stowLantern": return stowLantern(v, a.id)
     case "company": return companyChange(v, a.change)
+    case "care": return changeCare(v, a.change)
   }
 }

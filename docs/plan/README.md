@@ -1,5 +1,7 @@
 # The Raven · plan
 
+**Since 24 December 2026, this repository is bobdub's own self-care app.** Its plan is [`../self-care-app.md`](../self-care-app.md). The documents below were written for the earlier game inside Swarm Space. Use them for the crew, the story, the voice and the care rules.
+
 Everything that defines what The Raven is and how it gets built. Read this folder before starting any work in this repository.
 
 ## Which document wins
@@ -7,10 +9,11 @@ Everything that defines what The Raven is and how it gets built. Read this folde
 When two documents disagree, use the first one in this list.
 
 1. **bobdub's newest instruction** in the conversation you are working from.
-2. **[`../raven-development.md`](../raven-development.md)**: the living development log. Its Decisions table records every rule agreed since the plan was written.
-3. **[`voyage-1-brief.md`](voyage-1-brief.md)**: bobdub's 19 December brief, with the decisions on stars, build order, the feature switch, reset and storage.
-4. **[`implementation-plan.md`](implementation-plan.md)**, **[`design-book.md`](design-book.md)** and **[`dwmw-world-guide.pdf`](dwmw-world-guide.pdf)**: the engineering tickets, the game design, and the DWMW characters, worlds and voice.
-5. **[`plan-analysis.md`](plan-analysis.md)** and **[`swarm-space-integration.md`](swarm-space-integration.md)**: Claude's review of the plan and the route into Swarm Space. These are advice, not decisions.
+2. **[`../self-care-app.md`](../self-care-app.md)**: what the app is, and what is in and out of it.
+3. **[`../raven-development.md`](../raven-development.md)**: the living development log. Its Decisions table records every rule agreed since the plan was written.
+4. **[`voyage-1-brief.md`](voyage-1-brief.md)**: bobdub's 19 December brief, with the decisions on stars, build order, the feature switch, reset and storage.
+5. **[`implementation-plan.md`](implementation-plan.md)**, **[`design-book.md`](design-book.md)** and **[`dwmw-world-guide.pdf`](dwmw-world-guide.pdf)**: the engineering tickets, the game design, and the DWMW characters, worlds and voice.
+6. **[`plan-analysis.md`](plan-analysis.md)** and **[`swarm-space-integration.md`](swarm-space-integration.md)**: Claude's review of the plan and the route into Swarm Space. These are advice, not decisions.
 
 ## The documents
 
@@ -27,10 +30,10 @@ Live, editable versions of the two Claude documents: [analysis](https://claude.a
 
 ## Standing rules
 
-- **Swarm Space comes first.** Nothing here may break `bobdub/swarm-space`. Integration waits for the Swarm Space lead developer's agreement; until then, test inside the Brain only on a local throwaway branch, and never push to `swarm-space`.
-- **Everything must fit Swarm Space.** Same stack and the same paths (`src/lib/raven/`, `src/components/brain/raven/`, `public/raven/`). No separate account system, server, currency or 3D engine.
+- **The app is its own project.** It does not depend on Swarm Space, wait for it or have to match it. Work here never changes or pushes to `bobdub/swarm-space`.
+- **No 3D in the app.** The earlier 3D ship is still in this repository, unlinked, until bobdub says whether to remove it.
 - **Sharing is allowed.** bobdub confirmed on 20 December 2026 that The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly, including in this repository. Other creators' channels and episodes still need their own permission. Licence: [Creative Commons Attribution 4.0 (CC BY 4.0)](../../LICENSE).
-- **Rewards stay simulated.** No real payments, claims or token transfers.
+- **Stars and treasures, no tokens.** Nothing is bought, sold, paid or claimed.
 - **Private stays private.** Goals, care and health entries never reach chat, peers, telemetry or transaction data.
 - **No punishment.** No lost stars, streaks, overdue piles or disappointed crew after an absence.
 - **Write like DWMW.** Each character wants something different; no generic praise.
