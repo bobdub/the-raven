@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` with pull requests 58 to 62, 64 and 65 merged and 66 open.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` with pull requests 58 to 62, 64 and 65 merged and 66 and 67 open.
 
 ## What The Raven is
 
@@ -50,7 +50,8 @@ This is the only list. Everything in the first three groups can go ahead without
 **App reliability**
 - [x] Open a saved copy when the save on the device is damaged (PR 62)
 - [x] Leave a black room for the plain pages when 3D goes away (PR 62)
-- [ ] After PR 66 merges, run every check on `main` again
+- [ ] Ask if someone is 18 or over at the earlier game's addresses too (PR 67, waiting to be merged)
+- [ ] After PRs 66 and 67 merge, run every check on `main` again
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
@@ -81,10 +82,9 @@ This is the only list. Everything in the first three groups can go ahead without
 
 None of these stops the work above.
 
-1. **Who the 18+ question is for.** Today it covers the whole app at its main address. It is asked once in each browser, takes the person's word, and keeps no birthday. The earlier game's addresses, `/raven` and `/dock.html`, don't ask. The choice is to keep it like this, ask at the old addresses too, or ask only for the two paths that lead to Swarm Space.
-2. **The words.** The lessons, the wallet activities, doubloon names and prices, and everything marked Proposed in the canon reference.
-3. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, and whether one person can earn alone. The wallet path states no launch cost, unlock rate or exchange rate. It does say earning SWARM takes two people, as bobdub described it. How a council would count votes is also open, because voting isn't built.
-4. **A web address of the app's own** before a public release. Moving later leaves saves behind. See [the privacy review](../sick-bay-privacy.md).
+1. **The words.** The lessons, the wallet activities, doubloon names and prices, and everything marked Proposed in the canon reference.
+2. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, and whether one person can earn alone. The wallet path states no launch cost, unlock rate or exchange rate. It does say earning SWARM takes two people, as bobdub described it. How a council would count votes is also open, because voting isn't built.
+3. **A web address of the app's own** before a public release. Moving later leaves saves behind. See [the privacy review](../sick-bay-privacy.md).
 
 ## Replaced decisions
 
@@ -97,6 +97,7 @@ Kept so nobody brings them back by mistake.
 | Demo tokens with each Silver Star, 5 credits a day, sponsors, bounties | No token rewards in the app | 24 December 2026 |
 | No mention of Swarm Space in the app | Join the crew teaches it | 24 December 2026 |
 | Self-care leads on to Swarm Space | Separate paths, either or both | 24 December 2026 |
+| The 18+ question at the main address only | Everywhere, the old game too. Asked once in each browser, with no birthday kept | 24 December 2026, in PR 67 |
 | Ranks for how hard a task is, and Silver Stars given automatically | People choose gold, silver or green themselves, for their own reasons. Five goals make a cluster at the starting pace | 24 December 2026, in PR 60 |
 | Ember is Mike when he was little | Two separate characters | 24 December 2026 |
 | The tavern opens with the floorboard story | Its door is a teleporter, open from the first visit | 24 December 2026 |
