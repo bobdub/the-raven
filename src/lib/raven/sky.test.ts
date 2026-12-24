@@ -132,7 +132,7 @@ describe("what the crew say", () => {
     let v = before
     for (const g of FIVE.slice(0, 4)) v = finish(v, g)
     const after = finish(v, "greeting")
-    expect(responseFor(v, after)!.result).toMatch(/7 Silver Stars have joined into a constellation/)
+    expect(responseFor(v, after)!.result).toMatch(/7 star clusters have joined into a constellation/)
     const c = unnamed(after)!
     const named = applyAction(after, { type: "nameConstellation", until: c.until, name: "Grandad’s Shed", legend: c.ideas[0].legend.id })
     const scene = responseFor(after, named)!

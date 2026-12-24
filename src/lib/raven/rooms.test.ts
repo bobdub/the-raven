@@ -144,19 +144,20 @@ describe("the star book", () => {
     const v = withKey()
     const book = starBook(v)
     const titles = book.map((p) => p.chart.title)
-    expect(titles).toEqual(["First Steps", "Shipshape", "Galley", "Miles Travelled", "Promises Kept", "Friends Aboard", "Silver Stars"])
+    expect(titles).toEqual(["First Steps", "Shipshape", "Galley", "Miles Travelled", "Promises Kept", "Friends Aboard", "Star clusters"])
     expect(book.reduce((n, p) => n + p.entries.length, 0)).toBe(v.stars.length)
     const galleyPage = book.find((p) => p.chart.id === "galley")!
     expect(galleyPage.entries.map((e) => e.label)).toEqual(["Eat something", "Clean the kitchen"])
-    expect(galleyPage.entries[0]).toMatchObject({ day: DAY2, giver: "Robert", colour: "green" })
-    expect(book.at(-1)!.entries[0]).toMatchObject({ label: "Silver Star 1", day: null })
+    expect(galleyPage.entries[0]).toMatchObject({ day: DAY2, giver: "Robert", look: "green" })
+    expect(book.at(-1)!.entries[0]).toMatchObject({ label: "Star cluster 1", day: null })
     expect(chartFor("q-bridge-reminder")).toBe("promises")
     expect(chartFor("own-3")).toBe("own")
   })
 
-  it("searches by job, date, crew member, chart, colour and star rank", () => {
+  it("searches by job, date, crew member, chart, colour and a rank from an older save", () => {
     let v = withKey()
-    v = finish(applyAction(v, { type: "rank", id: "bed", rank: 3 }), "bed")
+    v = finish(v, "bed")
+    v = { ...v, stars: v.stars.map((s, i) => (i === v.stars.length - 1 ? { ...s, rank: 3 as const } : s)) }
     const book = starBook(v)
     const count = (q: string) => searchStarBook(book, q).reduce((n, p) => n + p.entries.length, 0)
     expect(count("")).toBe(v.stars.length)

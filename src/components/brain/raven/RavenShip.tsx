@@ -14,8 +14,9 @@ import { usePrefs } from "../../../lib/raven/prefs"
 import type { ShipLog } from "../../../lib/raven/useShipLog"
 import { RavenAboard, RavenCabin, type CabinPick, type RoomId, type WalkDir } from "./RavenCabin"
 import { RavenPanel, type Inspect, type Page } from "./RavenPanel"
-import { Joystick, SceneBoundary, useWalkKeys } from "./RavenWalk"
+import { Joystick, LostScene, SceneBoundary, useWalkKeys } from "./RavenWalk"
 import { ShipLogNotices } from "./ShipLogNotices"
+import { useBoardingFocus } from "./useBoardingFocus"
 
 const TITLES: Record<RoomId, string> = { cabin: "Your cabin", tavern: "The Green Cat & Red Dragon", bridge: "The control room", galley: "The galley" }
 /** At this width the pages sit beside the room instead of over its lower half. Matches RavenCabin. */
@@ -64,6 +65,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
     if (!ashore) setLanding((n) => n + 1)
   }, [ashore])
 
+  const title = useBoardingFocus(ashore, log.error === "corrupt")
   const wide = useWide()
   // On a phone the longer pages take the whole screen. The first page always shows the room.
   const covered = !wide && !!voyage?.care?.met && page !== shipPage(voyage)
@@ -72,9 +74,12 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
 
   return (
     <div className="raven-ship" hidden={ashore}>
-      <h1 className="raven-visually-hidden">The Raven</h1>
+      <h1 ref={title} tabIndex={-1} className="raven-visually-hidden">
+        The Raven
+      </h1>
       <SceneBoundary onError={onFail}>
         <Canvas frameloop={covered || ashore ? "never" : "always"} camera={{ position: [0, 6, 10], fov: 55 }} aria-hidden="true">
+          <LostScene onLost={onFail} />
           {voyage && <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} room={room} walk={held} home bobOut={bobOut} landing={landing} />}
         </Canvas>
       </SceneBoundary>

@@ -18,11 +18,14 @@
  */
 import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
-import type { Group, Mesh, MeshStandardMaterial, PointLight } from "three"
+import type { Group, Mesh, MeshStandardMaterial } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, EpisodeScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { Otto } from "./RavenOtto"
+import { Storyella } from "./RavenStoryella"
 import { TavernDoor } from "./RavenTavernDoor"
+import { Candles, Fire, Mug, SkyCharts } from "./RavenTavernDressing"
 
 const WOOD = "#5a3a22"
 const WOOD_DARK = "#3a2414"
@@ -53,6 +56,11 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Table position={[-1.9, 0, 1.2]} />
       <Table position={[1.2, 0, 2.8]} />
       <Bar />
+      <SkyCharts z={HEARTH_Z} />
+      <Mug position={[-1.45, 0.79, 0.95]} turn={0.6} />
+      <Mug position={[1.0, 0.79, 2.45]} turn={2.4} />
+      <Mug position={[1.55, 0.79, 2.75]} />
+      <Candles at={[[-2.15, 0.79, 0.95], [1.25, 0.79, 2.6]]} />
       <Pickable onPick={() => pick({ kind: "talk", crew: "bob" })}>
         {/* On a table until the clues start; then sitting by the third board, which is warm. */}
         <group position={scene.tavernClues ? [0.95, 0.01, FLOORBOARD_Z + 0.15] : [-1.75, 0.79, 1.2]}>
@@ -73,6 +81,14 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
         <group position={[2.68, 1.15, -1.15]} rotation-y={-0.75} scale={1.1}>
           <Botty animate={animate} />
         </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
+        <group position={[-1.0, 0, -0.35]} rotation-y={0.3}>
+          <Otto animate={animate} />
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "storyella" })}>
+        <Storyella at={[0.35, 2.05, 0.4]} reach={0.8} animate={animate} />
       </Pickable>
       {/* The tavern's own screen: one click fills the window with an episode */}
       <Pickable onPick={() => pick({ kind: "look", target: "tavernScreen" })}>
@@ -195,18 +211,8 @@ function Floor({ clues, lifted, animate, pick }: { clues: number; lifted: boolea
   )
 }
 
-/** Stone hearth with a fire that flickers when motion is on, and the dragon skull above. */
+/** Stone hearth with a fire that flickers when motion is on, candles on the mantel, and the dragon skull above. */
 function Hearth({ animate }: { animate: boolean }) {
-  const light = useRef<PointLight>(null)
-  const flames = useRef<Group>(null)
-  useFrame(({ clock }) => {
-    if (!animate) return
-    const t = clock.getElapsedTime()
-    if (light.current) light.current.intensity = 9 + Math.sin(t * 7) * 1.2 + Math.sin(t * 13) * 0.8
-    flames.current?.children.forEach((c, i) => {
-      c.scale.y = 1 + Math.sin(t * (5 + i) + i) * 0.18
-    })
-  })
   return (
     <group position={[0, 0, HEARTH_Z + 0.3]} name="hearth">
       <mesh position={[0, 0.85, 0]}>
@@ -224,21 +230,16 @@ function Hearth({ animate }: { animate: boolean }) {
         <planeGeometry args={[1.3, 0.85]} />
         <meshBasicMaterial color="#140804" />
       </mesh>
-      <group ref={flames} position={[0, 0.2, 0.25]}>
-        {[-0.3, 0, 0.3].map((x, i) => (
-          <mesh key={x} position={[x, 0.22, 0]}>
-            <coneGeometry args={[0.16 - i * 0.02, 0.5 + (i === 1 ? 0.15 : 0), 8]} />
-            <meshBasicMaterial color={i === 1 ? "#ffd36a" : "#ff7a2a"} toneMapped={false} />
-          </mesh>
-        ))}
+      <group position={[0, 0, 0.44]}>
+        <Fire animate={animate} />
       </group>
-      <pointLight ref={light} position={[0, 0.6, 0.9]} intensity={9} distance={6} decay={1.4} color="#ff9a3a" />
       {/* Mantel */}
       <mesh position={[0, 1.75, 0.1]}>
         <boxGeometry args={[2.7, 0.14, 0.75]} />
         <meshStandardMaterial color={WOOD} roughness={0.8} />
       </mesh>
       <DragonSkull />
+      <Candles at={[[-1.18, 1.82, 0.2], [-1.02, 1.82, 0.32], [-0.88, 1.82, 0.18], [0.94, 1.82, 0.3], [1.12, 1.82, 0.2]]} />
     </group>
   )
 }
@@ -288,10 +289,6 @@ function Table({ position }: { position: [number, number, number] }) {
           <meshStandardMaterial color={WOOD_DARK} roughness={0.9} />
         </mesh>
       ))}
-      <mesh position={[0.2, 0.86, 0.1]}>
-        <cylinderGeometry args={[0.06, 0.05, 0.14, 10]} />
-        <meshStandardMaterial color="#a8a29a" metalness={0.6} roughness={0.4} />
-      </mesh>
     </group>
   )
 }

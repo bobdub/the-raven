@@ -6,6 +6,7 @@
  * never gives advice she couldn't follow herself. Nobody diagnoses, cheers a
  * low mood away or says "great job".
  */
+import { asset } from "./asset"
 import type { Line } from "./crew"
 import type { Mood } from "./care"
 import type { CrewId } from "./talk"
@@ -20,9 +21,9 @@ export const WELCOME = {
     bob("(gets up off her towel and comes over to look at you)"),
     bob("Hello. I’m Bob. I live here. Do you live here now?"),
     bob("This is your cabin. That’s your bunk. The towel’s mine."),
-    bob("You don’t have to do anything yet. I haven’t."),
+    bob("You don’t have to do anything yet. I’m going to go and lie down."),
   ],
-  settle: [bob("Shall we just sit for a minute first? I’m very good at sitting."), bob("I breathe in. Then I breathe out. That’s the whole trick.")],
+  settle: [bob("Shall we just stop for a minute first? I’m lying down already. I’m very good at it."), bob("I breathe in. Then I breathe out. That’s the whole trick.")],
   mood: [bob("What’s the weather like in you?"), bob("There isn’t a right one. I’m a cat. I like all the windows.")],
   crew: [bob("These are the others. They’re nice. One of them is a bit on fire."), bob("You can talk to them whenever you like. Or just wave.")],
   round: [
@@ -138,7 +139,11 @@ export interface Place {
   quest: string
   icon: string
   keepsake: string
+  /** Drawn for this app by scripts/art/draw-places.cjs. */
+  art: { src: string; alt: string }
 }
+
+const picture = (name: string, alt: string) => ({ src: asset(`raven/places/${name}.webp`), alt })
 
 export const ADVENTURES: readonly Adventure[] = [
   {
@@ -160,7 +165,7 @@ export const ADVENTURES: readonly Adventure[] = [
       line("Captain Otto", "We tried the key. We tried the axe. We then tried our heads, though not on purpose."),
       bob("I just sat with it. It’s quite a nice door when nobody’s hitting it."),
     ],
-    place: { name: "Pirate Bay", from: "Roleplay Adventures, episode 8: the cube door", quest: "q-place-pirate-bay", icon: "🗝️", keepsake: "The key that didn’t fit" },
+    place: { name: "Pirate Bay", from: "Roleplay Adventures, episode 8: the cube door", quest: "q-place-pirate-bay", icon: "🗝️", keepsake: "The key that didn’t fit", art: picture("pirate-bay", "Bob sitting on a small island at sunset, looking at a stone cube with a wooden door in it. An axe leans in the sand, with a big brass key beside her.") },
   },
   {
     title: "The moon that hummed",
@@ -173,7 +178,7 @@ export const ADVENTURES: readonly Adventure[] = [
       line("Dan", "Five of you, and still water. I wonder what they made between them."),
       bob("A lot of quiet. And one jellyfish."),
     ],
-    place: { name: "The Five Pools", from: "Roleplay Adventures, episode 4: the five black mirror pools", quest: "q-place-five-pools", icon: "🪞", keepsake: "A black pebble that shows the sky" },
+    place: { name: "The Five Pools", from: "Roleplay Adventures, episode 4: the five black mirror pools", quest: "q-place-five-pools", icon: "🪞", keepsake: "A black pebble that shows the sky", art: picture("five-pools", "Bob beside five black pools full of stars, under a glowing jellyfish. There is a shut chest, and a bright shard by each pool.") },
   },
   {
     title: "Lost property",
@@ -186,7 +191,7 @@ export const ADVENTURES: readonly Adventure[] = [
       line("Botty", "I WAS THE SKY THERE. BRIEFLY. THERE WERE STARS GOING ROUND ME."),
       bob("You waved. I swapped a leaf for a leaf. It felt fair."),
     ],
-    place: { name: "The Trading Dimension", from: "Botty Learns Trading: the vortex and the candlestick trees", quest: "q-place-trading", icon: "🕯️", keepsake: "A leaf off a candlestick tree" },
+    place: { name: "The Trading Dimension", from: "Botty Learns Trading: the vortex and the candlestick trees", quest: "q-place-trading", icon: "🕯️", keepsake: "A leaf off a candlestick tree", art: picture("trading", "Bob among red and green candlestick trees. Botty’s face fills the sky, with stars going round it.") },
   },
   {
     title: "The queue",
@@ -199,7 +204,7 @@ export const ADVENTURES: readonly Adventure[] = [
       line("Death", "The Dead Internet Dimension. I only went in for a tea tutorial. I was there some time."),
       bob("I put my paw on it and it went dark. Then I could hear the kettle."),
     ],
-    place: { name: "The Dead Internet Dimension", from: "the show’s world guide: where Death gets stuck", quest: "q-place-dead-internet", icon: "🔕", keepsake: "A bell with nothing to say" },
+    place: { name: "The Dead Internet Dimension", from: "the show’s world guide: where Death gets stuck", quest: "q-place-dead-internet", icon: "🔕", keepsake: "A bell with nothing to say", art: picture("dead-internet", "Bob in the dark, with lit screens and empty speech bubbles hanging everywhere. One phone has gone dark beside her, and a kettle is steaming next to two cups.") },
   },
   {
     title: "Tea with somebody tall",
@@ -212,7 +217,7 @@ export const ADVENTURES: readonly Adventure[] = [
       line("Robert", "And what did you imagine?"),
       bob("The other half. Then I came home."),
     ],
-    place: { name: "Mythtropica", from: "Mythtropica: The Volcano of Imagination", quest: "q-place-mythtropica", icon: "🌋", keepsake: "A very small volcano" },
+    place: { name: "Mythtropica", from: "Mythtropica: The Volcano of Imagination", quest: "q-place-mythtropica", icon: "🌋", keepsake: "A very small volcano", art: picture("mythtropica", "Bob halfway up the path round a volcano. A paper boat, a small house and some clouds float over the top.") },
   },
   {
     title: "A garden with no floor",

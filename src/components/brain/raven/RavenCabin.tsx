@@ -29,7 +29,7 @@ import { giverFor } from "../../../lib/raven/crew"
 import { treasures } from "../../../lib/raven/treasures"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
 import type { CrewId, LookTarget } from "../../../lib/raven/talk"
-import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
+import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarLook } from "../../../lib/raven/voyage"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
@@ -40,9 +40,9 @@ import { EmberCushion, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
-/** Harder jobs hang bigger on the cabin door. Unranked stars are the middle size. */
+/** Stars ranked by how hard they were, in older saves, keep their size on the cabin door. */
 const RANK_SCALE = { 1: 0.8, 2: 1, 3: 1.3 } as const
-const STAR_COLOURS: Record<StarColour, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a" }
+const STAR_COLOURS: Record<StarLook, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a", cluster: "#8fc4ff" }
 
 const AMBER = "#e9a94c"
 const METAL = "#1d1813"
@@ -151,7 +151,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
         scene={scene}
         animate={animate}
         pick={pick}
-        bob={home ? (rest) => <CabinBob rest={rest} out={bobOut} landing={landing} stay={!voyage.care?.met} greeted={greeted} animate={animate} /> : undefined}
+        bob={home ? (rest) => <CabinBob rest={rest} out={bobOut} landing={landing} greeted={greeted} animate={animate} /> : undefined}
       />
       {home && <Keepsakes voyage={voyage} animate={animate} pick={pick} />}
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
@@ -718,7 +718,7 @@ function starShape(r: number) {
 }
 
 /** The cabin door, covered in paper star charts. The new chart hangs at eye level. */
-function CabinDoor({ stars, ranks }: { stars: StarColour[]; ranks: (Rank | null)[] }) {
+function CabinDoor({ stars, ranks }: { stars: StarLook[]; ranks: (Rank | null)[] }) {
   const shape = useMemo(() => starShape(0.07), [])
   return (
     <group position={[-0.25, 0, -1.97]} name="chart">

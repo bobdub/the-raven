@@ -9,7 +9,7 @@ import type { Legend } from "../../../lib/raven/legends"
 import { LIGHT_LINES, crewmateName, type Crewmate } from "../../../lib/raven/lights"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { DAYS_PER_CONSTELLATION, MAX_LIGHT_LINE, MAX_SKY_NAME, SILVERS_PER_CONSTELLATION, canReceiveLight, skyProgress } from "../../../lib/raven/sky"
-import { starBook, starCount } from "../../../lib/raven/starBook"
+import { starBook, starTotals } from "../../../lib/raven/starBook"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 
@@ -173,7 +173,7 @@ function OneConstellation({ c, voyage, crewmates, onAction, standalone }: { stan
               </ul>
             )}
             <p>
-              {starCount(c.stars.length)}, mostly from {areaAbout(c.area)}.{standalone ? "" : ` Its hint for the star hunt in Swarm Space: look for ${hint.figure}.`}
+              {starTotals(c.stars)} Mostly from {areaAbout(c.area)}. It’s here to remind you of the effort and the intention in them.{standalone ? "" : ` Its hint for the star hunt in Swarm Space: look for ${hint.figure}.`}
             </p>
             <details className="raven-panel__more">
               <summary>The stars in it</summary>
@@ -191,9 +191,9 @@ function OneConstellation({ c, voyage, crewmates, onAction, standalone }: { stan
 /** Where the next one has got to. Says what is there, never what is missing. */
 function gathering(v: Voyage): string {
   const { silvers, days } = skyProgress(v)
-  const rule = `${SILVERS_PER_CONSTELLATION} Silver Stars from ${DAYS_PER_CONSTELLATION} different days join up into a constellation. The days don’t need to be in a row, and it waits as long as it takes.`
+  const rule = `${SILVERS_PER_CONSTELLATION} star clusters from ${DAYS_PER_CONSTELLATION} different days join up into a constellation. The days don’t need to be in a row, and it waits as long as it takes.`
   if (!silvers) return rule
-  return `${silvers} Silver ${silvers === 1 ? "Star" : "Stars"} from ${days} different ${days === 1 ? "day" : "days"} so far. ${rule}`
+  return `${silvers} star ${silvers === 1 ? "cluster" : "clusters"} from ${days} different ${days === 1 ? "day" : "days"} so far. ${rule}`
 }
 
 export function SkyCard({ voyage, onAction, crewmates, standalone }: {

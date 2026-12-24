@@ -11,6 +11,7 @@ import type { Line } from "../../../lib/raven/crew"
 import type { CrewId } from "../../../lib/raven/talk"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait } from "./CrewPortrait"
+import { CrewHands } from "./RavenHands"
 import "./RavenChat.css"
 
 type Said = { id: number; from: "you" | "crew"; line: Line }
@@ -91,15 +92,14 @@ export function RavenChat({
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [to, said.length, waiting])
 
-  const send = () => {
-    const text = draft.trim()
+  const send = (text: string, typed = false) => {
     if (!text || waiting) return
-    onChats((c) => ({ ...c, draft: "", said: { ...c.said, [to]: [...(c.said[to] ?? []), ...asSaid("you", [{ speaker: "You", text }])].slice(-KEEP) } }))
+    onChats((c) => ({ ...c, draft: typed ? "" : c.draft, said: { ...c.said, [to]: [...(c.said[to] ?? []), ...asSaid("you", [{ speaker: "You", text }])].slice(-KEEP) } }))
     // Nobody in trouble waits for somebody to finish typing.
     if (soundsLikeDanger(text, to)) answer({ to, text })
     else setWaiting({ to, text })
     onTalk(to)
-    field.current?.focus({ preventScroll: true })
+    if (typed) field.current?.focus({ preventScroll: true })
   }
 
   return (
@@ -144,7 +144,7 @@ export function RavenChat({
         className="raven-panel__row"
         onSubmit={(e) => {
           e.preventDefault()
-          send()
+          send(draft.trim(), true)
         }}
       >
         <input
@@ -165,6 +165,7 @@ export function RavenChat({
           Send
         </button>
       </form>
+      <CrewHands key={to} who={to} say={send} busy={!!waiting} puzzling={state.puzzle !== undefined} motion={motion} />
       <p className="raven-panel__giver raven-chat__note">
         The crew are made up, and their replies were written in advance. What you type stays on this device, isn’t saved, and is forgotten when you close the app.
       </p>

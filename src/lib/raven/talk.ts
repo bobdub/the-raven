@@ -335,7 +335,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "shelf": {
       const found = treasures(v)
-      if (!found.length) return { text: "Your treasure shelf, with a place for each thing the crew turn up. The first arrives with your first Silver Star.", lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
+      if (!found.length) return { text: "Your treasure shelf, with a place for each thing the crew turn up. The first arrives with your first star cluster.", lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
       const last = found[found.length - 1]
       return {
         text: `Your treasure shelf: ${found.length} of ${TREASURES.length}. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}`,

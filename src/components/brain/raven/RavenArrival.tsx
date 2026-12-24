@@ -22,7 +22,7 @@ const RavenMeadow = lazy(() => import("./RavenMeadow"))
 
 export const PORTAL_MS = 2200
 
-export function RavenArrival({ onAboard, meadow = false, children }: { onAboard: () => void; /** Arrive in the 3D meadow. */ meadow?: boolean; children?: ReactNode }) {
+export function RavenArrival({ onAboard, meadow = false, back = false, children }: { onAboard: () => void; /** Arrive in the 3D meadow. */ meadow?: boolean; /** The player has just left the ship. */ back?: boolean; children?: ReactNode }) {
   const [prefs] = usePrefs()
   const reduced = usePrefersReducedMotion()
   const [portal, setPortal] = useState(false)
@@ -34,6 +34,10 @@ export function RavenArrival({ onAboard, meadow = false, children }: { onAboard:
   const [adult, setAdult] = useState(isAdult)
   const [young, setYoung] = useState(false)
   const ask = useRef<HTMLButtonElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (back) title.current?.focus({ preventScroll: true })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
   const goAboard = () => (moves ? setPortal(true) : onAboard())
   /** The beacon in the meadow boards too, so it stops at the same question. */
   const board = () => (isAdult() ? goAboard() : ask.current?.focus())
@@ -78,16 +82,26 @@ export function RavenArrival({ onAboard, meadow = false, children }: { onAboard:
         picture
       )}
       <div className="raven-arrival__words">
-        <h1>The Raven</h1>
+        <h1 ref={title} tabIndex={-1}>
+          The Raven
+        </h1>
         <p>{walk ? "The ship that carries us. Walk to her beam, or step straight aboard." : "The ship that carries us. Your cabin is ready."}</p>
         {adult ? (
           <button type="button" className="raven-arrival__board" onClick={board}>
             Step aboard
           </button>
         ) : young ? (
-          <div className="raven-arrival__adult" role="status">
-            <p>The Raven is only for adults, so this is as far as she goes for now. If you came for some help, there are real people under “Talk to a real person”.</p>
-            <button type="button" onClick={() => setYoung(false)}>
+          <div className="raven-arrival__adult">
+            <p id="raven-young">The Raven is only for adults, so this is as far as she goes for now. If you came for some help, there are real people under “Talk to a real person”.</p>
+            <button
+              type="button"
+              autoFocus
+              aria-describedby="raven-young"
+              onClick={() => {
+                setYoung(false)
+                requestAnimationFrame(() => ask.current?.focus())
+              }}
+            >
               Back
             </button>
           </div>

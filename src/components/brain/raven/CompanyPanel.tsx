@@ -40,7 +40,7 @@ interface Props {
   company: CompanyControls
 }
 
-/** Company opens with the first Silver Star. */
+/** Company opens with the first star cluster. */
 export const friendsShown = (v: Voyage) => progress(v).milestones > 0
 
 const shownText = (s: Shown) => `${signalLabel(s.signal)}${s.noAdvice ? " · No advice, please" : ""}`

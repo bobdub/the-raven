@@ -40,3 +40,28 @@ it("answers danger at once, as the app, with real help open", async () => {
   const help = screen.getAllByText("Talk to a real person").map((x) => x.closest("details")!)
   expect(help.some((d) => d.open)).toBe(true)
 })
+
+it("lets you hand Dan two things, ask Robert's orb, and play Otto's bass, without keeping any of it", async () => {
+  render(<App />)
+  await page("Crew")
+  await userEvent.click(screen.getByRole("button", { name: "Dan" }))
+  await userEvent.click(screen.getByText("Hand Dan two things"))
+  await userEvent.click(screen.getByRole("button", { name: "a moth" }))
+  await userEvent.click(screen.getByRole("button", { name: "a teapot" }))
+  const log = screen.getByRole("log")
+  expect(log).toHaveTextContent("a moth and a teapot")
+  await waitFor(() => expect(within(log).getAllByRole("listitem").length).toBeGreaterThan(2), { timeout: 3000 })
+  expect(JSON.stringify(latest)).not.toContain("teapot")
+
+  await userEvent.click(screen.getByRole("button", { name: "Robert the Wizard" }))
+  await userEvent.click(screen.getByRole("button", { name: "Ask the orb for a puzzle" }))
+  await userEvent.click(await screen.findByRole("button", { name: "Give up" }, { timeout: 3000 }))
+  expect(await screen.findByRole("button", { name: "Ask the orb for a puzzle" }, { timeout: 3000 })).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole("button", { name: "Captain Otto" }))
+  await userEvent.click(screen.getByText("Have a go on his bass"))
+  for (const s of ["Lowest", "Second", "Third"]) await userEvent.click(screen.getByRole("button", { name: `${s} string` }))
+  expect(screen.queryByText(/all four of them awake/)).toBeNull()
+  await userEvent.click(screen.getByRole("button", { name: "Highest string" }))
+  expect(screen.getByText(/all four of them awake/)).toBeInTheDocument()
+})

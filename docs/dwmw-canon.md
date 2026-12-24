@@ -96,6 +96,10 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
+| Pictures of Bob in the five places, drawn for this app | `public/raven/places/`, made by `scripts/art/draw-places.cjs` |
+| The things to hand Dan, and Otto's line once all four strings are played | `hands.ts` |
+| How the four sky charts, flying Storyella and Otto with his bass look in the tavern | `RavenTavernDressing.tsx`, `RavenStoryella.tsx`, `RavenOtto.tsx` |
+| The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
 
 **A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character. Those are bobdub's to write.
 
@@ -130,7 +134,6 @@ Until then these use the stand-in named.
 
 | Needed | Stand-in now |
 | --- | --- |
-| Mike, Otto, Roger, Robert, Edworthy, Dan, Storyella and Death as 3D figures | Their pictures on the ship's screens. Only Bob and Botty are modelled |
-| Pictures of the five places | Words only |
-| Spines or logos for the six creator shelves | Plain coloured spines with the channel's name |
+| Mike, Roger, Robert, Edworthy, Dan and Death as 3D figures | Their pictures on the ship's screens. Bob, Botty, Storyella and Captain Otto are modelled |
+| The creators' own logos for the six shelves, if they would like them used | A coloured spine with the channel's name and a plain sign drawn for this app |
 | Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella | Still pictures |

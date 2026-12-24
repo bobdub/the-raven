@@ -4,7 +4,7 @@
  * Kept in the chest in the control room until the brass key opens it. Every
  * star the player has ever earned, sorted onto the design book's charts
  * (First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends
- * Aboard, First Poems, your own heading, Silver Stars) and searchable by
+ * Aboard, First Poems, your own heading, star clusters) and searchable by
  * job, date, crew member, chart, colour or star rank. Pages never run out and nothing
  * on them can be lost.
  *
@@ -13,7 +13,7 @@
 import { COMPANY_GOAL, COMPANY_LABEL } from "./company"
 import { giverFor } from "./crew"
 import { catalogueQuest, type LifeArea, type QuestGiverId } from "./questCatalogue"
-import { DEFAULT_GOALS, labelFor, rankLabel, type GoalId, type Rank, type StarColour, type Voyage } from "./voyage"
+import { DEFAULT_GOALS, STAR_CHOICES, labelFor, lookOf, rankLabel, type GoalId, type Rank, type Star, type StarLook, type Voyage } from "./voyage"
 
 export type ChartId = "first-steps" | "shipshape" | "galley" | "miles" | "promises" | "friends" | "poems" | "own" | "silver"
 
@@ -34,7 +34,7 @@ export const CHARTS: readonly Chart[] = [
   { id: "friends", title: "Friends Aboard", about: "greetings, company and kind lines" },
   { id: "poems", title: "First Poems", about: "noticing, songs and good things" },
   { id: "own", title: "Your own heading", about: "goals you added yourself" },
-  { id: "silver", title: "Silver Stars", about: "every practice milestone" },
+  { id: "silver", title: "Star clusters", about: "every time your stars drew together" },
 ]
 
 const AREA_CHART: Record<LifeArea, ChartId> = {
@@ -59,7 +59,7 @@ export function chartFor(id: GoalId): ChartId {
 
 /**
  * Special editions from the design book: a crew job's star looks like whoever
- * gave it. Only the look changes. Every one is still a Green Star and counts as
+ * gave it. Only the look changes. Only green stars have one, and every one counts as
  * one, and the everyday goals, Mike, Otto and Roger keep the plain green.
  */
 export interface Edition {
@@ -78,7 +78,7 @@ const EDITIONS: Partial<Record<QuestGiverId, Edition>> = {
   botty: { id: "mispriced", name: "Mispriced", mark: "✪" },
 }
 
-/** The edition a goal's Green Stars come in, if its giver has one. */
+/** The edition a goal's green stars come in, if its giver has one. */
 export function editionFor(id: GoalId): Edition | null {
   const q = catalogueQuest(id)
   return (q && EDITIONS[q.giverId]) ?? null
@@ -108,12 +108,12 @@ export function sheets(page: StarPage): Sheet[] {
 export interface StarEntry {
   /** The star's unique source, for keys. */
   source: string
-  colour: StarColour
+  look: StarLook
   /** What it was for, in the player's current wording where the goal is still on the list. */
   label: string
   /** The small job, for a step of a split goal. */
   step: string | null
-  /** "YYYY-MM-DD", or null for a Silver Star. */
+  /** "YYYY-MM-DD", or null for a star cluster. */
   day: string | null
   /** Who gave the job. */
   giver: string | null
@@ -128,7 +128,7 @@ export interface StarPage {
   entries: StarEntry[]
 }
 
-const COLOUR_NAME: Record<StarColour, string> = { green: "Green", silver: "Silver", gold: "Gold" }
+const LOOK_NAME: Record<StarLook, string> = { green: "Green Star", silver: "Silver Star", gold: "Gold Star", cluster: "Star cluster" }
 
 function goalLabel(v: Voyage, id: GoalId): string {
   if (id === COMPANY_GOAL) return COMPANY_LABEL
@@ -146,13 +146,13 @@ export function starBook(v: Voyage): StarPage[] {
     let entry: StarEntry
     if (!s.occurrence) {
       chart = "silver"
-      entry = { source: s.source, colour: s.colour, label: `Silver Star ${s.source.split(":")[1] ?? ""}`.trim(), step: null, day: null, giver: "Botty", rank: null, edition: null }
+      entry = { source: s.source, look: "cluster", label: `Star cluster ${s.source.split(":")[1] ?? ""}`.trim(), step: null, day: null, giver: "Botty", rank: null, edition: null }
     } else {
       const day = s.occurrence.slice(0, 10)
       const goal = s.occurrence.slice(11)
       const step = s.source.length > s.occurrence.length ? s.source.slice(s.occurrence.length + 1) : null
       chart = chartFor(goal)
-      entry = { source: s.source, colour: s.colour, label: goalLabel(v, goal), step, day, giver: goal === COMPANY_GOAL ? "Mike" : giverFor(goal), rank: s.rank ?? null, edition: s.colour === "green" ? editionFor(goal) : null }
+      entry = { source: s.source, look: s.colour, label: goalLabel(v, goal), step, day, giver: goal === COMPANY_GOAL ? "Mike" : giverFor(goal), rank: s.rank ?? null, edition: s.colour === "green" ? editionFor(goal) : null }
     }
     byChart.set(chart, [...(byChart.get(chart) ?? []), entry])
   }
@@ -160,7 +160,7 @@ export function starBook(v: Voyage): StarPage[] {
 }
 
 /** The text a search looks through for one entry. */
-const haystack = (page: StarPage, e: StarEntry) => [page.chart.title, e.label, e.step ?? "", e.day ?? "", e.giver ?? "", COLOUR_NAME[e.colour], e.edition?.name ?? "", e.rank ? rankLabel(e.rank) : ""].join(" ").toLowerCase()
+const haystack = (page: StarPage, e: StarEntry) => [page.chart.title, e.label, e.step ?? "", e.day ?? "", e.giver ?? "", starName(e.look), e.edition?.name ?? "", e.rank ? rankLabel(e.rank) : ""].join(" ").toLowerCase()
 
 /**
  * Search by job, date ("2026-12" finds a month), crew member, chart, colour,
@@ -177,4 +177,13 @@ export function searchStarBook(pages: StarPage[], query: string): StarPage[] {
 /** "One star", "12 stars". */
 export const starCount = (n: number) => `${n === 1 ? "One" : n} ${n === 1 ? "star" : "stars"}`
 
-export const colourName = (c: StarColour) => COLOUR_NAME[c]
+export const starName = (look: StarLook) => LOOK_NAME[look]
+
+/** "6 stars: 2 gold, 1 silver, 3 green. 1 cluster." Colours nobody chose are left out. */
+export function starTotals(stars: readonly Star[]): string {
+  const n = (look: StarLook) => stars.filter((s) => lookOf(s) === look).length
+  const clusters = n("cluster")
+  const own = stars.length - clusters
+  const colours = STAR_CHOICES.filter((c) => n(c)).map((c) => `${n(c)} ${c}`)
+  return `${own} ${own === 1 ? "star" : "stars"}${colours.length ? `: ${colours.join(", ")}` : ""}.${clusters ? ` ${clusters} ${clusters === 1 ? "cluster" : "clusters"}.` : ""}`
+}
