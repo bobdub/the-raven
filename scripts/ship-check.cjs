@@ -89,7 +89,7 @@ const check = (name, ok) => {
   check("the control room door is open on the first visit", await title("The control room"))
   await shot("3-control-room")
   await button("Look at the chest marked SAFE").click()
-  check("Botty says why the chest is locked, and what to do", (await page.getByText("ONE BRASS KEY OPENS IT").count()) > 0 && (await page.getByText("Your first Silver Star brings Captain Otto").count()) > 0)
+  check("Botty says why the chest is locked, and what to do", (await page.getByText("ONE BRASS KEY OPENS IT").count()) > 0 && (await page.getByText("After a few finished goals").count()) > 0)
   await button("Back to cabin").click()
   await button("Go through the hatch to the galley").click()
   check("so is the galley door", await title("The galley"))

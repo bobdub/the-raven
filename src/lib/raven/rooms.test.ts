@@ -52,7 +52,7 @@ describe("the control room and the galley", () => {
     const says = (v: Voyage) => lookAt("chest", v).text
     const met = { ...startVoyage(DAY1), care: { met: true } }
     expect(lookTargets(met).map((t) => t.id)).toContain("chest")
-    expect(says(met)).toContain("Your first Silver Star")
+    expect(says(met)).toContain("After a few finished goals")
     expect(lookAt("chest", met).lines.some((l) => l.speaker === "Botty")).toBe(true)
     expect(says(run(startVoyage(DAY1), ["bed", "wash", "galley", "work", "greeting"]))).toContain("Captain Otto has a choice")
     expect(says(morning("tavern"))).toContain("Set off now")

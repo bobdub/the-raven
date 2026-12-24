@@ -164,5 +164,5 @@ export function keyHint(v: Voyage): string {
       : "The brass key is at the tavern, and Dan’s garden comes first. The Raven sets off in the morning, or press Set off now on the Crew page."
   }
   if (progress(v).milestones >= 1) return "The brass key is at the tavern. Captain Otto has a choice waiting for you on Today. Follow the paw prints is the quick way to it."
-  return "It opens with a brass key, which turns up later. Start with your own list on Today. Your first Silver Star brings Captain Otto with a choice of where to go, and the key is at the tavern."
+  return "It opens with a brass key, which turns up later. Start with your own list on Today. After a few finished goals, Captain Otto comes with a choice of where to go. The key is at the tavern."
 }
