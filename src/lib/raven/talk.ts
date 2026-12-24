@@ -7,6 +7,7 @@
  * slippers, flower and course), then a pep talk from pep.ts that never repeats.
  * Every talk shows the character's portrait clip as the scene's picture.
  */
+import { cabinThings, doubloonsShown, purse } from "./doubloons"
 import { asset } from "./asset"
 import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
@@ -182,7 +183,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "tavernScreen" | "sky" | "lantern" | "shelf" | "ember"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "tavernScreen" | "sky" | "lantern" | "shelf" | "ember" | "doubloons"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -213,6 +214,7 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
   // The self-care app's cabin.
   { id: "shelf", label: "Look at your treasure shelf", when: (v) => !!v.care?.met },
+  { id: "doubloons", label: "Look in the sea chest", when: doubloonsShown },
   { id: "ember", label: "Look at the cushion", when: (v) => emberState(v).stage !== "none" },
 ]
 
@@ -338,6 +340,15 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       return {
         text: `Your treasure shelf: ${found.length} of ${TREASURES.length}. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}`,
         lines: say([last.found]),
+      }
+    }
+    case "doubloons": {
+      const n = purse(v)
+      const things = cabinThings(v)
+      const beside = things.length ? ` Beside it: ${things.map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)).join(", ")}.` : ""
+      return {
+        text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 doubloon" : `are ${n} doubloons`} in it.`}${beside}`,
+        lines: say([{ speaker: "Captain Otto", text: "A chest is only a box that has been somewhere." }]),
       }
     }
     case "ember": {

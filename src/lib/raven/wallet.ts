@@ -1,6 +1,6 @@
 /**
- * The Raven · Dude, Where's My Wallet?: a practice wallet, and the first three
- * things to do with it (RavenWallet.tsx).
+ * The Raven · Dude, Where's My Wallet?: a practice wallet, and twelve things to
+ * do with it (RavenWallet.tsx). The sums are in walletLessons.ts.
  *
  * bobdub, 24 December 2026: "a Dude Where's My Wallet familiarizing technique
  * programme to enlighten and empower people by doing not talking", and "people
@@ -18,14 +18,33 @@
  * - Nobody finds Mike's wallet, and nothing hints at where it is.
  */
 import type { Line } from "./crew"
+import { isToken, type OwnToken } from "./walletLessons"
 
 const line = (speaker: string, text: string): Line => ({ speaker, text })
 
+export const SKILLS = [
+  { id: "wallet", title: "Your wallet" },
+  { id: "token", title: "Your Creator Token" },
+  { id: "trade", title: "Trading" },
+  { id: "purse", title: "The purse" },
+] as const
+export type SkillId = (typeof SKILLS)[number]["id"]
+
+/** In any order. No more than 25 words from the crew before the first thing to press. */
 export const ACTIVITIES = [
-  { id: "pockets", title: "Pockets", who: "Bob", about: "Get something sent to you.", trophy: "A Pocket, Previously Empty", lines: [line("Bob", "I found you a wallet. It isn’t Mike’s. Botty wants to put something in it.")] },
-  { id: "lose", title: "Lose it on purpose", who: "Mike", about: "Then get it back. You’ll want a pen.", trophy: "The Bit of Paper", lines: [line("Mike", "Everybody loses one, dude. Might as well be on purpose. Write these down first.")] },
-  { id: "asking", title: "Who’s asking?", who: "Roger", about: "Some messages have come for you.", trophy: "A Letter, Unanswered", lines: [line("Roger", "Messages have arrived. I have not opened them. I have only read them.")] },
-] as const satisfies ReadonlyArray<{ id: string; title: string; who: string; about: string; trophy: string; lines: readonly Line[] }>
+  { id: "pockets", skill: "wallet", title: "Pockets", who: "Bob", about: "Get something sent to you.", trophy: "A Pocket, Previously Empty", lines: [line("Bob", "I found you a wallet. It isn’t Mike’s. Botty wants to put something in it.")] },
+  { id: "lose", skill: "wallet", title: "Lose it on purpose", who: "Mike", about: "Then get it back. You’ll want a pen.", trophy: "The Bit of Paper", lines: [line("Mike", "Everybody loses one, dude. Might as well be on purpose. Write these down first.")] },
+  { id: "asking", skill: "wallet", title: "Who’s asking?", who: "Roger", about: "Some messages have come for you.", trophy: "A Letter, Unanswered", lines: [line("Roger", "Messages have arrived. I have not opened them. I have only read them.")] },
+  { id: "name", skill: "token", title: "Name it", who: "Storyella", about: "Make a token of your own.", trophy: "A Name Tag", lines: [line("Storyella", "oooooooooo"), line("Roger", "She likes the name. I have pointed out that you have not chosen one.")] },
+  { id: "effort", skill: "token", title: "Put some effort in", who: "Dan", about: "Dan has two things. He needs a third.", trophy: "The Third Thing", lines: [line("Dan", "Here’s two of them, love. Put them next to each other and tell me what turns up.")] },
+  { id: "promise", skill: "token", title: "Keep your promise", who: "Lord Edworthy", about: "Say what one of your tokens is good for.", trophy: "A Promise, Kept", lines: [line("Lord Edworthy", "One must advertise. What shall I tell them a single token obtains?")] },
+  { id: "fee", skill: "trade", title: "There and back", who: "Botty", about: "Swap something, then swap it back.", trophy: "Botty’s Bell", lines: [line("Botty", "I HAVE OPENED A MARKET. IT IS VERY SMALL. IT TAKES BEANS. IT HAS A BELL.")] },
+  { id: "price", skill: "trade", title: "Name your price", who: "Botty", about: "Put a token on the stall and wait.", trophy: "A Sign Saying Open", lines: [line("Botty", "I HAVE GIVEN YOU A STALL AND ONE TOKEN. PUT ANY NUMBER ON IT. I WILL NOT LAUGH.")] },
+  { id: "days", skill: "trade", title: "Seven strange days", who: "Botty", about: "A week in the Trading Dimension.", trophy: "A Small Red Candlestick", lines: [line("Botty", "THE TREES HERE GO UP AND DOWN. BEFORE YOU GO IN: HOW MUCH COULD YOU STAND TO LOSE?")] },
+  { id: "jars", skill: "purse", title: "Three jars", who: "Robert", about: "Fill them, then have a week.", trophy: "A Jar With a Lid", lines: [line("Robert", "Three jars, twenty tokens. I had a fourth jar. We don’t discuss it.")] },
+  { id: "vote", skill: "purse", title: "Not enough for everyone", who: "Captain Otto", about: "Three good ideas and one purse.", trophy: "The Counting Stone", lines: [line("Captain Otto", "Fifty in the purse, and three hands out. The purse belongs to all of us. Choose.")] },
+  { id: "ask", skill: "purse", title: "Ask for it yourself", who: "Captain Otto", about: "Write down what you’d do with it.", trophy: "A Page With Your Name On", lines: [line("Captain Otto", "Now you’re the one with a hand out. Tell the crew what you’d make.")] },
+] as const satisfies ReadonlyArray<{ id: string; skill: SkillId; title: string; who: string; about: string; trophy: string; lines: readonly Line[] }>
 
 export type ActivityId = (typeof ACTIVITIES)[number]["id"]
 export const isActivity = (id: unknown): id is ActivityId => ACTIVITIES.some((a) => a.id === id)
@@ -41,6 +60,8 @@ export interface WalletBook {
   cards?: CardId[]
   /** The wallet has been lost on purpose, and not found yet. */
   lost?: boolean
+  /** The player's own Creator Token. It exists only here. */
+  token?: OwnToken
 }
 
 export type WalletChange =
@@ -49,6 +70,7 @@ export type WalletChange =
   | { do: "lose" }
   /** Lay the cards out. Only the dealt order brings the wallet back. */
   | { do: "find"; cards: CardId[] }
+  | { do: "token"; token: OwnToken }
   | { do: "done"; id: ActivityId }
   | { do: "clear" }
 
@@ -66,8 +88,13 @@ export function changeWallet(b: WalletBook | undefined, c: WalletChange): Wallet
   if (c.do === "open") return b ?? { address: c.address, done: [] }
   if (!b || c.do === "clear") return undefined
   switch (c.do) {
-    case "deal":
-      return isDeal(c.cards) ? { address: b.address, done: b.done, cards: c.cards } : b
+    case "deal": {
+      if (!isDeal(c.cards)) return b
+      const { lost: _new, ...rest } = b
+      return { ...rest, cards: c.cards }
+    }
+    case "token":
+      return isToken(c.token) ? finish({ ...b, token: c.token }, "name") : b
     case "lose":
       return b.cards && !b.lost ? { ...b, lost: true } : b
     case "find": {
@@ -232,8 +259,17 @@ export const ROUNDS: ReadonlyArray<readonly Message[]> = [
 ]
 
 /** Said only after the thing has been done. */
-export const NAMES: Record<ActivityId, { word: string; says: string }> = {
-  pockets: { word: "address", says: "It’s the one thing about a wallet you can hand out. Copy it, never retype it, and check it before you press. There’s no undo." },
-  lose: { word: "recovery phrase", says: "Real ones are usually 12 or 24 words. Whoever has them has the wallet, so they live on paper, and never in a photo, a message or a web page. Swarm Space uses a recovery link and a password instead. Look after those the same way." },
-  asking: { word: "scam", says: "It hurries you, borrows a name you trust, or promises more than you put in. Take your time and ask somebody you know. You can always answer tomorrow." },
+export const NAMES: Record<ActivityId, { was: string; word: string; says: string }> = {
+  pockets: { was: "That was an", word: "address", says: "It’s the one thing about a wallet you can hand out. Copy it, never retype it, and check it before you press. There’s no undo." },
+  lose: { was: "That was a", word: "recovery phrase", says: "Real ones are usually 12 or 24 words. Whoever has them has the wallet, so they live on paper, and never in a photo, a message or a web page. Swarm Space uses a recovery link and a password instead. Look after those the same way." },
+  asking: { was: "That was a", word: "scam", says: "It hurries you, borrows a name you trust, or promises more than you put in. Take your time and ask somebody you know. You can always answer tomorrow." },
+  name: { was: "Those numbers are its", word: "supply", says: "It’s how many there can be, and how many are out so far. A bigger number doesn’t make anybody want one." },
+  effort: { was: "That was", word: "earning", says: "In Swarm Space, more of a Creator Token opens up as its creator contributes. That’s why they’re called that." },
+  promise: { was: "That was", word: "backing", says: "A token is only as good as what its maker will really do for it. Hand out as many as you can keep up with." },
+  fee: { was: "That was a", word: "fee", says: "Half a percent each way here. You pay it whether the trade was a good idea or not, so lots of small trades add up." },
+  price: { was: "That was an", word: "asking price", says: "Anybody can ask any number. It’s worth that when somebody pays it, and some things never find a buyer, however much work went in." },
+  days: { was: "That was", word: "risk", says: "You chose, and then the week did what it liked. A good result doesn’t prove a good choice. Only trade what you could lose and be all right." },
+  jars: { was: "That was a", word: "budget", says: "It doesn’t stop the kettle breaking. It means you’d already decided what the kettle would come out of." },
+  vote: { was: "That was a", word: "council", says: "Online, a group that shares a purse and votes on it is often called a DAO. Before you join one, ask how the votes are counted." },
+  ask: { was: "That was a", word: "proposal", says: "A real council needs the same four things: what, who for, how they’ll know, and how much." },
 }

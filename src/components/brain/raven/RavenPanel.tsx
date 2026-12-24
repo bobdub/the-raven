@@ -40,6 +40,7 @@ import {
   slippers,
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
+import { Doubloons } from "./RavenDoubloons"
 import { TREASURES, treasures } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
 import { PORTRAITS } from "../../../lib/raven/portraits"
@@ -411,6 +412,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {naming}
         <Milestone voyage={voyage} onAction={onAction} tokens={false} />
         <TreasureShelf voyage={voyage} />
+        <Doubloons voyage={voyage} onAction={onAction} motion={prefs.motion} />
         <StarChart voyage={voyage} />
         <Sigils voyage={voyage} />
         {sky}

@@ -91,6 +91,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | What Bob does in the five places, their jobs and their keepsakes. The places and scenes are the show's; her visit is new | `careLines.ts`, `questCatalogue.ts` |
 | Bob's ten other adventures, and Ember's egg coming home on the second | `careLines.ts` |
 | 24 constellation legends and 14 treasures | `legends.ts`, `treasures.ts` |
+| Doubloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |

@@ -12,9 +12,8 @@ import {
   ACTIVITIES,
   CARDS,
   GEMS,
-  GEMS_EACH,
-  NAMES,
   ROUNDS,
+  SKILLS,
   creatorTokens,
   dealCards,
   gems,
@@ -25,19 +24,17 @@ import {
   type ActivityId,
   type CardId,
   type Reply,
-  type WalletBook,
   type WalletChange,
 } from "../../../lib/raven/wallet"
+import { SUPPLY } from "../../../lib/raven/walletLessons"
 import { bold } from "./RavenJoin"
 import { Says } from "./RavenPaths"
+import { AskForIt, Jars, Vote } from "./RavenWalletPurse"
+import { Named, Won, type DoProps } from "./RavenWalletParts"
+import { Effort, NameIt, KeepPromise } from "./RavenWalletToken"
+import { SevenDays, Stall, ThereAndBack } from "./RavenWalletTrade"
 import "./RavenPaths.css"
 import "./RavenWallet.css"
-
-interface DoProps {
-  book: WalletBook
-  change: (c: WalletChange) => void
-  motion: boolean
-}
 
 const cardOf = (id: CardId) => CARDS.find((c) => c.id === id)!
 
@@ -63,6 +60,11 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
               {GEMS} {gems(book)}
             </span>
             <span>Creator Tokens {creatorTokens(book)}</span>
+            {book.token && (
+              <span>
+                {book.token.name} ({book.token.symbol}) {SUPPLY.yours}
+              </span>
+            )}
           </div>
         )}
         {book.done.length > 0 && (
@@ -82,35 +84,41 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
 
       <section aria-labelledby="raven-doing" className="raven-panel__card">
         <h3 id="raven-doing">Things to do</h3>
-        {ACTIVITIES.map((a) => {
-          const done = book.done.includes(a.id)
-          const Doing = DOING[a.id]
-          return (
-            <details key={a.id} className="raven-panel__more raven-lesson" open={open === a.id}>
-              <summary
-                id={`raven-wallet-${a.id}`}
-                onClick={(e) => {
-                  e.preventDefault()
-                  setOpen(open === a.id ? null : a.id)
-                }}
-              >
-                <span className="raven-lesson__flag" aria-hidden="true">
-                  {done ? "🏆" : "◇"}
-                </span>
-                <span>
-                  <strong>{a.title}</strong> <span className="raven-paths__about">{a.about}</span>
-                  {done && <span className="raven-visually-hidden"> Done.</span>}
-                </span>
-              </summary>
-              {open === a.id && (
-                <div className="raven-lesson__body">
-                  <Says lines={a.lines} motion={motion} label={`What ${a.who} says`} />
-                  <Doing book={book} change={change} motion={motion} />
-                </div>
-              )}
-            </details>
-          )
-        })}
+        <p className="raven-panel__giver">About five minutes each, in any order. Everything you win or lose along the way is a sample, and goes back in the box.</p>
+        {SKILLS.map((skill) => (
+          <div key={skill.id}>
+            <h4>{skill.title}</h4>
+            {ACTIVITIES.filter((a) => a.skill === skill.id).map((a) => {
+              const done = book.done.includes(a.id)
+              const Doing = DOING[a.id]
+              return (
+                <details key={a.id} className="raven-panel__more raven-lesson" open={open === a.id}>
+                  <summary
+                    id={`raven-wallet-${a.id}`}
+                    onClick={(e) => {
+                      e.preventDefault()
+                      setOpen(open === a.id ? null : a.id)
+                    }}
+                  >
+                    <span className="raven-lesson__flag" aria-hidden="true">
+                      {done ? "🏆" : "◇"}
+                    </span>
+                    <span>
+                      <strong>{a.title}</strong> <span className="raven-paths__about">{a.about}</span>
+                      {done && <span className="raven-visually-hidden"> Done.</span>}
+                    </span>
+                  </summary>
+                  {open === a.id && (
+                    <div className="raven-lesson__body">
+                      <Says lines={a.lines} motion={motion} label={`What ${a.who} says`} />
+                      <Doing book={book} change={change} motion={motion} />
+                    </div>
+                  )}
+                </details>
+              )
+            })}
+          </div>
+        ))}
       </section>
 
       <section aria-labelledby="raven-real" className="raven-panel__card">
@@ -133,28 +141,6 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
         <Again onClear={() => (setOpen(null), change({ do: "clear" }))} />
       </section>
     </>
-  )
-}
-
-/** The name of the thing, once it has been done. */
-function Named({ id, children }: { id: ActivityId; children?: ReactNode }) {
-  const { word, says } = NAMES[id]
-  return (
-    <div className="raven-lesson__why">
-      <p>
-        That was {/^[aeiou]/.test(word) ? "an" : "a"} <strong>{word}</strong>. {says}
-      </p>
-      {children}
-    </div>
-  )
-}
-
-/** Shown when an activity is finished for the first time in this sitting. */
-function Won({ id }: { id: ActivityId }) {
-  return (
-    <p>
-      🏆 <strong>{ACTIVITIES.find((a) => a.id === id)!.trophy}</strong> is yours, and there are {GEMS_EACH} {GEMS} in your wallet for it.
-    </p>
   )
 }
 
@@ -424,7 +410,20 @@ function Asking({ book, change, motion }: DoProps) {
   )
 }
 
-const DOING: Record<ActivityId, (props: DoProps) => ReactNode> = { pockets: Pockets, lose: LoseIt, asking: Asking }
+const DOING: Record<ActivityId, (props: DoProps) => ReactNode> = {
+  pockets: Pockets,
+  lose: LoseIt,
+  asking: Asking,
+  name: NameIt,
+  effort: Effort,
+  promise: KeepPromise,
+  fee: ThereAndBack,
+  price: Stall,
+  days: SevenDays,
+  jars: Jars,
+  vote: Vote,
+  ask: AskForIt,
+}
 
 function Again({ onClear }: { onClear: () => void }) {
   const [sure, setSure] = useState(false)
