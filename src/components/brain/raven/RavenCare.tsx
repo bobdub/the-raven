@@ -260,6 +260,7 @@ export function BobCard({ voyage, onAction, motion, onCare }: CareProps & { onCa
           {story ? (
             <>
               <h4 className="raven-care__story">{story.title}</h4>
+              {story.place && <img className="raven-panel__art" src={story.place.art.src} alt={story.place.art.alt} decoding="async" />}
               <Lines lines={story.lines} motion={motion} label="Bob’s story" />
             </>
           ) : state === "out" ? (
@@ -341,6 +342,7 @@ function BobsPlaces({ voyage, onAction, motion }: CareProps) {
       {chosen && (
         <div>
           <h4>{chosen.trip.title}</h4>
+          <img className="raven-panel__art" src={chosen.place.art.src} alt={chosen.place.art.alt} decoding="async" />
           <Lines lines={chosen.trip.lines} motion={motion} label={`Bob’s story from ${chosen.place.name}`} />
           <p className="raven-panel__giver">The place is from {chosen.place.from}. You don’t need to have seen it.</p>
           {chosen.accepted ? (

@@ -1,0 +1,98 @@
+/**
+ * Browser check for the pictures of Bob's places, what Dan, Robert and Otto let you
+ * hold, and Storyella in the tavern. Against `npx vite preview --port 4173`.
+ * Usage: node scripts/hands-check.cjs [base] [screenshot folder] [phone|ship]
+ */
+const { chromium } = require("playwright")
+const BASE = process.argv[2] || "http://localhost:4173"
+const SHOTS = process.argv[3]
+const SHIP = process.argv[4] === "ship"
+const GL = SHIP ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-3d-apis"]
+let failed = 0
+const check = (name, ok) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${SHIP ? "ship" : "phone"}: ${name}`)
+  if (!ok) failed++
+}
+;(async () => {
+  const browser = await chromium.launch({ args: [...GL, "--autoplay-policy=user-gesture-required"] })
+  const ctx = await browser.newContext({ viewport: SHIP ? { width: 1280, height: 800 } : { width: 390, height: 844 } })
+  await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
+  const page = await ctx.newPage()
+  const errors = []
+  const outside = []
+  page.on("pageerror", (e) => errors.push(e.message))
+  page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
+  const button = (name) => page.getByRole("button", { name, exact: true })
+  const seen = (l) => l.first().waitFor({ timeout: 5000 }).then(() => true, () => false)
+  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const noScroll = async (name) => check(`${name}: no sideways scroll`, (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
+  const shot = async (name, l) => {
+    if (!SHOTS) return
+    if (l) await l.evaluate((e) => e.scrollIntoView({ block: "center" }))
+    await page.waitForTimeout(300)
+    await page.screenshot({ path: `${SHOTS}/${SHIP ? "ship" : "phone"}-${name}.png` })
+  }
+  const at = (day, hour) => page.clock.setFixedTime(new Date(2026, 11, 24 + day, hour))
+  if (!SHIP) await at(0, 9)
+  await page.goto(`${BASE}/`)
+  await button("Step aboard").click()
+
+  if (SHIP) {
+    await button("Go straight in").click()
+    await button("Straight to my day").click()
+    await button("Take the teleporter to the tavern").click()
+    await page.waitForTimeout(5000)
+    await shot("1-storyella")
+    await page.waitForTimeout(2500)
+    await shot("2-storyella")
+  } else {
+    await page.waitForTimeout(2500)
+    await button("Straight to my day").click()
+    for (const n of [0, 1, 2]) {
+      await page.waitForTimeout(700)
+      await at(n, 9)
+      await page.reload()
+      for (const g of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen"]) {
+        await button(g).click()
+        await page.waitForTimeout(900)
+      }
+      await button("Off you go, Bob").click()
+      await page.waitForTimeout(700)
+      await at(n, 10)
+      await page.reload()
+      await button("Tell me").click()
+    }
+    const picture = page.getByRole("img", { name: /Bob sitting on a small island at sunset/ })
+    check("Bob's story from Pirate Bay has its picture", (await seen(picture)) && (await picture.first().evaluate((i) => i.decode().then(() => i.naturalWidth === 1280, () => false))))
+    await shot("1-pirate-bay", picture.first())
+    await noScroll("the story")
+
+    await go("Crew")
+    await button("Dan").click()
+    await page.getByText("Hand Dan two things").click()
+    await button("a moth").click()
+    check("Dan waits for a second thing", await seen(page.getByText("You’re holding a moth. Pick one more.")))
+    await shot("2-dan", button("a moth"))
+    await button("the moon").click()
+    check("he asks what they make", await seen(page.getByRole("log").getByText(/moth.*the moon/i).nth(1)))
+    await button("Robert the Wizard").click()
+    await button("Ask the orb for a puzzle").click()
+    check("a puzzle can be given up", await seen(button("Give up")))
+    await button("Captain Otto").click()
+    await page.getByText("Have a go on his bass").click()
+    for (const s of ["Lowest", "Second", "Third", "Highest"]) await button(`${s} string`).click()
+    check("his bass plays, and he notices", await seen(page.getByText(/all four of them awake/)))
+    await shot("3-bass", button("Second string"))
+    await noScroll("the chat")
+    await page.addStyleTag({ content: "html{font-size:200%}" })
+    await noScroll("the chat at 200% text")
+  }
+  check("no page errors", !errors.length)
+  check("nothing sent outside the app", !outside.length)
+  if (errors.length) console.log(errors)
+  await browser.close()
+  process.exit(failed ? 1 : 0)
+})().catch((e) => {
+  console.error(e)
+  process.exit(1)
+})
