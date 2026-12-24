@@ -33,6 +33,7 @@ import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
+import { keepsakes } from "../../../lib/raven/places"
 import { EmberCushion, KeepsakeShelf } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
@@ -387,11 +388,12 @@ function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: 
 function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"]; animate: boolean; pick: (p: CabinPick) => void }) {
   const ember = emberState(voyage).stage
   const found = treasures(voyage)
+  const brought = keepsakes(voyage).filter((k) => k.found).map((k) => k.place.icon)
   return (
     <>
       <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
         <group position={[1.9, 0, 1.95]} rotation-y={-0.62} scale={0.82}>
-          <KeepsakeShelf found={found} />
+          <KeepsakeShelf found={found} brought={brought} />
         </group>
       </Pickable>
       {ember !== "none" && (

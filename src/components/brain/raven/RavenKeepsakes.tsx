@@ -20,9 +20,9 @@ const ROW_HEIGHT = 0.36
 const WIDTH = 1.35
 
 /** Three rows with a place for every treasure. An empty place is only a faint mark, never a gap to feel bad about. */
-export function KeepsakeShelf({ found }: { found: readonly Treasure[] }) {
+export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasure[]; /** Bob’s keepsakes, along the top. */ brought?: readonly string[] }) {
   return (
-    <group name="keepsake-shelf" userData={{ found: found.length }}>
+    <group name="keepsake-shelf" userData={{ found: found.length, brought: brought.length }}>
       {/* Something to press between the treasures, and the back of the shelf */}
       <mesh position={[0, (ROWS * ROW_HEIGHT) / 2 + 0.06, -0.14]}>
         <boxGeometry args={[WIDTH, ROWS * ROW_HEIGHT + 0.12, 0.03]} />
@@ -53,7 +53,10 @@ export function KeepsakeShelf({ found }: { found: readonly Treasure[] }) {
           </mesh>
         )
       })}
-      {found.length > 0 && <pointLight position={[0, ROWS * ROW_HEIGHT + 0.4, 0.7]} intensity={1.6} distance={2.4} color="#ffcf8a" />}
+      {brought.map((icon, i) => (
+        <Keepsake key={icon} icon={icon} position={[(i - (PER_ROW - 1) / 2) * 0.25, 0.08 + ROWS * ROW_HEIGHT, 0.03]} />
+      ))}
+      {found.length + brought.length > 0 && <pointLight position={[0, ROWS * ROW_HEIGHT + 0.4, 0.7]} intensity={1.6} distance={2.4} color="#ffcf8a" />}
     </group>
   )
 }

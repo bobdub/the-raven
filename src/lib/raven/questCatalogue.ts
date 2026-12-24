@@ -32,8 +32,8 @@ export const LIFE_AREAS: Readonly<Record<LifeArea, string>> = {
   creative: "Creative life",
 }
 
-/** Where the quest is offered. The control room (bridge), galley and trail quests belong to no chapter. */
-export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail"
+/** Where the quest is offered. The control room (bridge), galley, trail and place quests belong to no chapter. */
+export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail" | "place"
 
 /** The crew ids from talk.ts that give catalogue quests. Kept as a string union so this file imports no values. */
 export type QuestGiverId = "otto" | "mike" | "bob" | "robert" | "edworthy" | "dan" | "roger" | "botty" | "death"
@@ -942,6 +942,127 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     step: { speaker: "Death", text: "A little is plenty." },
     result: "Death washes both cups and puts them back on the shelf, side by side.",
     clue: "Two cups, side by side.",
+  },
+  // ── Places from the show: each opens when Bob has told her story about it ──
+  {
+    id: "q-place-pirate-bay",
+    giver: "Captain Otto",
+    giverId: "otto",
+    room: "place",
+    area: "work",
+    label: "Try a stuck job a second way",
+    smaller: "Name what it’s stuck on",
+    alt: "Ask someone how they’d do it",
+    stretch: "Stay with it for half an hour",
+    ask: [{ speaker: "Captain Otto", text: "At Pirate Bay we had one door and two bad ideas. If something of yours is stuck, try it from another side. Leave your head out of it." }],
+    accept: [{ speaker: "Captain Otto", text: "Then we approach from the other shore." }],
+    done: [
+      { speaker: "Captain Otto", text: "Opened or not, you have seen it from two sides now. That is most of philosophy." },
+      { speaker: "Mike", text: "The other part’s hinges, dude." },
+    ],
+    doneMore: [
+      [{ speaker: "Captain Otto", text: "A door is only a wall with an opinion. You have asked it twice." }],
+      [{ speaker: "Mike", text: "Did you try pull?" }],
+    ],
+    step: { speaker: "Captain Otto", text: "One side seen. The sea is patient with doors." },
+    result: "Bob drops the key from Pirate Bay on the shelf. It still doesn’t fit anything.",
+    clue: "The key that didn’t fit.",
+  },
+  {
+    id: "q-place-five-pools",
+    giver: "Dan",
+    giverId: "dan",
+    room: "place",
+    area: "rest",
+    label: "Sit still for five minutes",
+    smaller: "Be still for one breath",
+    alt: "Watch water, clouds or leaves for a bit",
+    stretch: "Take fifteen quiet minutes",
+    ask: [{ speaker: "Dan", text: "Five pools, and none of them hurried. Would you like to be the sixth for a few minutes?" }],
+    accept: [{ speaker: "Dan", text: "Nothing to bring. The water does the holding." }],
+    done: [
+      { speaker: "Dan", text: "Still water and a busy day. Between them, somewhere to see from." },
+      { speaker: "Bob", text: "I did it as well. I may have been doing it already." },
+    ],
+    doneMore: [
+      [{ speaker: "Dan", text: "The surface settled. Whatever was under it is allowed to stay there." }],
+      [{ speaker: "Bob", text: "There was a jellyfish. It was me, under the blanket." }],
+    ],
+    step: { speaker: "Dan", text: "One ripple, going out. That counts as a pool." },
+    result: "Bob puts a black pebble on the shelf. It has a little sky in it.",
+    clue: "A black pebble that shows the sky.",
+  },
+  {
+    id: "q-place-trading",
+    giver: "Botty",
+    giverId: "botty",
+    room: "place",
+    area: "home",
+    label: "Pass on one thing you don’t need",
+    smaller: "Pick it out and put it by the door",
+    alt: "Swap something with a friend",
+    stretch: "Fill a bag for somebody else",
+    ask: [{ speaker: "Botty", text: "I HAVE STUDIED TRADING. PROPOSAL: YOU GIVE AWAY ONE OBJECT AND RECEIVE ONE SHELF." }],
+    accept: [{ speaker: "Botty", text: "OFFER RECORDED. I WILL NOT DRAW A CHART. (draws a chart)" }],
+    done: [
+      { speaker: "Botty", text: "TRADE COMPLETE. YOU HAVE MORE ROOM. SOMEBODY HAS A THING. I CANNOT FIND THE LOSER." },
+      { speaker: "Mike", text: "That’s ’cause there isn’t one, dude." },
+    ],
+    doneMore: [
+      [{ speaker: "Botty", text: "ANOTHER TRADE WITH NO LOSER. I AM REWRITING THE MANUAL." }],
+      [{ speaker: "Bob", text: "I’d like to swap this sunbeam for that sunbeam." }],
+    ],
+    step: { speaker: "Botty", text: "OBJECT LOCATED NEAR DOOR. MARKET: HOPEFUL." },
+    result: "Bob leaves a leaf from a candlestick tree on the shelf. It’s green today.",
+    clue: "A leaf off a candlestick tree.",
+  },
+  {
+    id: "q-place-dead-internet",
+    giver: "Bob",
+    giverId: "bob",
+    room: "place",
+    area: "rest",
+    label: "Put your phone down for ten minutes",
+    smaller: "Turn it face down for one minute",
+    alt: "Turn off one notification",
+    stretch: "Leave it in another room for an hour",
+    ask: [{ speaker: "Bob", text: "You could put your paw on it, like I did. It goes dark and then there’s a room." }],
+    accept: [{ speaker: "Bob", text: "I’ll sit on it if that helps." }],
+    done: [
+      { speaker: "Bob", text: "You came out. What was in the room?" },
+      { speaker: "Roger", text: "Nine notifications arrived. None of them was a person. I have told them you were out." },
+    ],
+    doneMore: [
+      [{ speaker: "Bob", text: "It’s warm when I sit on it. That’s the best thing it does." }],
+      [{ speaker: "Roger", text: "Silence logged. I did not find it empty." }],
+    ],
+    step: { speaker: "Bob", text: "That’s one paw on it." },
+    result: "Bob puts a small bell on the shelf. It has nothing to say.",
+    clue: "A bell with nothing to say.",
+  },
+  {
+    id: "q-place-mythtropica",
+    giver: "Robert",
+    giverId: "robert",
+    room: "place",
+    area: "creative",
+    label: "Make something nobody has to see",
+    smaller: "Draw one line",
+    alt: "Imagine it and write down one sentence",
+    stretch: "Spend half an hour making it",
+    ask: [{ speaker: "Robert", text: "Bob got halfway up a volcano made of imagination. You could do a little of the other half. It needn’t be good. Mine smoke." }],
+    accept: [{ speaker: "Robert", text: "Excellent. I’ll stand well back, for once." }],
+    done: [
+      { speaker: "Robert", text: "It wasn’t there this morning, and now it is. I’ve spent years trying to do that with a wand." },
+      { speaker: "Bob", text: "Is it a volcano? It can be if you like." },
+    ],
+    doneMore: [
+      [{ speaker: "Robert", text: "Another thing that wasn’t. The orb didn’t see it coming either." }],
+      [{ speaker: "Bob", text: "I imagined one too. It was a nap." }],
+    ],
+    step: { speaker: "Robert", text: "A spark. Volcanoes are mostly that, and patience." },
+    result: "Bob puts a very small volcano on the shelf. It’s only warm.",
+    clue: "A very small volcano.",
   },
 ]
 

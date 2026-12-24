@@ -17,7 +17,8 @@ import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor, questsIn, type CatalogueQuest } from "./questCatalogue"
 import { earnsStar, type GentleSpan } from "./pace"
 import { COMPANY_GOAL, changeCompany, countsForStar, type CompanyBook, type CompanyChange } from "./company"
-import { changeCare, friendDays, type CareBook, type CareChange } from "./care"
+import { changeCare, friendDays, tripsHeard, type CareBook, type CareChange } from "./care"
+import { placeKnown } from "./careLines"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
@@ -399,9 +400,10 @@ export function setOff(v: Voyage): Voyage {
 /** Death only ever comes by invitation, so his job waits until he has been asked to tea. */
 export const deathInvited = (v: Voyage): boolean => friendDays(v, "death") > 0
 
-/** Whether a crew job can be taken on now. The trails are open from the first day. */
+/** Whether a crew job can be taken on now. The trails are open from the first day, and a place’s job once Bob has told her story. */
 export function questOpen(v: Voyage, q: CatalogueQuest): boolean {
   if (q.room === "trail") return q.giverId !== "death" || deathInvited(v)
+  if (q.room === "place") return placeKnown(q.id, tripsHeard(v))
   return q.chapter ? chapterOpen(v, q.chapter) : roomOpen(v)
 }
 

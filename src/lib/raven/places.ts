@@ -1,0 +1,35 @@
+/**
+ * The Raven · the DWMW places Bob has been to, and what she brought home.
+ *
+ * Worked out from the save, so nothing new is stored: a place is known once
+ * its story has been heard, and its keepsake is found the first time its job
+ * is done. Stories and places are in careLines.ts, jobs in questCatalogue.ts.
+ */
+import { tripsHeard } from "./care"
+import { PLACE_TRIPS, placeKnown, type Adventure, type Place } from "./careLines"
+import { catalogueQuest, type CatalogueQuest } from "./questCatalogue"
+import type { Voyage } from "./voyage"
+
+export interface PlaceState {
+  trip: Adventure
+  place: Place
+  quest: CatalogueQuest
+  accepted: boolean
+  /** Its keepsake is on the shelf. */
+  found: boolean
+}
+
+/** The places Bob has told this player about, in the order she went. */
+export const placesKnown = (v: Voyage): PlaceState[] =>
+  PLACE_TRIPS.filter((t) => placeKnown(t.place.quest, tripsHeard(v))).map((trip) => ({
+    trip,
+    place: trip.place,
+    quest: catalogueQuest(trip.place.quest)!,
+    accepted: v.goals.some((g) => g.id === trip.place.quest),
+    found: keepsakeFound(v, trip.place),
+  }))
+
+export const keepsakeFound = (v: Voyage, place: Place): boolean => v.completed.some((c) => c.goal === place.quest)
+
+/** Every place's keepsake, and whether it's been found, for the top of the cabin shelf. */
+export const keepsakes = (v: Voyage): Array<{ place: Place; found: boolean }> => PLACE_TRIPS.map(({ place }) => ({ place, found: keepsakeFound(v, place) }))
