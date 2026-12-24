@@ -74,12 +74,14 @@ function Lines({ lines, motion, label }: { lines: readonly Line[]; motion: boole
  * wants, and the rest covers only those. Every step can be skipped.
  */
 export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CareProps & { help: ReactNode; onRestore?: Restore }) {
-  const [picked, setPicked] = useState<Record<Path, boolean>>({ voyage: false, crew: false })
+  const [picked, setPicked] = useState<Record<Path, boolean>>({ voyage: false, crew: false, wallet: false })
   const mine = pathOn(voyage, "voyage")
   const joining = pathOn(voyage, "crew")
+  const wallet = pathOn(voyage, "wallet")
   const choose = (to: Record<Path, boolean>) => {
     onAction({ type: "paths", change: { do: "set", path: "voyage", on: to.voyage } })
     onAction({ type: "paths", change: { do: "set", path: "crew", on: to.crew } })
+    onAction({ type: "paths", change: { do: "set", path: "wallet", on: to.wallet } })
   }
   const [step, setStep] = useState<"hello" | "choose" | "settle" | "mood" | "crew" | "round">("hello")
   const title = useRef<HTMLHeadingElement>(null)
@@ -127,7 +129,7 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
           <button
             type="button"
             className="raven-panel__primary"
-            disabled={!picked.voyage && !picked.crew}
+            disabled={!picked.voyage && !picked.crew && !picked.wallet}
             onClick={() => {
               choose(picked)
               setStep(picked.voyage ? "settle" : "crew")
@@ -140,7 +142,7 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
             <button
               type="button"
               onClick={() => {
-                choose({ voyage: false, crew: false })
+                choose({ voyage: false, crew: false, wallet: false })
                 done()
               }}
             >
@@ -198,6 +200,11 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
             {joining && (
               <li>
                 <strong>Join:</strong> how to visit Swarm Space with a friend.
+              </li>
+            )}
+            {wallet && (
+              <li>
+                <strong>Wallet:</strong> a practice one, and things to do with it.
               </li>
             )}
             <li>

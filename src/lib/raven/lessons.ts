@@ -77,7 +77,7 @@ export type LessonId = (typeof LESSONS)[number]["id"]
 export const isLesson = (id: unknown): id is LessonId => LESSONS.some((l) => l.id === id)
 
 /** Bob's question on the first visit. */
-export const CHOOSE_LINES: readonly Line[] = [line("Bob", "What would you like to do here?"), line("Bob", "You can do one, or both, or just have a sniff round. I mostly sniff.")]
+export const CHOOSE_LINES: readonly Line[] = [line("Bob", "What would you like to do here?"), line("Bob", "You can do one, or a few, or just have a sniff round. I mostly sniff.")]
 
 export const JOIN_LINES: readonly Line[] = [line("Captain Otto", "Swarm Space is where friends meet. These are the bits worth knowing before you step ashore. Any order. Skip what you like.")]
 

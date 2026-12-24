@@ -1,0 +1,8 @@
+/* Dude, Where's My Wallet?: the practice wallet, its cards and its trophies */
+.raven-wallet__address { font-family: ui-monospace, monospace; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.raven-wallet__trophies { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.raven-wallet__trophies li { margin: 0 0 0.25rem; }
+.raven-wallet__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; }
+ol.raven-wallet__cards { padding-left: 1.75rem; column-gap: 1.75rem; }
+.raven-panel .raven-wallet__cards button { text-align: left; }
+.raven-wallet__at { float: right; font-weight: 700; color: var(--raven-amber); }
