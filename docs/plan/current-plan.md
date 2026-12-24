@@ -31,7 +31,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Flags | Join the crew lessons | Nothing else |
 | Doubloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Nothing yet |
-| SWARM and Creator Tokens | Swarm Space only | See [the open rules](#only-bobdub-can-decide) |
+| SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
 ## Who is doing what
 
@@ -65,6 +65,7 @@ This is the only list. Everything in the first three groups can go ahead without
 
 **Needs a person**
 - [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
+- [ ] Play the twelve wallet activities on a real phone and with a screen reader. Only Chromium has been tested
 - [ ] bobdub and Otto make a first visit to Swarm Space together
 - [ ] Ask Q about Swarm Space's Offline Mode, which still connected people at release 0.258
 
@@ -74,7 +75,7 @@ None of these stops the work above.
 
 1. **Who the 18+ question is for.** Today it covers the whole app at its main address. It is asked once in each browser, takes the person's word, and keeps no birthday. The earlier game's addresses, `/raven` and `/dock.html`, don't ask. The choice is to keep it like this, ask at the old addresses too, or ask only for the two paths that lead to Swarm Space.
 2. **The words.** The lessons, the wallet activities, doubloon names and prices, and everything marked Proposed in the canon reference.
-3. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, whether one person can earn alone, and how council votes are counted. The wallet path teaches none of these as fact.
+3. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, and whether one person can earn alone. The wallet path states no launch cost, unlock rate or exchange rate. It does say earning SWARM takes two people, as bobdub described it. How a council would count votes is also open, because voting isn't built.
 4. **A web address of the app's own** before a public release. Moving later leaves saves behind. See [the privacy review](../sick-bay-privacy.md).
 
 ## Replaced decisions
