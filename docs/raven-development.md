@@ -2,7 +2,15 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 23 December 2026 · plan for spending and trading tokens · branch `claude/project-thread-b0g5em`
+Last updated 24 December 2026 · The Raven becomes a self-care app · branch `claude/project-thread-5592qf`
+
+## The self-care app (24 December 2026)
+
+This repository is now bobdub's own self-care app, without 3D. The plan is [`self-care-app.md`](self-care-app.md); where older sections of this log disagree with it, it wins. Those sections describe the earlier game, which still runs at `/dock.html` and `/raven`.
+
+**First version, finished:** the app opens at `/` with four pages (Today, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
+
+Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
 ## Where the game lives for now
 
@@ -24,6 +32,10 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
+| What this is | bobdub's own self-care app for people to use. Not 3D, and not a collaboration. | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
+| App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
+| Other players in the app | Left out for now: company and lights only have pretend crewmates, which would mislead real users. | Claude's default |
+| 3D code | Kept but not linked from the app. Not deleted. | Claude's default, until bobdub decides |
 | Green Star | One for every completed action, including each step of a split goal, **at the starting pace**. As the crew's pace rises, steps and then the smaller version stop earning their own star (see “The crew's pace”). | bobdub, Voyage 1 brief; changed by bobdub's sliding scale, 21 December 2026 |
 | Split goals | Each step earns a visible Green Star. The parent goal counts once towards the milestone. | bobdub |
 | Silver Star | Five distinct completed parent goal occurrences at the starting pace (6, 7, 8 and 10 at the higher paces) earn one Silver Star and one simulated reward, `Practice reward · 1 demo token · no value`. Progress carries across days. | bobdub |
@@ -383,7 +395,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 14 files, 238 tests.
+- `npm test`: 15 files, 242 tests.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 46 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, the control room on a phone, and the tavern's DWMW screen on a desktop and a phone.
@@ -394,6 +406,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ## Remaining work
 
 **Needs bobdub’s judgement**
+- The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
 - Swarm Space ship, after PR 649 merges: check DWMW playback, the tavern door on a phone, and two people going through the door at once. None of these could be tested where it was built.
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).

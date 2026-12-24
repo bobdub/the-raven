@@ -5,6 +5,7 @@
  * voyage and a thing the player looked at. The ship log and the 3D cabin both
  * call these, so a tick in either place produces the same scene.
  */
+import { TREASURES } from "./treasures"
 import {
   COURSES,
   COURSE_EPILOGUE,
@@ -81,8 +82,11 @@ const timesDone = (v: Voyage, goal: GoalId) => v.completed.filter((c) => c.goal 
  * The scene for whatever changed between `before` and `after`: a finished
  * goal or step, a milestone, a course. Null when nothing visible changed
  * (a reorder, an edit, a new rank, a double tap).
+ *
+ * `standalone` is for the self-care app: the same stars and stories, with
+ * treasures instead of practice tokens and no mention of Swarm Space.
  */
-export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): Scene | null {
+export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DEFAULT_PREFS, standalone = false): Scene | null {
   if (before === after) return null
   const newStars = after.stars.filter((s) => !before.stars.some((b) => b.source === s.source))
   const newDone = after.completed.filter((c) => !before.completed.some((b) => b.occurrence === c.occurrence))
@@ -135,8 +139,10 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (reached) {
     const n = progress(after).milestones
     lines.push(...speak(MILESTONE_LINES, prefs))
-    lines.push(...speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
-    results.push("A Silver Star joins the chart. Practice reward · 1 demo token · no value.")
+    const treasure = standalone ? TREASURES[n - 1] : undefined
+    if (treasure) lines.push(...speak([treasure.found], prefs))
+    if (!standalone) lines.push(...speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
+    results.push(standalone ? `A Silver Star joins the chart.${treasure ? ` With it comes a treasure for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.` : ""}` : "A Silver Star joins the chart. Practice reward · 1 demo token · no value.")
     if (after.course === null) lines.push(...speak(COURSE_OFFER, prefs))
   }
 
@@ -152,8 +158,8 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const named = sky.find((c) => c.name && before.sky?.some((b) => b.until === c.until && !b.name))
   if (named) {
     title = named.title
-    lines.push(...speak([namedLine(named.title), ...named.told.story, huntHint(named).line], prefs))
-    results.push(`${named.title} is in your sky. Its hint for the star hunt in Swarm Space: look for ${huntHint(named).figure}.`)
+    lines.push(...speak([namedLine(named.title), ...named.told.story, ...(standalone ? [] : [huntHint(named).line])], prefs))
+    results.push(`${named.title} is in your sky.${standalone ? "" : ` Its hint for the star hunt in Swarm Space: look for ${huntHint(named).figure}.`}`)
   }
   const lit = after.sky?.find((e) => e.light && before.sky?.some((b) => b.until === e.until && !b.light))
   if (lit?.light) {
@@ -221,7 +227,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
 
   if (!title && !results.length) return null
   // The first practice token gets the MTCG flight; later Silver Stars keep the bridge crew.
-  const firstToken = reached && progress(after).milestones === 1
+  const firstToken = !standalone && reached && progress(after).milestones === 1
   const art = chapterArt ?? (after.course && !before.course ? SCENE_ART[after.course] : undefined) ?? (firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined)
   return {
     title: title || "Ship’s log",

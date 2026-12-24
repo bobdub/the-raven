@@ -424,6 +424,30 @@ describe("/raven route", () => {
     expect(document.querySelector("canvas")).toBeNull()
   })
 
+  it("opens the self-care app at the front door, without 3D or tokens", async () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole("heading", { name: "Today" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /3D/ })).toBeNull()
+    for (const name of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen", "Start work", "Send a greeting"]) {
+      await userEvent.click(screen.getByRole("button", { name }))
+    }
+    // The fifth goal brings the Silver Star and the choice of course.
+    expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("A Silver Star joins the chart.")
+    expect(document.getElementById("raven-milestone")).toBeInTheDocument()
+    for (const page of ["Today", "Crew", "Stars", "You"]) {
+      const tab = within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page })
+      await userEvent.click(tab)
+      expect(tab).toHaveAttribute("aria-current", "page")
+      expect(screen.getByRole("heading", { level: 2, name: page })).toBeInTheDocument()
+      expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/token|practice reward|simulated|Swarm Space/i)
+    }
+  })
+
   it("plays Voyage 2: set off, take on the crew's jobs, find three clues and lift the floorboard", async () => {
     const user = userEvent.setup()
     let v = ["bed", "wash", "galley", "work", "greeting"].reduce(finish, startVoyage("2026-12-19"))

@@ -32,7 +32,7 @@ export function ravenPrecache() {
     apply: "build",
     generateBundle(_options, bundle) {
       const built = Object.keys(bundle).map((f) => "/" + f)
-      const files = [...new Set(["/", "/raven", "/index.html", "/dock.html", ...built, ...publicRavenFiles()])]
+      const files = [...new Set(["/", "/raven", "/index.html", "/dock.html", "/manifest.webmanifest", "/icons/raven-192.png", "/icons/raven-512.png", ...built, ...publicRavenFiles()])]
       this.emitFile({ type: "asset", fileName: "raven-precache.json", source: JSON.stringify({ version: Date.now(), files }) })
     },
   }

@@ -8,11 +8,11 @@
  */
 import { Link } from "react-router-dom"
 import { RavenPanel } from "../components/brain/raven/RavenPanel"
-import { statusMessage, useShipLog } from "../lib/raven/useShipLog"
+import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
+import { useShipLog } from "../lib/raven/useShipLog"
 
 export default function RavenLog() {
   const log = useShipLog()
-  const message = statusMessage(log)
   return (
     <main className="raven-log" style={{ minHeight: "100vh", background: "#120e0b", color: "#f6ecd9" }}>
       <div style={{ maxWidth: "42rem", margin: "0 auto", padding: "1rem 1rem 0", fontFamily: "system-ui, sans-serif" }}>
@@ -23,25 +23,10 @@ export default function RavenLog() {
             Board The Raven in 3D
           </a>
           <Link to="/" style={{ color: "#ffd166" }}>
-            Home
+            Open the app
           </Link>
         </p>
-        {log.status === "temporary" && (
-          <p role="note" style={{ margin: "0.5rem 0", padding: "0.5rem 0.75rem", border: "1px dashed #d2bf9f", borderRadius: "0.5rem" }}>
-            Demo storage: this browser cannot keep a private save, so this voyage resets when you close the page. Use fictional goals.
-            Rewards are simulated.
-          </p>
-        )}
-        {message && (
-          <p role={log.status === "loading" ? "status" : "alert"} style={{ margin: "0.5rem 0" }}>
-            {message}{" "}
-            {log.status === "save-error" && (
-              <button type="button" onClick={log.retry} style={{ minHeight: 44 }}>
-                Try again
-              </button>
-            )}
-          </p>
-        )}
+        <ShipLogNotices log={log} />
       </div>
       {log.voyage && (
         <RavenPanel
