@@ -10,13 +10,23 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **First version, finished:** the app opens at `/` with five pages (Today, Care, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
 
-**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember shows as an emoji until there is a picture, and links to four of MindsGaming's Embers books on Wattpad.
+**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember links to four of MindsGaming's Embers books on Wattpad.
 
 **The ship is back, finished:** arriving in the meadow (`RavenMeadow.tsx`, `RavenArrival.tsx`), the portal, and the 3D cabin, control room and galley (`RavenShip.tsx`, using the earlier `RavenCabin.tsx` with its new `home` option). Treasures and Ember have places in the cabin (`RavenKeepsakes.tsx`). The Crew page shows everyone in their own picture, with six more from bobdub's art pack. The 3D loads separately, so the pages still open without it. Browser checks: `scripts/ship-check.cjs [base] [folder] [desktop|phone]` for the ship and `scripts/app-check.cjs` for the pages alone.
 
 **Voyage 2, finished (published 24 December 2026 from af569b8):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
 
 **Writing to the crew, finished (24 December 2026, waiting for bobdub to try it):** a chat on the Crew page with Otto, Mike, Bob, Roger, Robert, Edworthy, Dan, Storyella, Death and Botty. `src/lib/raven/chat.ts` works out what a message is about (about 30 subjects) and keeps the conversation; `chatLines.ts` has every reply, by character; `RavenChat.tsx` is the screen. The danger check runs before everything else and is tested in `chat.test.ts`. It matches English phrases, so it can miss things said another way. Remaining: bobdub to approve the lines, which are Claude's.
+
+**DWMW continuity pass, finished (24 December 2026, in a pull request, waiting for bobdub):** the reference is [`dwmw-canon.md`](dwmw-canon.md), with the audit of nine files, what is only proposed, and seven questions for bobdub.
+- Mike is himself again, not a dragon. Ember is her own little blue dragon with her own pictures.
+- Botty is one of ten friends, with talks, and stands beside his chest and on the tavern bar (`RavenBotty.tsx`).
+- Invented histories, wallet hints and lecturing lines are out of `pep.ts`, `careLines.ts` and `chatLines.ts`.
+- Otto's philosophy, Edworthy's advertising, Robert's puzzles (`PUZZLES`) and Dan's third thing (`THIRD_THING`).
+- The tavern door is a teleporter, open once Bob has met the player (`RavenTavernDoor.tsx`). The floorboard, its jobs and the paw prints still wait for the chapter.
+
+**More of the show aboard, finished (same pull request):** the creator shelves (`creators.ts`, `RavenCreators.tsx`, the rack in `RavenBridge.tsx`, and a chooser on the tavern screen), Bob's five places (`places.ts`, `PLACE_TRIPS` in `careLines.ts`, catalogue room `place`), and life aboard (`shipLife.ts`, `RavenLife.tsx`). Places and keepsakes are worked out from the adventures heard and the jobs done, so the save has no new fields. A save made by the published version `af569b8` opened with its stars, friendship and egg, and Bob's next adventure was Pirate Bay.
+- **Resume at:** bobdub's answers to the questions in the canon reference, then links for the last three shelves, then pictures for the five places.
 
 **Bob's greeting, finished:** Bob gets up and greets each arrival (`RavenBob.tsx`, used by the cabin's `home` option). She used to lie facing away from the player.
 
@@ -57,11 +67,18 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
+| Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
+| Botty | A full friend like the other crew, distinct from Browkoski. | bobdub, 24 December 2026: “Add him properly” |
+| The tavern | Its door is a teleporter, open independently of the floorboard quest. | bobdub, 24 December 2026: “unlocking clues is a separate matter” |
+| New lore | Small jokes stay. New lore is labelled as proposed and isn't canon until bobdub approves it. Nobody aboard knows where the wallet is. | bobdub, 24 December 2026 |
+| Creator shelves | Six shelves with credits, free to view with no tasks, no reward for views, subscriptions or comments. Channels are linked only when confirmed; bobdub sent three. | bobdub, 24 December 2026 |
+| Bob's places | Bob goes to five places from the show, with small optional jobs and keepsakes based on actual episodes. | bobdub, 24 December 2026. The stories, jobs and keepsakes are Claude's, for bobdub to approve |
+| Merging | Work stays in pull requests. No automatic merge and no live deployment. | bobdub, 24 December 2026 |
 | Chat replies | People can type to each DWMW character and get an answer in that character's voice. Replies come from lines on the device, not a live AI service. | bobdub, 24 December 2026: “each of the DWMW characters has its own personality and a user should be able to enter a comment and get a comment back as if it were a chat”, then chose “On the device” |
 | Chat and real help | A message that sounds like danger is answered by the app, not a character, with “Talk to a real person” open. After a heavy message the same link is shown, closed, beside the chat. Conversations are not saved. | Claude's defaults |
 | What this is | bobdub's own self-care app for people to use. Not a collaboration. It was first going to be without 3D; that changed the same day (see **The ship in the app**). | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
 | What the app is for | Like Finch, with DWMW themes and characters, as the way in for people who may later join the full community in Swarm Space. The Swarm Space ship built with Q continues separately. | bobdub, 24 December 2026: “I see my app as the version for people who are onbaoarding to a full community experience” |
-| Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a baby dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
+| Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a little dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
 | Real help and moods | “Talk to a real person” still never opens or moves by itself, but Bob's card now points to it after a Stormy or Rainy check-in. | Claude's default, changing the 23 December rule that nothing in the log affects it |
 | App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
 | Testing and release | bobdub and Otto test it through a Swarm Space project, then it is released to the public. A Swarm Space project can't run an app itself (it has a feed, members and a planner), so the app has its own page on GitHub Pages and the project links to it. The shared ship with Q is for people who graduate from this app. | bobdub, 24 December 2026: “I want otto and I to be able to access it to do testing and development and then release the app to the public” |
@@ -403,6 +420,9 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 | `src/lib/raven/companyLink.ts` | Stand-in for real connections: other tabs of this browser, and pretend crewmates. |
 | `src/components/brain/raven/CompanyPanel.tsx` | The company card, and the invitation or company under way. |
 | `src/lib/raven/screenings.ts` | The DWMW channel, its episode player address and the crew's lines about the show. |
+| `src/lib/raven/creators.ts`, `src/components/brain/raven/RavenCreators.tsx` | The six creator shelves, their credits and videos. |
+| `src/lib/raven/places.ts` | The DWMW places Bob has been to and her keepsakes, worked out from the save. |
+| `src/lib/raven/shipLife.ts`, `RavenLife.tsx` | What the crew are doing at this time of day. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -422,13 +442,17 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - **A new chapter**: a `Course`, an entry in `CHAPTERS`, and its quests in the catalogue.
 - **A new job in a ship room**: one entry in `QUEST_CATALOGUE` with its `room` and no `chapter`.
 - **A new ship room**: a `ShipRoom` in `voyage.ts`, an entry in `SHIP_ROOMS`, a 3D room beside `RavenBridge.tsx` with its bounds and start, and its `RoomId`.
+- **A new video on a creator shelf**: its title and id in a programme in `creators.ts`. A channel's address goes in `url` only when its creator confirms it.
+- **A new place for Bob**: an adventure with a `place` in `ADVENTURES`, after the egg, and its job in `QUEST_CATALOGUE` with room `place`. Add it to the canon reference as Proposed.
+- **A new scene aboard**: a line in `SHIP_LIFE` in `shipLife.ts`.
 - **A new episode on the screening wall**: its title and YouTube video id at the end of `DWMW_CHANNEL.episodes` in `screenings.ts`. If bobdub makes one YouTube playlist with everything in it, the player can use that instead and needs no more changes here.
 - **A new legend**: an entry in `LEGENDS` with its name, seven points, lines and story.
 - **A new chart in the star book**: an entry in `CHARTS` and the life areas or goals that go on it, and its legends in `LEGENDS`.
 
 ## Checks
 
-- `npm test`: 20 files, 338 tests.
+- `npm test`: 357 tests.
+- `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
 - `node scripts/chat-check.cjs`: 24 browser checks for writing to the crew, on a phone and a desktop.
@@ -445,7 +469,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - Voyage 2 in the app: the 15 crew jobs, the six choices, the days for each line of a mark, and the ending “LOCATION: WITH A FRIEND”. Whether to get a web address of the app's own before the public release.
 - The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
 - Swarm Space ship, now PR 652 is merged: check DWMW playback, the tavern door on a phone, and the door with people on separate internet connections. Two linked browsers on one machine went through it at once without trouble.
-- More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
+- More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too. The full list of missing art is in [`dwmw-canon.md`](dwmw-canon.md).
 - Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.

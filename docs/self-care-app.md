@@ -26,8 +26,8 @@ Someone should be able to use the app for years and never go further. Merging th
 bobdub first said the app would not be 3D, then on 24 December 2026 asked for the ship back: “go back and find the version we built of the interior of the ship with the doors that lead to the galley and control room - bring that version back”.
 
 - **Arriving.** A meadow at dusk, The Raven hovering over the dock with her beam down to the beacon, and Bob beside you. Walk up and board, or press **Step aboard** from where you are. A golden portal leads to your cabin. A reload doesn't ask you to board again until the tab is closed.
-- **Your cabin.** The room as it was, with the doors to the control room and the galley open from the first visit. The optional jobs behind them still arrive with the second voyage, and the tavern door with its chapter.
-- **Where rewards live.** Stars hang on the cabin door. Treasures stand on a shelf with 14 places. The warm egg, then Ember, has a cushion on the floor. Constellations are in the control room window.
+- **Your cabin.** The room as it was, with the doors to the control room and the galley open from the first visit. The optional jobs behind them still arrive with the second voyage, and the paw prints to the tavern with its chapter. The tavern itself is open from the first visit: its door in the control room is a teleporter. Across from the chest, a rack of six tapes opens the creator shelves.
+- **Where rewards live.** Stars hang on the cabin door. Treasures stand on a shelf with 14 places, and what Bob brings home from her travels goes along the top. The warm egg, then Ember, has a cushion on the floor. Constellations are in the control room window.
 - **Bob greets you.** Each time you come aboard she wakes, hops off her towel, comes over, sits facing you and lifts a paw. On a first visit she stays until her welcome is finished; after that she goes back to her towel in about a quarter of a minute. With motion off she is simply sitting there. bobdub asked for this on 24 December 2026.
 - **Bob is really out** when she is on an adventure: she isn't in any of the rooms.
 - **On a phone** the room is above the Today page. The other pages use the whole screen.
@@ -50,10 +50,14 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 From bobdub, 24 December 2026: “Bob must be the companion - and so must the DWMW crew - you must be able to talk to them be friends with them and watch their youtube videos”.
 
 - **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, the crew, and what's here. Each part can be skipped, and **Straight to my day** is always there.
-- **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, ten stories so far.
+- **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, 15 stories so far.
+- **Places Bob has been.** Five of her stories happen somewhere from the show: Pirate Bay, the Five Pools, the Trading Dimension, the Dead Internet Dimension and Mythtropica. Each names its episode, and opens one small optional job from the crew. The first time it's done, Bob's keepsake goes on the shelf. Nobody needs to have watched anything.
+- **Aboard just now.** On Today, a small scene of what the crew are doing at this time of day. There is nothing to do and nothing to earn.
+- **The creator shelves.** On the Crew page, and one press from Today: Dude, Where's My Wallet?, DWMW Underground, Sloppy Jo Videos, Mescaline City Blues, Wonderful World of Weirdness and Navakavada, each with its credits. Free to watch with nothing done first. No stars for watching. The last three have no channel link until their creators confirm one.
 - **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
 - **Writing to them.** On the Crew page you can type anything to any of the ten crew and they answer in their own voice, back and forth. Writing counts as talking for friendship. Replies are written in advance and chosen on the device, not made by an AI service. What people type is never saved or sent, and is forgotten when the app closes. If a message sounds like real danger, the app itself answers instead of the character, and opens **Talk to a real person**.
-- **Ember** is a baby dragon people earn. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
+- **Small games in the chat.** Write “puzzle” to Robert and his orb sets one. Give Dan two images and he asks you for the third.
+- **Ember** is a little blue dragon people earn, inspired by MindsGaming's Embers stories. She has nothing to do with Mike. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
 
 Bob never gets hungry, ill or sad, and an absence changes nothing.
 

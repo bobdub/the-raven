@@ -11,6 +11,7 @@ When two documents disagree, use the first one in this list.
 1. **bobdub's newest instruction** in the conversation you are working from.
 2. **[`../self-care-app.md`](../self-care-app.md)**: what the app is, and what is in and out of it.
 3. **[`../raven-development.md`](../raven-development.md)**: the living development log. Its Decisions table records every rule agreed since the plan was written.
+   For who somebody is, how they look, or what happened in an episode, use **[`../dwmw-canon.md`](../dwmw-canon.md)**. It keeps established DWMW lore apart from what was made up for this app.
 4. **[`voyage-1-brief.md`](voyage-1-brief.md)**: bobdub's 19 December brief, with the decisions on stars, build order, the feature switch, reset and storage.
 5. **[`implementation-plan.md`](implementation-plan.md)**, **[`design-book.md`](design-book.md)** and **[`dwmw-world-guide.pdf`](dwmw-world-guide.pdf)**: the engineering tickets, the game design, and the DWMW characters, worlds and voice.
 6. **[`plan-analysis.md`](plan-analysis.md)**, **[`swarm-space-integration.md`](swarm-space-integration.md)** and **[`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md)**: Claude's review of the plan, the route into Swarm Space, and how people learn to use it with friends. These are advice, not decisions.
@@ -38,4 +39,5 @@ Live, editable versions of the two Claude documents: [analysis](https://claude.a
 - **Private stays private.** Goals, care and health entries never reach chat, peers, telemetry or transaction data.
 - **No punishment.** No lost stars, streaks, overdue piles or disappointed crew after an absence.
 - **Write like DWMW.** Each character wants something different; no generic praise.
+- **Don't invent canon.** New lore is labelled Proposed in the canon reference until bobdub approves it. Nobody aboard knows where the wallet is.
 - **Keep the development log current** with every change.
