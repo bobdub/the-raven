@@ -11,30 +11,17 @@ import { Component, useCallback, useEffect, useReducer, useRef, useState, type C
 import { Canvas, useFrame } from "@react-three/fiber"
 import { Vector3, type Mesh } from "three"
 import { RavenDock } from "./RavenDock"
-import { RavenAboard, RavenCabin, type CabinPick, type RoomId } from "./RavenCabin"
+import { RavenAboard, RavenCabin, type CabinPick, type RoomId, type WalkDir } from "./RavenCabin"
+import { Joystick, SceneBoundary, useWalkKeys } from "./RavenWalk"
 import { RavenPanel } from "./RavenPanel"
 import { INITIAL_BOARDING, boardingReducer, type Anchor, type BoardingContext } from "../../../lib/raven/boarding"
 import { ravenEnabled } from "../../../lib/raven/feature"
 import { usePrefs } from "../../../lib/raven/prefs"
+import { webglAvailable } from "../../../lib/raven/webgl"
 import { statusMessage, useShipLog } from "../../../lib/raven/useShipLog"
-
-/** True when this browser can create a WebGL context at all. Checked once, before the Canvas mounts. */
-export function webglAvailable(): boolean {
-  try {
-    const c = document.createElement("canvas")
-    return !!(c.getContext("webgl2") || c.getContext("webgl"))
-  } catch {
-    return false
-  }
-}
 
 const DOCK: Anchor = [6, -4]
 const SPEED = 4
-type Dir = "up" | "down" | "left" | "right"
-const KEY_DIRS: Record<string, Dir> = {
-  w: "up", arrowup: "up", s: "down", arrowdown: "down", a: "left", arrowleft: "left", d: "right", arrowright: "right",
-}
-
 export function RavenStandInScene() {
   const [gl] = useState(webglAvailable)
   const [crashed, setCrashed] = useState(false)
@@ -109,7 +96,7 @@ function Village3D() {
   const [worldClicks, setWorldClicks] = useState(0)
 
   const player = useRef(new Vector3(0, 0, 2))
-  const held = useRef(new Set<Dir>())
+  const held = useRef(new Set<WalkDir>())
 
   // RAVEN: local boarding session; never sent to peers.
   const [boarding, send] = useReducer(boardingReducer, INITIAL_BOARDING)
@@ -133,32 +120,7 @@ function Village3D() {
   // RAVEN: end
 
   // Movement input, ignored while typing, and aboard except in a room you can walk around.
-  useEffect(() => {
-    const down = (e: KeyboardEvent) => {
-      const t = e.target as HTMLElement | null
-      if (t && /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return
-      // Arrow keys inside the ship log keep scrolling it; WASD walks from anywhere.
-      if (e.key.startsWith("Arrow") && t?.closest?.("[data-raven-log]")) return
-      const d = KEY_DIRS[e.key.toLowerCase()]
-      if (d && (!boarding.aboard || walking)) {
-        held.current.add(d)
-        if (walking) e.preventDefault()
-      }
-    }
-    const up = (e: KeyboardEvent) => {
-      const d = KEY_DIRS[e.key.toLowerCase()]
-      if (d) held.current.delete(d)
-    }
-    const clear = () => held.current.clear()
-    window.addEventListener("keydown", down)
-    window.addEventListener("keyup", up)
-    window.addEventListener("blur", clear)
-    return () => {
-      window.removeEventListener("keydown", down)
-      window.removeEventListener("keyup", up)
-      window.removeEventListener("blur", clear)
-    }
-  }, [boarding.aboard, walking])
+  useWalkKeys(held, !boarding.aboard || walking, walking)
 
   return (
     <div style={{ position: "fixed", inset: 0, background: night ? "#07051a" : "#9ec9f0" }}>
@@ -235,20 +197,6 @@ function Village3D() {
       {/* RAVEN: end */}
     </div>
   )
-}
-
-/** Swaps to the ship log if the whole 3D scene throws (for example, a lost WebGL context on start). */
-class SceneBoundary extends Component<{ onError: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false }
-  static getDerivedStateFromError() {
-    return { failed: true }
-  }
-  componentDidCatch() {
-    this.props.onError()
-  }
-  render() {
-    return this.state.failed ? null : this.props.children
-  }
 }
 
 /** Leaves the ship if the cabin throws, so the player is never stuck aboard. */
@@ -354,7 +302,7 @@ function Player({
   onBoat,
 }: {
   position: MutableRefObject<Vector3>
-  held: MutableRefObject<Set<Dir>>
+  held: MutableRefObject<Set<WalkDir>>
   frozen: boolean
   onBoat: boolean
 }) {
@@ -382,39 +330,6 @@ function Player({
       <capsuleGeometry args={[0.35, 0.9, 6, 12]} />
       <meshStandardMaterial color="#e9b949" />
     </mesh>
-  )
-}
-
-function Joystick({ held, aboard = false }: { held: MutableRefObject<Set<Dir>>; aboard?: boolean }) {
-  const pad = (d: Dir, label: string, style: CSSProperties) => (
-    <button
-      type="button"
-      aria-label={`Move ${d}`}
-      style={{ ...padStyle, ...style }}
-      onPointerDown={(e) => {
-        e.currentTarget.setPointerCapture(e.pointerId)
-        held.current.add(d)
-      }}
-      onPointerUp={() => held.current.delete(d)}
-      onPointerCancel={() => held.current.delete(d)}
-      onLostPointerCapture={() => held.current.delete(d)}
-    >
-      {label}
-    </button>
-  )
-  useEffect(() => () => held.current.clear(), [held])
-  return (
-    <div
-      role="group"
-      aria-label="Walk"
-      // Aboard, the ship log covers the right on wide screens and the bottom half on phones, so the pad sits just above it.
-      style={{ position: "absolute", left: 16, bottom: aboard && window.innerWidth < 900 ? "calc(50% + 12px)" : 16, width: 150, height: 150, zIndex: aboard ? 3 : undefined }}
-    >
-      {pad("up", "▲", { left: 50, top: 0 })}
-      {pad("left", "◀", { left: 0, top: 50 })}
-      {pad("right", "▶", { left: 100, top: 50 })}
-      {pad("down", "▼", { left: 50, top: 100 })}
-    </div>
   )
 }
 
@@ -452,14 +367,3 @@ const toggleStyle: CSSProperties = {
 }
 const toggleOnStyle: CSSProperties = { background: "#e9b949", color: "#2a1c00", borderColor: "#e9b949" }
 const inputStyle: CSSProperties = { ...toggleStyle, cursor: "text", width: 220 }
-const padStyle: CSSProperties = {
-  position: "absolute",
-  width: 50,
-  height: 50,
-  fontSize: 18,
-  borderRadius: 10,
-  border: "1px solid #332a52",
-  background: "rgba(26,20,48,0.8)",
-  color: "#ece8f7",
-  touchAction: "none",
-}

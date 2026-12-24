@@ -11,7 +11,8 @@ const check = (name, ok) => {
   if (!ok) failed++
 }
 ;(async () => {
-  const browser = await chromium.launch()
+  // No WebGL: these are the pages on their own. scripts/ship-check.cjs covers the 3D ship.
+  const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 })
   const page = await ctx.newPage()
   const errors = []
@@ -26,6 +27,11 @@ const check = (name, ok) => {
   const day = new Date(2026, 11, 24, 9)
   await page.clock.install({ time: day })
   await page.goto(`${BASE}/`)
+  await button("Step aboard").waitFor()
+  await shot("0-arrival")
+  await noScroll("arrival")
+  await button("Step aboard").click()
+  await page.clock.runFor(2500)
   await button("Hello, Bob").waitFor()
   await shot("1-hello")
   await noScroll("welcome")
@@ -40,6 +46,8 @@ const check = (name, ok) => {
   await button("Next").click()
   await button("Rainy").click()
   check("a low mood points at real people", await page.getByText("made-up cat").isVisible())
+  await button("Next").click()
+  check("Bob introduces the crew", await page.getByText("These are the others").isVisible())
   await button("Next").click()
   await button("Start my day").click()
   check("then the day, with the first task ready", await button("Get out of bed").isVisible())
@@ -120,6 +128,7 @@ const check = (name, ok) => {
   const still = await browser.newContext({ viewport: { width: 1280, height: 800 }, reducedMotion: "reduce" })
   const calm = await still.newPage()
   await calm.goto(`${BASE}/`)
+  await calm.getByRole("button", { name: "Step aboard" }).click()
   await calm.getByRole("button", { name: "Hello, Bob" }).click()
   await calm.getByRole("button", { name: "Breathe for a minute" }).click()
   check("reduced motion: the breathing circle keeps still", !(await calm.getByTestId("breath-orb").getAttribute("style")))

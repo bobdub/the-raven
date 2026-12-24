@@ -1,0 +1,76 @@
+/**
+ * The Raven · arriving. The ship in front of you, then the golden portal, then
+ * your own cabin. Where the device can draw it, you arrive in the meadow and can
+ * walk up to the beacon under the ship. Otherwise it is a picture. Either way one
+ * press goes aboard, and the portal can be skipped. With motion off it opens
+ * straight into the cabin.
+ */
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react"
+import { SHIP_VIEW } from "../../../lib/raven/portraits"
+import { usePrefs } from "../../../lib/raven/prefs"
+import { SCENE_ART } from "../../../lib/raven/scenes"
+import type { WalkDir } from "./RavenCabin"
+import { usePrefersReducedMotion } from "./CrewPortrait"
+import { Joystick, SceneBoundary, useWalkKeys } from "./RavenWalk"
+import "./RavenPanel.css"
+
+const RavenMeadow = lazy(() => import("./RavenMeadow"))
+
+export const PORTAL_MS = 2200
+
+export function RavenArrival({ onAboard, meadow = false, children }: { onAboard: () => void; /** Arrive in the 3D meadow. */ meadow?: boolean; children?: ReactNode }) {
+  const [prefs] = usePrefs()
+  const reduced = usePrefersReducedMotion()
+  const [portal, setPortal] = useState(false)
+  const [failed, setFailed] = useState(false)
+  const held = useRef(new Set<WalkDir>())
+  const walk = meadow && !failed && !portal
+  useWalkKeys(held, walk, true)
+  const moves = prefs.motion && !reduced
+  const board = () => (moves ? setPortal(true) : onAboard())
+  const done = useRef(onAboard)
+  done.current = onAboard
+  useEffect(() => {
+    if (!portal) return
+    const t = setTimeout(() => done.current(), PORTAL_MS)
+    return () => clearTimeout(t)
+  }, [portal])
+
+  if (portal)
+    return (
+      <main className="raven-arrival raven-arrival--portal">
+        <video className="raven-arrival__art" src={SHIP_VIEW.video} poster={SHIP_VIEW.still} autoPlay muted loop playsInline aria-hidden="true" />
+        <div className="raven-arrival__words">
+          <p role="status">Stepping through…</p>
+          <button type="button" autoFocus onClick={onAboard}>
+            Go straight in
+          </button>
+        </div>
+      </main>
+    )
+  const picture = <img className="raven-arrival__art" src={SCENE_ART.boarding.src} alt={SCENE_ART.boarding.alt} />
+  return (
+    <main className={`raven-arrival${walk ? " raven-arrival--meadow" : ""}`}>
+      {walk ? (
+        <div className="raven-arrival__view" role="group" aria-label="A meadow at dusk. The Raven, a ship shaped like a raven, hovers over a dock with a beam of light down to a beacon. Bob the Green Cat is with you.">
+          <SceneBoundary onError={() => setFailed(true)}>
+            <Suspense fallback={null}>
+              <RavenMeadow onBoard={board} held={held} motion={moves} />
+            </Suspense>
+          </SceneBoundary>
+          <Joystick held={held} className="raven-arrival__pad" />
+        </div>
+      ) : (
+        picture
+      )}
+      <div className="raven-arrival__words">
+        <h1>The Raven</h1>
+        <p>{walk ? "The ship that carries us. Walk to her beam, or step straight aboard." : "The ship that carries us. Your cabin is ready."}</p>
+        <button type="button" className="raven-arrival__board" onClick={board}>
+          Step aboard
+        </button>
+        {children}
+      </div>
+    </main>
+  )
+}

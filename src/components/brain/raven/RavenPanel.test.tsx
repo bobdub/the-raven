@@ -430,6 +430,11 @@ describe("/raven route", () => {
         <AppRoutes />
       </MemoryRouter>,
     )
+    // The ship first, then through the portal.
+    expect(await screen.findByRole("img", { name: /The Raven landed at night/ })).toBeInTheDocument()
+    expect(screen.queryByText(/I’m Bob/)).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "Step aboard" }))
+    await userEvent.click(screen.getByRole("button", { name: "Go straight in" }))
     // Bob says hello once, and one button always goes straight to the day.
     expect(await screen.findByText(/I’m Bob/)).toBeInTheDocument()
     expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
@@ -464,6 +469,8 @@ describe("/raven route", () => {
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     await userEvent.click(screen.getByRole("button", { name: "Stormy" }))
     expect(screen.getByText(/she’s a made-up cat/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    expect(screen.getByText(/These are the others/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     await userEvent.click(screen.getByRole("button", { name: "Start my day" }))
 

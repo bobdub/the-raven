@@ -19,17 +19,20 @@
  * hosts the ship log as its children.
  */
 import { asset } from "../../../lib/raven/asset"
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Hud, PerspectiveCamera } from "@react-three/drei"
 import { CanvasTexture, SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
 import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boarding"
+import { emberState } from "../../../lib/raven/care"
 import { giverFor } from "../../../lib/raven/crew"
+import { treasures } from "../../../lib/raven/treasures"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
 import type { CrewId, LookTarget } from "../../../lib/raven/talk"
 import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
+import { EmberCushion, KeepsakeShelf } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
@@ -66,10 +69,30 @@ export interface RavenCabinViewProps extends RavenCabinProps {
   room?: RoomId
   /** Held directions; in rooms you can walk around, they move the view. */
   walk?: MutableRefObject<Set<WalkDir>>
+  /**
+   * The self-care app's cabin: the control room and galley doors are open from
+   * the first visit, and treasures and Ember have a place of their own.
+   */
+  home?: boolean
+  /** Bob is out on an adventure, so she isn't in any of the rooms. */
+  bobOut?: boolean
 }
 
-export function RavenCabin({ voyage, onPick, motion = true, room = "cabin", walk }: RavenCabinViewProps) {
-  const scene = useMemo(() => cabinScene(voyage), [voyage])
+const BobOut = createContext(false)
+
+export function RavenCabin({ bobOut = false, ...props }: RavenCabinViewProps) {
+  return (
+    <BobOut.Provider value={bobOut}>
+      <Rooms {...props} />
+    </BobOut.Provider>
+  )
+}
+
+function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = false }: RavenCabinViewProps) {
+  const scene = useMemo(() => {
+    const s = cabinScene(voyage)
+    return home ? { ...s, roomsOpen: true } : s
+  }, [voyage, home])
   const next = nextGoal(voyage)
   // Call the hook every render: behind `motion &&` it was skipped while motion
   // was off, so switching motion on changed the hook order and crashed the cabin.
@@ -115,6 +138,7 @@ export function RavenCabin({ voyage, onPick, motion = true, room = "cabin", walk
     <Hud renderPriority={1}>
       <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} />
       <CabinRoom scene={scene} animate={animate} pick={pick} />
+      {home && <Keepsakes voyage={voyage} animate={animate} pick={pick} />}
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
         <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
       </Pickable>
@@ -339,6 +363,28 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
           <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
         ))}
     </group>
+  )
+}
+
+/** What the player has earned: the treasure shelf by the galley door, and Ember's cushion. */
+function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"]; animate: boolean; pick: (p: CabinPick) => void }) {
+  const ember = emberState(voyage).stage
+  const found = treasures(voyage)
+  return (
+    <>
+      <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
+        <group position={[1.9, 0, 1.95]} rotation-y={-0.62} scale={0.82}>
+          <KeepsakeShelf found={found} />
+        </group>
+      </Pickable>
+      {ember !== "none" && (
+        <Pickable onPick={() => pick({ kind: "look", target: "ember" })}>
+          <group position={[-0.95, 0, 2.1]}>
+            <EmberCushion stage={ember} animate={animate} />
+          </group>
+        </Pickable>
+      )}
+    </>
   )
 }
 
@@ -988,6 +1034,7 @@ function TowelBench() {
 
 /** Bob the Green Cat, curled up. Ears, tail and the direction of her stare carry the joke. */
 export function Bob({ animate }: { animate: boolean }) {
+  const out = useContext(BobOut)
   const body = useRef<Group>(null)
   const tail = useRef<Group>(null)
   useFrame(({ clock }) => {
@@ -996,6 +1043,7 @@ export function Bob({ animate }: { animate: boolean }) {
     if (body.current) body.current.scale.y = 1 + Math.sin(t * 1.6) * 0.04
     if (tail.current) tail.current.rotation.y = Math.sin(t * 0.9) * 0.25
   })
+  if (out) return null
   const fur = "#5fae3a"
   return (
     <group name="bob" rotation-y={Math.PI / 5}>
@@ -1168,6 +1216,8 @@ export interface RavenAboardProps {
   /** In a room other than the cabin: go back to it. Shown in the bar, so the way back is always in view. */
   onCabin?: () => void
   call?: CallStatus
+  /** On a phone, the log covers the room instead of its lower half. No effect on wide screens. */
+  tall?: boolean
   /** The ship log (RavenPanel). */
   children?: ReactNode
 }
@@ -1176,13 +1226,15 @@ export interface RavenAboardProps {
  * HTML layer while aboard. Escape or the button leaves. Pointer and wheel
  * events stop here so nothing reaches the world tools underneath.
  */
-export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call, children }: RavenAboardProps) {
+export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call, tall = false, children }: RavenAboardProps) {
   const leaveRef = useRef(onLeave)
   leaveRef.current = onLeave
   const leaveButton = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // Escape while writing or in a dialog is about that, not about leaving.
+      if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select, dialog")) return
       if (e.key === "Escape") leaveRef.current()
     }
     window.addEventListener("keydown", onKey)
@@ -1207,7 +1259,7 @@ export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call
   const inset = aboardInset(view.width, view.height, top)
   const panelPlace: CSSProperties = inset.right
     ? { top, right: 0, bottom: 0, width: inset.right, borderRadius: "12px 0 0 0" }
-    : { left: 0, right: 0, bottom: 0, height: inset.bottom, borderRadius: "12px 12px 0 0" }
+    : { left: 0, right: 0, bottom: 0, ...(tall ? { top } : { height: inset.bottom, borderRadius: "12px 12px 0 0" }) }
   const block = { onPointerDown: stop, onPointerUp: stop, onClick: stop, onWheel: stop, onContextMenu: stop }
 
   // The overlay itself lets pointer events through to the cabin (its props are
