@@ -206,7 +206,7 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "floorboard", label: "Look at the floorboard", when: tavernOpen },
   { id: "hearth", label: "Look at the tavern hearth", when: tavernOpen },
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
-  { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
+  { id: "chest", label: "Look at the chest marked SAFE", when: (v) => !!v.care?.met || roomOpen(v) },
   { id: "tavernDoor", label: "Look at the tavern door", when: (v) => !!v.care?.met || (roomOpen(v) && !chapterOpen(v, "tavern")) },
   { id: "sky", label: "Look at your sky", when: (v) => !!v.sky?.length },
   { id: "lantern", label: "Look at the lantern", when: (v) => !!v.lanterns?.length },
@@ -288,7 +288,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       }
     }
     case "intercom":
-      return { text: "The intercom shows whoever has the next quest for you.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
+      return { text: "There are two screens over your bunk. The big one plays Dude, Where’s My Wallet? episodes. The small one is the intercom: it shows whoever has your next job, and pressing it lets you talk to them.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
     case "floorboard": {
       if (!chapterOpen(v, "tavern")) return { text: "Oak boards, a good many of them, worn pale in front of the hearth. They look like boards.", lines: say([{ speaker: "Bob", text: "That one’s the warmest. I’ve tried them all." }]) }
       const n = cluesFound(v, "tavern").length

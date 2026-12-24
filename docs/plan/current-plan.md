@@ -45,7 +45,7 @@ Only the first workstream edits the shared files: `RavenPanel.tsx`, `voyage.ts`,
 
 ## Remaining work
 
-This is the only list. Everything below can be done without waiting for bobdub.
+This is the only list. Everything in the first three groups can go ahead without waiting for bobdub, unless the line says so.
 
 **App reliability**
 - [x] Open a saved copy when the save on the device is damaged (PR 62)
@@ -63,9 +63,10 @@ This is the only list. Everything below can be done without waiting for bobdub.
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when
 
-**Needs a person with a real phone**
+**Needs a person**
 - [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
 - [ ] bobdub and Otto make a first visit to Swarm Space together
+- [ ] Ask Q about Swarm Space's Offline Mode, which still connected people at release 0.258
 
 ## Only bobdub can decide
 
