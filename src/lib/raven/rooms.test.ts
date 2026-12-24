@@ -48,6 +48,13 @@ describe("the control room and the galley", () => {
     expect(lookTargets(open).map((t) => t.id)).toEqual(expect.arrayContaining(["bridge", "chest", "galley"]))
   })
 
+  it("opens the tavern to everyone in the app, with the floorboard story still to come", () => {
+    const met = { ...startVoyage(DAY1), care: { met: true } }
+    expect(lookTargets(met).map((t) => t.id)).toEqual(expect.arrayContaining(["tavernDoor", "hearth", "floorboard"]))
+    expect(lookAt("tavernDoor", met).text).toContain("teleporter")
+    expect(lookAt("floorboard", met).text).not.toMatch(/clue|third/)
+  })
+
   it("shows a closed tavern door until a heading is set for the tavern", () => {
     const flower = rollDay(morning("flower"), DAY2)
     expect(lookTargets(flower).map((t) => t.id)).toContain("tavernDoor")

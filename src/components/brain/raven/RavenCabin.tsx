@@ -33,6 +33,7 @@ import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
+import { keepsakes } from "../../../lib/raven/places"
 import { EmberCushion, KeepsakeShelf } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
@@ -112,7 +113,9 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
   const pick = onPick ?? (() => {})
   const giver = next ? giverFor(next) : "Captain Otto"
   const giverId = (portraitFor(giver)?.id ?? catalogueQuest(next ?? "")?.giverId ?? "otto") as CrewId
-  const tavern = room === "tavern" && chapterOpen(voyage, "tavern")
+  // In the self-care app the tavern is open to everyone; only the floorboard story waits for its chapter.
+  const tavernOpen = home || chapterOpen(voyage, "tavern")
+  const tavern = room === "tavern" && tavernOpen
   if (tavern) {
     return (
       <Hud renderPriority={1}>
@@ -135,7 +138,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
           walk={walk}
           bounds={bridge ? BRIDGE_BOUNDS : GALLEY_BOUNDS}
         />
-        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} tavernOpen={chapterOpen(voyage, "tavern")} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
+        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} tavernOpen={tavernOpen} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
       </Hud>
     )
   }
@@ -385,11 +388,12 @@ function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: 
 function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"]; animate: boolean; pick: (p: CabinPick) => void }) {
   const ember = emberState(voyage).stage
   const found = treasures(voyage)
+  const brought = keepsakes(voyage).filter((k) => k.found).map((k) => k.place.icon)
   return (
     <>
       <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
         <group position={[1.9, 0, 1.95]} rotation-y={-0.62} scale={0.82}>
-          <KeepsakeShelf found={found} />
+          <KeepsakeShelf found={found} brought={brought} />
         </group>
       </Pickable>
       {ember !== "none" && (

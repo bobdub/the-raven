@@ -55,14 +55,14 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     id: "otto",
     name: "Captain Otto",
     names: ["Captain Otto", "Otto"],
-    alt: "Captain Otto, a white-bearded elder in a red robe, on the bridge of The Raven.",
+    alt: "Captain Otto, an elder with long white hair and beard, in dark leather and worn red cloth, on the bridge of The Raven.",
     clips: [clip("elder", 1, "40% 25%"), clip("elder", 2, "45% 25%"), clip("elder", 3, "50% 25%"), still("elder", 4, "50% 25%")],
   },
   {
     id: "mike",
     name: "Mike",
     names: ["Mike"],
-    alt: "Mike, a dragon with glowing orange scales, at the ship’s console.",
+    alt: "Mike, charcoal-scaled and spiny, with molten orange light between his scales, aboard The Raven.",
     clips: [clip("dragon", 2, "35% 25%"), clip("dragon", 1, "70% 20%"), clip("dragon", 3, "55% 25%"), clip("dragon", 4, "50% 20%"), still("dragon", 5, "38% 25%")],
   },
   {
@@ -104,7 +104,7 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     id: "death",
     name: "Death",
     names: ["Death"],
-    alt: "Death, a dark-haired man in a hoodie and apron, on the bridge of The Raven.",
+    alt: "Death, a dark-haired man in dark clothes and an apron, on the bridge of The Raven.",
     clips: [still("death", 1, "35% 25%"), still("death", 2, "38% 25%")],
   },
   {
@@ -121,7 +121,18 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     alt: "Storyella the Fairy, with amber-glass wings, aboard The Raven.",
     clips: [still("storyella", 1, "45% 25%"), still("storyella", 2, "42% 25%")],
   },
+  {
+    // Not crew and never Mike: her own character, inspired by MindsGaming's Embers stories. Original art, drawn for this app.
+    id: "ember",
+    name: "Ember",
+    names: ["Ember"],
+    alt: "Ember, a little blue dragon with amber eyes and small wings, sitting on a red cushion.",
+    clips: [still("ember", 1, "50% 35%")],
+  },
 ]
+
+/** Ember before she hatches. */
+export const EGG_ART = { src: `${BASE}crew/ember/egg.webp`, alt: "A speckled blue egg on a red cushion, glowing at the edges." }
 
 /** The view from the bridge: a golden vortex. Used behind the cabin porthole while in orbit. */
 export const SHIP_VIEW: PortraitClip = {

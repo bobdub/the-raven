@@ -20,7 +20,7 @@ import { TREASURES, treasures } from "./treasures"
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
 
-export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
+export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella" | "botty"
 
 export interface CrewMember {
   id: CrewId
@@ -40,6 +40,7 @@ export const CREW_ROSTER: readonly CrewMember[] = [
   { id: "edworthy", name: "Lord Edworthy", role: "Correspondence, lists and exceedingly important unfinished business.", aboard: true },
   { id: "dan", name: "Dan", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
   { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
+  { id: "botty", name: "Botty", role: "A small artificial agent with large conclusions. Keeps the chest marked SAFE.", aboard: true },
   { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
 ]
 
@@ -54,6 +55,11 @@ const TALK: Record<CrewId, Talk> = {
       { speaker: "Captain Otto", text: "I turned the brightness down on the dashboard once." },
       { speaker: "Bob", text: "It was a star." },
       { speaker: "Captain Otto", text: "Much better, though." },
+    ],
+    [
+      { speaker: "Captain Otto", text: "A monk asks what a man can do without. A pirate asks what he can carry. I find they pack the same bag." },
+      { speaker: "Bob", text: "What’s in the bag?" },
+      { speaker: "Captain Otto", text: "Room." },
     ],
     [{ speaker: "Captain Otto", text: "Arr. (He clears his throat.) Sorry. That one gets out sometimes." }],
   ],
@@ -87,25 +93,58 @@ const TALK: Record<CrewId, Talk> = {
       ? [{ speaker: "Robert", text: "The hatch is still open. I’ve decided not to touch it. That’s also a spell." }]
       : [{ speaker: "Robert", text: "Every big job is just several small spells in a coat. Step one of every spell: pick up the sponge." }],
     [{ speaker: "Robert", text: "I looked into the orb this morning. It showed me this cabin. Thanks, orb." }],
+    [
+      { speaker: "Robert", text: "The orb has set me a puzzle. What follows you all day, lies down before you do, and has never once been tired?" },
+      { speaker: "Bob", text: "Is it Mike?" },
+      { speaker: "Robert", text: "It’s a very good answer. It isn’t the answer. Write “puzzle” to me if you’d like a go." },
+    ],
   ],
   edworthy: (v) => [
     everDone(v, "work")
       ? [{ speaker: "Lord Edworthy", text: "I have begun a fresh list. Item one: thank whoever moved my slipper. Item two: discover whose slipper it was." }]
       : [{ speaker: "Lord Edworthy", text: "I am composing a strongly worded letter to whoever designed slippers. I am on page three of the salutation." }],
+    [
+      { speaker: "Lord Edworthy", text: "I have given the matter a great deal of thought, and I still say we should advertise." },
+      { speaker: "Bob", text: "Advertise what?" },
+      { speaker: "Lord Edworthy", text: "Let us not get lost in the detail. I have chosen the lettering." },
+    ],
     [{ speaker: "Lord Edworthy", text: "A flask is not a drink, it is a philosophy. A small, silver, warming philosophy." }],
   ],
   dan: (v) => [
     slippers(v).flower
       ? [{ speaker: "Dan", text: "The flower likes the slipper. They never would have met without you." }]
       : [{ speaker: "Dan", text: "What did you see on the way to the kettle? Keep it if you like. A private answer stays aboard." }],
+    [
+      { speaker: "Dan", text: "Give me two things and don’t say why. Bob, you first." },
+      { speaker: "Bob", text: "A towel. And the moon." },
+      { speaker: "Dan", text: "(very quietly) So that’s where the tide hangs up its coat." },
+    ],
     [{ speaker: "Dan", text: "Two things make a third thing. A sock and a song. A cup and a morning. You and a ship." }],
   ],
   storyella: () => [
     [{ speaker: "Storyella", text: "oooooooooo" }],
     [{ speaker: "Storyella", text: "oooooooooo" }, { speaker: "Roger", text: "She says the light by your bunk is a good colour today." }],
   ],
+  botty: (v) => [
+    v.chestOpen
+      ? [
+          { speaker: "Botty", text: "THE CHEST IS OPEN. IT IS STILL MARKED SAFE. I STAND BY THE LABEL." },
+          { speaker: "Roger", text: "He is, in fact, standing by the label." },
+        ]
+      : [
+          { speaker: "Botty", text: "GREETINGS. THAT CHEST IS MINE. IT IS SAFE. THIS IS WRITTEN ON IT." },
+          { speaker: "Bob", text: "Is that how you know?" },
+          { speaker: "Botty", text: "THAT IS HOW EVERYONE KNOWS." },
+        ],
+    [
+      { speaker: "Botty", text: "ON ONE OCCASION I WAS A KETTLE. IT WAS A SHORT APPOINTMENT." },
+      { speaker: "Lord Edworthy", text: "I did ask to be reminded to plug you back in." },
+      { speaker: "Botty", text: "I WAS THE REMINDER. I WAS UNPLUGGED." },
+    ],
+    [{ speaker: "Botty", text: "I HAVE COMPLETED MY REPORT ON YOU. IT IS ONE WORD LONG. THE WORD IS “PRESENT”. THIS IS THE TOP SCORE." }],
+  ],
   death: () => [
-    [{ speaker: "Death", text: "Kettle’s on. I’m off duty. The apron says so." }],
+    [{ speaker: "Death", text: "Kettle’s on. I’m off duty. Hence the apron." }],
     [{ speaker: "Death", text: "I watched a tea tutorial. Forty minutes. The kettle boiled at thirty-eight." }],
     [{ speaker: "Death", text: "(pours two cups, sits with you, and says nothing at all for a while)" }],
   ],
@@ -151,6 +190,9 @@ export const BRIDGE_ART: SceneArt = {
   alt: "The Raven’s control room: amber consoles, Captain Otto at the controls, Bob on a chair and space through the wide window.",
 }
 
+/** The self-care app opens the tavern to everyone it has welcomed. Elsewhere it opens with its chapter. */
+const tavernOpen = (v: Voyage) => !!v.care?.met || chapterOpen(v, "tavern")
+
 /** Things to look at. Those with `when` appear only once the story reaches them. */
 export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?: (v: Voyage) => boolean }> = [
   { id: "bunk", label: "Look at the bunk" },
@@ -161,11 +203,11 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "porthole", label: "Look out of the porthole" },
   { id: "chart", label: "Look at the star chart" },
   { id: "intercom", label: "Look at the intercom" },
-  { id: "floorboard", label: "Look at the floorboard", when: (v) => chapterOpen(v, "tavern") },
-  { id: "hearth", label: "Look at the hearth", when: (v) => chapterOpen(v, "tavern") },
+  { id: "floorboard", label: "Look at the floorboard", when: tavernOpen },
+  { id: "hearth", label: "Look at the tavern hearth", when: tavernOpen },
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
   { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
-  { id: "tavernDoor", label: "Look at the tavern door", when: (v) => roomOpen(v) && !chapterOpen(v, "tavern") },
+  { id: "tavernDoor", label: "Look at the tavern door", when: (v) => !!v.care?.met || (roomOpen(v) && !chapterOpen(v, "tavern")) },
   { id: "sky", label: "Look at your sky", when: (v) => !!v.sky?.length },
   { id: "lantern", label: "Look at the lantern", when: (v) => !!v.lanterns?.length },
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
@@ -248,6 +290,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     case "intercom":
       return { text: "The intercom shows whoever has the next quest for you.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
     case "floorboard": {
+      if (!chapterOpen(v, "tavern")) return { text: "Oak boards, a good many of them, worn pale in front of the hearth. They look like boards.", lines: say([{ speaker: "Bob", text: "That one’s the warmest. I’ve tried them all." }]) }
       const n = cluesFound(v, "tavern").length
       if (n >= CLUES_TO_FINALE)
         return {
@@ -305,6 +348,14 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     case "chest":
       return { ...chestLook(v, prefs), art: chestArt(v) }
     case "tavernDoor":
+      if (tavernOpen(v))
+        return {
+          text: "An oak door with iron straps, set in the control room wall, with a gold light round the frame. It is a teleporter: The Green Cat & Red Dragon is on the other side, wherever The Raven happens to be.",
+          lines: say([
+            { speaker: "Roger", text: "Distance to the tavern: several thousand miles. Distance through the door: one step. I have stopped asking." },
+            { speaker: "Captain Otto", text: "Come and go as you like. It costs nothing, and nobody keeps count." },
+          ]),
+        }
       return {
         text: "The door from the control room to The Green Cat & Red Dragon. The lamp over it is dark. It opens when Captain Otto sets a heading for the tavern.",
         lines: say([{ speaker: "Captain Otto", text: "The tavern isn’t going anywhere. I’ve checked. Twice, with refreshments." }]),

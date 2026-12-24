@@ -35,13 +35,16 @@ import {
   moodLine,
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
+import { placesKnown } from "../../../lib/raven/places"
 import { CHOOSE_LINES } from "../../../lib/raven/lessons"
 import { pathOn, type Path } from "../../../lib/raven/paths"
 import { SCENE_ART } from "../../../lib/raven/scenes"
+import { EGG_ART, portraitFor } from "../../../lib/raven/portraits"
 import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
+import { QuestOffers } from "./RavenTrails"
 import { OpenCopy, type Restore } from "./RavenBackup"
 import { PathChoice } from "./RavenPaths"
 
@@ -301,10 +304,50 @@ export function BobCard({ voyage, onAction, motion, onCare }: CareProps & { onCa
           </button>
         </div>
       </section>
+      <BobsPlaces voyage={voyage} onAction={onAction} motion={motion} />
       <EmberCard voyage={voyage} onAction={onAction} motion={motion} />
     </>
   )
 }
+
+/** Places from the show that Bob has told you about: her story again, one optional job, and what she brought back. */
+function BobsPlaces({ voyage, onAction, motion }: CareProps) {
+  const [open, setOpen] = useState<string | null>(null)
+  const places = placesKnown(voyage)
+  const chosen = places.find((p) => p.quest.id === open)
+  if (!places.length) return null
+  return (
+    <details className="raven-panel__more raven-places">
+      <summary>Places Bob has been</summary>
+      <div className="raven-where raven-where--small" role="group" aria-label="Places Bob has been">
+        {places.map(({ place, quest, found }) => (
+          <button key={quest.id} type="button" aria-pressed={open === quest.id} onClick={() => setOpen(open === quest.id ? null : quest.id)}>
+            {place.name}
+            {found && (
+              <span className="raven-panel__giver">
+                <span aria-hidden="true">{place.icon}</span> {place.keepsake}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+      {chosen && (
+        <div>
+          <h4>{chosen.trip.title}</h4>
+          <Lines lines={chosen.trip.lines} motion={motion} label={`Bob’s story from ${chosen.place.name}`} />
+          <p className="raven-panel__giver">The place is from {chosen.place.from}. You don’t need to have seen it.</p>
+          {chosen.accepted ? (
+            <p role="status">“{chosen.quest.label}” is on your list.</p>
+          ) : (
+            <QuestOffers offers={[chosen]} unit="keepsake" voyage={voyage} onAction={onAction} />
+          )}
+        </div>
+      )}
+    </details>
+  )
+}
+
+const EMBER = portraitFor("Ember")!
 
 function EmberCard({ voyage, onAction, motion }: CareProps) {
   const ember = emberState(voyage)
@@ -315,7 +358,7 @@ function EmberCard({ voyage, onAction, motion }: CareProps) {
       <h3 id="raven-ember">{ember.stage === "egg" ? "The warm egg" : hatching ? "The egg is hatching" : "Ember"}</h3>
       {ember.stage === "egg" ? (
         <div className="raven-care__pet">
-          <span aria-hidden="true">🥚</span>
+          <img src={EGG_ART.src} alt={EGG_ART.alt} decoding="async" />
           <p>
             It glows a little on days you look after yourself. {ember.days} of {EGG_DAYS} days so far. They don’t need to be in a row, and it never goes cold.
           </p>
@@ -330,12 +373,12 @@ function EmberCard({ voyage, onAction, motion }: CareProps) {
       ) : (
         <>
           <div className="raven-care__pet">
-            <span aria-hidden="true">🐉</span>
+            <img src={EMBER.clips[0].still} alt={EMBER.alt} decoding="async" />
             <p className="raven-line__action">Ember {ofTheDay(EMBER_LINES, voyage.day).slice(1, -1)}.</p>
           </div>
           <details className="raven-panel__more raven-care__books">
             <summary>Ember’s stories</summary>
-            <p>Ember comes from the Embers saga, by {EMBER_BOOKS.author}.</p>
+            <p>Ember is inspired by the Embers saga, by {EMBER_BOOKS.author}. This picture of her was drawn for this app.</p>
             <ul className="raven-panel__clues">
               {EMBER_BOOKS.books.map((b) => (
                 <li key={b.url}>

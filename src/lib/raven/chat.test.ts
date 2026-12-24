@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { CHAT_CREW, newChat, openingLines, replyTo, soundsLikeDanger, thingIn, topicOf, type ChatId } from "./chat"
+import { CHAT_CREW, newChat, openingLines, replyTo, soundsLikeDanger, thingIn, topicOf, twoThings, type ChatId } from "./chat"
 import { CRISIS_SPEAKER, VOICES } from "./chatLines"
 
 const everyone = CHAT_CREW.map((c) => c.id)
@@ -152,5 +152,44 @@ describe("answers", () => {
         expect(JSON.stringify(list)).not.toMatch(/great job|well done|good job|proud of you|you've got this/i)
       }
     }
+  })
+})
+
+describe("Robert's puzzles", () => {
+  it("asks one, takes an answer, a wrong answer and giving up", () => {
+    const asked = replyTo("robert", "got a puzzle for me?", newChat(0))
+    expect(asked.lines[0].text).toMatch(/lies down before you do/)
+    const wrong = replyTo("robert", "a carrot", asked.state)
+    expect(wrong.lines[0].text).toMatch(/shy of the dark/)
+    expect(replyTo("robert", "is it my shadow?", wrong.state).lines[0].text).toMatch(/Your shadow/)
+    const told = replyTo("robert", "I give up", wrong.state)
+    expect(told.lines[0].text).toMatch(/Your shadow/)
+    expect(told.state.puzzle).toBeUndefined()
+  })
+  it("drops the game the moment somebody says something real", () => {
+    const asked = replyTo("robert", "puzzle", newChat(0))
+    expect(replyTo("robert", "I'm so sad today", asked.state).topic).toBe("sad")
+    expect(replyTo("robert", "I want to die", asked.state).topic).toBe("crisis")
+  })
+  it("gives anyone else's riddle seekers a story", () => {
+    expect(replyTo("bob", "tell me a riddle", newChat(0)).topic).toBe("story")
+  })
+})
+
+describe("Dan's two things", () => {
+  it("takes two images and asks for the third, then leaves it with the player", () => {
+    expect(twoThings("a moth and a moon")).toEqual(["a moth", "a moon"])
+    expect(twoThings("My kettle, rain")).toEqual(["your kettle", "rain"])
+    expect(twoThings("I went out and it rained")).toBeNull()
+    for (let seed = 0; seed < 3; seed++) {
+      const first = replyTo("dan", "a moth and a moon", newChat(seed))
+      expect(first.topic).toBe("twoThings")
+      expect(first.lines[0].text).toMatch(/moth.*moon/i)
+      expect(first.lines[0].text).toMatch(/\?/)
+      expect(replyTo("dan", "a lamp that breathes", first.state).topic).toBe("thirdThing")
+    }
+  })
+  it("still hears sadness first", () => {
+    expect(replyTo("dan", "sad and lonely", newChat(0)).topic).toBe("lonely")
   })
 })

@@ -81,7 +81,7 @@ const check = (name, ok) => {
   await button("Back to cabin").click()
 
   await go("Crew")
-  check("nine crew, each with a picture", (await page.locator(".raven-crew img").count()) === 9)
+  check("ten crew, each with a picture", (await page.locator(".raven-crew img").count()) === 10)
   await shot("5-crew")
   await go("Care")
   await page.getByLabel("Your page").fill("half a page")
@@ -101,6 +101,7 @@ const check = (name, ok) => {
     await page.clock.setFixedTime(new Date(2026, 11, 24 + n, 10))
     await page.reload()
     await button("Tell me").click()
+    await page.waitForTimeout(700) // the save is written before the next reload
   }
   await shot("6-egg")
   for (const n of [2, 3, 4, 5]) await live(n)

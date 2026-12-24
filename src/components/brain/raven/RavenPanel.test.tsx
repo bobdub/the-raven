@@ -619,3 +619,49 @@ describe("the screening wall", () => {
     expect(spy).not.toHaveBeenCalled()
   })
 })
+
+describe("the creator shelves in the app", () => {
+  it("opens from Today with nothing done, credits the creator, and rewards nothing", async () => {
+    const spy = vi.fn()
+    render(<RavenPanel voyage={{ ...startVoyage("2026-12-19"), care: { met: true } }} onAction={spy} layout="app" />)
+    await userEvent.click(screen.getByRole("button", { name: "Open the creator shelves" }))
+    expect(screen.getByRole("heading", { name: "The creator shelves" })).toHaveFocus()
+    expect(document.querySelector("iframe")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "DWMW Underground" }))
+    await userEvent.click(screen.getByRole("button", { name: "Play Dungeon Island" }))
+    expect(screen.getByTitle("Dungeon Island, by DWMW Underground, on YouTube")).toHaveAttribute("src", expect.stringContaining("zhZu4j4aH_c"))
+    await userEvent.click(screen.getByRole("button", { name: "Navakavada" }))
+    expect(screen.getByText(/Channel link to come/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Close the screen" }))
+    expect(document.querySelector("iframe")).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
+  })
+})
+
+describe("the places Bob has been, and life aboard", () => {
+  const app = (heard: number, spy = vi.fn()) => {
+    const trips = Array.from({ length: heard }, () => ({ day: "2026-12-18", back: 0, heard: true as const }))
+    render(<RavenPanel voyage={{ ...startVoyage("2026-12-19"), care: { met: true, trips } }} onAction={spy} layout="app" />)
+    return spy
+  }
+  it("says nothing about places until Bob has been to one", () => {
+    app(2)
+    expect(screen.queryByText("Places Bob has been")).toBeNull()
+  })
+  it("tells the story again, names the episode, and offers the job", async () => {
+    const spy = app(3)
+    await userEvent.click(screen.getByText("Places Bob has been"))
+    await userEvent.click(screen.getByRole("button", { name: "Pirate Bay" }))
+    expect(screen.getByText(/Roleplay Adventures, episode 8: the cube door/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Add “Try a stuck job a second way” to my list" }))
+    expect(spy).toHaveBeenCalledWith({ type: "acceptQuest", id: "q-place-pirate-bay" })
+  })
+  it("shows what the crew are doing, and looking changes nothing", async () => {
+    const spy = app(0)
+    const card = screen.getByRole("region", { name: "Aboard just now" })
+    const before = card.textContent
+    await userEvent.click(within(card).getByRole("button", { name: "Look somewhere else" }))
+    expect(card.textContent).not.toBe(before)
+    expect(spy).not.toHaveBeenCalled()
+  })
+})

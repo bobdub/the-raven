@@ -1,5 +1,5 @@
 import { useState } from "react"
-import { render, screen, within } from "@testing-library/react"
+import { render, screen, within, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { JoinCrew } from "./RavenJoin"
 import { LESSONS, LETTERS, NOES } from "../../../lib/raven/lessons"
@@ -66,6 +66,8 @@ describe("Join the crew", () => {
       expect(screen.getByText(n.happens)).toBeInTheDocument()
     }
     await press("Write to my friend")
+    // The lesson takes the focus a frame later. Typing sooner would lose letters.
+    await waitFor(() => expect(document.getElementById("raven-lesson-hail")).toHaveFocus())
     await userEvent.type(screen.getByLabelText("Their name"), "Otto")
     await userEvent.type(screen.getByLabelText("When you’ll both be online"), "on Saturday at 3")
     expect(screen.getByTestId("hail")).toHaveTextContent("Hi Otto! I’d like to try Swarm Space with you. Could you open it on Saturday at 3")

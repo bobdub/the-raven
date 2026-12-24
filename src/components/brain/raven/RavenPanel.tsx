@@ -57,6 +57,7 @@ import type { CompanyControls } from "../../../lib/raven/useCompany"
 import type { Crewmate } from "../../../lib/raven/lights"
 import { friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
+import { PROGRAMMES, programmeUrl, uploader } from "../../../lib/raven/creators"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
 import { lastPath, pathOn, rememberPath, shipPage, type Path } from "../../../lib/raven/paths"
 import { usePrefs } from "../../../lib/raven/prefs"
@@ -64,6 +65,8 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
+import { LifeAboard } from "./RavenLife"
+import { CreatorShelves } from "./RavenCreators"
 import { RavenChat, startChats } from "./RavenChat"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import { BackupCard, type Restore } from "./RavenBackup"
@@ -103,7 +106,7 @@ export interface RavenLogProps extends RavenPanelProps {
   onPage?: (page: Page) => void
 }
 
-/** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
+/** The rooms the 3D view can show. In the self-care app they are all open from the first visit. Elsewhere the tavern opens with its chapter, and the control room and galley with Voyage 2. */
 export type Room = "cabin" | "tavern" | "bridge" | "galley"
 
 /** The cabin screen opens the screening wall instead of a look-around scene. It is a look, not a new kind, so hosts already pass it on. */
@@ -292,7 +295,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   )
 
   const chapters = chapterStates(voyage)
-  const tavernOpen = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  const pawsLead = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  // The app's tavern is open to everyone. Its floorboard story is a separate matter.
+  const tavernOpen = pawsLead || (app && !!onRoom)
   const roomsOpen = roomOpen(voyage)
   // In the self-care app the doors are open from the first visit. The jobs behind them still wait for Voyage 2.
   const doorsOpen = roomsOpen || (app && !!onRoom)
@@ -300,7 +305,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const ways: { to: Room; label: string }[] = [
     ...(here !== "cabin" ? [{ to: "cabin" as const, label: "Back to your cabin" }] : []),
     ...(doorsOpen ? SHIP_ROOM_IDS.filter((r) => r !== here).map((r) => ({ to: r, label: SHIP_ROOMS[r].walk })) : []),
-    ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: "Follow the paw prints to the tavern" }] : []),
+    ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: pawsLead ? "Follow the paw prints to the tavern" : "Take the teleporter to the tavern" }] : []),
   ]
   const walk =
     onRoom && ways.length && (doorsOpen || tavernOpen) ? (
@@ -321,7 +326,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     if (here === "bridge" || here === "galley") {
       setFold(`room-${here}`)
       scene.show({ kind: "look", target: here })
-    }
+    } else if (here === "tavern" && app) scene.show({ kind: "look", target: "hearth" })
   }, [here]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rooms = roomsOpen ? SHIP_ROOM_IDS.map((r) => roomState(voyage, r)) : []
@@ -341,7 +346,17 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
-        {app && <LookAround voyage={voyage} onPick={scene.show} />}
+        {app && <LifeAboard day={voyage.day} motion={prefs.motion} />}
+        {app && (
+          <LookAround
+            voyage={voyage}
+            onPick={scene.show}
+            onWatch={() => {
+              turnTo("crew")
+              setWatch((n) => n + 1)
+            }}
+          />
+        )}
       </>
     ),
     join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
@@ -369,7 +384,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             if (what.kind === "talk") onAction({ type: "care", change: { do: "talk", crew: what.crew } })
           }}
         />
-        <Screening reveal={watch} />
+        <CreatorShelves reveal={watch} />
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (
           <>
@@ -1120,7 +1135,7 @@ function BookEntries({ entries }: { entries: StarEntry[] }) {
   )
 }
 
-function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect) => void }) {
+function LookAround({ voyage, onPick, onWatch }: { voyage: Voyage; onPick: (what: Inspect) => void; onWatch?: () => void }) {
   return (
     <section aria-labelledby="raven-look" className="raven-panel__card">
       <h3 id="raven-look">Look around</h3>
@@ -1131,6 +1146,11 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
             {t.label}
           </button>
         ))}
+        {onWatch && (
+          <button type="button" onClick={onWatch}>
+            Open the creator shelves
+          </button>
+        )}
       </div>
       <p className="raven-panel__giver">{voyage.course ? COURSE_EPILOGUE : "The wallet is still missing. It usually is."}</p>
     </section>
@@ -1194,11 +1214,11 @@ function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
   )
 }
 
-function EpisodesPlayer({ className, autoplay = false }: { className: string; autoplay?: boolean }) {
+function EpisodesPlayer({ className }: { className: string }) {
   return (
     <iframe
       className={className}
-      src={episodesPlayerUrl(DWMW_CHANNEL, autoplay)}
+      src={episodesPlayerUrl(DWMW_CHANNEL)}
       title={`${DWMW_CHANNEL.name} episodes on YouTube`}
       allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
       allowFullScreen
@@ -1214,6 +1234,8 @@ function EpisodesPlayer({ className, autoplay = false }: { className: string; au
  */
 function Cinema({ onClose }: { onClose: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const [on, setOn] = useState(0)
+  const { shelf, programme } = PROGRAMMES[on]
   useEffect(() => {
     const d = dialog.current
     if (d && !d.open) d.showModal()
@@ -1222,18 +1244,35 @@ function Cinema({ onClose }: { onClose: () => void }) {
     <dialog
       ref={dialog}
       className="raven-cinema"
-      aria-label={`${DWMW_CHANNEL.name} on the tavern screen`}
+      aria-label={`${programme.title} on the tavern screen`}
       onClose={onClose}
       onKeyDown={(e) => e.stopPropagation()}
     >
       <div className="raven-cinema__bar">
-        <strong>{DWMW_CHANNEL.name}</strong>
+        <label>
+          What’s on{" "}
+          <select value={on} onChange={(e) => setOn(Number(e.target.value))}>
+            {PROGRAMMES.map((p, i) => (
+              <option key={p.programme.id} value={i}>
+                {p.shelf.name}: {p.programme.title}
+              </option>
+            ))}
+          </select>
+        </label>
         <button type="button" onClick={() => dialog.current?.close()}>
           Back to the tavern
         </button>
       </div>
-      <EpisodesPlayer className="raven-cinema__player" autoplay />
-      <p>Plays from YouTube, so it sees that you’re watching. It never sees your goals or stars. Watching earns no stars.</p>
+      <iframe
+        key={programme.id}
+        className="raven-cinema__player"
+        src={programmeUrl(programme, 0, true)}
+        title={`${programme.title} episodes on YouTube`}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+      <p>By {uploader(shelf, programme).name}. Plays from YouTube, so it sees that you’re watching. It never sees your goals or stars. Watching earns no stars.</p>
     </dialog>
   )
 }

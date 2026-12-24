@@ -187,7 +187,7 @@ export const LEGENDS: Readonly<Record<SkyArea, readonly Legend[]>> = {
       points: [[1, 10], [7, 10], [6.5, 6], [7, 2], [10, 0.5], [1, 1.5], [1.5, 6]],
       lines: [[0, 1, 2, 3, 5, 6, 0], [3, 4]],
       story: [
-        say("Lord Edworthy", "I dropped a list overboard in 1807. It is still unrolling. I believe item one was “pick up list”."),
+        say("Lord Edworthy", "I dropped a list overboard. It is still unrolling. I believe item one was “pick up list”."),
         say("Bob", "What’s item two?"),
         say("Lord Edworthy", "We shall know in about a century."),
       ],

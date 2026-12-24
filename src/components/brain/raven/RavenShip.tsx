@@ -29,8 +29,14 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
   const [inspect, setInspect] = useState<(Inspect & { nonce: number }) | null>(null)
   const held = useRef(new Set<WalkDir>())
 
+  const here = useRef<RoomId>("cabin")
+  const [crossings, setCrossings] = useState(0)
+
   const goTo = useCallback((r: RoomId) => {
     held.current.clear()
+    // The tavern door is a teleporter, whichever side you step in from.
+    if (r === "tavern" || here.current === "tavern") setCrossings((n) => n + 1)
+    here.current = r
     setRoom(r)
   }, [])
   const pick = useCallback(
@@ -89,6 +95,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
           />
         )}
       </RavenAboard>
+      {crossings > 0 && prefs.motion && <div key={crossings} className="raven-ship__crossing" aria-hidden="true" />}
       {walking && <Joystick held={held} aboard />}
     </div>
   )

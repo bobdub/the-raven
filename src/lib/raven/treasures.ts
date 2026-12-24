@@ -27,7 +27,7 @@ const t = (id: string, icon: string, name: string, about: string, speaker: strin
 
 /** In the order they turn up. Add new ones at the end, so nobody's shelf changes. */
 export const TREASURES: readonly Treasure[] = [
-  t("teaspoon", "🥄", "The forty-fourth teaspoon", "Robert thought he had found them all.", "Robert", "It was in my hat. I have questions for the hat."),
+  t("teaspoon", "🥄", "The forty-fourth teaspoon", "Robert thought he had found them all.", "Robert", "It was up my sleeve. I have questions for the sleeve."),
   t("button", "🔘", "A button from no known coat", "It fits every buttonhole slightly wrong.", "Mike", "Dude, it was in the sofa. There’s a whole world in there."),
   t("feather", "🪶", "A black feather", "The Raven is made of metal. Nobody has explained this.", "Roger", "It is not mine. I have checked. I would like it kept anyway."),
   t("map", "🗺️", "Half a map", "The half that says “You are here”.", "Captain Otto", "The useful half, if you ask me."),

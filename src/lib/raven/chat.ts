@@ -14,7 +14,7 @@
  *   don't understand is met with listening, not with a joke.
  * - No medical answers, and never a word for eating less.
  */
-import { BOTTY_NUDGES, BOTTY_STORIES, CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, SOFT_WINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
+import { CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, PUZZLES, PUZZLE_NOT, PUZZLE_RIGHT, PUZZLE_TOLD, SOFT_WINGS, THIRD_THING, TWO_THINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
 import type { Line } from "./crew"
 import { PEP } from "./pep"
 import { CREW_ROSTER } from "./talk"
@@ -23,10 +23,11 @@ export type { ChatId } from "./chatLines"
 
 export const MAX_MESSAGE = 500
 
-export const CHAT_CREW: ReadonlyArray<{ id: ChatId; name: string; short: string }> = [
-  ...CREW_ROSTER.map((c) => ({ id: c.id as ChatId, name: c.name, short: c.name.replace(/^(Captain|Lord) | the .*$/g, "") })),
-  { id: "botty", name: "Botty", short: "Botty" },
-]
+export const CHAT_CREW: ReadonlyArray<{ id: ChatId; name: string; short: string }> = CREW_ROSTER.map((c) => ({
+  id: c.id,
+  name: c.name,
+  short: c.name.replace(/^(Captain|Lord) | the .*$/g, ""),
+}))
 
 const SPEAKER: Record<ChatId, string> = {
   otto: "Captain Otto",
@@ -42,7 +43,7 @@ const SPEAKER: Record<ChatId, string> = {
 }
 
 type Lists = Exclude<keyof ChatVoice, "typing" | "about" | "aboutAnyone">
-export type Topic = Lists | "crisis" | "story" | "advice" | "crewmate"
+export type Topic = Lists | "crisis" | "story" | "advice" | "crewmate" | "puzzle" | "twoThings" | "thirdThing"
 
 /** Heavy topics: the character listens, and real help is shown beside the chat. */
 const HEAVY: ReadonlySet<Topic> = new Set<Topic>(["sad", "anxious", "lonely", "angry", "grief", "listen", "body"])
@@ -55,6 +56,8 @@ export interface ChatState {
   /** What each character was last talking about. */
   last: Partial<Record<ChatId, Topic>>
   name?: string
+  /** Which of Robert's puzzles is waiting for an answer. */
+  puzzle?: number
   /** 1: real help is worth showing. 2: it is open. Never goes down in a conversation. */
   help: 0 | 1 | 2
 }
@@ -120,6 +123,7 @@ const RULES: ReadonlyArray<[Topic, RegExp]> = [
   ["hungry", /\b(hungry|starving|starved|peckish|breakfast|lunch|dinner|supper|snack|havent eaten|what (should|can) i eat|forgot to eat)\b/],
   ["named", /\b(my names|my name is|call me|im called|i am called) [a-z]/],
   ["real", /\b(are|r) (you|u) (a |an |really |actually )*(real|human|person|robot|bot|ai|alive|computer|chatbot|program|made up|fake|chatgpt|claude)\b|\b(is|am) (this|i) (really |actually )?(talking to |speaking to |chatting (to|with) )?(a |an )?(real|ai|bot|human|chatbot|robot|person)\b|\b(who|anyone|anybody|someone) (can |else )?(read|reads|see|sees|reading|seeing) (this|these|my)\b|\bis this (private|saved|recorded)\b/],
+  ["puzzle", /\b(puzzles?|riddles?|brain ?teasers?)\b/],
   ["wallet", /\bwallet/],
   ["story", /\b(joke|make me (laugh|smile)|funny|tell me (a|another|your) (story|tale|secret)|story|tell me something|cheer me up|bored|boring|distract me|what (are|r|have) (you|u) (been )?(doing|up to)|what did you do)\b/],
   ["advice", /\b(advice|any (tips|ideas|suggestions)|what (should|do|can|would) i do|what do you (suggest|recommend)|help me|can you help|need (some )?help|motivat\w*|how (do|can) i)\b/],
@@ -239,16 +243,35 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   // Still telling them something heavy: listen rather than guess.
   if (heavyBefore && ["other", "ask", "yes", "no", "insult"].includes(topic)) topic = "listen"
 
+  const orb = to === "robert" ? robertsPuzzle(text, topic, state, next) : null
+  if (orb) {
+    topic = "puzzle"
+    return finish([{ speaker: SPEAKER.robert, text: orb.said }], 0, { puzzle: orb.puzzle })
+  }
+  // Only Robert has the orb. The others tell a story instead.
+  if (topic === "puzzle") topic = "story"
+
+  const pair = to === "dan" && (topic === "other" || topic === "ask") ? twoThings(text) : null
+  if (pair) {
+    topic = "twoThings"
+    const said = next("two", TWO_THINGS).replaceAll("{a}", pair[0]).replaceAll("{b}", pair[1])
+    return finish([{ speaker: SPEAKER.dan, text: said.replace(/(^|[.] )(\p{Ll})/gu, (_, before: string, c: string) => before + c.toUpperCase()) }], 0)
+  }
+  if (to === "dan" && before === "twoThings" && topic === "other") {
+    topic = "thirdThing"
+    return finish([{ speaker: SPEAKER.dan, text: next("third", THIRD_THING) }], 0)
+  }
+
   let said: string
   let extra: Partial<ChatState> = {}
   if (topic === "crewmate") {
     const mate = mateIn(tidy(text).replace(/[?!.,;:]+/g, " ").trim(), to)!
     said = voice.about[mate] ?? voice.aboutAnyone.replace("{who}", to === "botty" ? SPEAKER[mate].toUpperCase() : SPEAKER[mate])
   } else if (topic === "story") {
-    said = next("story", to === "botty" ? BOTTY_STORIES : PEP[to].story)
+    said = next("story", PEP[to].story)
   } else if (topic === "advice") {
     // On a heavy day, a small way in instead of a push.
-    said = heavyBefore ? next("stuck", voice.stuck) : next("advice", to === "botty" ? BOTTY_NUDGES : PEP[to].nudge)
+    said = heavyBefore ? next("stuck", voice.stuck) : next("advice", PEP[to].nudge)
   } else if (topic === "named") {
     const name = nameIn(text) ?? "you"
     said = voice.named[0].replace("{name}", to === "botty" ? name.toUpperCase() : name)
@@ -259,7 +282,7 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
     if (it && before !== "echo") {
       topic = "echo"
       said = next("echo", voice.echo).replace("{it}", to === "botty" ? it.toUpperCase() : it)
-    } else said = next(topic, voice[topic])
+    } else said = next(topic, voice[topic as Lists])
   }
 
   const heavy = HEAVY.has(topic) || topic === "sick"
@@ -270,6 +293,31 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
     return finish([{ speaker: "Storyella", text: `oooooooooo ${wings}` }, ...split("Roger", said)], heavy ? 1 : 0, extra)
   }
   return finish(split(SPEAKER[to], said), heavy ? 1 : 0, extra)
+}
+
+/** Robert's puzzles: a new one when asked, then whatever the player says until it's solved or given up. */
+function robertsPuzzle(text: string, topic: Topic, state: ChatState, next: (key: string, list: readonly string[]) => string): { said: string; puzzle?: number } | null {
+  const open = state.puzzle === undefined ? undefined : PUZZLES[state.puzzle]
+  const t = tidy(text)
+  if (open) {
+    if (/\b(give up|tell me|whats the answer|what is it|i dont know|no idea|dunno|idk)\b/.test(t)) return { said: next("told", PUZZLE_TOLD).replace("{answer}", open.answer) }
+    if (open.yes.test(t) && !HEAVY.has(topic)) return { said: next("right", PUZZLE_RIGHT).replace("{answer}", open.answer) }
+  }
+  if (topic === "puzzle") {
+    const said = next("puzzle", PUZZLES.map((p) => p.ask))
+    return { said, puzzle: PUZZLES.findIndex((p) => p.ask === said) }
+  }
+  if (open && (topic === "other" || topic === "ask" || topic === "no")) return { said: next("not", PUZZLE_NOT).replace("{hint}", open.hint), puzzle: state.puzzle }
+  return null
+}
+
+/** "a moth and a moon" gives both. Anything longer is somebody talking, not an offering. */
+export function twoThings(text: string): [string, string] | null {
+  const thing = "((?:(?:a|an|the|my|some) )?[\\p{L}’'-]+(?: [\\p{L}’'-]+)?)"
+  const m = new RegExp(`^\\s*${thing}(?:,? and |,? & | \\+ |, )${thing}\\s*[.!]?\\s*$`, "iu").exec(text)
+  if (!m || /\b(i|im|i'm|you|he|she|they|we|it|me)\b/i.test(text)) return null
+  const clean = (s: string) => s.replace(/^(My|A|An|The|Some) /, (w) => w.toLowerCase()).replace(/^my /, "your ")
+  return [clean(m[1]), clean(m[2])]
 }
 
 /** "text || Bob: text" is two lines. */
