@@ -190,6 +190,9 @@ export const BRIDGE_ART: SceneArt = {
   alt: "The Raven’s control room: amber consoles, Captain Otto at the controls, Bob on a chair and space through the wide window.",
 }
 
+/** The self-care app opens the tavern to everyone it has welcomed. Elsewhere it opens with its chapter. */
+const tavernOpen = (v: Voyage) => !!v.care?.met || chapterOpen(v, "tavern")
+
 /** Things to look at. Those with `when` appear only once the story reaches them. */
 export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?: (v: Voyage) => boolean }> = [
   { id: "bunk", label: "Look at the bunk" },
@@ -200,11 +203,11 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "porthole", label: "Look out of the porthole" },
   { id: "chart", label: "Look at the star chart" },
   { id: "intercom", label: "Look at the intercom" },
-  { id: "floorboard", label: "Look at the floorboard", when: (v) => chapterOpen(v, "tavern") },
-  { id: "hearth", label: "Look at the hearth", when: (v) => chapterOpen(v, "tavern") },
+  { id: "floorboard", label: "Look at the floorboard", when: tavernOpen },
+  { id: "hearth", label: "Look at the tavern hearth", when: tavernOpen },
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
   { id: "chest", label: "Look at the chest marked SAFE", when: (v) => roomOpen(v) },
-  { id: "tavernDoor", label: "Look at the tavern door", when: (v) => roomOpen(v) && !chapterOpen(v, "tavern") },
+  { id: "tavernDoor", label: "Look at the tavern door", when: (v) => !!v.care?.met || (roomOpen(v) && !chapterOpen(v, "tavern")) },
   { id: "sky", label: "Look at your sky", when: (v) => !!v.sky?.length },
   { id: "lantern", label: "Look at the lantern", when: (v) => !!v.lanterns?.length },
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
@@ -287,6 +290,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     case "intercom":
       return { text: "The intercom shows whoever has the next quest for you.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
     case "floorboard": {
+      if (!chapterOpen(v, "tavern")) return { text: "Oak boards, a good many of them, worn pale in front of the hearth. They look like boards.", lines: say([{ speaker: "Bob", text: "That one’s the warmest. I’ve tried them all." }]) }
       const n = cluesFound(v, "tavern").length
       if (n >= CLUES_TO_FINALE)
         return {
@@ -344,6 +348,14 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     case "chest":
       return { ...chestLook(v, prefs), art: chestArt(v) }
     case "tavernDoor":
+      if (tavernOpen(v))
+        return {
+          text: "An oak door with iron straps, set in the control room wall, with a gold light round the frame. It is a teleporter: The Green Cat & Red Dragon is on the other side, wherever The Raven happens to be.",
+          lines: say([
+            { speaker: "Roger", text: "Distance to the tavern: several thousand miles. Distance through the door: one step. I have stopped asking." },
+            { speaker: "Captain Otto", text: "Come and go as you like. It costs nothing, and nobody keeps count." },
+          ]),
+        }
       return {
         text: "The door from the control room to The Green Cat & Red Dragon. The lamp over it is dark. It opens when Captain Otto sets a heading for the tavern.",
         lines: say([{ speaker: "Captain Otto", text: "The tavern isn’t going anywhere. I’ve checked. Twice, with refreshments." }]),

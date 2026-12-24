@@ -329,3 +329,8 @@
 .raven-sick .raven-panel__row--split > span { flex: 1 1 10rem; min-width: 0; }
 .raven-sick__summary { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0 0 0.75rem; padding: 0.75rem; border-radius: 0.5rem; background: #fff; color: #111; font: 0.875rem/1.5 ui-monospace, monospace; max-height: 20rem; overflow: auto; }
 .raven-panel .raven-sick__empty { margin: 1rem 0 0.25rem; }
+
+/* Stepping through the tavern door */
+.raven-ship__crossing { position: fixed; inset: 0; z-index: 50; pointer-events: none; opacity: 0; background: radial-gradient(circle, #fff3d0 0%, #ffb347 35%, rgba(90, 40, 10, 0.9) 75%); animation: raven-crossing 700ms ease-out; }
+@keyframes raven-crossing { from { opacity: 0.95; transform: scale(1.6); } to { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .raven-ship__crossing { display: none; } }

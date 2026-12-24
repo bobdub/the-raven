@@ -112,7 +112,9 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
   const pick = onPick ?? (() => {})
   const giver = next ? giverFor(next) : "Captain Otto"
   const giverId = (portraitFor(giver)?.id ?? catalogueQuest(next ?? "")?.giverId ?? "otto") as CrewId
-  const tavern = room === "tavern" && chapterOpen(voyage, "tavern")
+  // In the self-care app the tavern is open to everyone; only the floorboard story waits for its chapter.
+  const tavernOpen = home || chapterOpen(voyage, "tavern")
+  const tavern = room === "tavern" && tavernOpen
   if (tavern) {
     return (
       <Hud renderPriority={1}>
@@ -135,7 +137,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
           walk={walk}
           bounds={bridge ? BRIDGE_BOUNDS : GALLEY_BOUNDS}
         />
-        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} tavernOpen={chapterOpen(voyage, "tavern")} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
+        {bridge ? <BridgeRoom scene={scene} animate={animate} pick={pick} tavernOpen={tavernOpen} /> : <GalleyRoom scene={scene} animate={animate} pick={pick} />}
       </Hud>
     )
   }

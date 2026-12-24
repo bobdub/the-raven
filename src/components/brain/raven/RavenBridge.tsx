@@ -21,6 +21,7 @@ import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { TavernDoor } from "./RavenTavernDoor"
 
 const METAL = "#1d1813"
 const PLATE = "#2a221a"
@@ -85,7 +86,7 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
         <CornerDoor side={-1} sign="CABIN" lamp={AMBER} />
       </Pickable>
       <Pickable onPick={toTavern}>
-        <CornerDoor side={1} sign="TAVERN" lamp={tavernOpen ? "#5fe08a" : null} />
+        <CornerDoor side={1} sign="TAVERN" lamp={null} teleporter={tavernOpen ? { green: scene.pawTrail, animate } : undefined} />
       </Pickable>
       {/* Bob's paw prints: in from the cabin, round the helm, out to the tavern */}
       {scene.pawTrail && (
@@ -99,7 +100,7 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
 }
 
 /** A ship's door set in an angled bulkhead at the port (-1) or starboard (1) end of the console, with a lamp over it. */
-function CornerDoor({ side, sign, lamp }: { side: -1 | 1; sign: string; lamp: string | null }) {
+function CornerDoor({ side, sign, lamp, teleporter }: { side: -1 | 1; sign: string; lamp: string | null; teleporter?: { green: boolean; animate: boolean } }) {
   return (
     <group position={[side * 2.0, 0, -1.0]} rotation-y={-side * DOOR_ANGLE} name={`door-${sign.toLowerCase()}`}>
       {/* The bulkhead runs from the door's inner edge out to the side wall */}
@@ -107,11 +108,17 @@ function CornerDoor({ side, sign, lamp }: { side: -1 | 1; sign: string; lamp: st
         <boxGeometry args={[1.45, 3.4, 0.06]} />
         <meshStandardMaterial color={PLATE} metalness={0.5} roughness={0.55} />
       </mesh>
-      <ShipDoor position={[0, 0, 0]} sign={sign} />
-      <mesh position={[0, 2.3, 0.06]}>
-        <sphereGeometry args={[0.06, 12, 8]} />
-        {lamp ? <meshBasicMaterial color={lamp} toneMapped={false} /> : <meshStandardMaterial color="#26302a" roughness={0.6} />}
-      </mesh>
+      {teleporter ? (
+        <TavernDoor sign={sign} {...teleporter} />
+      ) : (
+        <>
+          <ShipDoor position={[0, 0, 0]} sign={sign} />
+          <mesh position={[0, 2.3, 0.06]}>
+            <sphereGeometry args={[0.06, 12, 8]} />
+            {lamp ? <meshBasicMaterial color={lamp} toneMapped={false} /> : <meshStandardMaterial color="#26302a" roughness={0.6} />}
+          </mesh>
+        </>
+      )}
       {lamp && <pointLight position={[0, 2.0, 0.8]} intensity={2.5} distance={3} color={lamp} />}
     </group>
   )

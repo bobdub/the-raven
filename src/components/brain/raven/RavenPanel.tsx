@@ -97,7 +97,7 @@ export interface RavenLogProps extends RavenPanelProps {
   onPage?: (page: Page) => void
 }
 
-/** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
+/** The rooms the 3D view can show. In the self-care app they are all open from the first visit. Elsewhere the tavern opens with its chapter, and the control room and galley with Voyage 2. */
 export type Room = "cabin" | "tavern" | "bridge" | "galley"
 
 /** The cabin screen opens the screening wall instead of a look-around scene. It is a look, not a new kind, so hosts already pass it on. */
@@ -253,7 +253,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   )
 
   const chapters = chapterStates(voyage)
-  const tavernOpen = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  const pawsLead = chapters.some((c) => c.open && c.chapter.course === "tavern")
+  // The app's tavern is open to everyone. Its floorboard story is a separate matter.
+  const tavernOpen = pawsLead || (app && !!onRoom)
   const roomsOpen = roomOpen(voyage)
   // In the self-care app the doors are open from the first visit. The jobs behind them still wait for Voyage 2.
   const doorsOpen = roomsOpen || (app && !!onRoom)
@@ -261,7 +263,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const ways: { to: Room; label: string }[] = [
     ...(here !== "cabin" ? [{ to: "cabin" as const, label: "Back to your cabin" }] : []),
     ...(doorsOpen ? SHIP_ROOM_IDS.filter((r) => r !== here).map((r) => ({ to: r, label: SHIP_ROOMS[r].walk })) : []),
-    ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: "Follow the paw prints to the tavern" }] : []),
+    ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: pawsLead ? "Follow the paw prints to the tavern" : "Take the teleporter to the tavern" }] : []),
   ]
   const walk =
     onRoom && ways.length && (doorsOpen || tavernOpen) ? (
@@ -282,7 +284,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     if (here === "bridge" || here === "galley") {
       setFold(`room-${here}`)
       scene.show({ kind: "look", target: here })
-    }
+    } else if (here === "tavern" && app) scene.show({ kind: "look", target: "hearth" })
   }, [here]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const rooms = roomsOpen ? SHIP_ROOM_IDS.map((r) => roomState(voyage, r)) : []
