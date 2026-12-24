@@ -19,7 +19,7 @@
   overflow-wrap: anywhere;
 }
 .raven-panel--aboard { background: transparent; padding: 0; max-width: none; }
-.raven-panel *, .raven-panel *::before, .raven-panel *::after { box-sizing: inherit; }
+.raven-panel *, .raven-panel *::before, .raven-panel *::after { box-sizing: border-box; }
 .raven-panel h2, .raven-panel h3 { margin: 0 0 0.5rem; line-height: 1.25; }
 .raven-panel h2 { font-size: 1.5rem; color: var(--raven-amber); letter-spacing: 0.02em; }
 .raven-panel h3 { font-size: 1.125rem; }
@@ -215,8 +215,8 @@
 /* The self-care app: five pages with a bar at the bottom */
 .raven-panel--app { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .raven-panel--app h2:focus { outline: none; }
-.raven-app__bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; gap: 0.25rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom)); background: #1a140f; border-top: 1px solid var(--raven-edge); }
-.raven-panel .raven-app__bar button { flex: 1 1 0; max-width: 10rem; min-width: 0; min-height: 3.25rem; padding: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 0.875rem; background: none; border-color: transparent; color: var(--raven-muted); }
+.raven-app__bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom)); background: #1a140f; border-top: 1px solid var(--raven-edge); }
+.raven-panel .raven-app__bar button { flex: 1 1 3rem; max-width: 10rem; min-width: min-content; overflow-wrap: normal; min-height: 3.25rem; padding: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 0.875rem; background: none; border-color: transparent; color: var(--raven-muted); }
 .raven-app__bar button span { font-size: 1.25rem; }
 .raven-panel .raven-app__bar button[aria-current="page"] { background: #3a2e20; border-color: var(--raven-amber); color: var(--raven-ink); }
 .raven-treasures { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
@@ -253,9 +253,11 @@
 .raven-arrival__words { position: relative; box-sizing: border-box; width: 100%; padding: 8rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(180deg, transparent, rgba(10, 7, 16, 0.85) 45%, #0a0710); }
 .raven-arrival__words h1 { margin: 0; font-size: 2.25rem; line-height: 1.2; color: #ffc56a; text-shadow: 0 2px 1rem #000; }
 .raven-arrival__words p { margin: 0 0 1rem; text-shadow: 0 1px 0.5rem #000; }
-.raven-arrival__words > button { min-height: 3.25rem; padding: 0.5rem 1.5rem; border-radius: 0.5rem; border: 1px solid #6b5230; background: #2d241a; color: inherit; font: inherit; cursor: pointer; }
-.raven-arrival__words > .raven-arrival__board { min-width: min(18rem, 100%); background: #6fe39a; border-color: #6fe39a; color: #0d2516; font-weight: 700; font-size: 1.125rem; }
-.raven-arrival__words > button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.raven-arrival__words > button, .raven-arrival__adult button { min-height: 3.25rem; padding: 0.5rem 1.5rem; border-radius: 0.5rem; border: 1px solid #6b5230; background: #2d241a; color: inherit; font: inherit; cursor: pointer; }
+.raven-arrival__words .raven-arrival__board { min-width: min(18rem, 100%); background: #6fe39a; border-color: #6fe39a; color: #0d2516; font-weight: 700; font-size: 1.125rem; }
+.raven-arrival__words button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.raven-arrival__adult { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; max-width: 30rem; }
+.raven-arrival__adult p { margin: 0; }
 .raven-arrival__help { width: 100%; max-width: 30rem; padding: 1rem 0 0; background: none; text-align: left; }
 .raven-arrival__help .raven-panel__help { margin: 0; background: rgba(18, 14, 11, 0.9); }
 .raven-arrival__loading { margin: 0; padding: 1.5rem; min-height: 100vh; box-sizing: border-box; background: #120e0b; color: #f6ecd9; font: 1rem/1.5 system-ui, sans-serif; }

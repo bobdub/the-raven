@@ -17,6 +17,8 @@ const check = (name, ok) => {
 ;(async () => {
   const browser = await chromium.launch({ args: GL })
   const ctx = await browser.newContext({ viewport: size, hasTouch: PHONE })
+  // Already said they are 18 or over; scripts/paths-check.cjs covers the question.
+  await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   const page = await ctx.newPage()
   const errors = []
   const outside = []

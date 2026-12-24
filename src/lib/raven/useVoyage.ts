@@ -32,6 +32,8 @@ export interface UseVoyage extends VoyageState {
   retry: () => void
   /** Private "reset my voyage": erase this member's save on this device and start a fresh voyage. */
   reset: () => Promise<void>
+  /** Open a saved copy (backup.ts) in place of this voyage. Rejects, changing nothing, when it can't be saved. */
+  replace: (voyage: Voyage) => Promise<void>
   /** Move to a new local day if the calendar has turned (on focus or return). Never saves on its own. */
   refreshDay: () => void
 }
@@ -47,6 +49,7 @@ export class PlayerStore {
   private revision = 0
   private pending: VoyageAction[] = []
   private writing = false
+  private replacing = false
   private inflight: Promise<void> = Promise.resolve()
   private loadSeq = 0
   private disposed = false
@@ -143,8 +146,36 @@ export class PlayerStore {
     }
   }
 
+  /**
+   * Put a saved copy in place of this voyage. Changes already made are written
+   * first, and nothing on screen moves until the copy is safely stored.
+   */
+  replace = async (voyage: Voyage) => {
+    const next = rollDay(voyage, today())
+    if (this.state.status === "temporary") return this.set({ voyage: next })
+    if (this.owner === null || !this.state.voyage || this.replacing) throw new SaveError("unavailable", "no voyage to replace")
+    this.replacing = true
+    try {
+      await this.inflight
+      for (let tries = 0; ; tries++) {
+        try {
+          this.revision = await writeVoyage(this.owner, next, this.revision)
+          break
+        } catch (e) {
+          if (codeOf(e) !== "stale" || tries >= MAX_CONFLICT_RETRIES) throw e
+          this.revision = (await readVoyage(this.owner))?.revision ?? 0
+        }
+      }
+      this.pending = []
+      this.set({ status: "ready", voyage: next, error: null })
+    } finally {
+      this.replacing = false
+      if (this.pending.length) void this.flush()
+    }
+  }
+
   private flush(): Promise<void> {
-    if (this.writing || this.owner === null) return this.inflight
+    if (this.writing || this.replacing || this.owner === null) return this.inflight
     this.inflight = this.write()
     return this.inflight
   }
@@ -223,7 +254,7 @@ export function useVoyage(owner: string | null): UseVoyage {
   }, [owner])
   // Never render another member's state, even for one frame.
   const safe = state.owner === owner ? state : { owner, status: "loading" as const, voyage: null, error: null }
-  return { ...safe, dispatch: store.dispatch, retry: store.retry, reset: store.reset, refreshDay: store.refreshDay }
+  return { ...safe, dispatch: store.dispatch, retry: store.retry, reset: store.reset, replace: store.replace, refreshDay: store.refreshDay }
 }
 
 /**

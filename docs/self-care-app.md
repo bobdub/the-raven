@@ -17,7 +17,7 @@ So there are two Ravens, and both continue:
 - **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
 - **The ship in Swarm Space** is the full community, built with Q. It carries on separately. In bobdub's words, it “is for people who graduate from this program”.
 
-The app has two separate paths: **My voyage**, for looking after yourself, and **Join the crew**, for learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Only the first is built; the second is [a proposal](plan/onboarding-to-swarm-space.md).
+The app has two separate paths: **My voyage**, for looking after yourself, and **Join the crew**, for learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Both are built; the words of the second are drafts for bobdub ([the design](plan/onboarding-to-swarm-space.md)).
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
@@ -33,7 +33,9 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 - **On a phone** the room is above the Today page. The other pages use the whole screen.
 - **Without 3D** the same pages open on their own, with a picture of the ship to arrive at. **3D ship** can be switched off on the You page.
 
-## The five pages
+## The pages
+
+Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **My voyage**, **Join** belongs to **Join the crew**, and **Crew** and **You** are always there.
 
 | Page | What is there |
 | --- | --- |
@@ -41,7 +43,8 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 | **Care** | The mood check-in, breathing with Bob, somewhere to write, and the Sick Bay |
 | **Crew** | Everyone in their own picture, to talk to and become friends with; DWMW episodes; their optional jobs and story chapters |
 | **Stars** | Silver Stars, the treasure shelf, the star chart, your marks, constellations and the star book |
-| **You** | Settings, “Keep it gentle”, and starting again |
+| **Join** | The steps of a first visit to Swarm Space, and seven optional lessons |
+| **You** | The two paths, settings, “Keep it gentle”, saving or opening a copy, and starting again |
 
 **Talk to a real person** is on every page, in the same place.
 
@@ -100,7 +103,7 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 - **No punishment.** No streaks, no overdue list, no disappointed crew.
 - **Never rewarded:** eating less, weight, or any medical choice.
 - **Not a clinic.** The crew are made up, and the app says so where it points to real help.
-- **Works on a tired day.** After Bob's welcome, the first button is always the next task. No sign-up.
+- **Works on a tired day.** On **My voyage**, the first button after Bob's welcome is always the next task. No sign-up.
 
 ## Carried over from the earlier game
 
@@ -119,6 +122,5 @@ Decided by bobdub, 24 December 2026: its own web page, on GitHub Pages, at `http
 ## Still to decide
 
 - **A web address of the app's own.** Other GitHub Pages sites on the same account could read its saves, and moving later leaves saves behind. See [the privacy review](sick-bay-privacy.md).
-- **Backup and restore**, because browsers can clear saves.
-- **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links. In the cabin Ember is a small orange dragon made for this app, as a stand-in, and an emoji on the page. The wider MintMe universe is not linked yet.
+- **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links. PR 52 replaces the orange stand-in and the emoji with an original drawing of a little blue dragon, which bobdub and MindsGaming still need to approve. The wider MintMe universe is not linked yet.
 - The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.

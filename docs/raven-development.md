@@ -2,7 +2,7 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 24 December 2026 · The Raven becomes a self-care app · branch `claude/project-thread-5592qf`
+Last updated 24 December 2026 · Save and restore, the two paths and Join the crew · branch `claude/project-thread-jxlljs`
 
 ## The self-care app (24 December 2026)
 
@@ -38,11 +38,17 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Names, Swarm Space and age, decided:** “its adults only swarm space is part of it all we can call it my voyage and join the crew” (bobdub, 24 December 2026). Self-care is **My voyage** and learning Swarm Space is **Join the crew**. The app can name Swarm Space. Claude has read “adults only” as the whole app, at 18 or over. None of this is in the app yet.
 
-**Onboarding, proposed and not built:** [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md). Bob asks on the first visit which path or paths someone wants, and **You** has a switch for each. **Join the crew** has seven optional crew lessons, then one friend already there sends a link, and the first visit needs no account. Remaining, in order:
-- bobdub and Otto try the crossing by hand on their own phones.
-- Save a copy and open it again, on **You** for everyone. Stars are kept only in the browser today, and Safari deletes a site's data after 7 days without a visit unless the app is on the Home Screen.
-- The choice of paths: an adults-only line before boarding, Bob's question, the switches, and a **Join the crew** page with the first-visit steps. People already using the app stay on **My voyage**.
-- The other six lessons, on that page. None may need a star, a finished task or a check-in, so Botty uses a small box of its own instead of the chest.
+**Save and restore, built (24 December 2026, waiting for bobdub's review):** **You**, then **Save a copy**. The file holds the whole save, written pages and Sick Bay notes included, so it is always locked with a phrase (AES-GCM, with a PBKDF2 key). Only the date it was made can be read without it, and nobody can reset it. Opening a copy says what is inside, replaces nothing until asked, keeps the old voyage unless the new one is safely stored, and can be undone until the page is left. It works offline, and from Bob's first hello (**I've been here before**). Rules in `lockbox.ts` and `backup.ts`, `replace` in `useVoyage.ts`, screens in `RavenBackup.tsx`. Parts a newer save adds are kept, but add their shape to `voyageShape` in `backup.ts`.
+
+**Adults only and the two paths, built (waiting for review):** the first press on a device says the player is 18 or over (kept as `raven.adult` in the browser, with no date of birth). Bob then asks which path or paths they want, **You** has a switch for each, and switching one off hides its pages and deletes nothing. Older saves stay on **My voyage**. Rules in `paths.ts` (saved as `voyage.paths`), screens in `RavenPaths.tsx`.
+
+**Join the crew, built (words are drafts for bobdub):** the first-visit steps and seven optional lessons, from Roger's copy to Bob's pretend wallet. A finished lesson raises a flag and earns no star. Nothing opens an account, connects or sends. The lessons follow [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md); words in `lessons.ts`, screens in `RavenJoin.tsx`. Its facts about Swarm Space are from release 0.258.
+
+Remaining, in order:
+- bobdub to read the lesson words, and to say whether “adults only” means the whole app.
+- bobdub and Otto to try the crossing by hand on their own phones, and saving a copy on an iPhone. Only Chromium has been tested.
+- The earlier game at `/raven` and `/dock.html` has no adults-only question. Nothing in the app links to it. Decide whether to publish it at all.
+- A copy can't be opened when the save itself won't open (a damaged or locked save), because the app shows only a notice then.
 - Ask Q about the Swarm Space changes, starting with Offline Mode, which still connects.
 
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
@@ -455,6 +461,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
+- `node scripts/paths-check.cjs [base] [folder] [phone|desktop] [3d]`: up to 32 browser checks for the adults-only question, each path alone and both, all seven lessons, saving a copy offline, a damaged file, a wrong phrase, and opening the copy on a new phone.
 - `node scripts/chat-check.cjs`: 24 browser checks for writing to the crew, on a phone and a desktop.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.

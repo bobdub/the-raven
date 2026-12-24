@@ -16,6 +16,8 @@ const check = (name, ok) => {
   // No WebGL: these are the pages on their own. scripts/ship-check.cjs covers the 3D ship.
   const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"] })
+  // Already said they are 18 or over; scripts/paths-check.cjs covers the question.
+  await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   const page = await ctx.newPage()
   const errors = []
   const outside = []

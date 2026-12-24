@@ -36,6 +36,8 @@ import {
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
 import { placesKnown } from "../../../lib/raven/places"
+import { CHOOSE_LINES } from "../../../lib/raven/lessons"
+import { pathOn, type Path } from "../../../lib/raven/paths"
 import { SCENE_ART } from "../../../lib/raven/scenes"
 import { EGG_ART, portraitFor } from "../../../lib/raven/portraits"
 import type { CrewId } from "../../../lib/raven/talk"
@@ -43,6 +45,8 @@ import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { QuestOffers } from "./RavenTrails"
+import { OpenCopy, type Restore } from "./RavenBackup"
+import { PathChoice } from "./RavenPaths"
 
 type CareProps = RavenPanelProps & { motion: boolean }
 
@@ -65,9 +69,19 @@ function Lines({ lines, motion, label }: { lines: readonly Line[]; motion: boole
 
 // ── Bob's welcome ──────────────────────────────────────────────────────
 
-/** The first visit. Every step can be skipped, and one button always goes straight to the day. */
-export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { help: ReactNode }) {
-  const [step, setStep] = useState<"hello" | "settle" | "mood" | "crew" | "round">("hello")
+/**
+ * The first visit. Bob says hello and asks which path or paths the player
+ * wants, and the rest covers only those. Every step can be skipped.
+ */
+export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CareProps & { help: ReactNode; onRestore?: Restore }) {
+  const [picked, setPicked] = useState<Record<Path, boolean>>({ voyage: false, crew: false })
+  const mine = pathOn(voyage, "voyage")
+  const joining = pathOn(voyage, "crew")
+  const choose = (to: Record<Path, boolean>) => {
+    onAction({ type: "paths", change: { do: "set", path: "voyage", on: to.voyage } })
+    onAction({ type: "paths", change: { do: "set", path: "crew", on: to.crew } })
+  }
+  const [step, setStep] = useState<"hello" | "choose" | "settle" | "mood" | "crew" | "round">("hello")
   const title = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
   useEffect(() => {
@@ -87,16 +101,52 @@ export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { hel
       <div className="raven-care__hello">
         <CrewPortrait who="Bob" clip={CALM_BOB} size={8} motion={motion} />
         <h2 id="raven-welcome" ref={title} tabIndex={-1}>
-          {step === "hello" ? "Hello" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : step === "crew" ? "The crew" : "What’s here"}
+          {step === "hello" ? "Hello" : step === "choose" ? "What would you like to do here?" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : step === "crew" ? "The crew" : "What’s here"}
         </h2>
       </div>
       {step === "hello" && (
         <section className="raven-panel__card" aria-label="Bob">
           <Lines lines={WELCOME.hello} motion={motion} label="What Bob says" />
-          <button type="button" className="raven-panel__primary" onClick={() => setStep("settle")}>
+          <button type="button" className="raven-panel__primary" onClick={() => setStep("choose")}>
             Hello, Bob
           </button>
-          <p className="raven-panel__giver">The Raven is a small self-care app with a crew aboard. What you tell them stays on this device.</p>
+          <p className="raven-panel__giver">The crew are made up, and what you tell them stays on this device.</p>
+          {onRestore && (
+            <details className="raven-panel__more">
+              <summary>I’ve been here before</summary>
+              <p>If you saved a copy of your voyage, you can open it here.</p>
+              <OpenCopy voyage={voyage} onRestore={onRestore} />
+            </details>
+          )}
+        </section>
+      )}
+      {step === "choose" && (
+        <section className="raven-panel__card" aria-label="Bob">
+          <Lines lines={CHOOSE_LINES} motion={motion} label="What Bob says" />
+          <PathChoice picked={picked} onPick={(path, on) => setPicked({ ...picked, [path]: on })} />
+          <button
+            type="button"
+            className="raven-panel__primary"
+            disabled={!picked.voyage && !picked.crew}
+            onClick={() => {
+              choose(picked)
+              setStep(picked.voyage ? "settle" : "crew")
+            }}
+          >
+            Carry on
+          </button>
+          <p className="raven-panel__giver">You can change this whenever you like, on the You page.</p>
+          <p>
+            <button
+              type="button"
+              onClick={() => {
+                choose({ voyage: false, crew: false })
+                done()
+              }}
+            >
+              Just look around
+            </button>
+          </p>
         </section>
       )}
       {step === "settle" && (
@@ -135,29 +185,43 @@ export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { hel
       {step === "round" && (
         <section className="raven-panel__card" aria-label="Bob">
           <ul className="raven-panel__clues">
-            <li>
-              <strong>Today:</strong> your cabin, and one small thing at a time.
-            </li>
-            <li>
-              <strong>Care:</strong> how you are, breathing, and somewhere to write.
-            </li>
+            {mine && (
+              <>
+                <li>
+                  <strong>Today:</strong> your cabin, and one small thing at a time.
+                </li>
+                <li>
+                  <strong>Care:</strong> how you are, breathing, and somewhere to write.
+                </li>
+              </>
+            )}
+            {joining && (
+              <li>
+                <strong>Join:</strong> how to visit Swarm Space with a friend.
+              </li>
+            )}
             <li>
               <strong>Crew:</strong> people to talk to, and their show to watch.
             </li>
+            {mine && (
+              <li>
+                <strong>Stars:</strong> everything you’ve done, kept for good.
+              </li>
+            )}
             <li>
-              <strong>Stars:</strong> everything you’ve done, kept for good.
+              <strong>You:</strong> your paths, settings, and saving a copy.
             </li>
           </ul>
-          <Lines lines={WELCOME.round} motion={motion} label="What Bob says" />
+          <Lines lines={mine ? WELCOME.round : WELCOME.round.slice(1)} motion={motion} label="What Bob says" />
           <button type="button" className="raven-panel__primary" onClick={done}>
-            Start my day
+            {mine ? "Start my day" : "Come aboard"}
           </button>
         </section>
       )}
-      {step !== "round" && (
+      {step !== "round" && step !== "choose" && (
         <p>
           <button type="button" onClick={done}>
-            Straight to my day
+            {mine ? "Straight to my day" : "Straight in"}
           </button>
         </p>
       )}

@@ -14,6 +14,8 @@ const check = (name, ok) => {
   const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
   for (const [label, width, height] of [["phone", 360, 780], ["desktop", 1280, 900]]) {
     const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })
+    // Already said they are 18 or over; scripts/paths-check.cjs covers the question.
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = []
     const outside = []
