@@ -30,7 +30,7 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
 | **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
 | **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |
-| **Death** | Dark-haired man of about forty. Dark clothes or a suit, sometimes a “World's Best Dad” apron. Not a skeleton | Quiet company and tea, **only when invited**. An absence never summons him. Views on tea tutorials |
+| **Death** | Dark-haired man of about forty. Dark clothes or a suit, and an apron with “World's Best Dad” on it. Not a skeleton | Central to the show, with his own series, *Death's Throne* (bobdub, 25 December 2026). Quiet company and tea, **only when invited**. An absence never summons him. Views on tea tutorials |
 | **Botty** | Small oblong artificial agent with luminous eyes and a hologram | The trading host. Confident, formal, in capitals, and says “I”. **Not Browkoski**, though Otto_Ex voices both |
 | **Sandwich** | A Sloppy Joe on a plate, red heels | She. Dry |
 | **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
@@ -67,6 +67,7 @@ Name the episode and the scene whenever a line or a job uses one.
 | **Roleplay 8, Pirate Bay** | An island and a cube door. A key fails, an axe fails, heads collide |
 | **Volcano doors** | The staircase must move to the high doors. 36, 23 and 42. The lava god arrives |
 | **The mansion** | Otto and Bob cross the desert. Cave walls show the future. Q and Lord Edworthy reach Candyland. The promised board game is never found |
+| **Death's Throne** (on Sloppy Jo Videos) | Only the titles are known: *The River of Souls*, *The Weariness*, *Useful Is Not Alive*, *Call Me John*, *The Wedding*, and a wedding song. Take no story from the titles until somebody has watched them or bobdub says |
 | **Mythtropica** | Only the titles are known: Episode 1, *Plato Wings*, *The Volcano of Imagination* |
 
 ## Approved for The Raven · bobdub

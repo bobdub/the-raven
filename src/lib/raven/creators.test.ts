@@ -8,6 +8,12 @@ describe("the creator shelves", () => {
   it("has something to play on every shelf", () => {
     for (const s of CREATOR_SHELVES) expect(s.programmes.length, s.name).toBeGreaterThan(0)
   })
+  it("has the show's series about Death on its own shelf", () => {
+    const { shelf, programme } = PROGRAMMES.find((p) => p.programme.id === "deaths-throne")!
+    expect(shelf.id).toBe("dwmw")
+    expect(programme.videos.map((x) => x.title)).toContain("Death’s Throne 1: The River of Souls")
+    expect(uploader(shelf, programme).name).toBe("Sloppy Jo Videos")
+  })
   it("links only to YouTube, credits every programme, and lists no video twice", () => {
     for (const s of CREATOR_SHELVES) expect(s.url).toMatch(/^https:\/\/www\.youtube\.com\/@[\w-]+$/)
     for (const { shelf, programme } of PROGRAMMES) {

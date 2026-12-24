@@ -9,6 +9,8 @@
  *   guide: “Do not publish guessed links.” An empty one shows as “link to come”.
  * - Everything plays from the creator's own upload, with their name on it.
  *   Nothing is copied into this app.
+ * - Death is central to the show, so his videos belong here. The conspiracy and
+ *   horror series stay off (bobdub, 25 December 2026).
  *
  * To add a video, add its title and id to a programme, oldest first.
  */
@@ -49,6 +51,20 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
     sign: "M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v3M20 11h-5a2.5 2.5 0 0 0 0 5h5",
     programmes: [
       { id: "show", title: "The show and Mythtropica", videos: DWMW_CHANNEL.episodes },
+      {
+        id: "deaths-throne",
+        title: "Death’s Throne",
+        on: { name: "Sloppy Jo Videos", url: "https://www.youtube.com/@SloppyJoVideos" },
+        videos: [
+          v("H2xzd1q0LAI", "Death’s Throne 1: The River of Souls"),
+          v("Keq42EJT9pw", "Death’s Throne 2: The Weariness"),
+          v("Z8I53tC861I", "Death’s Throne 3: Useful Is Not Alive"),
+          v("MIYPcQt51yk", "Death’s Throne 4: Call Me John"),
+          v("lKXOPXhL9Ow", "Death’s Throne 5: The Wedding"),
+          v("q9uQd1tSZDA", "Death’s Wedding, the song"),
+          v("fDqEt99kYdY", "Death and his Boy 2"),
+        ],
+      },
       {
         id: "roleplay",
         title: "Roleplay Adventures",
@@ -119,8 +135,14 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
         videos: [
           v("z6UVFHq98Yo", "The Journey to Mescaline City"),
           v("l-_GIBjuTlo", "We Are The Dreamweavers"),
+          v("CzY6Ul2CukE", "In Death, the Sun Remembers Us"),
+          v("rv-4YwHeu3M", "In miquiztli in yoliliztli"),
           v("eZouC-oeaxA", "The Starmaker Dreams"),
           v("4faYq5qId-s", "A Dahilia Made of Dew"),
+          v("yJR-eJ1HV9A", "Back From The Dead"),
+          v("HSEcAyMD-Fk", "In Death, There Is Sol"),
+          v("rpTeTiEb760", "Xoloitzcuintli de Mictlan"),
+          v("TybMaREXUOU", "Mictecacihuatl"),
           v("np2M1IwWuWk", "Throated Hummingbird"),
           v("ou42W2FAAws", "Desert Rose"),
           v("PwhFr5w_OWs", "Dream MemeTeam is Here"),
