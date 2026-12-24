@@ -63,6 +63,8 @@ const check = (name, ok) => {
   check("the portal opens", await page.getByText("Stepping through…").isVisible())
   await button("Hello, Bob").waitFor({ timeout: 15000 })
   check("and leads to your own cabin, in 3D", (await title("Your cabin")) && (await page.locator(".raven-ship canvas").count()) === 1)
+  const bob = (test) => page.waitForFunction(test, null, { timeout: 40000 }).then(() => true, () => false)
+  check("Bob gets up, comes over and sits facing you", await bob(() => window.__ravenBob?.phase === "greet" && window.__ravenBob.toYou > 0.98))
   await shot("2-cabin-bob")
   await button("Straight to my day").click()
   check("the first task is ready", await button("Get out of bed").isVisible())

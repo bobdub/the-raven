@@ -16,6 +16,8 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Voyage 2, finished (not published yet):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
 
+**Bob's greeting, finished:** Bob gets up and greets each arrival (`RavenBob.tsx`, used by the cabin's `home` option). She used to lie facing away from the player.
+
 **Hosting, live:** first published 24 December 2026 from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
 **What the app is for, decided:** it teaches people to be self-sufficient enough to use Swarm Space with their friends, and the shared ship there is for people who graduate from it (bobdub, 24 December 2026).

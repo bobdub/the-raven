@@ -32,6 +32,7 @@ import type { CrewId, LookTarget } from "../../../lib/raven/talk"
 import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarColour } from "../../../lib/raven/voyage"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
+import { CabinBob } from "./RavenBob"
 import { EmberCushion, KeepsakeShelf } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
@@ -76,6 +77,8 @@ export interface RavenCabinViewProps extends RavenCabinProps {
   home?: boolean
   /** Bob is out on an adventure, so she isn't in any of the rooms. */
   bobOut?: boolean
+  /** Counts arrivals aboard. Bob gets up to greet each one (with `home`). */
+  landing?: number
 }
 
 const BobOut = createContext(false)
@@ -88,7 +91,9 @@ export function RavenCabin({ bobOut = false, ...props }: RavenCabinViewProps) {
   )
 }
 
-function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = false }: RavenCabinViewProps) {
+function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = false, landing = 0 }: RavenCabinViewProps) {
+  const greeted = useRef<number | null>(null)
+  const bobOut = useContext(BobOut)
   const scene = useMemo(() => {
     const s = cabinScene(voyage)
     return home ? { ...s, roomsOpen: true } : s
@@ -137,7 +142,12 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
   return (
     <Hud renderPriority={1}>
       <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} />
-      <CabinRoom scene={scene} animate={animate} pick={pick} />
+      <CabinRoom
+        scene={scene}
+        animate={animate}
+        pick={pick}
+        bob={home ? (rest) => <CabinBob rest={rest} out={bobOut} landing={landing} stay={!voyage.care?.met} greeted={greeted} animate={animate} /> : undefined}
+      />
       {home && <Keepsakes voyage={voyage} animate={animate} pick={pick} />}
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
         <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
@@ -292,7 +302,8 @@ function Ease({ to, animate, children, speed = 3 }: { to: [number, number, numbe
   return <group ref={ref}>{children}</group>
 }
 
-function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
+function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void; bob?: (rest: [number, number, number]) => ReactNode }) {
+  const towel: [number, number, number] = scene.bobMoved ? [-1.75, 0.6, 1.1] : [-1.75, 0.6, 0.4]
   const look = (target: LookTarget) => () => pick({ kind: "look", target })
   return (
     <group name="raven-cabin">
@@ -343,9 +354,13 @@ function CabinRoom({ scene, animate, pick }: { scene: CabinScene; animate: boole
         <TowelBench />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "bob" })}>
-        <Ease to={scene.bobMoved ? [-1.75, 0.6, 1.1] : [-1.75, 0.6, 0.4]} animate={animate} speed={1.5}>
-          <Bob animate={animate} />
-        </Ease>
+        {bob ? (
+          bob(towel)
+        ) : (
+          <Ease to={towel} animate={animate} speed={1.5}>
+            <Bob animate={animate} />
+          </Ease>
+        )}
       </Pickable>
       {scene.lantern && (
         <Pickable onPick={look("lantern")}>
