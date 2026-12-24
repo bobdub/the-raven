@@ -1,6 +1,7 @@
 import { ACTIVITIES, NAMES, changeWallet, dealCards, gems, type WalletBook } from "./wallet"
 import { makeCopy, openCopy } from "./backup"
 import { startVoyage } from "./voyage"
+import { THINGS, inWallet, type ThingId } from "./walletShelf"
 import { ASKS, JAR_TOTAL, JAR_WEEKS, PURSE, STALLS, START, WEEKS, awkward, isToken, move, playWeek, proposalText, runWeek, show, tally, thereAndBack, tidySymbol, worth, type AskId, type Jars } from "./walletLessons"
 
 const book = (over: Partial<WalletBook> = {}): WalletBook => ({ address: "RAVEN-AAAA-BBBB", done: [], ...over })
@@ -40,11 +41,44 @@ describe("your token", () => {
   })
 })
 
+describe("Botty's shelf", () => {
+  const all = book({ done: ACTIVITIES.map((a) => a.id) })
+  const take = (b: WalletBook, id: ThingId) => changeWallet(b, { do: "take", id })!
+
+  it("costs more than there are gems, and everything goes back for what it cost", () => {
+    expect(THINGS.reduce((n, t) => n + t.price, 0)).toBeGreaterThan(gems(all))
+    let b = all
+    for (const t of THINGS) b = take(b, t.id)
+    expect(gems(b)).toBeGreaterThanOrEqual(0)
+    for (const t of inWallet(b)) b = changeWallet(b, { do: "return", id: t.id })!
+    expect(gems(b)).toBe(120)
+  })
+
+  it("fits one cover, and gives the old one's gems back", () => {
+    const b = take(take(all, "moss"), "brass")
+    expect(b.things).toEqual(["brass"])
+    expect(gems(b)).toBe(70)
+  })
+
+  it("gives nothing away, and shrugs at a saved copy with nonsense in it", () => {
+    const poor = book({ done: ["fee"] })
+    expect(take(poor, "map")).toBe(poor)
+    expect(gems(take(poor, "receipt"))).toBe(0)
+    expect(changeWallet(poor, { do: "return", id: "map" })).toBe(poor)
+    for (const things of ["moss", 4, ["a yacht"], null]) {
+      const odd = { ...poor, things } as unknown as WalletBook
+      expect([inWallet(odd).length, gems(odd)]).toEqual([0, 10])
+      expect(take(odd, "receipt").things).toEqual(["receipt"])
+      expect(() => changeWallet(odd, { do: "return", id: "map" })).not.toThrow()
+    }
+  })
+})
+
 describe("a saved copy", () => {
   it("brings the token's name back, and an older one still opens", async () => {
     const now = new Date("2026-12-24T10:00:00")
     const token = { name: "Moth Money", symbol: "MOTH" }
-    for (const purse of [book({ done: ["name"], token }), book({ done: ["pockets"] })]) {
+    for (const purse of [book({ done: ["name"], token, things: ["receipt"] }), book({ done: ["pockets"] })]) {
       const v = { ...startVoyage("2026-12-24"), paths: { wallet: true, purse } }
       const opened = await openCopy(await makeCopy(v, now, "four teaspoons in a hat"), "four teaspoons in a hat")
       expect(JSON.stringify(opened)).toContain(JSON.stringify(purse))
