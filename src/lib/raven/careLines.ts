@@ -17,7 +17,7 @@ const line = (speaker: string, text: string): Line => ({ speaker, text })
 
 export const WELCOME = {
   hello: [
-    bob("(is sitting on a towel, looking at you)"),
+    bob("(gets up off her towel and comes over to look at you)"),
     bob("Hello. I’m Bob. I live here. Do you live here now?"),
     bob("This is your cabin. That’s your bunk. The towel’s mine."),
     bob("You don’t have to do anything yet. I haven’t."),
