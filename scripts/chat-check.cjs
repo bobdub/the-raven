@@ -1,0 +1,61 @@
+/**
+ * Browser check for writing to the crew, against `npx vite preview --port 4173`.
+ * Usage: node scripts/chat-check.cjs [base] [screenshot folder]
+ */
+const { chromium } = require("playwright")
+const BASE = process.argv[2] || "http://localhost:4173"
+const SHOTS = process.argv[3]
+let failed = 0
+const check = (name, ok) => {
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}`)
+  if (!ok) failed++
+}
+;(async () => {
+  const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
+  for (const [label, width, height] of [["phone", 360, 780], ["desktop", 1280, 900]]) {
+    const ctx = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: 2 })
+    const page = await ctx.newPage()
+    const errors = []
+    const outside = []
+    page.on("pageerror", (e) => errors.push(e.message))
+    page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
+    await page.goto(BASE)
+    await page.getByRole("button", { name: "Step aboard" }).click()
+    await page.getByRole("button", { name: "Go straight in" }).click()
+    await page.getByRole("button", { name: "Straight to my day" }).click()
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
+    const card = page.locator(".raven-chat")
+    const log = card.getByRole("log")
+    const say = async (text) => {
+      await card.getByRole("textbox").fill(text)
+      await card.getByRole("button", { name: "Send" }).click()
+      await page.waitForTimeout(1000)
+    }
+    await say("Hi Mike, how are you?")
+    await say("I had a rough day")
+    await say("my boss shouted at me")
+    check(`${label}: Mike answers three times`, (await log.locator(".raven-line").count()) === 4)
+    check(`${label}: real help is offered beside a heavy chat`, await card.getByText("Talk to a real person").isVisible())
+    if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-mike-${label}.png` })
+    for (const [who, text] of [["Bob the Green Cat", "I can't get started on the washing up"], ["Lord Edworthy", "I cleaned the kitchen!"], ["Botty", "Where is the wallet?"], ["Storyella", "what do you think of Roger?"]]) {
+      await card.getByRole("button", { name: who, exact: true }).click()
+      const before = await log.locator(".raven-line").count()
+      await say(text)
+      check(`${label}: ${who} answers`, (await log.locator(".raven-line").count()) > before)
+      if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-${who.split(" ")[0].toLowerCase()}-${label}.png` })
+    }
+    check(`${label}: the newest line is in view`, await log.evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight < 2))
+    check(`${label}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await say("I want to die")
+    check(`${label}: danger gets the app and an open way to real help`, (await card.locator(".raven-chat__app").count()) === 3 && (await card.getByRole("link", { name: "Find a Helpline" }).isVisible()))
+    if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-help-${label}.png` })
+    await page.reload()
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
+    check(`${label}: forgotten after a reload`, !(await page.locator(".raven-chat").textContent()).includes("rough day"))
+    check(`${label}: nothing left the device`, outside.length === 0)
+    check(`${label}: no errors`, errors.length === 0)
+    await ctx.close()
+  }
+  await browser.close()
+  process.exit(failed ? 1 : 0)
+})()

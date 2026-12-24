@@ -52,6 +52,7 @@ From bobdub, 24 December 2026: “Bob must be the companion - and so must the DW
 - **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, the crew, and what's here. Each part can be skipped, and **Straight to my day** is always there.
 - **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, ten stories so far.
 - **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
+- **Writing to them.** On the Crew page you can type anything to any of the nine crew, or to Botty, and they answer in their own voice, back and forth. Writing counts as talking for friendship. Replies are written in advance and chosen on the device, not made by an AI service. What people type is never saved or sent, and is forgotten when the app closes. If a message sounds like real danger, the app itself answers instead of the character, and opens **Talk to a real person**.
 - **Ember** is a baby dragon people earn. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
 
 Bob never gets hungry, ill or sad, and an absence changes nothing.
