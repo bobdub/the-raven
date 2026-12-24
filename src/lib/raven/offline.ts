@@ -10,8 +10,12 @@ import { asset } from "./asset"
 export function registerOffline(): void {
   if (!import.meta.env.PROD || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return
   window.addEventListener("load", () => {
-    navigator.serviceWorker.register(asset("raven-sw.js")).catch(() => {
-      // Offline support is a bonus; the game works online without it.
-    })
+    navigator.serviceWorker
+      .register(asset("raven-sw.js"))
+      // Look for a new version now. Left to itself a browser may wait for a later visit.
+      .then((r) => r.update())
+      .catch(() => {
+        // Offline support is a bonus; the game works online without it.
+      })
   })
 }
