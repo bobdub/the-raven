@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` at pull request 57 with pull requests 58 to 64 open.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` with pull requests 58 and 61 merged and 59, 60, 62, 63 and 64 open.
 
 ## What The Raven is
 
@@ -10,7 +10,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | **My voyage** | Looking after yourself, one small thing at a time | Built |
 | **Join the crew** | Learning to use Swarm Space with a friend | Built. The words are drafts |
-| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Three activities built, nine more in PR 61 |
+| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Three activities built, nine more merged in PR 61 |
 
 ## Rules that hold everywhere
 
