@@ -24,6 +24,7 @@ import { Bob, CrewScreen, EpisodeScreen, Pickable, PawTrail, type CabinPick } fr
 import { Botty } from "./RavenBotty"
 import { Dan } from "./RavenDan"
 import { Otto } from "./RavenOtto"
+import { Roger } from "./RavenRoger"
 import { Storyella } from "./RavenStoryella"
 import { TavernDoor } from "./RavenTavernDoor"
 import { Candles, Fire, Mug, SkyCharts } from "./RavenTavernDressing"
@@ -86,6 +87,11 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <group position={[-1.0, 0, -0.35]} rotation-y={0.3}>
           <Otto animate={animate} />
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "roger" })}>
+        <group position={[2.28, 0, -1.65]} rotation-y={-0.35}>
+          <Roger animate={animate} />
         </group>
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "dan" })}>

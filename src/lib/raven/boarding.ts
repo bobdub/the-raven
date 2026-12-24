@@ -7,7 +7,7 @@
  */
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
-import { CLUES_TO_FINALE, cluesFound, hasBrassKey, isComplete, lookOf, roomFinds, roomOpen, type Course, type Rank, type StarLook, type Voyage } from "./voyage"
+import { CLUES_TO_FINALE, cluesFound, deathInvited, hasBrassKey, isComplete, lookOf, roomFinds, roomOpen, type Course, type Rank, type StarLook, type Voyage } from "./voyage"
 
 /** What the Brain scene knows about the player when they ask to board. */
 export interface BoardingContext {
@@ -149,6 +149,8 @@ export interface CabinScene {
   chestOpen: boolean
   /** The player has the brass key (the tavern finale). */
   brassKey: boolean
+  /** The player has talked to Death themselves, so he may be found in the galley with his tea. Never because of an absence. */
+  deathInvited: boolean
   /** Control room window: the player's newest constellations, oldest first, at most SKY_SLOTS. */
   sky: { id: string; points: readonly (readonly [number, number])[]; lines: readonly (readonly number[])[] }[]
   /** A light someone sent is hanging in the cabin. */
@@ -185,6 +187,7 @@ export function cabinScene(v: Voyage): CabinScene {
     galleyFinds: roomFinds(v, "galley"),
     chestOpen: !!v.chestOpen,
     brassKey: hasBrassKey(v),
+    deathInvited: deathInvited(v),
     sky: constellations(v).slice(-SKY_SLOTS).map((c) => ({ id: c.until, points: c.told.points, lines: c.told.lines })),
     lantern: !!v.lanterns?.length,
   }

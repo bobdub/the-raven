@@ -13,6 +13,8 @@ import { useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import type { Group, PointLight } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
+import { Death } from "./RavenDeath"
+import { Edworthy } from "./RavenEdworthy"
 import { Bob, CrewScreen, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 
 const METAL = "#1d1813"
@@ -47,6 +49,18 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
           <Bob animate={animate} />
         </group>
       </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "edworthy" })}>
+        <group position={[-0.2, 0, -1.35]} rotation-y={-0.1}>
+          <Edworthy animate={animate} />
+        </group>
+      </Pickable>
+      {scene.deathInvited && (
+        <Pickable onPick={() => pick({ kind: "talk", crew: "death" })}>
+          <group position={[1.32, 0, -0.75]} rotation-y={-0.45}>
+            <Death animate={animate} />
+          </group>
+        </Pickable>
+      )}
       <Pickable onPick={() => pick({ kind: "talk", crew: "robert" })}>
         <CrewScreen who="Robert" clipKey="galley" animate={animate} position={[-1.05, 2.4, BACK_Z + 0.05]} />
       </Pickable>

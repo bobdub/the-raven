@@ -22,6 +22,7 @@ import type { CabinScene } from "../../../lib/raven/boarding"
 import { CREATOR_SHELVES } from "../../../lib/raven/creators"
 import { Bob, CrewScreen, DoorSign, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
+import { Robert } from "./RavenRobert"
 import { Mike } from "./RavenMike"
 import { TavernDoor } from "./RavenTavernDoor"
 
@@ -73,6 +74,11 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
           <group position={[0, 0.02, 0]}>
             <Bob animate={animate} />
           </group>
+        </group>
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "robert" })}>
+        <group position={[0.66, 0, -0.95]} rotation-y={-0.15}>
+          <Robert animate={animate} />
         </group>
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "mike" })}>
