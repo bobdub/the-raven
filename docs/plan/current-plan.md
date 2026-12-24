@@ -54,6 +54,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Run every check on `main` with everything merged, and on the live page after publishing
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
 - [ ] Open the newest version when offline, not the first one visited (PR 73, waiting to be merged)
+- [ ] Make every page usable on very small and sideways phones and with large text (PR 74, waiting to be merged)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
