@@ -1,22 +1,98 @@
 /**
  * The Raven · the self-care app, at "/".
  *
- * bobdub's own version: no 3D, no tokens and no other players. It uses the same
- * private save and the same rules as the ship log at /raven, so stars carry
- * over. Company and lights are left out because the only crewmates so far are
- * pretend ones.
+ * bobdub's own version: you arrive at the ship, step through the portal into
+ * your own cabin, and look after yourself from there. No tokens and no other
+ * players. It uses the same private save and rules as the ship log at /raven,
+ * so stars carry over.
+ *
+ * The ship is 3D where the device can draw it. Where it can't, fails, or the
+ * player switches it off, the same pages open on their own.
  */
-import { RavenPanel } from "../components/brain/raven/RavenPanel"
+import { lazy, Suspense, useEffect, useState } from "react"
+import { RavenArrival } from "../components/brain/raven/RavenArrival"
+import { RavenPanel, RealHelp } from "../components/brain/raven/RavenPanel"
+import { SceneBoundary } from "../components/brain/raven/RavenWalk"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
-import { useShipLog } from "../lib/raven/useShipLog"
+import { usePrefs } from "../lib/raven/prefs"
+import { useShipLog, type ShipLog } from "../lib/raven/useShipLog"
+import { webglAvailable } from "../lib/raven/webgl"
+
+const loadShip = () => import("../components/brain/raven/RavenShip")
+const RavenShip = lazy(loadShip)
+
+/** Remembered until the tab closes, so a reload doesn't ask someone to board twice. */
+const ABOARD = "raven.aboard"
+const readAboard = () => {
+  try {
+    return sessionStorage.getItem(ABOARD) === "yes"
+  } catch {
+    return false
+  }
+}
 
 export default function RavenApp() {
   const log = useShipLog()
+  const [prefs] = usePrefs()
+  const [gl] = useState(webglAvailable)
+  const [crashed, setCrashed] = useState(false)
+  const [aboard, setAboard] = useState(readAboard)
+  const [boarded, setBoarded] = useState(aboard)
+  const ship = gl && !crashed && prefs.ship !== false
+
+  // Fetch the ship while the player looks at the outside of it.
+  useEffect(() => {
+    if (ship) loadShip().catch(() => {})
+  }, [ship])
+
+  const go = (on: boolean) => {
+    try {
+      if (on) sessionStorage.setItem(ABOARD, "yes")
+      else sessionStorage.removeItem(ABOARD)
+    } catch {
+      // Storage refused: arriving again after a reload is fine.
+    }
+    if (on) setBoarded(true)
+    setAboard(on)
+    window.scrollTo(0, 0)
+  }
+  const leave = () => go(false)
+  const pages = <Pages log={log} onLeave={leave} ashore={!aboard} crashed={crashed} />
+
   return (
-    <main style={{ minHeight: "100vh", background: "#120e0b", color: "#f6ecd9" }}>
-      <div style={{ maxWidth: "42rem", boxSizing: "border-box", margin: "0 auto", padding: "1rem 1rem 0", fontFamily: "system-ui, sans-serif" }}>
-        <h1 style={{ margin: 0, fontSize: "1.25rem", color: "#e9a94c" }}>The Raven</h1>
-        <p style={{ margin: 0, color: "#d2bf9f" }}>The ship that carries us.</p>
+    <>
+      {!aboard && (
+        <RavenArrival onAboard={() => go(true)} meadow={ship}>
+          <div className="raven-panel raven-arrival__help">
+            <RealHelp />
+          </div>
+        </RavenArrival>
+      )}
+      {/* Kept in place while outside, so a half-written page is still there on the way back in. */}
+      {boarded &&
+        (ship ? (
+          <SceneBoundary onError={() => setCrashed(true)}>
+            <Suspense fallback={aboard ? <p className="raven-arrival__loading">Opening your cabin…</p> : null}>
+              <RavenShip log={log} onLeave={leave} onFail={() => setCrashed(true)} ashore={!aboard} />
+            </Suspense>
+          </SceneBoundary>
+        ) : (
+          pages
+        ))}
+    </>
+  )
+}
+
+/** The app without the 3D ship. */
+function Pages({ log, onLeave, ashore, crashed }: { log: ShipLog; onLeave: () => void; ashore: boolean; crashed: boolean }) {
+  return (
+    <main hidden={ashore} className="raven-app">
+      <div className="raven-app__head">
+        <h1>The Raven</h1>
+        <button type="button" onClick={onLeave}>
+          Leave the ship
+        </button>
+        {crashed && <p role="alert">The 3D ship stopped working on this device. Everything is here without it, with the same stars.</p>}
         <ShipLogNotices log={log} />
       </div>
       {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} layout="app" storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} />}

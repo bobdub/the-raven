@@ -35,6 +35,7 @@ import {
   moodLine,
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
+import { SCENE_ART } from "../../../lib/raven/scenes"
 import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
@@ -63,23 +64,27 @@ function Lines({ lines, motion, label }: { lines: readonly Line[]; motion: boole
 
 /** The first visit. Every step can be skipped, and one button always goes straight to the day. */
 export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { help: ReactNode }) {
-  const [step, setStep] = useState<"hello" | "settle" | "mood" | "round">("hello")
+  const [step, setStep] = useState<"hello" | "settle" | "mood" | "crew" | "round">("hello")
   const title = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
   useEffect(() => {
     if (first.current) first.current = false
-    else title.current?.focus({ preventScroll: true })
+    else {
+      title.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
+      title.current?.focus({ preventScroll: true })
+    }
   }, [step])
   const done = () => {
     onAction({ type: "care", change: { do: "meet" } })
     window.scrollTo(0, 0)
+    title.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
   }
   return (
     <section className="raven-panel raven-panel--app" aria-labelledby="raven-welcome">
       <div className="raven-care__hello">
         <CrewPortrait who="Bob" clip={CALM_BOB} size={8} motion={motion} />
         <h2 id="raven-welcome" ref={title} tabIndex={-1}>
-          {step === "hello" ? "Hello" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : "What’s here"}
+          {step === "hello" ? "Hello" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : step === "crew" ? "The crew" : "What’s here"}
         </h2>
       </div>
       {step === "hello" && (
@@ -108,6 +113,17 @@ export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { hel
             <Lines lines={WELCOME.mood} motion={motion} label="What Bob says" />
           </section>
           <MoodCheckIn voyage={voyage} onAction={onAction} motion={motion} />
+          <button type="button" className="raven-panel__primary" onClick={() => setStep("crew")}>
+            Next
+          </button>
+        </>
+      )}
+      {step === "crew" && (
+        <>
+          <section className="raven-panel__card" aria-label="Bob">
+            <img className="raven-panel__art" src={SCENE_ART.milestone.src} alt={SCENE_ART.milestone.alt} />
+            <Lines lines={WELCOME.crew} motion={motion} label="What Bob says" />
+          </section>
           <button type="button" className="raven-panel__primary" onClick={() => setStep("round")}>
             Next
           </button>
@@ -117,7 +133,7 @@ export function BobWelcome({ voyage, onAction, motion, help }: CareProps & { hel
         <section className="raven-panel__card" aria-label="Bob">
           <ul className="raven-panel__clues">
             <li>
-              <strong>Today:</strong> one small thing at a time.
+              <strong>Today:</strong> your cabin, and one small thing at a time.
             </li>
             <li>
               <strong>Care:</strong> how you are, breathing, and somewhere to write.

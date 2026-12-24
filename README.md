@@ -1,10 +1,12 @@
 # The Raven
 
-**The Raven is a self-care app**: one small thing at a time, with the crew of a slightly lost spaceship for company. No 3D, no accounts, no tokens. Everything stays on the person's own device.
+**The Raven is a self-care app**: one small thing at a time, with the crew of a slightly lost spaceship for company. No accounts, no tokens. Everything stays on the person's own device.
 
 Run `npm install` and `npm run dev`, then open `http://localhost:5173/`. The plan is [`docs/self-care-app.md`](docs/self-care-app.md).
 
-The rest of this page describes the earlier 3D game this grew from, which is still in the repository.
+You arrive in a meadow at dusk with The Raven overhead, step through the portal into your own 3D cabin, and walk to the control room and the galley. Devices that can't draw 3D get the same pages without it.
+
+The rest of this page describes the earlier game this grew from, which is still in the repository.
 
 ## The earlier game
 

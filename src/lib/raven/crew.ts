@@ -38,6 +38,8 @@ export interface Line {
 export interface CrewPrefs {
   dialogue: boolean
   motion: boolean
+  /** The self-care app's 3D ship. On unless switched off. */
+  ship?: boolean
 }
 
 export const DEFAULT_PREFS: CrewPrefs = { dialogue: true, motion: true }
