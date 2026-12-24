@@ -67,7 +67,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
   const wide = useWide()
   // On a phone the longer pages take the whole screen. The first page always shows the room.
   const covered = !wide && !!voyage?.care?.met && page !== shipPage(voyage)
-  const walking = room !== "cabin" && !covered && !ashore
+  const walking = !covered && !ashore
   useWalkKeys(held, walking, true)
 
   return (

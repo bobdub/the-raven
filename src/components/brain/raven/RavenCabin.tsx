@@ -33,6 +33,7 @@ import { chapterOpen, nextGoal, type Rank, type RavenCabinProps, type StarLook }
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
+import { CREW_ROSTER } from "../../../lib/raven/talk"
 import { keepsakes } from "../../../lib/raven/places"
 import { cabinThings, doubloonsShown, purse } from "../../../lib/raven/doubloons"
 import { EmberCushion, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
@@ -145,7 +146,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
   }
   return (
     <Hud renderPriority={1}>
-      <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} />
+      <OffsetCamera key="cabin" fov={fov} inset={inset} width={size.width} height={size.height} walk={walk} bounds={CABIN_BOUNDS} tilt={-0.16} />
       <CabinRoom
         scene={scene}
         animate={animate}
@@ -154,7 +155,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
       />
       {home && <Keepsakes voyage={voyage} animate={animate} pick={pick} />}
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
-        <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} />
+        <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} sign={home ? `TALK TO ${(CREW_ROSTER.find((c) => c.id === giverId)?.name ?? giver).toUpperCase()}` : undefined} />
       </Pickable>
     </Hud>
   )
@@ -195,6 +196,9 @@ const SHEET = 0.5
 
 const WALK_SPEED = 2.2
 
+/** Where the player can walk in the cabin: between the bunk, the desk and the treasure shelf. */
+const CABIN_BOUNDS: Bounds = { minX: -1, maxX: 1, minZ: 0.6, maxZ: 5.3 }
+
 /**
  * The cabin camera, shifted with a view offset so the room is centred in the
  * visible area. With `walk`, held directions move it around the room (forward,
@@ -208,6 +212,7 @@ function OffsetCamera({
   start = [0, 1.85, 5.3],
   walk,
   bounds = TAVERN_BOUNDS,
+  tilt = -0.2,
 }: {
   fov: number
   inset: { right: number; bottom: number; top: number }
@@ -216,6 +221,8 @@ function OffsetCamera({
   start?: [number, number, number]
   walk?: MutableRefObject<Set<WalkDir>>
   bounds?: Bounds
+  /** How far the view looks down. */
+  tilt?: number
 }) {
   const ref = useRef<import("three").PerspectiveCamera>(null)
   useFrame((_, dt) => {
@@ -242,7 +249,7 @@ function OffsetCamera({
     cam.setViewOffset(width + inset.right, height + Math.abs(extraY), inset.right, Math.max(0, extraY), width, height)
     cam.updateProjectionMatrix()
   }, [width, height, inset.right, inset.bottom, inset.top, fov])
-  return <PerspectiveCamera ref={ref} makeDefault position={start} fov={fov} rotation={[walk ? -0.2 : -0.16, 0, 0]} />
+  return <PerspectiveCamera ref={ref} makeDefault position={start} fov={fov} rotation={[tilt, 0, 0]} />
 }
 
 /** Snapshot the shared camera on boarding and put it back exactly on exit. */
@@ -429,6 +436,9 @@ function useSignTexture(text: string): CanvasTexture {
     g.strokeRect(4, 4, 504, 88)
     g.fillStyle = "#ffc56a"
     g.font = "bold 52px sans-serif"
+    // Longer names get smaller letters, so they fit the plate.
+    const wide = g.measureText(text).width
+    if (wide > 470) g.font = `bold ${Math.floor((52 * 470) / wide)}px sans-serif`
     g.textAlign = "center"
     g.textBaseline = "middle"
     g.fillText(text, 256, 52)
@@ -1153,12 +1163,15 @@ export function CrewScreen({
   animate,
   position = [-1.72, 1.55, -1.95],
   rotationY = 0,
+  sign,
 }: {
   who: string
   clipKey: string
   animate: boolean
   position?: [number, number, number]
   rotationY?: number
+  /** Lettering above the screen, saying what pressing it does. */
+  sign?: string
 }) {
   const portrait = portraitFor(who)
   const clip = portrait ? clipFor(portrait, clipKey) : SHIP_VIEW
@@ -1174,6 +1187,7 @@ export function CrewScreen({
         {texture ? <meshBasicMaterial map={texture} toneMapped={false} /> : <meshBasicMaterial color="#07051a" />}
       </mesh>
       <pointLight position={[0, 0, 0.4]} intensity={0.8} distance={1.6} color="#ffcf8a" />
+      {sign && <DoorSign text={sign} position={[0.16, 0.4, 0.14]} />}
     </group>
   )
 }

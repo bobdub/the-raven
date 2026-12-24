@@ -48,6 +48,23 @@ describe("the control room and the galley", () => {
     expect(lookTargets(open).map((t) => t.id)).toEqual(expect.arrayContaining(["bridge", "chest", "galley"]))
   })
 
+  it("says why the chest is locked and what to do next, at every stage", () => {
+    const says = (v: Voyage) => lookAt("chest", v).text
+    const met = { ...startVoyage(DAY1), care: { met: true } }
+    expect(lookTargets(met).map((t) => t.id)).toContain("chest")
+    expect(says(met)).toContain("After a few finished goals")
+    expect(lookAt("chest", met).lines.some((l) => l.speaker === "Botty")).toBe(true)
+    expect(says(run(startVoyage(DAY1), ["bed", "wash", "galley", "work", "greeting"]))).toContain("Captain Otto has a choice")
+    expect(says(morning("tavern"))).toContain("Set off now")
+    expect(says(rollDay(morning("tavern"), DAY2))).toContain("0 of 3")
+    const flower = rollDay(morning("flower"), DAY2)
+    expect(says(flower)).toContain("Dan’s garden")
+    const ids = questsFor("flower").slice(0, 3).map((q) => q.id)
+    expect(says(run(take(flower, ids), ids))).toContain("Follow the paw prints")
+    expect(says({ ...met, paths: { voyage: false, crew: true } })).toContain("under You")
+    expect(says(withKey())).not.toContain("0 of 3")
+  })
+
   it("opens the tavern to everyone in the app, with the floorboard story still to come", () => {
     const met = { ...startVoyage(DAY1), care: { met: true } }
     expect(lookTargets(met).map((t) => t.id)).toEqual(expect.arrayContaining(["tavernDoor", "hearth", "floorboard"]))

@@ -93,7 +93,7 @@ const check = (name, ok) => {
     await a.button("Done. Raise my flag").click()
   }
   check("seven flags", (await a.page.locator(".raven-lesson__flag--up").count()) === 7)
-  if (SHIP) check("3D: the doors are open from the first day", (await a.page.getByRole("group", { name: "Walk" }).getByRole("button").count()) >= 2)
+  if (SHIP) check("3D: the doors are open from the first day", (await a.button("Go to the control room").count()) === 1 && (await a.button("Go through the hatch to the galley").count()) === 1)
   await a.go("You")
   await a.shot("5-you")
   await a.noScroll("You")
