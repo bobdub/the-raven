@@ -14,7 +14,9 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **The ship is back, finished:** arriving in the meadow (`RavenMeadow.tsx`, `RavenArrival.tsx`), the portal, and the 3D cabin, control room and galley (`RavenShip.tsx`, using the earlier `RavenCabin.tsx` with its new `home` option). Treasures and Ember have places in the cabin (`RavenKeepsakes.tsx`). The Crew page shows everyone in their own picture, with six more from bobdub's art pack. The 3D loads separately, so the pages still open without it. Browser checks: `scripts/ship-check.cjs [base] [folder] [desktop|phone]` for the ship and `scripts/app-check.cjs` for the pages alone.
 
-**Voyage 2, finished (not published yet):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
+**Voyage 2, finished (published 24 December 2026 from af569b8):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
+
+**Writing to the crew, finished (24 December 2026, waiting for bobdub to try it):** a chat on the Crew page with Otto, Mike, Bob, Roger, Robert, Edworthy, Dan, Storyella, Death and Botty. `src/lib/raven/chat.ts` works out what a message is about (about 30 subjects) and keeps the conversation; `chatLines.ts` has every reply, by character; `RavenChat.tsx` is the screen. The danger check runs before everything else and is tested in `chat.test.ts`. It matches English phrases, so it can miss things said another way. Remaining: bobdub to approve the lines, which are Claude's.
 
 **Hosting, live:** first published 24 December 2026 from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
@@ -49,6 +51,8 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
+| Chat replies | People can type to each DWMW character and get an answer in that character's voice. Replies come from lines on the device, not a live AI service. | bobdub, 24 December 2026: “each of the DWMW characters has its own personality and a user should be able to enter a comment and get a comment back as if it were a chat”, then chose “On the device” |
+| Chat and real help | A message that sounds like danger is answered by the app, not a character, with “Talk to a real person” open. After a heavy message the same link is shown, closed, beside the chat. Conversations are not saved. | Claude's defaults |
 | What this is | bobdub's own self-care app for people to use. Not a collaboration. It was first going to be without 3D; that changed the same day (see **The ship in the app**). | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
 | What the app is for | Like Finch, with DWMW themes and characters, as the way in for people who may later join the full community in Swarm Space. The Swarm Space ship built with Q continues separately. | bobdub, 24 December 2026: “I see my app as the version for people who are onbaoarding to a full community experience” |
 | Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a baby dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
@@ -404,6 +408,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ### Adding content without rewriting the game
 
 - **A new quest for a default goal**: add lines in `CREW` (ask, done, doneMore, step, result, cues).
+- **A new chat reply**: a line in that character's list in `VOICES` (`chatLines.ts`). A new subject is a rule in `RULES` (`chat.ts`) and a list for everyone.
 - **A new character**: one entry in `PORTRAITS` (still or clip) and one in `CREW_ROSTER` with its `TALK` lines.
 - **A new thing to look at**: a `LookTarget`, a label in `LOOK_TARGETS` and a case in `lookAt`; wrap the 3D prop in `Pickable`.
 - **A new course or voyage**: `Course` in `voyage.ts`, its entry in `COURSES`, and the cabin prop it changes in `cabinScene`.
@@ -417,9 +422,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 18 files, 271 tests.
+- `npm test`: 20 files, 338 tests.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
+- `node scripts/chat-check.cjs`: 24 browser checks for writing to the crew, on a phone and a desktop.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
 - `node scripts/voyage2-rooms-check.cjs`: 46 browser checks for the ship rooms: the signs, every door clicked in 3D, **Back to cabin**, a closed tavern door, the brass key, the control room (arriving, walking, a lamp), opening the chest, the star book and its search, the galley stove, persistence after reload, a flower-only player's locked chest, the control room on a phone, and the tavern's DWMW screen on a desktop and a phone.

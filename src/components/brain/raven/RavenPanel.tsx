@@ -63,6 +63,7 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
+import { RavenChat, startChats } from "./RavenChat"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
@@ -162,6 +163,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const [page, setPage] = useState<Page>("today")
   // Half-written pages survive a look at another page.
   const [draft, setDraft] = useState("")
+  // What was said to the crew: only ever here in memory, never in the save.
+  const [chats, setChats] = useState(() => startChats())
   const pageTitle = useRef<HTMLHeadingElement>(null)
   const turnTo = (to: Page) => {
     if (to === page) return
@@ -312,6 +315,13 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     ),
     crew: (
       <>
+        <RavenChat
+          chats={chats}
+          onChats={setChats}
+          onTalk={(crew) => onAction({ type: "care", change: { do: "talk", crew } })}
+          motion={prefs.motion}
+          help={(open) => <RealHelp key={String(open)} open={open} />}
+        />
         <MeetCrew
           voyage={voyage}
           onPick={(what) => {
@@ -344,7 +354,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     you: (
       <>
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
-        {onReset && <Reset onReset={onReset} />}
+        {onReset && (
+          <Reset
+            onReset={async () => {
+              await onReset()
+              setChats(startChats())
+            }}
+          />
+        )}
       </>
     ),
   }
@@ -1282,10 +1299,12 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
 /**
  * The way to real people, outside the story. Always in the same place, and
  * never opened, suggested or hidden because of anything in the player's log.
+ * The one exception is the chat, which shows it beside a heavy message and
+ * opens it when what somebody types sounds like danger.
  */
-export function RealHelp() {
+export function RealHelp({ open = false }: { open?: boolean }) {
   return (
-    <details className="raven-panel__more raven-panel__help">
+    <details className="raven-panel__more raven-panel__help" open={open || undefined}>
       <summary>Talk to a real person</summary>
       <p>The crew are good company, but they’re made up. If things are too much, someone real can help.</p>
       <ul>
