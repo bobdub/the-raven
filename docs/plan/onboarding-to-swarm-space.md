@@ -101,7 +101,7 @@ Each lesson should take about three minutes and end with something useful. They 
 | Not today | Mike | Practise saying no, muting, blocking and leaving | Leave any conversation without giving a reason |
 | Hail one friend | Captain Otto | Pick someone you know, write to them, agree a time | Arrange to be online together |
 | When it doesn’t work | Robert | Try four things in order: are you both online, reload, ask for a fresh link, phone them | Sort out a failed connection calmly |
-| Look, don’t buy | Bob | Look at a pretend wallet while Bob asks, “Do you need any of it to say hello?” | Leave money alone, and never share a recovery phrase |
+| Look, don’t buy | Bob | Look at a practice wallet while Bob asks, “Do you need any of it to say hello?” | Leave money alone, and never share a recovery phrase |
 
 Botty’s lesson uses a phrase made up for practice, never a real password. Forgetting it is part of the lesson: Botty brings a new box and nothing is lost.
 

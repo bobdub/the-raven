@@ -390,17 +390,18 @@ function Fixes() {
   )
 }
 
-/** Bob: a pretend wallet with nothing in it, and nothing to press but questions. */
+/** Bob: a practice wallet with nothing in it, and nothing to press but questions. */
 function Wallet({ motion }: JoinProps) {
   const [asked, setAsked] = useState<"yes" | "no" | null>(null)
   return (
     <>
-      <div className="raven-lesson__wallet" role="img" aria-label="A pretend wallet. Credits: 0. SWARM: 0. Other tokens: 0.">
-        <strong>Pretend wallet</strong>
+      <div className="raven-lesson__wallet" role="img" aria-label="A practice wallet. Credits: 0. SWARM: 0. Creator Tokens: 0.">
+        <strong>Practice wallet</strong>
         <span>Credits 0</span>
         <span>SWARM 0</span>
-        <span>Other tokens 0</span>
+        <span>Creator Tokens 0</span>
       </div>
+      <p className="raven-panel__giver">This is only an example. It isn’t connected to a real wallet.</p>
       <Says lines={[{ speaker: "Bob", text: "Do you need any of it to say hello?" }]} motion={motion} label="What Bob asks" />
       <div className="raven-panel__row" role="group" aria-label="Your answer">
         <button type="button" aria-pressed={asked === "yes"} onClick={() => setAsked("yes")}>
