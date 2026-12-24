@@ -18,6 +18,7 @@ import { catalogueQuest, questsFor, questsIn, type CatalogueQuest } from "./ques
 import { earnsStar, type GentleSpan } from "./pace"
 import { COMPANY_GOAL, changeCompany, countsForStar, type CompanyBook, type CompanyChange } from "./company"
 import { changeCare, friendDays, type CareBook, type CareChange } from "./care"
+import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
@@ -116,6 +117,8 @@ export interface Voyage {
   care?: CareBook
   /** The Sick Bay: the player's own health notes (sickBay.ts). Nothing else in the game reads them. */
   sickBay?: SickBayBook
+  /** Which of the two paths are on, and Join the crew's lessons (paths.ts). */
+  paths?: PathBook
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -148,6 +151,7 @@ export type VoyageAction =
   | { type: "company"; change: CompanyChange }
   | { type: "care"; change: CareChange }
   | { type: "sickBay"; change: SickBayChange }
+  | { type: "paths"; change: PathChange }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -597,5 +601,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "company": return companyChange(v, a.change)
     case "care": return changeCare(v, a.change)
     case "sickBay": return changeSickBay(v, a.change)
+    case "paths": return changePaths(v, a.change)
   }
 }

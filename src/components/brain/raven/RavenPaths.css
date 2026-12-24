@@ -1,0 +1,27 @@
+/* Saving a copy, the two paths, and Join the crew */
+.raven-copy label { display: block; margin: 0.5rem 0 0.25rem; }
+.raven-panel .raven-copy input:not([type="checkbox"]) { display: block; box-sizing: border-box; width: 100%; margin: 0 0 0.5rem; }
+.raven-panel .raven-copy input[type="file"] { background: none; color: inherit; }
+.raven-copy .raven-panel__check { display: flex; margin: 0 0 0.5rem; }
+.raven-copy p { overflow-wrap: anywhere; }
+.raven-paths { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; }
+.raven-panel .raven-paths button { display: flex; gap: 0.75rem; align-items: center; text-align: left; padding: 0.75rem; }
+.raven-panel .raven-paths button[aria-pressed="true"] { border-color: var(--raven-accent); }
+.raven-paths__tick { flex: none; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; border: 2px solid currentColor; border-radius: 0.375rem; font-weight: 700; }
+.raven-paths__about { display: block; }
+.raven-join__steps { margin: 0 0 0.75rem; padding-left: 1.5rem; }
+.raven-join__steps li { margin: 0 0 0.5rem; }
+.raven-panel .raven-lesson > summary { display: flex; gap: 0.75rem; align-items: center; padding: 0.625rem 0; scroll-margin-top: 1rem; }
+.raven-lesson { border-top: 1px solid var(--raven-edge); }
+.raven-lesson__flag { flex: none; width: 1.5rem; text-align: center; font-size: 1.375rem; color: var(--raven-muted); }
+.raven-lesson__flag--up { color: var(--raven-amber); }
+.raven-lesson__body { padding: 0 0 1rem; }
+.raven-lesson__body h4 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+.raven-lesson__why { margin: 1rem 0 0.75rem; padding-left: 0.75rem; border-left: 3px solid var(--raven-amber); }
+.raven-lesson__note { margin: 0 0 0.75rem; padding: 0.75rem; border-radius: 0.5rem; background: #2d241a; border: 1px solid var(--raven-edge); overflow-wrap: anywhere; }
+.raven-letters { margin: 0; padding-left: 1.5rem; }
+.raven-letters li { margin: 0 0 1rem; }
+.raven-letters p { margin: 0 0 0.375rem; }
+.raven-panel .raven-letters button[aria-pressed="true"], .raven-panel .raven-lesson__body .raven-panel__row button[aria-pressed="true"] { border-color: var(--raven-amber); }
+.raven-lesson__wallet { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 0.75rem; padding: 0.75rem; border: 1px dashed var(--raven-edge); border-radius: 0.5rem; }
+.raven-lesson__wallet strong { flex: 1 1 100%; }

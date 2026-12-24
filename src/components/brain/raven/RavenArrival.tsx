@@ -4,9 +4,13 @@
  * walk up to the beacon under the ship. Otherwise it is a picture. Either way one
  * press goes aboard, and the portal can be skipped. With motion off it opens
  * straight into the cabin.
+ *
+ * The Raven is for adults (bobdub, 24 December 2026), so the first press on a
+ * device also says the player is 18 or over. No date of birth is asked for.
  */
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react"
 import { SHIP_VIEW } from "../../../lib/raven/portraits"
+import { confirmAdult, isAdult } from "../../../lib/raven/paths"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { SCENE_ART } from "../../../lib/raven/scenes"
 import type { WalkDir } from "./RavenCabin"
@@ -27,7 +31,17 @@ export function RavenArrival({ onAboard, meadow = false, children }: { onAboard:
   const walk = meadow && !failed && !portal
   useWalkKeys(held, walk, true)
   const moves = prefs.motion && !reduced
-  const board = () => (moves ? setPortal(true) : onAboard())
+  const [adult, setAdult] = useState(isAdult)
+  const [young, setYoung] = useState(false)
+  const ask = useRef<HTMLButtonElement>(null)
+  const goAboard = () => (moves ? setPortal(true) : onAboard())
+  /** The beacon in the meadow boards too, so it stops at the same question. */
+  const board = () => (isAdult() ? goAboard() : ask.current?.focus())
+  const confirm = () => {
+    confirmAdult()
+    setAdult(true)
+    goAboard()
+  }
   const done = useRef(onAboard)
   done.current = onAboard
   useEffect(() => {
@@ -66,9 +80,28 @@ export function RavenArrival({ onAboard, meadow = false, children }: { onAboard:
       <div className="raven-arrival__words">
         <h1>The Raven</h1>
         <p>{walk ? "The ship that carries us. Walk to her beam, or step straight aboard." : "The ship that carries us. Your cabin is ready."}</p>
-        <button type="button" className="raven-arrival__board" onClick={board}>
-          Step aboard
-        </button>
+        {adult ? (
+          <button type="button" className="raven-arrival__board" onClick={board}>
+            Step aboard
+          </button>
+        ) : young ? (
+          <div className="raven-arrival__adult" role="status">
+            <p>The Raven is only for adults, so this is as far as she goes for now. If you came for some help, there are real people under “Talk to a real person”.</p>
+            <button type="button" onClick={() => setYoung(false)}>
+              Back
+            </button>
+          </div>
+        ) : (
+          <div className="raven-arrival__adult">
+            <p id="raven-adult">The Raven is for adults. She’ll ask this once and won’t ask your birthday.</p>
+            <button ref={ask} type="button" className="raven-arrival__board" aria-describedby="raven-adult" onClick={confirm}>
+              I’m 18 or over. Step aboard
+            </button>
+            <button type="button" onClick={() => setYoung(true)}>
+              I’m under 18
+            </button>
+          </div>
+        )}
         {children}
       </div>
     </main>

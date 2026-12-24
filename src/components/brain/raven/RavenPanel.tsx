@@ -58,6 +58,7 @@ import type { Crewmate } from "../../../lib/raven/lights"
 import { friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
+import { lastPath, pathOn, rememberPath, shipPage, type Path } from "../../../lib/raven/paths"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
@@ -65,6 +66,9 @@ import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
 import { RavenChat, startChats } from "./RavenChat"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
+import { BackupCard, type Restore } from "./RavenBackup"
+import { JoinCrew } from "./RavenJoin"
+import { PathsCard } from "./RavenPaths"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
 import "./RavenPanel.css"
@@ -75,13 +79,15 @@ export type Inspect = { kind: "look"; target: LookTarget } | { kind: "talk"; cre
 export interface RavenLogProps extends RavenPanelProps {
   /**
    * "log" shows everything; "aboard" keeps the next task and crew scene up front and folds the rest.
-   * "app" is the self-care app: four pages, no practice tokens and no mention of Swarm Space.
+   * "app" is the self-care app: its pages follow the player's paths (paths.ts), with no practice tokens.
    */
   layout?: "log" | "aboard" | "app"
   /** Where the voyage is kept, shown plainly to the player. */
   storage?: "private" | "demo"
   /** Private "reset my voyage". Hidden when not provided. */
   onReset?: () => void | Promise<void>
+  /** Puts a saved copy in place of this voyage. Opening one is hidden when not provided. */
+  onRestore?: Restore
   /** A look or talk request from outside the panel (the 3D cabin). `nonce` changes on every click. */
   inspect?: (Inspect & { nonce: number }) | null
   /** The people a light can go to: the player's own connections. Lights are hidden when not provided. */
@@ -93,7 +99,7 @@ export interface RavenLogProps extends RavenPanelProps {
   /** Aboard with 3D: which room the view shows, and a way to walk between them. Hidden when not provided. */
   room?: Room
   onRoom?: (room: Room) => void
-  /** The self-care app turned to another page. */
+  /** The page the self-care app is on, now and whenever it changes. */
   onPage?: (page: Page) => void
 }
 
@@ -106,12 +112,14 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 /** The self-care app's pages, in the order of the bar at the bottom. */
-export type Page = "today" | "care" | "crew" | "stars" | "you"
-const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string }> = [
-  { id: "today", label: "Today", icon: "☀" },
-  { id: "care", label: "Care", icon: "♥" },
+export type Page = "today" | "care" | "join" | "crew" | "stars" | "you"
+/** Pages with a path show only while that path is on. The others are for everyone. */
+const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string; path?: Path; title?: string }> = [
+  { id: "today", label: "Today", icon: "☀", path: "voyage" },
+  { id: "care", label: "Care", icon: "♥", path: "voyage" },
+  { id: "join", label: "Join", icon: "⚑", path: "crew", title: "Join the crew" },
   { id: "crew", label: "Crew", icon: "☕" },
-  { id: "stars", label: "Stars", icon: "★" },
+  { id: "stars", label: "Stars", icon: "★", path: "voyage" },
   { id: "you", label: "You", icon: "⚙" },
 ]
 
@@ -151,7 +159,7 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   }, [])
 }
 
-export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom, onPage, crewmates, company }: RavenLogProps) {
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, onRestore, inspect, today, room, onRoom, onPage, crewmates, company }: RavenLogProps) {
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const app = layout === "app"
@@ -160,7 +168,31 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null, app)
 
   // A new page starts at its top, without the last page's scene.
-  const [page, setPage] = useState<Page>("today")
+  const home = shipPage(voyage)
+  const mine = pathOn(voyage, "voyage")
+  const joining = pathOn(voyage, "crew")
+  const [page, setPage] = useState<Page>(() => (joining && lastPath() === "crew" ? "join" : home))
+  const tabs = PAGES.filter((p) => !p.path || pathOn(voyage, p.path))
+  // After Bob's welcome, or if this page's path has gone, start from the first page.
+  const met = !!voyage.care?.met
+  const wasMet = useRef(met)
+  const opened = useRef(false)
+  useEffect(() => {
+    if ((met && !wasMet.current) || !tabs.some((t) => t.id === page)) setPage(home)
+    // The opening scene is about the bunk and the first job, so it waits on My voyage.
+    if (met && !opened.current) {
+      opened.current = true
+      if (app && (!mine || page === "join")) scene.clear()
+    }
+    wasMet.current = met
+  }) // eslint-disable-line react-hooks/exhaustive-deps
+  const tellPage = useRef(onPage)
+  tellPage.current = onPage
+  useEffect(() => {
+    tellPage.current?.(page)
+    const path = PAGES.find((p) => p.id === page)?.path
+    if (app && met && path) rememberPath(path)
+  }, [page, met, app])
   // Half-written pages survive a look at another page.
   const [draft, setDraft] = useState("")
   // What was said to the crew: only ever here in memory, never in the save.
@@ -171,7 +203,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     scene.clear()
     setWatch(0)
     setPage(to)
-    onPage?.(to)
     window.scrollTo(0, 0)
     pageTitle.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
     pageTitle.current?.focus({ preventScroll: true })
@@ -195,6 +226,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     setFold((f) => (f === "screening" ? null : f)) // never two players at once
     setCinema(true)
   }, [cinemaNonce])
+
+  // The crew react to what the player does, not to one voyage taking another's place.
+  const restore: Restore | undefined =
+    onRestore &&
+    (async (v) => {
+      scene.settle()
+      await onRestore(v)
+    })
 
   const open = voyage.goals.filter((g) => !isComplete(voyage, g.id))
   // Weekly goals never stand in the way of today: they wait below for a day that suits.
@@ -305,6 +344,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {app && <LookAround voyage={voyage} onPick={scene.show} />}
       </>
     ),
+    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
       <>
         <MoodCheckIn voyage={voyage} onAction={onAction} motion={prefs.motion} />
@@ -330,13 +370,18 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           }}
         />
         <Screening reveal={watch} />
-        {chapters.map((c) => (
-          <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
-        ))}
-        {rooms.map((r) => (
-          <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
-        ))}
-        <Aboard voyage={voyage} />
+        {/* Jobs and their stories belong to My voyage, where the list is. */}
+        {mine && (
+          <>
+            {chapters.map((c) => (
+              <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
+            ))}
+            {rooms.map((r) => (
+              <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
+            ))}
+            <Aboard voyage={voyage} />
+          </>
+        )}
       </>
     ),
     stars: (
@@ -353,7 +398,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     ),
     you: (
       <>
+        <PathsCard voyage={voyage} onAction={onAction} />
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
+        <BackupCard voyage={voyage} onRestore={restore} />
         {onReset && (
           <Reset
             onReset={async () => {
@@ -390,13 +437,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     </>
   )
 
-  if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} />
+  const pageInfo = PAGES.find((p) => p.id === page)!
+  if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} onRestore={restore} />
 
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
       <header className="raven-panel__head">
         <h2 id="raven-log-title" ref={pageTitle} tabIndex={-1}>
-          {app ? PAGES.find((p) => p.id === page)!.label : layout === "log" ? "Ship log" : ROOM_HEADINGS[here]}
+          {app ? (pageInfo.title ?? pageInfo.label) : layout === "log" ? "Ship log" : ROOM_HEADINGS[here]}
         </h2>
         {(!app || page === "today") && <DayGoal voyage={voyage} onAction={onAction} />}
       </header>
@@ -407,7 +455,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
       {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") && nextTask}
-      {app && page === "today" && walk}
+      {app && page === home && walk}
       <RealHelp />
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
@@ -416,8 +464,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {app ? (
         <>
           {pages[page]}
+          {!mine && page === home && <LookAround voyage={voyage} onPick={scene.show} />}
           <nav className="raven-app__bar" aria-label="Pages">
-            {PAGES.map((p) => (
+            {tabs.map((p) => (
               <button key={p.id} type="button" aria-current={p.id === page ? "page" : undefined} onClick={() => turnTo(p.id)}>
                 <span aria-hidden="true">{p.icon}&#xFE0E;</span>
                 {p.label}
@@ -555,7 +604,13 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
     if (inspect) show(inspect)
   }, [nonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { current, show, reveal, clear: () => setCurrent(null) }
+  /** Another voyage is about to take this one's place: close the scene and don't react to the change. */
+  const settle = () => {
+    previous.current = null
+    setCurrent(null)
+  }
+
+  return { current, show, reveal, clear: () => setCurrent(null), settle }
 }
 
 /** A scene's illustration: its silent clip when motion is allowed, else the still. A still that can't load is left out. */
@@ -1275,16 +1330,20 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
           </button>
         )}
       </div>
-      <div className="raven-panel__row">
-        <button type="button" aria-pressed={gentle} onClick={() => onAction({ type: "keepGentle", on: !gentle })}>
-          Keep it gentle {gentle ? "on" : "off"}
-        </button>
-      </div>
-      <p className="raven-panel__giver">
-        {gentle
-          ? "The crew never ask for more, and every job and small step earns its star. If you turn this off, the change starts tomorrow."
-          : "Holds the crew at their easiest pace: they never ask for more, and every job and small step earns its star. It starts today."}
-      </p>
+      {(!ship || pathOn(voyage, "voyage")) && (
+        <>
+          <div className="raven-panel__row">
+            <button type="button" aria-pressed={gentle} onClick={() => onAction({ type: "keepGentle", on: !gentle })}>
+              Keep it gentle {gentle ? "on" : "off"}
+            </button>
+          </div>
+          <p className="raven-panel__giver">
+            {gentle
+              ? "The crew never ask for more, and every job and small step earns its star. If you turn this off, the change starts tomorrow."
+              : "Holds the crew at their easiest pace: they never ask for more, and every job and small step earns its star. It starts today."}
+          </p>
+        </>
+      )}
       {storage && (
         <p className="raven-panel__giver">
           {storage === "private"
@@ -1331,7 +1390,7 @@ function Reset({ onReset }: { onReset: () => void | Promise<void> }) {
       <p className="raven-panel__giver">Private to you. Starting again is always allowed and costs nothing.</p>
       {confirming ? (
         <div className="raven-panel__row" role="group" aria-label="Confirm reset">
-          <p>Erase every star and start a fresh voyage on this device? This cannot be undone.</p>
+          <p>Erase every star and start a fresh voyage on this device? This cannot be undone, except by opening a copy you saved.</p>
           <button
             type="button"
             className="raven-panel__danger"

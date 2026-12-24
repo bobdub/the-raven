@@ -9,6 +9,7 @@
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Canvas } from "@react-three/fiber"
 import { bobState } from "../../../lib/raven/care"
+import { shipPage } from "../../../lib/raven/paths"
 import { usePrefs } from "../../../lib/raven/prefs"
 import type { ShipLog } from "../../../lib/raven/useShipLog"
 import { RavenAboard, RavenCabin, type CabinPick, type RoomId, type WalkDir } from "./RavenCabin"
@@ -58,8 +59,8 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
   }, [ashore])
 
   const wide = useWide()
-  // On a phone the longer pages take the whole screen. Today always shows the room.
-  const covered = !wide && page !== "today" && !!voyage?.care?.met
+  // On a phone the longer pages take the whole screen. The first page always shows the room.
+  const covered = !wide && !!voyage?.care?.met && page !== shipPage(voyage)
   const walking = room !== "cabin" && !covered && !ashore
   useWalkKeys(held, walking, true)
 
@@ -80,6 +81,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
             layout="app"
             storage={log.status === "temporary" ? "demo" : "private"}
             onReset={log.reset}
+            onRestore={log.replace}
             inspect={inspect}
             room={room}
             onRoom={goTo}

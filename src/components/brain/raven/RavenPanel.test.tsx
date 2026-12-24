@@ -5,6 +5,7 @@ import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
 import { AppRoutes } from "../../../App"
 import { applyAction, finish, nextDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
+import { resetAdult } from "../../../lib/raven/paths"
 import { resetPrefs } from "../../../lib/raven/prefs"
 import { resetTalkCounts } from "../../../lib/raven/talkCount"
 
@@ -13,6 +14,7 @@ let clock = 0
 beforeEach(() => {
   localStorage.clear()
   resetPrefs()
+  resetAdult()
   resetTalkCounts()
   clock = 0
   vi.spyOn(performance, "now").mockImplementation(() => (clock += 1000))
@@ -433,7 +435,12 @@ describe("/raven route", () => {
     // The ship first, then through the portal.
     expect(await screen.findByRole("img", { name: /The Raven landed at night/ })).toBeInTheDocument()
     expect(screen.queryByText(/I’m Bob/)).toBeNull()
-    await userEvent.click(screen.getByRole("button", { name: "Step aboard" }))
+    // Adults only, asked once.
+    await userEvent.click(screen.getByRole("button", { name: "I’m under 18" }))
+    expect(screen.queryByRole("button", { name: /Step aboard/ })).toBeNull()
+    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Back" }))
+    await userEvent.click(screen.getByRole("button", { name: "I’m 18 or over. Step aboard" }))
     await userEvent.click(screen.getByRole("button", { name: "Go straight in" }))
     // Bob says hello once, and one button always goes straight to the day.
     expect(await screen.findByText(/I’m Bob/)).toBeInTheDocument()
@@ -453,7 +460,8 @@ describe("/raven route", () => {
       expect(tab).toHaveAttribute("aria-current", "page")
       expect(screen.getByRole("heading", { level: 2, name: page })).toBeInTheDocument()
       expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
-      expect(document.body).not.toHaveTextContent(/token|practice reward|simulated|Swarm Space/i)
+      expect(document.body).not.toHaveTextContent(/token|practice reward|simulated/i)
+      if (page !== "You") expect(document.body).not.toHaveTextContent(/Swarm Space/i)
     }
   })
 
@@ -465,6 +473,8 @@ describe("/raven route", () => {
     render(<AppHarness />)
     const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
     await userEvent.click(screen.getByRole("button", { name: "Hello, Bob" }))
+    await userEvent.click(screen.getByRole("button", { name: /^My voyage/ }))
+    await userEvent.click(screen.getByRole("button", { name: "Carry on" }))
     expect(screen.getByRole("button", { name: "Breathe for a minute" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     await userEvent.click(screen.getByRole("button", { name: "Stormy" }))

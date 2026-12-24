@@ -16,6 +16,8 @@ const check = (name, ok) => {
   // No WebGL: these are the pages on their own. scripts/ship-check.cjs covers the 3D ship.
   const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["clipboard-read", "clipboard-write"] })
+  // Already said they are 18 or over; scripts/paths-check.cjs covers the question.
+  await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   const page = await ctx.newPage()
   const errors = []
   const outside = []
@@ -91,7 +93,7 @@ const check = (name, ok) => {
   await take(["Notice one thing you like", "Drink a glass of water", "Get some fresh air"])
   await go("Crew")
   await page.getByRole("button", { name: /Turn the last page/ }).click()
-  check("the last page gives Botty's third note", await page.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: WITH A FRIEND.", { exact: true }).isVisible())
+  check("the last page gives Botty's third note", await page.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: WITH A FRIEND.", { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false))
   await shot("4-last-page", "#raven-scene")
 
   // The Sick Bay.
