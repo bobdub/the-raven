@@ -51,6 +51,7 @@ const fold = (page, title) => page.locator("summary", { hasText: title }).first(
 ;(async () => {
   const browser = await chromium.launch({ args: GL })
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1 })
+  await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   await ctx.addInitScript(shiftClock)
   const page = await ctx.newPage()
   const errors = []
@@ -125,6 +126,7 @@ const fold = (page, title) => page.locator("summary", { hasText: title }).first(
   const { defaultBrowserType: _b, ...pixel } = devices["Pixel 7"]
   const state = await ctx.storageState()
   const phone = await browser.newContext({ ...pixel, storageState: state })
+  await phone.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   const fern = await phone.newPage()
   await fern.goto(`${BASE}/dock.html?member=fern`)
   await board(fern)

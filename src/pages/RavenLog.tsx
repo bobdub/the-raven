@@ -7,12 +7,21 @@
  * device is offline. A tick made here is already there when the player boards.
  */
 import { Link } from "react-router-dom"
+import { AdultGate } from "../components/brain/raven/AdultGate"
 import { RavenPanel } from "../components/brain/raven/RavenPanel"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
 import { asset } from "../lib/raven/asset"
 import { useShipLog } from "../lib/raven/useShipLog"
 
 export default function RavenLog() {
+  return (
+    <AdultGate>
+      <Log />
+    </AdultGate>
+  )
+}
+
+function Log() {
   const log = useShipLog()
   return (
     <main className="raven-log" style={{ minHeight: "100vh", background: "#120e0b", color: "#f6ecd9" }}>

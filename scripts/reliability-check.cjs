@@ -160,6 +160,27 @@ const records = () =>
   check("and the app is as it was left", (await nav.getByRole("button").count()) >= 5 && (await button("Get out of bed").count()) === 0)
   await flat.close()
 
+  // ── The adults-only question at those addresses ──
+  const asking = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
+  for (const [address, inside] of [["raven", /Voyage 1 · Dude/], ["dock.html", /ship log/i]]) {
+    const c = await asking.newContext({ viewport: size, hasTouch: PHONE, reducedMotion: "reduce" })
+    const p = await c.newPage()
+    p.on("pageerror", (e) => errors.push(e.message))
+    await p.goto(`${BASE}/${address}`)
+    const yes = p.getByRole("button", { name: "I’m 18 or over. Carry on" })
+    check(`/${address} asks first, with real help beside it`, (await shown(yes)) && (await p.getByText(inside).count()) === 0 && (await p.getByText("Talk to a real person").first().isVisible()))
+    await shot(p, `asks-${address}`)
+    await p.getByRole("button", { name: "I’m under 18" }).click()
+    check(`/${address} stays shut for someone under 18`, (await shown(p.getByText("The Raven is only for adults"))) && (await yes.count()) === 0 && (await p.getByText(inside).count()) === 0)
+    await p.getByRole("button", { name: "Back" }).click()
+    await yes.click()
+    check(`/${address} opens after a yes`, await shown(p.getByText(inside)))
+    await p.reload()
+    check(`/${address} doesn't ask twice`, (await shown(p.getByText(inside))) && (await yes.count()) === 0)
+    await c.close()
+  }
+  await asking.close()
+
   // ── 3D that goes away ──
   const deep = await chromium.launch({ args: GL })
   const s = await visit(deep)

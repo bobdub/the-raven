@@ -4,6 +4,7 @@
  */
 import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
+import { AdultGate } from "./components/brain/raven/AdultGate"
 import { RavenStandInScene } from "./components/brain/raven/RavenStandInScene"
 import { registerOffline } from "./lib/raven/offline"
 
@@ -11,6 +12,8 @@ registerOffline()
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <RavenStandInScene />
+    <AdultGate>
+      <RavenStandInScene />
+    </AdultGate>
   </StrictMode>,
 )

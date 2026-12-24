@@ -67,6 +67,7 @@ async function start(page, label, course) {
   // Desktop: key, control room, chest, star book, galley.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = await start(page, "desktop", "tavern")
     check("desktop: the cabin offers the control room and the galley", await seen(page.getByRole("button", { name: "Go to the control room" })))
@@ -167,6 +168,7 @@ async function start(page, label, course) {
   // A flower-only player: the rooms open, the chest stays locked and says where the key is.
   {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = await start(page, "flower", "flower")
     await page.getByRole("button", { name: "Go to the control room" }).click()
@@ -184,6 +186,7 @@ async function start(page, label, course) {
   // Phone: the control room fits and the pad sits above the log.
   {
     const ctx = await browser.newContext({ ...devices["Pixel 7"] })
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     const errors = await start(page, "phone", "tavern")
     await page.getByRole("button", { name: "Go to the control room" }).click()
@@ -202,6 +205,7 @@ async function start(page, label, course) {
   // The tavern's DWMW screen: one click fills the window, every time, and never talks to Otto. YouTube is stubbed.
   for (const [label, options, x, y] of [["desktop", { viewport: { width: 1280, height: 800 } }, 330, 280], ["phone", { ...devices["Pixel 7"] }, 165, 183]]) {
     const ctx = await browser.newContext(options)
+    await ctx.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
     const page = await ctx.newPage()
     let asked = 0
     await page.route(/youtube/, (r) => (asked++, r.fulfill({ contentType: "text/html", body: "<body style='background:#234'>" })))
