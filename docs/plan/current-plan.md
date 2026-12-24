@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 70, which is live.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 72, which is live.
 
 ## What The Raven is
 
@@ -53,6 +53,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Ask if someone is 18 or over at the earlier game's addresses too (PR 67)
 - [x] Run every check on `main` with everything merged, and on the live page after publishing
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
+- [ ] Open the newest version when offline, not the first one visited (PR 73, waiting to be merged)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
@@ -62,7 +63,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Mike in the control room and Dan in the tavern as 3D figures (PR 66)
 - [x] 3D figures for Roger, Robert, Edworthy and Death (PR 69)
 - [x] Videos on the shelves for Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada (PR 70)
-- [ ] Death's own videos on the shelves (PR 71, waiting to be merged)
+- [x] Death's own videos on the shelves (PR 71)
 - [ ] The creators' own logos, if they would like them used
 - [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
 - [ ] More to do in the cabin, control room and galley, from the canon
