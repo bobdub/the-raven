@@ -1,6 +1,6 @@
 # From Bob’s Raven to Swarm Space
 
-24 December 2026. What bobdub has decided is listed near the end. **The rest is a proposal by Claude, not yet agreed.** The live version, with its diagram, is [here](https://claude.ai/artifact/92pXNKQJJq2w26fzi7cN11). Update this copy when it changes.
+24 December 2026. What bobdub has decided is listed near the end. **The rest is Claude's design. The Raven's half is built, in a pull request for bobdub to review; the lesson words are drafts, and nothing in Swarm Space has changed.** The live version, with its diagram, is [here](https://claude.ai/artifact/92pXNKQJJq2w26fzi7cN11). Update this copy when it changes.
 
 **Bob’s Raven is for adults and has two separate paths: My voyage, for looking after yourself, and Join the crew, for learning to use Swarm Space with friends.** A person can choose either one or both, and neither waits for the other. Join the crew teaches seven small skills, then a friend who is already in Swarm Space sends a link. The first visit needs no account.
 

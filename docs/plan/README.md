@@ -25,7 +25,7 @@ When two documents disagree, use the first one in this list.
 | [`dwmw-world-guide.pdf`](dwmw-world-guide.pdf) | The illustrated DWMW guide: characters and their variants, the ship, the tavern, Roleplay Adventures, writing the next scene |
 | [`plan-analysis.md`](plan-analysis.md) | Review of the plan: clarity, feasibility, gaps, risks, sequencing, and which findings are resolved. Some items marked open there have since been decided in the development log |
 | [`swarm-space-integration.md`](swarm-space-integration.md) | How The Raven could run inside a Swarm Space project hub, starting with a local experiment |
-| [`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md) | Proposal: an analysis of Swarm Space for newcomers, and how Bob's Raven teaches people to use it with friends |
+| [`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md) | Design (the Raven half is built, words still drafts): an analysis of Swarm Space for newcomers, and how Bob's Raven teaches people to use it with friends |
 
 Live, editable versions of the two Claude documents: [analysis](https://claude.ai/artifact/D8NKSkHYY3npafZ9YbSMp5) and [integration plan](https://claude.ai/artifact/9e1vkZ1z3SdbvkRszuHX3k). Their diagrams appear only in the live versions. Update the copies here when they change.
 
