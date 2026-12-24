@@ -46,6 +46,6 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 
 ## Still to decide
 
-- Where people will open it. It has no public address yet.
+- Where it is hosted, for testing with Otto through a Swarm Space project and then for the public: its own web address, or a page inside Swarm Space. It has no public address yet.
 - Whether to remove the 3D code from this repository.
 - What comes next. A breathing exercise is one candidate, since this project began as a breathing app.

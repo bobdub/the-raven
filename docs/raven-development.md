@@ -10,6 +10,8 @@ This repository is now bobdub's own self-care app, without 3D. The plan is [`sel
 
 **First version, finished:** the app opens at `/` with four pages (Today, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
 
+**Ready to publish, not published:** the app works from any web address, including a folder such as `/the-raven/` (`src/lib/raven/asset.ts` builds every file address). `.github/workflows/publish.yml` can put it on GitHub Pages. It only runs when started by hand from `main`, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions).
+
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
 ## Where the game lives for now
@@ -34,6 +36,7 @@ npm run dev
 | --- | --- | --- |
 | What this is | bobdub's own self-care app for people to use. Not 3D, and not a collaboration. | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
 | App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
+| Testing and release | bobdub and Otto test it through a Swarm Space project, then it is released to the public. A Swarm Space project can't run an app itself (it has a feed, members and a planner), so where the app is hosted is still to be chosen. | bobdub, 24 December 2026: “I want otto and I to be able to access it to do testing and development and then release the app to the public” |
 | Other players in the app | Left out for now: company and lights only have pretend crewmates, which would mislead real users. | Claude's default |
 | 3D code | Kept but not linked from the app. Not deleted. | Claude's default, until bobdub decides |
 | Green Star | One for every completed action, including each step of a split goal, **at the starting pace**. As the crew's pace rises, steps and then the smaller version stop earning their own star (see “The crew's pace”). | bobdub, Voyage 1 brief; changed by bobdub's sliding scale, 21 December 2026 |

@@ -5,6 +5,7 @@
  * voyage and a thing the player looked at. The ship log and the 3D cabin both
  * call these, so a tick in either place produces the same scene.
  */
+import { asset } from "./asset"
 import { TREASURES } from "./treasures"
 import {
   COURSES,
@@ -59,13 +60,13 @@ export interface SceneArt {
 }
 
 export const SCENE_ART = {
-  boarding: { src: "/raven/scenes/boarding-ramp.webp", alt: "The Raven landed at night, her boarding ramp down, with Mike, Bob the Green Cat and Captain Otto beneath the hooked prow." },
-  milestone: { src: "/raven/scenes/bridge-crew.webp", alt: "Mike, Bob the Green Cat and Captain Otto at the controls of The Raven under amber stars." },
-  tavern: { src: "/raven/scenes/tavern-hearth.webp", alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it." },
-  flower: { src: "/raven/scenes/flower-song.webp", alt: "Dan, the masked bee shaman with monarch wings, dancing in a field of roses under a flowering tree." },
-  token: { src: "/raven/ship/mtcg.webp", video: "/raven/ship/mtcg.mp4", alt: "The Raven sailing through space with a glowing MTCG token emblem on her hull." },
-  morning: { src: "/raven/ship/vortex-flight.webp", video: "/raven/ship/vortex-flight.mp4", alt: "The Raven flying out of a swirling golden and violet vortex among drifting rocks." },
-  homecoming: { src: "/raven/ship/cruise.webp", video: "/raven/ship/cruise.mp4", alt: "The Raven cruising quietly through a field of stars, her windows lit amber." },
+  boarding: { src: asset("/raven/scenes/boarding-ramp.webp"), alt: "The Raven landed at night, her boarding ramp down, with Mike, Bob the Green Cat and Captain Otto beneath the hooked prow." },
+  milestone: { src: asset("/raven/scenes/bridge-crew.webp"), alt: "Mike, Bob the Green Cat and Captain Otto at the controls of The Raven under amber stars." },
+  tavern: { src: asset("/raven/scenes/tavern-hearth.webp"), alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it." },
+  flower: { src: asset("/raven/scenes/flower-song.webp"), alt: "Dan, the masked bee shaman with monarch wings, dancing in a field of roses under a flowering tree." },
+  token: { src: asset("/raven/ship/mtcg.webp"), video: asset("/raven/ship/mtcg.mp4"), alt: "The Raven sailing through space with a glowing MTCG token emblem on her hull." },
+  morning: { src: asset("/raven/ship/vortex-flight.webp"), video: asset("/raven/ship/vortex-flight.mp4"), alt: "The Raven flying out of a swirling golden and violet vortex among drifting rocks." },
+  homecoming: { src: asset("/raven/ship/cruise.webp"), video: asset("/raven/ship/cruise.mp4"), alt: "The Raven cruising quietly through a field of stars, her windows lit amber." },
 } satisfies Record<string, SceneArt>
 
 /** Voyage 2: the scene when a chapter opens, the morning after the course is chosen. */

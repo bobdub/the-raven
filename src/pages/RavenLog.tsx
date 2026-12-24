@@ -9,6 +9,7 @@
 import { Link } from "react-router-dom"
 import { RavenPanel } from "../components/brain/raven/RavenPanel"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
+import { asset } from "../lib/raven/asset"
 import { useShipLog } from "../lib/raven/useShipLog"
 
 export default function RavenLog() {
@@ -19,7 +20,7 @@ export default function RavenLog() {
         <h1 style={{ margin: 0, fontSize: "1.75rem", color: "#e9a94c" }}>The Raven</h1>
         <p style={{ margin: "0.25rem 0", color: "#d2bf9f" }}>Voyage 1 · Dude, Where’s My Other Slipper?</p>
         <p style={{ margin: "0.5rem 0", display: "flex", flexWrap: "wrap", gap: "1rem" }}>
-          <a href="/dock.html" style={{ color: "#ffd166" }}>
+          <a href={asset("dock.html")} style={{ color: "#ffd166" }}>
             Board The Raven in 3D
           </a>
           <Link to="/" style={{ color: "#ffd166" }}>
