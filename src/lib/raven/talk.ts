@@ -56,6 +56,11 @@ const TALK: Record<CrewId, Talk> = {
       { speaker: "Bob", text: "It was a star." },
       { speaker: "Captain Otto", text: "Much better, though." },
     ],
+    [
+      { speaker: "Captain Otto", text: "A monk asks what a man can do without. A pirate asks what he can carry. I find they pack the same bag." },
+      { speaker: "Bob", text: "What’s in the bag?" },
+      { speaker: "Captain Otto", text: "Room." },
+    ],
     [{ speaker: "Captain Otto", text: "Arr. (He clears his throat.) Sorry. That one gets out sometimes." }],
   ],
   mike: (v) => [
@@ -88,17 +93,32 @@ const TALK: Record<CrewId, Talk> = {
       ? [{ speaker: "Robert", text: "The hatch is still open. I’ve decided not to touch it. That’s also a spell." }]
       : [{ speaker: "Robert", text: "Every big job is just several small spells in a coat. Step one of every spell: pick up the sponge." }],
     [{ speaker: "Robert", text: "I looked into the orb this morning. It showed me this cabin. Thanks, orb." }],
+    [
+      { speaker: "Robert", text: "The orb has set me a puzzle. What follows you all day, lies down before you do, and has never once been tired?" },
+      { speaker: "Bob", text: "Is it Mike?" },
+      { speaker: "Robert", text: "It’s a very good answer. It isn’t the answer. Write “puzzle” to me if you’d like a go." },
+    ],
   ],
   edworthy: (v) => [
     everDone(v, "work")
       ? [{ speaker: "Lord Edworthy", text: "I have begun a fresh list. Item one: thank whoever moved my slipper. Item two: discover whose slipper it was." }]
       : [{ speaker: "Lord Edworthy", text: "I am composing a strongly worded letter to whoever designed slippers. I am on page three of the salutation." }],
+    [
+      { speaker: "Lord Edworthy", text: "I have given the matter a great deal of thought, and I still say we should advertise." },
+      { speaker: "Bob", text: "Advertise what?" },
+      { speaker: "Lord Edworthy", text: "Let us not get lost in the detail. I have chosen the lettering." },
+    ],
     [{ speaker: "Lord Edworthy", text: "A flask is not a drink, it is a philosophy. A small, silver, warming philosophy." }],
   ],
   dan: (v) => [
     slippers(v).flower
       ? [{ speaker: "Dan", text: "The flower likes the slipper. They never would have met without you." }]
       : [{ speaker: "Dan", text: "What did you see on the way to the kettle? Keep it if you like. A private answer stays aboard." }],
+    [
+      { speaker: "Dan", text: "Give me two things and don’t say why. Bob, you first." },
+      { speaker: "Bob", text: "A towel. And the moon." },
+      { speaker: "Dan", text: "(very quietly) So that’s where the tide hangs up its coat." },
+    ],
     [{ speaker: "Dan", text: "Two things make a third thing. A sock and a song. A cup and a morning. You and a ship." }],
   ],
   storyella: () => [

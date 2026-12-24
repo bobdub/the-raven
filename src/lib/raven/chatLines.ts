@@ -93,7 +93,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
     named: ["{name}. A good name to call across a deck. I’ve put it in the log, in this conversation’s page."],
     yes: ["Aye, then. What comes first?", "Good. The ship heard you too."],
     no: ["Then we don’t. A captain who can’t hear ‘no’ runs aground. What would you like instead?", "Understood. We’ll hold here."],
-    ask: ["A fair question. I’d have to look at the stars, and Bob is lying on the stars. What’s your own guess?", "I don’t know. I’ve found it saves time to say so early. What made you wonder?", "Some questions you answer. Some you just sail alongside for a bit. Which is this?", "I asked the ship something similar once. She turned left."],
+    ask: ["A fair question. Some questions are doors and some are windows. Which would you say this is?", "I don’t know. I’ve found it saves time to say so early. What made you wonder?", "Some questions you answer. Some you just sail alongside for a bit. Which is this?", "I asked the ship something similar once. She turned left."],
     echo: ["Tell me more about {it}. Start at the harbour.", "I’d like to put {it} on the chart. How far off would you say?", "How did {it} come into the voyage?"],
     other: ["Go on. I’ve the whole watch.", "That’s a proper bit of journey. What happened next?", "Hm. I’d not looked at it from that side of the ship.", "Log it, I say. Was it a good thing or a heavy thing?", "I’m not certain I followed, but I was with you the whole way. Try me again?"],
     about: { mike: "Mike sees the hole in the hull a moment before the rest of us. Sometimes he even mentions it.", bob: "Bob outranks me. Nobody told me, but nobody had to.", roger: "Roger is the only one aboard who knows where we are. I find that restful.", death: "Good company, that one. Always washes his cup." },
@@ -271,7 +271,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
   },
   dan: {
     typing: "Dan is humming",
-    hello: ["Hello, you. A hello and a hello make a doorway.", "Bzzz. I saw a moth and thought of you. Or the other way round. How’s your day coloured?", "You came. I was just listening to the lamp. What did you hear on the way here?"],
+    hello: ["Hello, you. Give me two things you can see, like “a moth and a moon”. I’ll tell you what they do to each other.", "Bzzz. I saw a moth and thought of you. Or the other way round. How’s your day coloured?", "You came. I was just listening to the lamp. What did you hear on the way here?"],
     how: ["A bit sunflower, a bit rain. What two things are you today?", "I’m humming, so good. What’s your hum like?", "Light on one wing. How are you, underneath the first answer?"],
     thanks: ["A thank-you and a flower are the same size. Here. (It’s a very small flower.)", "You gave me that. I only held it up to the light."],
     bye: ["Go gently. I’ll keep the note we were on.", "Bzzz. That one means ‘the door’s still a door’."],
@@ -406,6 +406,33 @@ export const VOICES: Record<ChatId, ChatVoice> = {
     aboutAnyone: "{who}: STRONG BUY.",
   },
 }
+
+/**
+ * Robert's puzzles. Write "puzzle" to him. `yes` recognises an answer; the
+ * orb is generous. None of it is scored, and "give up" always works.
+ */
+export const PUZZLES: ReadonlyArray<{ ask: string; hint: string; yes: RegExp; answer: string }> = [
+  { ask: "What follows you all day, lies down before you do, and has never once been tired?", hint: "It’s very shy of the dark.", yes: /\bshadow/, answer: "Your shadow" },
+  { ask: "The orb’s showing me a pair of doors with no handles. You close them every night without touching them.", hint: "You’re looking through them now.", yes: /\b(eye|eyes|eyelids?|lids?)\b/, answer: "Your eyes" },
+  { ask: "The more of them you take, the more you leave behind.", hint: "Bob leaves green ones.", yes: /\b(steps?|footsteps?|footprints?|paces?|pawprints?|paw prints?)\b/, answer: "Footsteps" },
+  { ask: "What gets lighter when you hand somebody half of it, though they don’t have to keep any?", hint: "People carry it about on their shoulders and say it’s nothing.", yes: /\b(worr(y|ies)|problems?|troubles?|burdens?|load|weight|secrets?|grief|sadness)\b/, answer: "A worry" },
+  { ask: "It has a neck and no head, and Lord Edworthy says it understands him.", hint: "It’s silver, and he polishes it.", yes: /\b(flask|bottle)\b/, answer: "A flask" },
+]
+export const PUZZLE_RIGHT = ["Ha! {answer}. The orb’s gone all the colours. Another? Just say “puzzle”.", "{answer}! Quite right. I had to be told.", "{answer}. Yes! I’d have been here till Thursday."]
+export const PUZZLE_NOT = ["Ooh, not that, but I’d like to see it. Here’s a hint: {hint} Or say “give up”.", "The orb’s wobbling. That’s a no with affection. {hint} Or say “give up”."]
+export const PUZZLE_TOLD = ["{answer}. I know. I made a noise as well. Say “puzzle” if you’d like another."]
+
+/** Dan's Flower-Song: two images, and he asks for the third. He never names it himself. */
+export const TWO_THINGS = [
+  "{a} and {b}. Put {a} where {b} usually goes. What’s there now?",
+  "{a}. {b}. (He holds one up in front of the other, until the light comes through both.) I can see something. What do you see?",
+  "{a} dreams about {b}. In the morning there’s something on the pillow that wasn’t there before. What is it?",
+]
+export const THIRD_THING = [
+  "There it is. Neither of the first two knew about that. Keep it somewhere you’ll trip over it.",
+  "(He goes very still, then hums it.) That’s the third thing. It’s yours. Do you want to write it down before it flies off?",
+  "Oh. I’d never have got there by road. Give me two more when you find them.",
+]
 
 /** What Storyella does while Roger translates. The second list is for heavy moments. */
 export const WINGS = ["(her wings flash gold)", "(she loops once round the lamp)", "(she lands on the edge of the screen)", "(her wings flicker like a candle)", "(she claps, without a sound)"]
