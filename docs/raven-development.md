@@ -75,7 +75,8 @@ npm run dev
 | Topic | Decision | Source |
 | --- | --- | --- |
 | What the wallet is for | “dude where is my wallet” is a device to get people setting up a wallet and minting their own token, to practise financial responsibility. MintMe is an important tool in the universe. Community (DAO) governance should reward people for what they do well, in practice. | bobdub, 24 December 2026. How it fits the token-free app is [a proposal](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27); nothing is built |
-| Recording a pilot | A small pilot of the wallet, minting and council idea is worth recording. | bobdub, 24 December 2026. The six-week outline and what to record are proposed in [the same plan](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27); people, token and start date are not chosen |
+| Recording a pilot | A small pilot of the wallet, minting and council idea is worth recording. | bobdub, 24 December 2026. The six-week outline and what to record are proposed in [the same plan](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27); people and start date are not chosen |
+| SWARM | SWARM is the native token of Swarm Space, earned by taking part. “It is not real money but it takes real effort and so it is valuable.” | bobdub, 24 December 2026. The plan now proposes earned SWARM as the pilot's reward, with MintMe after it |
 | Canon answers | “Dan”. Robert has an orb and no wand. “Sucked into the Feed”. Dan's masked picture is his look aboard. MindsGaming is happy for Ember. | bobdub, 24 December 2026 |
 | Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
 | Botty | A full friend like the other crew, distinct from Browkoski. | bobdub, 24 December 2026: “Add him properly” |
