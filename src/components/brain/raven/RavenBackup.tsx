@@ -8,7 +8,7 @@
 import { useId, useRef, useState, type FormEvent } from "react"
 import { MAX_COPY_BYTES, contents, copyName, lastCopied, makeCopy, noteCopied, openCopy, type Copy } from "../../../lib/raven/backup"
 import { MIN_PHRASE, lockSupported, phraseLongEnough } from "../../../lib/raven/lockbox"
-import type { Voyage } from "../../../lib/raven/voyage"
+import { localDay, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 import "./RavenPaths.css"
 
 export type Restore = (voyage: Voyage) => Promise<void>
@@ -82,7 +82,7 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
 type Step = { is: "pick" } | { is: "phrase"; text: string } | { is: "ready"; copy: Copy } | { is: "opened"; before: Voyage | null } | { is: "back" }
 
 /** Open a file. Without `onRestore` it only checks that the file opens. */
-export function OpenCopy({ voyage, onRestore, onProved }: { voyage: Voyage; onRestore?: Restore; onProved?: () => void }) {
+export function OpenCopy({ voyage, onRestore, onProved }: { /** Null when the save here is damaged. */ voyage: Voyage | null; onRestore?: Restore; onProved?: () => void }) {
   const id = useId()
   const [step, setStep] = useState<Step>({ is: "pick" })
   const [phrase, setPhrase] = useState("")
@@ -127,7 +127,7 @@ export function OpenCopy({ voyage, onRestore, onProved }: { voyage: Voyage; onRe
       await read(f.size > MAX_COPY_BYTES ? "" : await f.text())
     }, "This browser couldn’t read the file. Nothing here has changed.")
   }
-  const swap = (to: Voyage, then: Step) => run(async () => (await onRestore!(to), setStep(then)), "The copy couldn’t be saved in this browser, so your voyage is just as it was.")
+  const swap = (to: Voyage, then: Step) => run(async () => (await onRestore!(to), setStep(then)), `The copy couldn’t be saved in this browser, so ${voyage ? "your voyage is just as it was" : "nothing here has changed"}.`)
 
   return (
     <div className="raven-copy">
@@ -157,10 +157,10 @@ export function OpenCopy({ voyage, onRestore, onProved }: { voyage: Voyage; onRe
             <p>
               <strong>It opens.</strong> Saved on {longDate(step.copy.saved)}, with {contents(step.copy.voyage)}.
             </p>
-            {onRestore && <p>What’s here now: {contents(voyage)}. Opening the copy puts it in place of this.</p>}
+            {onRestore && <p>{voyage ? `What’s here now: ${contents(voyage)}. Opening the copy puts it in place of this.` : "Opening the copy puts it in place of the damaged save, which is kept aside in this browser."}</p>}
           </>
         )}
-        {step.is === "opened" && <p>That copy is your voyage now, with {contents(voyage)}.</p>}
+        {step.is === "opened" && voyage && <p>That copy is your voyage now, with {contents(voyage)}.</p>}
         {step.is === "back" && <p>Everything is back as it was.</p>}
       </div>
       {step.is === "ready" && onRestore && (
@@ -190,6 +190,52 @@ export function OpenCopy({ voyage, onRestore, onProved }: { voyage: Voyage; onRe
       )}
       {bad && <p role="alert">{bad}</p>}
     </div>
+  )
+}
+
+/**
+ * Shown instead of the pages when the save on this device is damaged: open a
+ * copy, or start again. The damaged save is kept aside either way.
+ */
+export function DamagedSave({ onRestore }: { onRestore: Restore }) {
+  const [sure, setSure] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [bad, setBad] = useState(false)
+  const fresh = async () => {
+    setBusy(true)
+    setBad(false)
+    try {
+      await onRestore(startVoyage(localDay(new Date())))
+    } catch {
+      setBad(true)
+      setBusy(false)
+    }
+  }
+  return (
+    <section aria-labelledby="raven-damaged" className="raven-panel__card">
+      <h2 id="raven-damaged">Get your voyage back</h2>
+      <p>If you saved a copy, open it here. You’ll need the file and its phrase.</p>
+      <OpenCopy voyage={null} onRestore={onRestore} />
+      <details className="raven-panel__more">
+        <summary>I haven’t got a copy</summary>
+        <p>You can start a new voyage. The damaged one stays in this browser, set aside, in case it can be repaired later.</p>
+        {sure ? (
+          <div className="raven-panel__row" role="group" aria-label="Start a new voyage?">
+            <button type="button" className="raven-panel__danger" disabled={busy} onClick={() => void fresh()}>
+              Yes, start a new voyage
+            </button>
+            <button type="button" disabled={busy} onClick={() => setSure(false)}>
+              Not yet
+            </button>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setSure(true)}>
+            Start a new voyage
+          </button>
+        )}
+        {bad && <p role="alert">This browser couldn’t save a new voyage. Nothing here has changed.</p>}
+      </details>
+    </section>
   )
 }
 

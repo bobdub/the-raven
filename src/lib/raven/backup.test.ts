@@ -119,6 +119,106 @@ describe("putting a copy in place", () => {
     expect((await readVoyage("alice"))!.value.stars).toHaveLength(6)
   })
 
+  describe("when the save here is damaged", () => {
+    let idb: IDBFactory
+    const records = async () => {
+      const db = await new Promise<IDBDatabase>((ok, no) => {
+        const r = idb.open("raven-private-saves")
+        r.onsuccess = () => ok(r.result)
+        r.onerror = () => no(r.error)
+      })
+      return db.transaction("voyages-v1", "readwrite").objectStore("voyages-v1")
+    }
+    const all = async () => {
+      const store = await records()
+      return new Promise<{ keys: string[]; values: { revision: number; data: ArrayBuffer }[] }>((ok) => {
+        const keys = store.getAllKeys()
+        const values = store.getAll()
+        values.onsuccess = () => ok({ keys: keys.result as string[], values: values.result })
+      })
+    }
+    const damage = async () => {
+      const store = await records()
+      const [key, value] = await new Promise<[string, { data: ArrayBuffer }]>((ok) => {
+        const keys = store.getAllKeys()
+        const values = store.getAll()
+        values.onsuccess = () => ok([keys.result[0] as string, values.result[0]])
+      })
+      const data = new Uint8Array(value.data.slice(0))
+      data[3] ^= 0xff
+      await new Promise((ok) => (store.put({ ...value, data: data.buffer }, key).onsuccess = ok))
+      return data
+    }
+    const broken = async () => {
+      await writeVoyage("alice", startVoyage("2026-12-21"), 0)
+      const data = await damage()
+      const s = new PlayerStore("alice")
+      await vi.waitFor(() => expect(s.getSnapshot()).toMatchObject({ status: "save-error", error: "corrupt", voyage: null }))
+      return { s, data }
+    }
+    beforeEach(() => configureSaves({ indexedDB: (idb = new IDBFactory()) }))
+
+    it("opens the copy, keeps the damaged save aside, and carries on saving", async () => {
+      const { s, data } = await broken()
+      await s.replace(full())
+      expect(s.getSnapshot()).toMatchObject({ status: "ready", error: null })
+      expect((await readVoyage("alice"))!.value.stars).toEqual(full().stars)
+      const kept = await all()
+      const aside = kept.keys.findIndex((k) => k.endsWith(":damaged-1"))
+      expect(new Uint8Array(kept.values[aside].data)).toEqual(data)
+      s.dispatch({ type: "setMainGoal", text: "Sail on" })
+      await vi.waitFor(async () => expect((await readVoyage("alice"))!.value.mainGoal).toBe("Sail on"))
+    })
+
+    it("keeps every damaged save, until the player starts again", async () => {
+      const { s } = await broken()
+      await s.replace(full())
+      await damage()
+      resetPlayers()
+      const again = new PlayerStore("alice")
+      await vi.waitFor(() => expect(again.getSnapshot().error).toBe("corrupt"))
+      await again.replace(full())
+      expect((await all()).keys).toHaveLength(3)
+      await again.reset()
+      expect((await all()).keys).toHaveLength(0)
+    })
+
+    it("changes nothing when the copy can't be stored", async () => {
+      const { s } = await broken()
+      const before = await all()
+      const put = vi.spyOn(IDBObjectStore.prototype, "put").mockImplementation(() => {
+        throw new DOMException("full", "QuotaExceededError")
+      })
+      await expect(s.replace(full())).rejects.toBeInstanceOf(SaveError)
+      put.mockRestore()
+      expect(await all()).toEqual(before)
+      expect(s.getSnapshot()).toMatchObject({ status: "save-error", voyage: null })
+    })
+
+    it("shows a save that opens after all, instead of replacing it", async () => {
+      await writeVoyage("alice", { ...startVoyage("2026-12-21"), mainGoal: "Found again" }, 0)
+      const good = await all()
+      const store = await records()
+      await new Promise((ok) => (store.put({ ...good.values[0], data: new ArrayBuffer(20) }, good.keys[0]).onsuccess = ok))
+      const s = new PlayerStore("alice")
+      await vi.waitFor(() => expect(s.getSnapshot().error).toBe("corrupt"))
+      const later = await records()
+      await new Promise((ok) => (later.put(good.values[0], good.keys[0]).onsuccess = ok))
+      await expect(s.replace(full())).rejects.toBeInstanceOf(SaveError)
+      await ready(s)
+      expect(s.getSnapshot().voyage!.mainGoal).toBe("Found again")
+    })
+
+    it("leaves a locked save alone", async () => {
+      await writeVoyage("alice", startVoyage("2026-12-21"), 0)
+      configureSaves({ indexedDB: idb, keys: { keyFor: async () => null } })
+      const s = new PlayerStore("alice")
+      await vi.waitFor(() => expect(s.getSnapshot().status).toBe("locked"))
+      await expect(s.replace(full())).rejects.toBeInstanceOf(SaveError)
+      expect((await all()).keys).toHaveLength(1)
+    })
+  })
+
   it("keeps the old voyage, on screen and stored, when the copy can't be saved", async () => {
     const s = new PlayerStore("alice")
     await ready(s)

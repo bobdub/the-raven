@@ -65,13 +65,15 @@ export function useShipLog(): ShipLog {
 }
 
 /** Plain words for every storage state, for both views. */
-export function statusMessage(s: Pick<UseVoyage, "status" | "error">): string | null {
+export function statusMessage(s: Pick<UseVoyage, "status" | "error"> & { voyage?: UseVoyage["voyage"] }): string | null {
   switch (s.status) {
     case "loading":
       return "Opening your ship log…"
     case "locked":
       return "Your saved voyage is locked on this device, so nothing is shown or changed. Your stars are safe."
     case "save-error":
+      if (s.voyage === null && s.error === "corrupt") return "Your saved voyage is damaged and won’t open. Nothing has been deleted."
+      if (s.voyage === null) return "This browser wouldn’t open your saved voyage. Nothing has been changed. Try again."
       return "Your last change could not be saved on this device yet. Your stars are still here. Try again."
     default:
       return null

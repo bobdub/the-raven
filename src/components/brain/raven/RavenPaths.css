@@ -1,6 +1,7 @@
 /* Saving a copy, the two paths, and Join the crew */
 .raven-copy label { display: block; margin: 0.5rem 0 0.25rem; }
 .raven-panel .raven-copy input:not([type="checkbox"]) { display: block; box-sizing: border-box; width: 100%; margin: 0 0 0.5rem; }
+.raven-panel.raven-panel--damaged { flex: 1 0 100%; max-width: none; margin: 0; padding: 0; background: none; }
 .raven-panel .raven-copy input[type="file"] { background: none; color: inherit; }
 .raven-copy .raven-panel__check { display: flex; margin: 0 0 0.5rem; }
 .raven-copy p { overflow-wrap: anywhere; }
