@@ -1,5 +1,7 @@
 # The Raven implementation plan: analysis
 
+> **Archived 24 December 2026.** This is history, not a plan. The plan is [`current-plan.md`](current-plan.md).
+
 Dec 19, 2026 · @bobdub
 
 ## Summary

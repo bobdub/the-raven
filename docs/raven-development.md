@@ -4,6 +4,21 @@ Living record of decisions, finished features and remaining work. Update it with
 
 Last updated 24 December 2026 · Save and restore, the two paths and Join the crew · branch `claude/project-thread-jxlljs`
 
+## Newest entries (24 December 2026)
+
+- **Three workstreams.** bobdub asked for one short current plan, archived decisions, one remaining-work list, and three workstreams on separate branches. The plan is [`plan/current-plan.md`](plan/current-plan.md). Nothing merges or publishes without bobdub's approval.
+- **Published:** `2889983` (pull request 57, the first three wallet activities) went live when bobdub asked for it. The paths check passes on the live page.
+- **A damaged save can be replaced by a copy (PR 62).** `replaceDamaged` in `save.ts` moves the damaged record aside in the same step as storing the new one, and `DamagedSave` in `RavenBackup.tsx` is the screen. Starting again deletes the records set aside too. `LostScene` in `RavenWalk.tsx` opens the plain pages when 3D goes away for four seconds. Check: `scripts/reliability-check.cjs [base] [folder] [phone|desktop]`.
+- **Screen readers and keyboards keep their place (PR 62).** `useBoardingFocus.ts` starts at the ship's name on coming aboard. The first page after Bob's welcome, and each step of saving or opening a copy, takes the focus when the button just used goes away. A phrase that won't do sends the player back to its box with the reason attached. Portraits beside a speaker's name are no longer read out. Check: `scripts/reliability-check.cjs`.
+- **Saved copies check the player's own token (PR 62).** A copy from the wallet path still opens with its token, and one with a broken token is refused.
+- **Star choice (PR 60).** “all self care tasks are marked achieved with a gold or a silver or a green star - the user assigns their own start to the goal they choose according to their own criteria which are not shared” (bobdub). It replaces star ranks and the automatic Silver Star, which is now the star cluster and is saved as before. Check: `scripts/own-stars-check.cjs`.
+- **Bob (PR 60).** “bob goes and lies down after she greets a new user” (bobdub).
+- **Wallet activities (PR 61).** Nine more, making twelve. What to accept, and where the Swarm papers and code differ, are in `docs/wallet-learning.md`. Check: `scripts/wallet-check.cjs`.
+- **Adults only, everywhere (PR 67).** bobdub chose “Everywhere, old game too”. `AdultGate.tsx` asks at `/raven` and `/dock.html` before anything is drawn or any save is opened. The parts Swarm Space can use, such as `RavenDock`, don't ask. Check: `scripts/reliability-check.cjs`.
+- **DWMW world (PR 64).** Pictures of Bob in the five places, shown with her stories. In the crew chat: hand Dan two things, ask Robert's orb for a puzzle or give up, play Otto's bass (sound only when a string is pressed). None of it is saved or scored. Storyella flies in the tavern, which gains a fire with a pot, candles, mugs and the four sky charts. Check: `scripts/hands-check.cjs` (phone, or ship as the third argument). The wording and drawings are Proposed in `docs/dwmw-canon.md`.
+- **DWMW world (PR 65).** Captain Otto sits by the tavern fire with his bass as a 3D figure, and pressing him starts a talk. Each creator shelf has a plain sign on its spine and beside its name in the ship log, drawn for the app and not the creators' logos.
+- **DWMW world (PR 66).** Mike stands in the control room and Dan sits in the tavern as 3D figures, after their approved pictures. The approved pictures and screens stay.
+
 ## The self-care app (24 December 2026)
 
 This repository is now bobdub's own self-care app. The plan is [`self-care-app.md`](self-care-app.md); where older sections of this log disagree with it, it wins. Those sections describe the earlier game, which still runs at `/dock.html` and `/raven`.
@@ -50,12 +65,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 - *The chest wouldn't open, and nothing said why.* Pressing it now brings Botty, who says it is locked and that there is no hurry. Under it is the plain next step towards the brass key, whatever stage someone is at (`keyHint` in `rooms.ts`). It is also under **Look around** from the first day. bobdub suggested that a crew member explain; Botty's words are drafts.
 - *Two screens on the left of the cabin.* The big one plays episodes. The small one is the intercom, showing whoever has the next job. It now has a sign, such as TALK TO ROGER, and **Look at the intercom** explains both.
 
-Remaining, in order:
-- bobdub to read the lesson words, and to say whether “adults only” means the whole app.
-- bobdub and Otto to try the crossing by hand on their own phones, and saving a copy on an iPhone. Only Chromium has been tested.
-- The earlier game at `/raven` and `/dock.html` has no adults-only question. Nothing in the app links to it. Decide whether to publish it at all.
-- A copy can't be opened when the save itself won't open (a damaged or locked save), because the app shows only a notice then.
-- Ask Q about the Swarm Space changes, starting with Offline Mode, which still connects.
+What remains is in [the current plan](plan/current-plan.md#remaining-work).
 
 **Dude, Where's My Wallet?, first part built (24 December 2026, waiting for bobdub's review):** a third optional path where people do each thing first and hear its name afterwards. [The design](https://claude.ai/artifact/2SLjitkco85z3bfNdcNun5) has twelve five-minute activities, then the same skills for real in Swarm Space, in twos. It builds on [the learning plan](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27).
 
@@ -63,7 +73,7 @@ Remaining, in order:
 - **Rewards:** 10 Raven Gems and one trophy for each activity, the first time only. They stay in the game and can't be sold or turned into SWARM. Self-care earns neither. The name is one constant, `GEMS`. Gems have nothing to be spent on yet.
 - **Firm rules:** no stars or treasures. No box for typing a recovery phrase, not even a made-up one. The market, when it comes, moves only when someone presses. Nobody finds Mike's wallet.
 - **Shared with Join the crew:** that path keeps the account, password, recovery and first visit, and “Look, don't buy”. The Wallet page shows `FIRST_VISIT` from `lessons.ts`. Bob's question there now says “one, or a few”.
-- **Remaining, in order:** bobdub to read the words and try it with a friend; the Creator Token activities; trading; the purse; the checklist for the real steps once bobdub and a friend have done them by hand; a free money advice link beside “Talk to a real person”; the pilot.
+- **Remaining:** in [the current plan](plan/current-plan.md#remaining-work).
 - **Waiting for bobdub:** the real launch price of a Creator Token, before the checklist teaches it. The path's name and the crew's parts are proposals.
 
 **Doubloons, built (24 December 2026, waiting for bobdub's review):** pirate treasure for the self-care app, in **Your sea chest** on the Stars page and as a chest in the 3D cabin.
@@ -509,6 +519,11 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Remaining work
 
+Moved to [the current plan](plan/current-plan.md#remaining-work), which has the only list. What this section said about the earlier game is kept below as history, not as work to do.
+
+<details>
+<summary>The earlier game's list, archived 24 December 2026</summary>
+
 **Needs bobdub’s judgement**
 - Voyage 2 in the app: the 15 crew jobs, the six choices, the days for each line of a mark, and the ending “LOCATION: WITH A FRIEND”. Whether to get a web address of the app's own before the public release.
 - The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
@@ -542,3 +557,5 @@ Borrowed from [Finch's new user guide](https://help.finchcare.com/hc/en-us/artic
 - **Crew who remember what you like.** In Finch the pet comes back from adventures with likes and dislikes it remembers. Aboard The Raven, a crew member could remember a choice you made (Dan remembers you picked “a moth”, Robert remembers your favourite cup) and bring it up later. Keep these memories private on the device, like the rest of the save.
 - **Gentle consistency, not streaks.** Finch has streaks with free repairs. The Raven's standing rule is no broken streaks and no penalty after an absence, so a streak that can break, even with repairs, would clash with it. A version that fits: a count of days aboard that only ever goes up, and a crew welcome back that never mentions the gap. bobdub to decide.
 - **Encouragement between crew.** Finch friends send each other encouragement. **Built in Voyage 3** as free stars and quiet company.
+
+</details>

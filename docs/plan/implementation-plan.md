@@ -1,5 +1,7 @@
 # The Raven • Swarm Space game implementation plan for Claude
 
+> **Archived 24 December 2026.** This is history, not a plan. The plan is [`current-plan.md`](current-plan.md).
+
 **Brief from bobdub · 19 December 2026 · Design and engineering handoff**
 
 > **Claude, build The Raven as a game inside the existing Swarm Space Brain in `bobdub/swarm-space`. Start with Voyage 1 below. Inspect your current branch first and keep the 3D work you already have. Deliver a playable morning aboard The Raven, with a repeatable test and a short demonstration. Use fictional test data and simulated rewards. Stop after Voyage 1 for playtesting before expanding the economy.**

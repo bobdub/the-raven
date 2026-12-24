@@ -1,0 +1,113 @@
+# The Raven · current plan
+
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` with pull requests 58 to 62, 64 and 65 merged and 66 and 67 open.
+
+## What The Raven is
+
+A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for company. It opens at [bobdub.github.io/the-raven](https://bobdub.github.io/the-raven/). It has three paths. People can have any, all or none, and no path needs, rewards or advertises another.
+
+| Path | What it's for | Where it stands |
+| --- | --- | --- |
+| **My voyage** | Looking after yourself, one small thing at a time | Built |
+| **Join the crew** | Learning to use Swarm Space with a friend | Built. The words are drafts |
+| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Three activities built, nine more merged in PR 61 |
+
+## Rules that hold everywhere
+
+1. **bobdub decides** what merges, what is published and any change to Swarm Space. Nothing here changes `bobdub/swarm-space`.
+2. **Private.** Everything stays encrypted on the person's device. No accounts, tracking or messages sent. Videos load from YouTube only when someone presses play.
+3. **Nothing real is bought, sold, sent or minted.** Practice wallets use sample balances. SWARM is earned only in Swarm Space.
+4. **No punishment.** No streaks, overdue lists, lost stars or disappointed crew.
+5. **Saves are never lost.** Older saves and copies must always open.
+6. **3D is never required.** Everything also works without it, offline, at 200% text and with motion off.
+7. **Canon comes from [`../dwmw-canon.md`](../dwmw-canon.md).** No invented backstories. Mike and blue Ember are separate. Nobody knows where the wallet is.
+8. **Real help is always one press away**, and the crew are clearly made up.
+
+## What earns what
+
+| Thing | Comes from | Can become |
+| --- | --- | --- |
+| Stars, clusters, constellations, treasures | My voyage | Nothing else. A reminder of effort |
+| Flags | Join the crew lessons | Nothing else |
+| Doubloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
+| Raven Gems and trophies | Wallet activities | Nothing yet |
+| SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
+
+## Who is doing what
+
+| Workstream | Branch | Its own files |
+| --- | --- | --- |
+| App reliability, and putting the three together | `claude/raven-reliability` | Every shared file below |
+| DWMW world and presentation | `claude/raven-world` | Artwork, rooms, crew interactions, `docs/dwmw-canon.md` |
+| Wallet learning | `claude/project-thread-ohlnko` | `wallet*.ts`, `RavenWallet*.tsx`, `docs/wallet-learning.md` |
+
+Only the first workstream edits the shared files: `RavenPanel.tsx`, `voyage.ts`, `save.ts`, `useVoyage.ts`, `backup.ts`, `paths.ts`, the shared check scripts, `docs/raven-development.md` and the plan documents. The others send it the line they need. PR 60 is an agreed exception.
+
+## Remaining work
+
+This is the only list. Everything in the first three groups can go ahead without waiting for bobdub, unless the line says so.
+
+**App reliability**
+- [x] Open a saved copy when the save on the device is damaged (PR 62)
+- [x] Leave a black room for the plain pages when 3D goes away (PR 62)
+- [ ] Ask if someone is 18 or over at the earlier game's addresses too (PR 67, waiting to be merged)
+- [ ] After PRs 66 and 67 merge, run every check on `main` again
+- [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
+- [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
+
+**DWMW world**
+- [x] Pictures for the five places (PR 64)
+- [x] Something of their own to do with Dan, Robert and Otto; Storyella and the sky charts in the tavern (PR 64)
+- [x] A sign on each creator shelf, and Captain Otto as a 3D figure in the tavern (PR 65)
+- [ ] Mike in the control room and Dan in the tavern as 3D figures (PR 66, waiting to be merged)
+- [ ] 3D figures for Roger, Robert, Edworthy and Death, once bobdub has seen the first ones
+- [ ] The creators' own logos, if they would like them used
+- [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
+- [ ] More to do in the cabin, control room and galley, from the canon
+- [ ] Hear Otto's bass, and try the new figures, on a real phone
+
+**Wallet learning**
+- [ ] A use for Raven Gems
+- [ ] A link to free money advice
+- [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
+- [ ] The small pilot, once bobdub has chosen who and when
+
+**Needs a person**
+- [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
+- [ ] Play the twelve wallet activities on a real phone and with a screen reader. Only Chromium has been tested
+- [ ] bobdub and Otto make a first visit to Swarm Space together
+- [ ] Ask Q about Swarm Space's Offline Mode, which still connected people at release 0.258
+
+## Only bobdub can decide
+
+None of these stops the work above.
+
+1. **The words.** The lessons, the wallet activities, doubloon names and prices, and everything marked Proposed in the canon reference.
+2. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, and whether one person can earn alone. The wallet path states no launch cost, unlock rate or exchange rate. It does say earning SWARM takes two people, as bobdub described it. How a council would count votes is also open, because voting isn't built.
+3. **A web address of the app's own** before a public release. Moving later leaves saves behind. See [the privacy review](../sick-bay-privacy.md).
+
+## Replaced decisions
+
+Kept so nobody brings them back by mistake.
+
+| It used to say | Now | Since |
+| --- | --- | --- |
+| The Raven is a game to move into Swarm Space | It's bobdub's own app. The Swarm Space ship is separate | 24 December 2026 |
+| No 3D | The 3D ship is home, and never required | 24 December 2026 |
+| Demo tokens with each Silver Star, 5 credits a day, sponsors, bounties | No token rewards in the app | 24 December 2026 |
+| No mention of Swarm Space in the app | Join the crew teaches it | 24 December 2026 |
+| Self-care leads on to Swarm Space | Separate paths, either or both | 24 December 2026 |
+| The 18+ question at the main address only | Everywhere, the old game too. Asked once in each browser, with no birthday kept | 24 December 2026, in PR 67 |
+| Ranks for how hard a task is, and Silver Stars given automatically | People choose gold, silver or green themselves, for their own reasons. Five goals make a cluster at the starting pace | 24 December 2026, in PR 60 |
+| Ember is Mike when he was little | Two separate characters | 24 December 2026 |
+| The tavern opens with the floorboard story | Its door is a teleporter, open from the first visit | 24 December 2026 |
+| “Pretend tokens” | Creator Tokens. “Practice” goes on the wallet | 24 December 2026 |
+| Company and lights between players, with pretend crewmates | Left out of the app. Still in the earlier game | 24 December 2026 |
+
+## Archived pages
+
+Good for the history, the voice and the reasons. They are not plans any more.
+
+- [`voyage-1-brief.md`](voyage-1-brief.md), [`implementation-plan.md`](implementation-plan.md), [`design-book.md`](design-book.md) and [`plan-analysis.md`](plan-analysis.md): the earlier game.
+- [`swarm-space-integration.md`](swarm-space-integration.md): moving the game into Swarm Space.
+- [`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md): the design behind Join the crew, now built.
