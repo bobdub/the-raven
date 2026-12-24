@@ -18,6 +18,7 @@
  * reaching world tools, keeps call status visible with a mute toggle, and
  * hosts the ship log as its children.
  */
+import { pressNext, useLastPressed } from "../../../lib/raven/roomThings"
 import { asset } from "../../../lib/raven/asset"
 import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
@@ -364,6 +365,14 @@ function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: 
       <Pickable onPick={look("towel")}>
         <TowelBench />
       </Pickable>
+      <Pickable
+        onPick={() => {
+          pressNext("cabin")
+          pick({ kind: "look", target: "speaker" })
+        }}
+      >
+        <Speaker />
+      </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "bob" })}>
         {bob ? (
           bob(towel)
@@ -388,6 +397,29 @@ function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: 
         ) : (
           <PawTrail from={[0.5, 0.014, 2.8]} to={[-0.25, 0.014, -1.6]} colour="#5fe08a" glow />
         ))}
+    </group>
+  )
+}
+
+/** The ship's brass speaker, under the porthole. Its light comes on once somebody has been called. */
+function Speaker() {
+  const calling = !!useLastPressed("cabin")
+  return (
+    <group position={[0.42, 1.12, -1.92]} name="speaker" userData={{ calling }}>
+      <mesh rotation-x={Math.PI / 2}>
+        <cylinderGeometry args={[0.15, 0.17, 0.05, 28]} />
+        <meshStandardMaterial color="#c9973f" metalness={0.75} roughness={0.35} />
+      </mesh>
+      {[-0.07, -0.035, 0, 0.035, 0.07].map((y) => (
+        <mesh key={y} position={[0, y, 0.028]}>
+          <boxGeometry args={[2 * Math.sqrt(0.0121 - y * y), 0.014, 0.006]} />
+          <meshBasicMaterial color="#1a120a" />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.21, 0.01]}>
+        <sphereGeometry args={[0.025, 12, 10]} />
+        {calling ? <meshBasicMaterial color="#5fe08a" toneMapped={false} /> : <meshStandardMaterial color="#3a2a14" />}
+      </mesh>
     </group>
   )
 }

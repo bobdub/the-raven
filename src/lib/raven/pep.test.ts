@@ -62,7 +62,7 @@ describe("crew pep talks", () => {
   it("shows each character's portrait, turning through their clips", () => {
     for (const { id } of CREW_ROSTER) expect(talkArt(id)?.src).toMatch(/^\/raven\/crew\/.+\.webp$/)
     expect(talkArt("mike", 0)?.video).not.toBe(talkArt("mike", 1)?.video)
-    expect(talkArt("death")?.video).toBeUndefined()
+    for (const { id } of CREW_ROSTER) expect(talkArt(id)?.video, id).toMatch(/\.mp4$/)
     expect(lookAt("porthole", v).art).toBe(PORTHOLE_ART)
   })
 

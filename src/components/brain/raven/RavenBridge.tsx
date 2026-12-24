@@ -20,6 +20,7 @@ import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { CREATOR_SHELVES } from "../../../lib/raven/creators"
+import { pressNext, thingsIn, useLastPressed } from "../../../lib/raven/roomThings"
 import { Bob, CrewScreen, DoorSign, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
 import { Robert } from "./RavenRobert"
@@ -43,23 +44,42 @@ const DOOR_ANGLE = 0.87
 
 export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void; tavernOpen: boolean }) {
   const toTavern = () => pick(tavernOpen ? { kind: "room", room: "tavern" } : { kind: "look", target: "tavernDoor" })
+  const pressed = useLastPressed("bridge")
+  const dim = pressed === "dim"
   return (
     <group name="raven-bridge">
       <color attach="background" args={["#05040a"]} />
-      <ambientLight intensity={1.0} color="#f0d9b5" />
-      <hemisphereLight args={["#ffe2b0", "#1a1208", 0.5]} />
-      <pointLight position={[0, 2.9, 0.5]} intensity={7} distance={11} decay={1.6} color="#ffd9a0" />
+      <ambientLight intensity={dim ? 0.3 : 1.0} color="#f0d9b5" />
+      <hemisphereLight args={["#ffe2b0", "#1a1208", dim ? 0.15 : 0.5]} />
+      <pointLight position={[0, 2.9, 0.5]} intensity={dim ? 1.6 : 7} distance={11} decay={1.6} color="#ffd9a0" />
       <Shell />
       <Pickable onPick={() => pick({ kind: "look", target: "bridge" })}>
         <Window animate={animate} />
-        <Console lamps={scene.bridgeLamps} animate={animate} />
+        {pressed === "star" && <NotAPlanet animate={animate} />}
+        <Console lamps={scene.bridgeLamps} animate={animate} paws={pressed === "paw"} dim={dim} />
         <HelmChair />
+      </Pickable>
+      <Pickable
+        onPick={() => {
+          pressNext("bridge")
+          pick({ kind: "look", target: "controls" })
+        }}
+      >
+        <ButtonPanel pressed={pressed} />
       </Pickable>
       {scene.sky.length > 0 && (
         <Pickable onPick={() => pick({ kind: "look", target: "sky" })}>
           <OwnSky sky={scene.sky} animate={animate} />
         </Pickable>
       )}
+      {pressed === "paw" &&
+        [-1, 1].map((side) => (
+          <group key={side} position={[side * 1.55, 1.6, WINDOW_Z + 0.75]} rotation-y={side * -0.25}>
+            <group position={[0, 0, 0.05]} scale={1.45}>
+              <Paw />
+            </group>
+          </group>
+        ))}
       {/* Captain Otto and Roger on the console screens */}
       <Pickable onPick={() => pick({ kind: "talk", crew: "otto" })}>
         <CrewScreen who="Captain Otto" clipKey="bridge" animate={animate} position={[-1.55, 1.6, WINDOW_Z + 0.75]} rotationY={0.25} />
@@ -374,7 +394,7 @@ function screenTexture(kind: number): CanvasTexture {
 }
 
 /** The long console under the window, its amber screens and the three job lamps. */
-function Console({ lamps, animate }: { lamps: number; animate: boolean }) {
+function Console({ lamps, animate, paws, dim }: { lamps: number; animate: boolean; paws: boolean; dim: boolean }) {
   const screens = useMemo(() => [0, 1, 2, 3, 4].map(screenTexture), [])
   useEffect(() => () => screens.forEach((t) => t.dispose()), [screens])
   const lampRefs = useRef<(Mesh | null)[]>([])
@@ -398,7 +418,8 @@ function Console({ lamps, animate }: { lamps: number; animate: boolean }) {
       {screens.map((tex, i) => (
         <mesh key={i} position={[-1.7 + i * 0.85, 1.06, 0.16]} rotation-x={-0.5}>
           <planeGeometry args={[0.62, 0.38]} />
-          <meshBasicMaterial map={tex} toneMapped={false} />
+          <meshBasicMaterial map={tex} color={dim ? "#5a5048" : "#ffffff"} toneMapped={false} />
+          {paws && <Paw />}
         </mesh>
       ))}
       {/* Small instrument lights along the front edge */}
@@ -422,6 +443,101 @@ function Console({ lamps, animate }: { lamps: number; animate: boolean }) {
           {i < lamps && <pointLight position={[0, 0.2, 0.1]} intensity={1.2} distance={1.6} color="#ffc24a" />}
         </group>
       ))}
+    </group>
+  )
+}
+
+/** Bob's paw, on a screen. */
+function Paw() {
+  return (
+    <group position={[0, -0.02, 0.006]} name="paw">
+      <mesh>
+        <planeGeometry args={[0.6, 0.36]} />
+        <meshBasicMaterial color="#0c1a10" toneMapped={false} />
+      </mesh>
+      {[
+        [0, -0.05, 0.07],
+        [-0.09, 0.04, 0.032],
+        [-0.032, 0.085, 0.034],
+        [0.032, 0.085, 0.034],
+        [0.09, 0.04, 0.032],
+      ].map(([x, y, r], i) => (
+        <mesh key={i} position={[x, y, 0.004]}>
+          <circleGeometry args={[r, 18]} />
+          <meshBasicMaterial color="#5fe08a" toneMapped={false} />
+        </mesh>
+      ))}
+    </group>
+  )
+}
+
+/** The bright planet ahead, which turns out to be a star. It grows as the ship gets closer; with motion off it's simply there. */
+function NotAPlanet({ animate }: { animate: boolean }) {
+  const star = useRef<Group>(null)
+  const size = useRef(animate ? 0.15 : 1)
+  useFrame((_, dt) => {
+    size.current = animate ? Math.min(1, size.current + Math.min(dt, 0.1) * 0.3) : 1
+    star.current?.scale.setScalar(size.current)
+  })
+  return (
+    <group ref={star} position={[0, 2.45, WINDOW_Z - 0.22]} scale={size.current} name="star-ahead">
+      {[
+        [0.95, "#ff9a3c", 0.18],
+        [0.72, "#ffb84f", 0.3],
+        [0.5, "#fff0c0", 1],
+      ].map(([r, color, opacity], i) => (
+        <mesh key={i} position={[0, 0, i * 0.004]}>
+          <circleGeometry args={[r as number, 40]} />
+          <meshBasicMaterial color={color as string} transparent opacity={opacity as number} depthWrite={false} toneMapped={false} />
+        </mesh>
+      ))}
+      <pointLight position={[0, 0, 0.9]} intensity={5} distance={6} color="#ffc56a" />
+    </group>
+  )
+}
+
+const BUTTON_COLOURS = ["#ffb03a", "#e8e0d0", "#5fe08a", "#c98a5a", "#c8c2a8", "#8d8a84"]
+
+/** Six buttons on a brass stand. Each press works the next one along; the one marked TEA delivers. */
+function ButtonPanel({ pressed }: { pressed?: string }) {
+  const { things } = thingsIn("bridge")
+  return (
+    <group position={[-0.72, 0, 0.75]} rotation-y={0.25} name="button-panel" userData={{ pressed }}>
+      <mesh position={[0, 0.37, 0]}>
+        <cylinderGeometry args={[0.04, 0.12, 0.74, 12]} />
+        <meshStandardMaterial color="#2b2219" metalness={0.6} roughness={0.4} />
+      </mesh>
+      <group position={[0, 0.78, 0]} rotation-x={-0.55}>
+        <mesh>
+          <boxGeometry args={[0.52, 0.36, 0.05]} />
+          <meshStandardMaterial color={BRASS} metalness={0.7} roughness={0.35} />
+        </mesh>
+        {things.map((x, i) => {
+          const down = x.id === pressed
+          return (
+            <mesh key={x.id} position={[-0.16 + (i % 3) * 0.16, i < 3 ? 0.08 : -0.08, down ? 0.03 : 0.045]} rotation-x={Math.PI / 2}>
+              <cylinderGeometry args={[0.05, 0.055, 0.04, 18]} />
+              {down ? <meshBasicMaterial color={BUTTON_COLOURS[i]} toneMapped={false} /> : <meshStandardMaterial color={BUTTON_COLOURS[i]} roughness={0.5} />}
+            </mesh>
+          )
+        })}
+      </group>
+      {pressed === "tea" && (
+        <group position={[0, 1.02, -0.12]} name="tea">
+          <mesh>
+            <cylinderGeometry args={[0.07, 0.05, 0.11, 16]} />
+            <meshStandardMaterial color="#f0e6d0" roughness={0.4} />
+          </mesh>
+          <mesh position={[0, 0.052, 0]}>
+            <cylinderGeometry args={[0.06, 0.06, 0.01, 16]} />
+            <meshStandardMaterial color="#8a4a1c" />
+          </mesh>
+          <mesh position={[0, -0.06, 0]}>
+            <cylinderGeometry args={[0.12, 0.09, 0.015, 18]} />
+            <meshStandardMaterial color="#f0e6d0" roughness={0.4} />
+          </mesh>
+        </group>
+      )}
     </group>
   )
 }
