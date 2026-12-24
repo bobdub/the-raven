@@ -18,6 +18,8 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Writing to the crew, finished (24 December 2026, waiting for bobdub to try it):** a chat on the Crew page with Otto, Mike, Bob, Roger, Robert, Edworthy, Dan, Storyella, Death and Botty. `src/lib/raven/chat.ts` works out what a message is about (about 30 subjects) and keeps the conversation; `chatLines.ts` has every reply, by character; `RavenChat.tsx` is the screen. The danger check runs before everything else and is tested in `chat.test.ts`. It matches English phrases, so it can miss things said another way. Remaining: bobdub to approve the lines, which are Claude's.
 
+**Bob's greeting, finished:** Bob gets up and greets each arrival (`RavenBob.tsx`, used by the cabin's `home` option). She used to lie facing away from the player.
+
 **Hosting, live:** first published 24 December 2026 from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
 **What the app is for, decided:** it teaches people to be self-sufficient enough to use Swarm Space with their friends, and the shared ship there is for people who graduate from it (bobdub, 24 December 2026).

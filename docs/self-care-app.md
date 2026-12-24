@@ -28,6 +28,7 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 - **Arriving.** A meadow at dusk, The Raven hovering over the dock with her beam down to the beacon, and Bob beside you. Walk up and board, or press **Step aboard** from where you are. A golden portal leads to your cabin. A reload doesn't ask you to board again until the tab is closed.
 - **Your cabin.** The room as it was, with the doors to the control room and the galley open from the first visit. The optional jobs behind them still arrive with the second voyage, and the tavern door with its chapter.
 - **Where rewards live.** Stars hang on the cabin door. Treasures stand on a shelf with 14 places. The warm egg, then Ember, has a cushion on the floor. Constellations are in the control room window.
+- **Bob greets you.** Each time you come aboard she wakes, hops off her towel, comes over, sits facing you and lifts a paw. On a first visit she stays until her welcome is finished; after that she goes back to her towel in about a quarter of a minute. With motion off she is simply sitting there. bobdub asked for this on 24 December 2026.
 - **Bob is really out** when she is on an adventure: she isn't in any of the rooms.
 - **On a phone** the room is above the Today page. The other pages use the whole screen.
 - **Without 3D** the same pages open on their own, with a picture of the ship to arrive at. **3D ship** can be switched off on the You page.

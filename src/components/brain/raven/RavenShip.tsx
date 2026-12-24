@@ -51,6 +51,12 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
     return () => clearInterval(t)
   }, [bobOut])
 
+  // Each time the player comes aboard, Bob gets up to say hello.
+  const [landing, setLanding] = useState(0)
+  useEffect(() => {
+    if (!ashore) setLanding((n) => n + 1)
+  }, [ashore])
+
   const wide = useWide()
   // On a phone the longer pages take the whole screen. Today always shows the room.
   const covered = !wide && page !== "today" && !!voyage?.care?.met
@@ -62,7 +68,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
       <h1 className="raven-visually-hidden">The Raven</h1>
       <SceneBoundary onError={onFail}>
         <Canvas frameloop={covered || ashore ? "never" : "always"} camera={{ position: [0, 6, 10], fov: 55 }} aria-hidden="true">
-          {voyage && <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} room={room} walk={held} home bobOut={bobOut} />}
+          {voyage && <RavenCabin voyage={voyage} onPick={pick} motion={prefs.motion} room={room} walk={held} home bobOut={bobOut} landing={landing} />}
         </Canvas>
       </SceneBoundary>
       <RavenAboard title={TITLES[room]} onCabin={room === "cabin" ? undefined : () => goTo("cabin")} onLeave={onLeave} tall={covered}>
