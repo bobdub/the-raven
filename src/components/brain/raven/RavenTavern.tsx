@@ -20,6 +20,7 @@ import { useFrame } from "@react-three/fiber"
 import type { Group, Mesh, MeshStandardMaterial, PointLight } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, DoorSign, EpisodeScreen, Pickable, PawTrail, type CabinPick } from "./RavenCabin"
+import { Botty } from "./RavenBotty"
 
 const WOOD = "#5a3a22"
 const WOOD_DARK = "#3a2414"
@@ -65,6 +66,11 @@ export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animat
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "edworthy" })}>
         <CrewScreen who="Lord Edworthy" clipKey="tavern" animate={animate} position={[3.2, 1.75, 0.9]} rotationY={-Math.PI / 2 + 0.6} />
+      </Pickable>
+      <Pickable onPick={() => pick({ kind: "talk", crew: "botty" })}>
+        <group position={[2.75, 1.15, -0.35]} rotation-y={-0.75} scale={1.1}>
+          <Botty animate={animate} />
+        </group>
       </Pickable>
       {/* The tavern's own screen: one click fills the window with an episode */}
       <Pickable onPick={() => pick({ kind: "look", target: "tavernScreen" })}>

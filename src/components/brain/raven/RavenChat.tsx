@@ -98,7 +98,7 @@ export function RavenChat({
     // Nobody in trouble waits for somebody to finish typing.
     if (soundsLikeDanger(text, to)) answer({ to, text })
     else setWaiting({ to, text })
-    if (to !== "botty") onTalk(to)
+    onTalk(to)
     field.current?.focus({ preventScroll: true })
   }
 

@@ -14,7 +14,7 @@
  *   don't understand is met with listening, not with a joke.
  * - No medical answers, and never a word for eating less.
  */
-import { BOTTY_NUDGES, BOTTY_STORIES, CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, SOFT_WINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
+import { CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, SOFT_WINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
 import type { Line } from "./crew"
 import { PEP } from "./pep"
 import { CREW_ROSTER } from "./talk"
@@ -23,10 +23,11 @@ export type { ChatId } from "./chatLines"
 
 export const MAX_MESSAGE = 500
 
-export const CHAT_CREW: ReadonlyArray<{ id: ChatId; name: string; short: string }> = [
-  ...CREW_ROSTER.map((c) => ({ id: c.id as ChatId, name: c.name, short: c.name.replace(/^(Captain|Lord) | the .*$/g, "") })),
-  { id: "botty", name: "Botty", short: "Botty" },
-]
+export const CHAT_CREW: ReadonlyArray<{ id: ChatId; name: string; short: string }> = CREW_ROSTER.map((c) => ({
+  id: c.id,
+  name: c.name,
+  short: c.name.replace(/^(Captain|Lord) | the .*$/g, ""),
+}))
 
 const SPEAKER: Record<ChatId, string> = {
   otto: "Captain Otto",
@@ -245,10 +246,10 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
     const mate = mateIn(tidy(text).replace(/[?!.,;:]+/g, " ").trim(), to)!
     said = voice.about[mate] ?? voice.aboutAnyone.replace("{who}", to === "botty" ? SPEAKER[mate].toUpperCase() : SPEAKER[mate])
   } else if (topic === "story") {
-    said = next("story", to === "botty" ? BOTTY_STORIES : PEP[to].story)
+    said = next("story", PEP[to].story)
   } else if (topic === "advice") {
     // On a heavy day, a small way in instead of a push.
-    said = heavyBefore ? next("stuck", voice.stuck) : next("advice", to === "botty" ? BOTTY_NUDGES : PEP[to].nudge)
+    said = heavyBefore ? next("stuck", voice.stuck) : next("advice", PEP[to].nudge)
   } else if (topic === "named") {
     const name = nameIn(text) ?? "you"
     said = voice.named[0].replace("{name}", to === "botty" ? name.toUpperCase() : name)

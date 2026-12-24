@@ -79,7 +79,7 @@ const check = (name, ok) => {
   await button("Back to cabin").click()
 
   await go("Crew")
-  check("nine crew, each with a picture", (await page.locator(".raven-crew img").count()) === 9)
+  check("ten crew, each with a picture", (await page.locator(".raven-crew img").count()) === 10)
   await shot("5-crew")
   await go("Care")
   await page.getByLabel("Your page").fill("half a page")

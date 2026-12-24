@@ -20,7 +20,7 @@ import { TREASURES, treasures } from "./treasures"
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
 
-export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella"
+export type CrewId = "otto" | "mike" | "bob" | "roger" | "robert" | "edworthy" | "dan" | "death" | "storyella" | "botty"
 
 export interface CrewMember {
   id: CrewId
@@ -40,6 +40,7 @@ export const CREW_ROSTER: readonly CrewMember[] = [
   { id: "edworthy", name: "Lord Edworthy", role: "Correspondence, lists and exceedingly important unfinished business.", aboard: true },
   { id: "dan", name: "Dan", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
   { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
+  { id: "botty", name: "Botty", role: "A small artificial agent with large conclusions. Keeps the chest marked SAFE.", aboard: true },
   { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
 ]
 
@@ -103,6 +104,24 @@ const TALK: Record<CrewId, Talk> = {
   storyella: () => [
     [{ speaker: "Storyella", text: "oooooooooo" }],
     [{ speaker: "Storyella", text: "oooooooooo" }, { speaker: "Roger", text: "She says the light by your bunk is a good colour today." }],
+  ],
+  botty: (v) => [
+    v.chestOpen
+      ? [
+          { speaker: "Botty", text: "THE CHEST IS OPEN. IT IS STILL MARKED SAFE. I STAND BY THE LABEL." },
+          { speaker: "Roger", text: "He is, in fact, standing by the label." },
+        ]
+      : [
+          { speaker: "Botty", text: "GREETINGS. THAT CHEST IS MINE. IT IS SAFE. THIS IS WRITTEN ON IT." },
+          { speaker: "Bob", text: "Is that how you know?" },
+          { speaker: "Botty", text: "THAT IS HOW EVERYONE KNOWS." },
+        ],
+    [
+      { speaker: "Botty", text: "ON ONE OCCASION I WAS A KETTLE. IT WAS A SHORT APPOINTMENT." },
+      { speaker: "Lord Edworthy", text: "I did ask to be reminded to plug you back in." },
+      { speaker: "Botty", text: "I WAS THE REMINDER. I WAS UNPLUGGED." },
+    ],
+    [{ speaker: "Botty", text: "I HAVE COMPLETED MY REPORT ON YOU. IT IS ONE WORD LONG. THE WORD IS “PRESENT”. THIS IS THE TOP SCORE." }],
   ],
   death: () => [
     [{ speaker: "Death", text: "Kettle’s on. I’m off duty. Hence the apron." }],

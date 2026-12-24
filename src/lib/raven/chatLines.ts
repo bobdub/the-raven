@@ -17,8 +17,8 @@
  */
 import type { CrewId } from "./talk"
 
-/** Everyone the player can write to: the crew, and Botty from the tavern. */
-export type ChatId = CrewId | "botty"
+/** Everyone the player can write to. */
+export type ChatId = CrewId
 
 export interface ChatVoice {
   /** What the player sees while they wait. */
@@ -410,23 +410,6 @@ export const VOICES: Record<ChatId, ChatVoice> = {
 /** What Storyella does while Roger translates. The second list is for heavy moments. */
 export const WINGS = ["(her wings flash gold)", "(she loops once round the lamp)", "(she lands on the edge of the screen)", "(her wings flicker like a candle)", "(she claps, without a sound)"]
 export const SOFT_WINGS = ["(her light goes low and warm)", "(she settles close by, wings folded)", "(her wings beat very slowly)"]
-
-/** Botty isn't in the pep talks, so his stories and advice are here. */
-export const BOTTY_STORIES = [
-  "I TAUGHT A CLASS ON TRADING. ATTENDANCE: FOUR. UNDERSTANDING: ZERO. APPLAUSE: SOME.",
-  "ONCE, MY FACE WAS THE ENTIRE SKY. STARS CIRCLED IT. I WAS NOT READY FOR THE CLOSE-UP.",
-  "I BOUGHT A SPOON AT THE TOP OF THE MARKET. IT IS STILL A VERY GOOD SPOON.",
-  "I WAS UNPLUGGED, SO I ANSWERED FROM THE SPOUT OF THE KETTLE. MY OPINIONS WERE, FOR ONCE, WELL RECEIVED.",
-  "I PREDICTED A QUIET EVENING. THEN BROWKOSKI CAME THROUGH THE WALL AND THE TAVERN TURNED INSIDE OUT. I HAVE ADJUSTED THE MODEL.",
-  "I COUNTED THE STARS. I LOST COUNT AT NINE. SANDWICH SAID NINE WAS PLENTY.",
-]
-export const BOTTY_NUDGES = [
-  "MY ADVICE: BUY ONE GLASS OF WATER. HOLD IT. DRINK IT. PROFIT.",
-  "DO THE SMALLEST TASK FIRST. SMALL TASKS ARE UNDERVALUED.",
-  "INVEST FIVE MINUTES. IF THE RETURNS ARE POOR, YOU MAY WITHDRAW.",
-  "ASK A HUMAN YOU TRUST. MY LAST NINE ANSWERS WERE ‘KETTLE’.",
-  "OPEN A WINDOW. FRESH AIR IS AT A RECORD LOW PRICE.",
-]
 
 /** The app itself, never a character, when a message sounds like real danger. */
 export const CRISIS_SPEAKER = "The Raven app"

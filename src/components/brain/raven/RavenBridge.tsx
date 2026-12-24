@@ -20,6 +20,7 @@ import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Bob, CrewScreen, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
+import { Botty } from "./RavenBotty"
 
 const METAL = "#1d1813"
 const PLATE = "#2a221a"
@@ -73,6 +74,12 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
       </Pickable>
       <Pickable onPick={() => (scene.brassKey && !scene.chestOpen ? pick({ kind: "openChest" }) : pick({ kind: "look", target: "chest" }))}>
         <Chest open={scene.chestOpen} keyReady={scene.brassKey && !scene.chestOpen} animate={animate} />
+      </Pickable>
+      {/* Botty keeps an eye on it */}
+      <Pickable onPick={() => pick({ kind: "talk", crew: "botty" })}>
+        <group position={[0.92, 0, 0.35]} rotation-y={-0.2} scale={1.25}>
+          <Botty animate={animate} />
+        </group>
       </Pickable>
       <Pickable onPick={() => pick({ kind: "room", room: "cabin" })}>
         <CornerDoor side={-1} sign="CABIN" lamp={AMBER} />

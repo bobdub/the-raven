@@ -112,6 +112,7 @@ export const PROMPTS: readonly Line[] = [
   line("Roger", "Please record one thing that worked. It need not be impressive."),
   line("Death", "Who or what are you glad to have known? Take your time. I have the kettle on."),
   bob("What do you wish somebody had asked you today?"),
+  line("Botty", "PLEASE LABEL TODAY. ONE LABEL ONLY. THEN EXPLAIN THE LABEL."),
   line("Mike", "What felt heavy today? You don’t have to fix it. Just point at it."),
 ]
 
@@ -195,6 +196,7 @@ export const FRIEND_SECRETS: Record<CrewId, Line> = {
   edworthy: line("Lord Edworthy", "I have never finished a list. I have, however, had a great many good mornings while writing them."),
   dan: line("Dan", "I never know what the third thing will be either. I hold two things close together, and I wait."),
   storyella: line("Storyella", "oooooooooo (Roger’s log: “She says she has been watching you being kind when nobody was looking. She was looking.”)"),
+  botty: line("Botty", "(eyes on their lowest setting) i write safe on things because i would like them to be. it works more often than you would think."),
   death: line("Death", "I still play that tea tutorial sometimes. I know how to make tea. I just like the company."),
 }
 
