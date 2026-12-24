@@ -20,12 +20,15 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **What the app is for, decided:** it teaches people to be self-sufficient enough to use Swarm Space with their friends, and the shared ship there is for people who graduate from it (bobdub, 24 December 2026).
 
-**Onboarding, proposed and not built:** [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md). Seven optional crew lessons, then one friend already in Swarm Space sends a link, and the first visit needs no account. Remaining, in order:
+**Two separate paths, decided:** “the self care and the onboarding are separate issues and a user can choose one or both - they run together but seperately” (bobdub, 24 December 2026). Neither path waits for, rewards or advertises the other.
+
+**Onboarding, proposed and not built:** [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md). Bob asks on the first visit which path or paths someone wants, and **You** has a switch for each. The Swarm Space path has seven optional crew lessons, then one friend already there sends a link, and the first visit needs no account. Remaining, in order:
 - bobdub and Otto try the crossing by hand on their own phones.
-- Save a copy of a voyage and open it again. Stars are kept only in the browser today, and Safari deletes a site's data after 7 days without a visit unless the app is on the Home Screen.
-- The other six lessons, then the crossing page.
+- Save a copy and open it again, on **You** for everyone. Stars are kept only in the browser today, and Safari deletes a site's data after 7 days without a visit unless the app is on the Home Screen.
+- The choice of paths: Bob's question, the switches, and a Swarm Space page with the first-visit steps. People already using the app stay on self-care.
+- The other six lessons, on that page. None may need a star, a finished task or a check-in, so Botty uses a small box of its own instead of the chest.
 - Ask Q about the Swarm Space changes, starting with Offline Mode, which still connects.
-- bobdub to choose when the crossing appears, whether the app may mention Swarm Space, and a minimum age.
+- bobdub to choose the names of the paths, whether the app may name Swarm Space, and a minimum age for visiting it.
 
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
