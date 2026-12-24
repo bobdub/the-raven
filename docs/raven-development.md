@@ -10,7 +10,7 @@ This repository is now bobdub's own self-care app, without 3D. The plan is [`sel
 
 **First version, finished:** the app opens at `/` with five pages (Today, Care, Crew, Stars, You), a treasure with each Silver Star, no tokens, and no mention of Swarm Space. It can be added to a phone's home screen and works offline after one visit. It uses the same private save as before, so stars carry over.
 
-**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember shows as an emoji until there is a picture, and links to three of MindsGaming's Embers books on Wattpad.
+**Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember shows as an emoji until there is a picture, and links to four of MindsGaming's Embers books on Wattpad.
 
 **Ready to publish, not published:** the app works from any web address, including a folder such as `/the-raven/` (`src/lib/raven/asset.ts` builds every file address). `.github/workflows/publish.yml` can put it on GitHub Pages. It only runs when started by hand from `main`, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions).
 

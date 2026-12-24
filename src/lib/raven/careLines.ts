@@ -218,8 +218,7 @@ export const EMBER_LINES: readonly string[] = [
 
 /**
  * The Embers saga, read on Wattpad. Links only: no text or cover art is copied.
- * Embers Brew is left out because Wattpad marks it Mature, and people may open
- * this app on a bad day.
+ * Wattpad marks Embers Brew Mature, so its line says so before anyone opens it.
  */
 export const EMBER_BOOKS: { author: string; books: ReadonlyArray<{ title: string; about: string; url: string }> } = {
   author: "MindsGaming",
@@ -227,5 +226,6 @@ export const EMBER_BOOKS: { author: string; books: ReadonlyArray<{ title: string
     { title: "Embers Relics", about: "the artifacts and relics of the saga", url: "https://www.wattpad.com/story/393102009-embers-relics" },
     { title: "Embers Adventures", about: "adventure poems, with dragons", url: "https://www.wattpad.com/1501416277-embers-adventures" },
     { title: "Embers Ashes", about: "a collection of poems", url: "https://www.wattpad.com/story/376596018-embers-ashes" },
+    { title: "Embers Brew", about: "the philosophy of the saga, in poems about life and death (marked Mature on Wattpad)", url: "https://www.wattpad.com/story/376404865-embers-brew" },
   ],
 }

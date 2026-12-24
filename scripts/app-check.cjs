@@ -97,7 +97,7 @@ const check = (name, ok) => {
   await button("Hello, Ember").click()
   check("Ember hatches after five days, with gaps", await page.getByRole("heading", { name: "Ember", exact: true }).isVisible())
   await page.getByText("Ember’s stories").click()
-  check("and opens the way to her stories", (await page.locator(".raven-care__books a").count()) === 3)
+  check("and opens the way to her stories", (await page.locator(".raven-care__books a").count()) === 4)
   await page.evaluate(() => document.querySelector("#raven-ember").scrollIntoView())
   await shot("7-stories")
 
