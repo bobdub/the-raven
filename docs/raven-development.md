@@ -26,6 +26,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 - The tavern door is a teleporter, open once Bob has met the player (`RavenTavernDoor.tsx`). The floorboard, its jobs and the paw prints still wait for the chapter.
 
 **More of the show aboard, finished (same pull request):** the creator shelves (`creators.ts`, `RavenCreators.tsx`, the rack in `RavenBridge.tsx`, and a chooser on the tavern screen), Bob's five places (`places.ts`, `PLACE_TRIPS` in `careLines.ts`, catalogue room `place`), and life aboard (`shipLife.ts`, `RavenLife.tsx`). Places and keepsakes are worked out from the adventures heard and the jobs done, so the save has no new fields. A save made by the published version `af569b8` opened with its stars, friendship and egg, and Bob's next adventure was Pirate Bay.
+- **Combined with pull request 51** on `claude/project-thread-trrbbk`, and everything checked together. Merge 51 first, then 52.
 - **Resume at:** bobdub's answers to the questions in the canon reference, then links for the last three shelves, then pictures for the five places.
 
 **Bob's greeting, finished:** Bob gets up and greets each arrival (`RavenBob.tsx`, used by the cabin's `home` option). She used to lie facing away from the player.
@@ -457,7 +458,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 357 tests.
+- `npm test`: 379 tests.
+- `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
