@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` with pull requests 58 to 62, 64 and 65 merged and 66 and 67 open.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` at pull request 67, which is live.
 
 ## What The Raven is
 
@@ -10,7 +10,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | **My voyage** | Looking after yourself, one small thing at a time | Built |
 | **Join the crew** | Learning to use Swarm Space with a friend | Built. The words are drafts |
-| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Three activities built, nine more merged in PR 61 |
+| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Twelve activities built |
 
 ## Rules that hold everywhere
 
@@ -50,8 +50,8 @@ This is the only list. Everything in the first three groups can go ahead without
 **App reliability**
 - [x] Open a saved copy when the save on the device is damaged (PR 62)
 - [x] Leave a black room for the plain pages when 3D goes away (PR 62)
-- [ ] Ask if someone is 18 or over at the earlier game's addresses too (PR 67, waiting to be merged)
-- [ ] After PRs 66 and 67 merge, run every check on `main` again
+- [x] Ask if someone is 18 or over at the earlier game's addresses too (PR 67)
+- [x] Run every check on `main` with everything merged, and on the live page after publishing
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
@@ -59,7 +59,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Pictures for the five places (PR 64)
 - [x] Something of their own to do with Dan, Robert and Otto; Storyella and the sky charts in the tavern (PR 64)
 - [x] A sign on each creator shelf, and Captain Otto as a 3D figure in the tavern (PR 65)
-- [ ] Mike in the control room and Dan in the tavern as 3D figures (PR 66, waiting to be merged)
+- [x] Mike in the control room and Dan in the tavern as 3D figures (PR 66)
 - [ ] 3D figures for Roger, Robert, Edworthy and Death, once bobdub has seen the first ones
 - [ ] The creators' own logos, if they would like them used
 - [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
