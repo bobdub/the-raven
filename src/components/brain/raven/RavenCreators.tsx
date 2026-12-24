@@ -34,6 +34,9 @@ export function CreatorShelves({ reveal = 0 }: { reveal?: number }) {
       <div className="raven-creators__shelves" role="group" aria-label="Creators">
         {CREATOR_SHELVES.map((s) => (
           <button key={s.id} type="button" aria-pressed={s.id === open} style={{ borderLeftColor: s.colour }} onClick={() => setOpen(s.id)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d={s.sign} />
+            </svg>
             {s.name}
           </button>
         ))}

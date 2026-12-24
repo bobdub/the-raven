@@ -584,7 +584,7 @@ function CreatorRack() {
         </mesh>
       ))}
       {CREATOR_SHELVES.map((s, i) => (
-        <Tape key={s.id} name={s.name} colour={s.colour} x={(i - (CREATOR_SHELVES.length - 1) / 2) * 0.2} />
+        <Tape key={s.id} name={s.name} colour={s.colour} sign={s.sign} x={(i - (CREATOR_SHELVES.length - 1) / 2) * 0.2} />
       ))}
       <DoorSign text="CREATORS" position={[0, 1.12, 0.05]} />
       <pointLight position={[0, 1.2, 0.8]} intensity={1.6} distance={2.2} color="#ffd9a0" />
@@ -592,7 +592,7 @@ function CreatorRack() {
   )
 }
 
-function Tape({ name, colour, x }: { name: string; colour: string; x: number }) {
+function Tape({ name, colour, sign, x }: { name: string; colour: string; sign: string; x: number }) {
   const spine = useMemo(() => {
     const c = document.createElement("canvas")
     c.width = 512
@@ -604,11 +604,21 @@ function Tape({ name, colour, x }: { name: string; colour: string; x: number }) 
     g.font = "bold 40px sans-serif"
     g.textAlign = "center"
     g.textBaseline = "middle"
-    g.fillText(name, 256, 50, 480)
+    g.fillText(name, 286, 50, 400)
+    // Two lines across the foot and head, as on a cloth binding, and the sign standing upright at the foot.
+    g.fillRect(8, 0, 4, 96)
+    g.fillRect(500, 0, 4, 96)
+    g.translate(83, 16)
+    g.rotate(Math.PI / 2)
+    g.scale(2.7, 2.7)
+    g.strokeStyle = "#fff4dc"
+    g.lineWidth = 1.8
+    g.lineCap = g.lineJoin = "round"
+    g.stroke(new Path2D(sign))
     const t = new CanvasTexture(c)
     t.colorSpace = SRGBColorSpace
     return t
-  }, [name, colour])
+  }, [name, colour, sign])
   useEffect(() => () => spine.dispose(), [spine])
   return (
     <group position={[x, 0.5, 0.02]}>

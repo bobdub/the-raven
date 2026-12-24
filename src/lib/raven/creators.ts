@@ -32,6 +32,8 @@ export interface Shelf {
   url: string
   /** The colour of its spine on the 3D shelf. */
   colour: string
+  /** A plain sign for its spine, as one line drawn in a 24 by 24 square. Not the creator’s logo. */
+  sign: string
   programmes: readonly Programme[]
 }
 
@@ -44,6 +46,7 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
     about: "The show this ship sailed out of. Mike, Otto, bobdub, Mason and the crew, and a wallet that is still missing.",
     url: DWMW_CHANNEL.url,
     colour: "#c8702c",
+    sign: "M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h11v3M20 11h-5a2.5 2.5 0 0 0 0 5h5",
     programmes: [
       { id: "show", title: "The show and Mythtropica", videos: DWMW_CHANNEL.episodes },
       {
@@ -60,6 +63,7 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
     about: "Roleplay adventures, gaming journeys and community quests. This is where Pirate Bay is.",
     url: "https://www.youtube.com/@UndergroundDWMW",
     colour: "#6a4a9c",
+    sign: "M4 7l8-4 8 4v10l-8 4-8-4zM4 7l8 4 8-4M12 11v10M15 19.5v-6l3-1.5v6",
     programmes: [
       { id: "pirate-bay", title: "Roleplay Adventures: Pirate Bay", videos: [v("w0ZcdnfSqLM", "The Maze"), v("zhZu4j4aH_c", "Dungeon Island")] },
       {
@@ -80,6 +84,7 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
     about: "Songs and short films from the MTCG community. One of them has a cat and a bee in it.",
     url: "https://www.youtube.com/@SloppyJoVideos",
     colour: "#b23b4a",
+    sign: "M9 19a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0zM20 17a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0zM9 19V6l11-2v13M9 10l11-2",
     programmes: [
       {
         id: "songs",
@@ -106,6 +111,7 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
     about: "Poetry, music and dream imagery from SatoriD’s world, where Dan comes from.",
     url: "",
     colour: "#2f7a78",
+    sign: "M12 13v8M10 11a2 2 0 1 0 4 0a2 2 0 1 0-4 0M7.5 15.5a6.5 6.5 0 0 1 0-9M16.5 15.5a6.5 6.5 0 0 0 0-9M4.5 18.5a10.5 10.5 0 0 1 0-15M19.5 18.5a10.5 10.5 0 0 0 0-15",
     programmes: [
       {
         id: "broadcasts",
@@ -115,8 +121,8 @@ export const CREATOR_SHELVES: readonly Shelf[] = [
       },
     ],
   },
-  { id: "weirdness", name: "Wonderful World of Weirdness", about: "A shelf kept free for the strange and the curious.", url: "", colour: "#4a6a2f", programmes: [] },
-  { id: "navakavada", name: "Navakavada", about: "A shelf kept free for quieter company.", url: "", colour: "#8a6a2a", programmes: [] },
+  { id: "weirdness", name: "Wonderful World of Weirdness", about: "A shelf kept free for the strange and the curious.", url: "", colour: "#4a6a2f", sign: "M12 12a1.5 1.5 0 0 1 3 0a3.5 3.5 0 0 1-7 0a5.5 5.5 0 0 1 11 0a7.5 7.5 0 0 1-15 0a9 9 0 0 1 9-9", programmes: [] },
+  { id: "navakavada", name: "Navakavada", about: "A shelf kept free for quieter company.", url: "", colour: "#8a6a2a", sign: "M19.5 14.5A8.5 8.5 0 1 1 9.5 4.5a7 7 0 0 0 10 10z", programmes: [] },
 ]
 
 /** Every programme that can be played, with the shelf it came off. */
