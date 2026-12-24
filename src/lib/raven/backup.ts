@@ -1,0 +1,156 @@
+/**
+ * The Raven · a copy of a voyage, as a file the player keeps.
+ *
+ * The save lives only in one browser, and browsers can clear it. A copy holds
+ * everything in the save, written pages and Sick Bay notes included, so it is
+ * always locked with a phrase (bobdub, 24 December 2026: "Keep backups private
+ * and encrypted"). Only the date it was made can be read without the phrase.
+ * It is made and opened on the player's device, offline too; nothing is sent.
+ *
+ * A file can come from anywhere, so its shape is checked before it is opened.
+ * Parts this version doesn't know are kept, so a newer copy loses nothing.
+ */
+import { isLocked, lock, unlock, type Locked } from "./lockbox"
+import { VOYAGE_VERSION, localDay, type Voyage } from "./voyage"
+
+const APP = "the-raven"
+const FORMAT = 1
+/** Far bigger than years of daily use. */
+export const MAX_COPY_BYTES = 20_000_000
+
+interface CopyFile {
+  app: typeof APP
+  format: number
+  /** When it was made, as an ISO date and time. */
+  saved: string
+  locked: Locked
+}
+
+export interface Copy {
+  saved: Date
+  voyage: Voyage
+}
+
+export type Opened =
+  | { is: "copy"; copy: Copy }
+  | { is: "locked" }
+  | { is: "wrong-phrase" }
+  | { is: "not-a-copy" }
+  | { is: "newer" }
+
+export const copyName = (now: Date): string => {
+  const p = (n: number) => String(n).padStart(2, "0")
+  return `my-voyage-${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())}.json`
+}
+
+export async function makeCopy(voyage: Voyage, now: Date, phrase: string): Promise<string> {
+  const file: CopyFile = { app: APP, format: FORMAT, saved: now.toISOString(), locked: await lock(JSON.stringify(voyage), phrase) }
+  return JSON.stringify(file)
+}
+
+type Obj = Record<string, unknown>
+const obj = (x: unknown): x is Obj => !!x && typeof x === "object" && !Array.isArray(x)
+const str = (x: unknown): x is string => typeof x === "string"
+const day = (x: unknown) => str(x) && /^\d{4}-\d{2}-\d{2}$/.test(x) && !Number.isNaN(Date.parse(`${x}T12:00:00Z`))
+const maybe = (x: unknown, ok: (x: unknown) => boolean) => x === undefined || ok(x)
+const list = (ok: (x: unknown) => boolean) => (x: unknown) => Array.isArray(x) && x.every(ok)
+/** An object whose named parts are all right. Parts not named are let through. */
+const shape = (parts: Record<string, (x: unknown) => boolean>) => (x: unknown) => obj(x) && Object.entries(parts).every(([k, ok]) => ok(x[k]))
+const opt = (ok: (x: unknown) => boolean) => (x: unknown) => maybe(x, ok)
+const rank = opt((x) => x === 1 || x === 2 || x === 3)
+const route = (x: unknown) => x === undefined || x === null || x === "smaller" || x === "alt" || x === "stretch"
+const course = (x: unknown) => x === "tavern" || x === "flower"
+const bool = (x: unknown) => typeof x === "boolean"
+const num = (x: unknown) => typeof x === "number" && Number.isFinite(x)
+
+const voyageShape = shape({
+  version: (x) => x === VOYAGE_VERSION,
+  day,
+  mainGoal: str,
+  goals: list(shape({ id: str, label: opt(str), route, rank, steps: opt(list(str)), every: opt((x) => x === "week") })),
+  completed: list(shape({ occurrence: str, goal: str, day, route, rank })),
+  steps: list(str),
+  stars: list(shape({ source: str, colour: (x) => x === "green" || x === "silver" || x === "gold", occurrence: (x) => x === null || str(x), rank })),
+  course: (x) => x === null || course(x),
+  setOffDay: opt(day),
+  laterCourse: opt(course),
+  chestOpen: opt(bool),
+  lastPage: opt(day),
+  gentle: opt(list(shape({ from: day, to: opt(day) }))),
+  sky: opt(list(shape({ until: str, day, name: opt(str), legend: opt(str), light: opt(shape({ to: str, day, line: str })) }))),
+  lanterns: opt(list(shape({ id: str, from: str, line: str, day }))),
+  company: opt(shape({ signal: opt(shape({ day })), log: list(shape({ id: str, who: str, day })), stars: list(shape({ id: str, name: str, line: str, day })), sent: list(shape({ to: str, day })), blocked: list(str) })),
+  care: opt(
+    shape({
+      moods: opt(list(shape({ id: str, day, mood: (x) => num(x) && [1, 2, 3, 4, 5].includes(x as number) }))),
+      reflections: opt(list(shape({ id: str, day, prompt: str, text: str }))),
+      breathed: opt(list(day)),
+      days: opt(list(day)),
+      friends: opt((x) => obj(x) && Object.values(x).every(shape({ days: num, last: day }))),
+      trips: opt(list(shape({ day, back: num }))),
+    }),
+  ),
+  sickBay: opt(
+    shape({
+      entries: list((x) => shape({ id: str, date: day, time: str })(x) && ((x as Obj).kind === "reading" ? shape({ what: str, value: str, unit: str })(x) : (x as Obj).kind === "note" && shape({ text: str, bother: opt(num) })(x))),
+      reminders: list(shape({ id: str, text: str, date: day, time: str, repeat: (x) => x === "once" || x === "day" || x === "week", seen: opt(str) })),
+    }),
+  ),
+})
+
+const parse = (text: string): unknown => {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+/** Read a file's words. Nothing is replaced until the player says so. */
+export async function openCopy(text: string, phrase?: string): Promise<Opened> {
+  const file = parse(text)
+  if (!obj(file) || file.app !== APP || !num(file.format) || !str(file.saved) || Number.isNaN(Date.parse(file.saved))) return { is: "not-a-copy" }
+  if ((file.format as number) > FORMAT) return { is: "newer" }
+  if (!isLocked(file.locked)) return { is: "not-a-copy" }
+  if (!phrase) return { is: "locked" }
+  const words = await unlock(file.locked, phrase)
+  if (words === null) return { is: "wrong-phrase" }
+  const inside = parse(words)
+  if (obj(inside) && num(inside.version) && (inside.version as number) > VOYAGE_VERSION) return { is: "newer" }
+  if (!voyageShape(inside)) return { is: "not-a-copy" }
+  const voyage = inside as unknown as Voyage
+  // A copy from a clock that ran ahead would hold the voyage in the future, where a day never turns.
+  const today = localDay(new Date())
+  return { is: "copy", copy: { saved: new Date(file.saved), voyage: voyage.day > today ? { ...voyage, day: today } : voyage } }
+}
+
+const count = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** What is in a voyage, in a few words. Private pages and health notes are mentioned, never shown. */
+export function contents(v: Voyage): string {
+  const parts = [count(v.stars.length, "star")]
+  if (v.sky?.length) parts.push(count(v.sky.length, "constellation"))
+  if (v.care?.reflections?.length) parts.push(count(v.care.reflections.length, "written page"))
+  if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
+  return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
+}
+
+const LAST = "raven.copied"
+
+/** The day the last copy was made in this browser, for the player to see. Nobody is reminded. */
+export function lastCopied(): Date | null {
+  try {
+    const t = Date.parse(localStorage.getItem(LAST) ?? "")
+    return Number.isNaN(t) ? null : new Date(t)
+  } catch {
+    return null
+  }
+}
+
+export function noteCopied(now: Date): void {
+  try {
+    localStorage.setItem(LAST, now.toISOString())
+  } catch {
+    // Storage refused: the copy is still saved.
+  }
+}

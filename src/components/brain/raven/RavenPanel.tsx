@@ -65,6 +65,7 @@ import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
 import { RavenChat, startChats } from "./RavenChat"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
+import { BackupCard, type Restore } from "./RavenBackup"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
 import "./RavenPanel.css"
@@ -82,6 +83,8 @@ export interface RavenLogProps extends RavenPanelProps {
   storage?: "private" | "demo"
   /** Private "reset my voyage". Hidden when not provided. */
   onReset?: () => void | Promise<void>
+  /** Puts a saved copy in place of this voyage. Opening one is hidden when not provided. */
+  onRestore?: Restore
   /** A look or talk request from outside the panel (the 3D cabin). `nonce` changes on every click. */
   inspect?: (Inspect & { nonce: number }) | null
   /** The people a light can go to: the player's own connections. Lights are hidden when not provided. */
@@ -151,7 +154,7 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   }, [])
 }
 
-export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom, onPage, crewmates, company }: RavenLogProps) {
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, onRestore, inspect, today, room, onRoom, onPage, crewmates, company }: RavenLogProps) {
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const app = layout === "app"
@@ -195,6 +198,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     setFold((f) => (f === "screening" ? null : f)) // never two players at once
     setCinema(true)
   }, [cinemaNonce])
+
+  // The crew react to what the player does, not to one voyage taking another's place.
+  const restore: Restore | undefined =
+    onRestore &&
+    (async (v) => {
+      scene.settle()
+      await onRestore(v)
+    })
 
   const open = voyage.goals.filter((g) => !isComplete(voyage, g.id))
   // Weekly goals never stand in the way of today: they wait below for a day that suits.
@@ -354,6 +365,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     you: (
       <>
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
+        <BackupCard voyage={voyage} onRestore={restore} />
         {onReset && (
           <Reset
             onReset={async () => {
@@ -555,7 +567,13 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
     if (inspect) show(inspect)
   }, [nonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  return { current, show, reveal, clear: () => setCurrent(null) }
+  /** Another voyage is about to take this one's place: close the scene and don't react to the change. */
+  const settle = () => {
+    previous.current = null
+    setCurrent(null)
+  }
+
+  return { current, show, reveal, clear: () => setCurrent(null), settle }
 }
 
 /** A scene's illustration: its silent clip when motion is allowed, else the still. A still that can't load is left out. */
@@ -1331,7 +1349,7 @@ function Reset({ onReset }: { onReset: () => void | Promise<void> }) {
       <p className="raven-panel__giver">Private to you. Starting again is always allowed and costs nothing.</p>
       {confirming ? (
         <div className="raven-panel__row" role="group" aria-label="Confirm reset">
-          <p>Erase every star and start a fresh voyage on this device? This cannot be undone.</p>
+          <p>Erase every star and start a fresh voyage on this device? This cannot be undone, except by opening a copy you saved.</p>
           <button
             type="button"
             className="raven-panel__danger"

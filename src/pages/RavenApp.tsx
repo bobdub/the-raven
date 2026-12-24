@@ -95,7 +95,7 @@ function Pages({ log, onLeave, ashore, crashed }: { log: ShipLog; onLeave: () =>
         {crashed && <p role="alert">The 3D ship stopped working on this device. Everything is here without it, with the same stars.</p>}
         <ShipLogNotices log={log} />
       </div>
-      {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} layout="app" storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} />}
+      {log.voyage && <RavenPanel voyage={log.voyage} onAction={log.dispatch} layout="app" storage={log.status === "temporary" ? "demo" : "private"} onReset={log.reset} onRestore={log.replace} />}
     </main>
   )
 }

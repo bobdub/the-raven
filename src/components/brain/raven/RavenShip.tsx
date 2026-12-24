@@ -80,6 +80,7 @@ export default function RavenShip({ log, onLeave, onFail, ashore }: { log: ShipL
             layout="app"
             storage={log.status === "temporary" ? "demo" : "private"}
             onReset={log.reset}
+            onRestore={log.replace}
             inspect={inspect}
             room={room}
             onRoom={goTo}
