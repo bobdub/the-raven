@@ -11,7 +11,7 @@
 import type { Line } from "./crew"
 import type { ChartId } from "./starBook"
 
-/** The charts a constellation can come from: every one but the Silver Stars themselves. */
+/** The charts a constellation can come from: every one but the star clusters themselves. */
 export type SkyArea = Exclude<ChartId, "silver">
 
 export interface Legend {

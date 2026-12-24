@@ -77,7 +77,7 @@ const check = (name, ok) => {
   check("Dan's star is amber pollen", (await page.locator(".raven-star--pollen").count()) === 1)
   await shot("3-marks", "#raven-chart")
   await button("Quieter chart off").click()
-  check("a quieter chart keeps the count and hides the rows", (await page.getByLabel("Stars on the chart").count()) === 0 && (await page.getByText(/6 stars: 5 Green, 1 Silver/).count()) === 1)
+  check("a quieter chart keeps the count and hides the rows", (await page.getByLabel("Stars on the chart").count()) === 0 && (await page.getByText(/5 stars: 5 green\. 1 cluster/).count()) === 1)
   await button("Quieter chart on").click()
 
   // Both chapters, the chest, then the last page.

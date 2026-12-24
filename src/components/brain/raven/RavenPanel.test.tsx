@@ -106,7 +106,7 @@ describe("RavenPanel", () => {
 
     await user.click(screen.getByRole("button", { name: "Get out of bed" }))
 
-    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 green/)).toBeInTheDocument()
     expect(within(screen.getByRole("list", { name: "Stars on the chart" })).getAllByRole("listitem")).toHaveLength(1)
     expect(screen.getByRole("status")).toHaveTextContent("Under the bunk there is one slipper")
     const scene = screen.getByRole("region", { name: "Get out of bed · logged" })
@@ -127,7 +127,7 @@ describe("RavenPanel", () => {
       button.focus()
       await user.keyboard("{Enter}")
     }
-    expect(screen.getByText(/6 stars: 5 Green, 1 Silver/)).toBeInTheDocument()
+    expect(screen.getByText(/5 stars: 5 green. 1 cluster./)).toBeInTheDocument()
     expect(screen.getByText(/That’s today logged/)).toBeInTheDocument()
     const reward = screen.getByRole("region", { name: "Send a greeting · logged" })
     expect(within(reward).getByText(/I HAVE ISSUED ONE PRACTICE REWARD/)).toBeInTheDocument()
@@ -154,7 +154,7 @@ describe("RavenPanel", () => {
     expect(screen.getByText(/0 stars/)).toBeInTheDocument()
   })
 
-  it("shows the whole list with reorder, rename, split and a star rank", async () => {
+  it("shows the whole list with reorder, rename, split and a star of the player's choosing", async () => {
     const user = userEvent.setup()
     const spy = vi.fn()
     render(<Harness initial={finish(startVoyage("2026-12-19"), "bed")} spy={spy} />)
@@ -163,11 +163,11 @@ describe("RavenPanel", () => {
     expect(screen.getAllByRole("listitem").length).toBeGreaterThanOrEqual(5)
 
     await user.click(screen.getByRole("button", { name: /Get out of bed Green Star/ }))
-    await user.click(within(screen.getByRole("group", { name: "Arrange Get out of bed" })).getByRole("button", { name: "Rank: not set" }))
-    await user.click(screen.getByRole("button", { name: "Hard for me now" }))
-    expect(spy).toHaveBeenLastCalledWith({ type: "rank", id: "bed", rank: 3 })
-    expect(screen.getByRole("button", { name: /Get out of bed Green Star Hard for me now/ })).toBeInTheDocument()
-    expect(screen.getByText(/1 star: 1 Green, 0 Silver/)).toBeInTheDocument()
+    await user.click(within(screen.getByRole("group", { name: "Arrange Get out of bed" })).getByRole("button", { name: "Star: green" }))
+    await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Gold" }))
+    expect(spy).toHaveBeenLastCalledWith({ type: "star", id: "bed", colour: "gold" })
+    expect(screen.getByRole("button", { name: /Get out of bed Gold Star/ })).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 gold/)).toBeInTheDocument()
 
     const work = within(screen.getByRole("group", { name: "Arrange Start work" }))
     await user.click(work.getByRole("button", { name: "Move up" }))
@@ -198,7 +198,7 @@ describe("RavenPanel", () => {
     expect(notes()).toEqual(["✓ Start work ★ Green Star ", "✓ Get out of bed ★ Green Star ", "✓ Shower and put on clean clothes ★ Green Star ", "✓ Send a greeting ★ Green Star "])
 
     await user.click(within(tasks).getByRole("button", { name: "Clean the kitchen" }))
-    expect(notes()[4]).toBe("✓ Clean the kitchen ★ Green Star ★ Silver Star · 1 demo token, no value")
+    expect(notes()[4]).toBe("✓ Clean the kitchen ★ Green Star ✦ Star cluster · 1 demo token, no value")
     expect(screen.queryByRole("list", { name: "Today’s tasks" })).toBeNull()
     expect(screen.getByText(/That’s today logged/)).toBeInTheDocument()
   })
@@ -216,27 +216,30 @@ describe("RavenPanel", () => {
     expect(order.map((g) => g.getAttribute("aria-label"))).toEqual(["Arrange Get out of bed", "Arrange Start work", "Arrange Send a greeting"])
   })
 
-  it("explains star ranks in a popup, and lets the player set, change and clear one", async () => {
+  it("lets the player choose a star in a popup, without asking why", async () => {
     const user = userEvent.setup()
     render(<Harness />)
     expect(screen.queryByRole("dialog")).toBeNull()
-    await user.click(screen.getByRole("button", { name: "Rank: not set" }))
-    const popup = screen.getByRole("dialog", { name: "How hard is this for you?" })
+    await user.click(screen.getByRole("button", { name: "Star: green" }))
+    const popup = screen.getByRole("dialog", { name: "Which star is this one?" })
     expect(popup).toHaveTextContent("Get out of bed")
-    expect(popup).toHaveTextContent("Change them whenever you like")
-    expect(popup).toHaveTextContent("only you know what a job takes")
-    await user.click(within(popup).getByRole("button", { name: "Hard for me now" }))
+    expect(popup).toHaveTextContent("Nobody sees your reasons")
+    await user.click(within(popup).getByRole("button", { name: "Silver" }))
     expect(screen.queryByRole("dialog")).toBeNull()
 
-    await user.click(screen.getByRole("button", { name: "Rank: Hard for me now" }))
-    expect(screen.getByRole("button", { name: "Hard for me now" })).toHaveAttribute("aria-pressed", "true")
-    await user.click(screen.getByRole("button", { name: "Easy now" }))
-    await user.click(screen.getByRole("button", { name: "Rank: Easy now" }))
-    await user.click(screen.getByRole("button", { name: "Clear rank" }))
-    await user.click(screen.getByRole("button", { name: "Rank: not set" }))
+    await user.click(screen.getByRole("button", { name: "Star: silver" }))
+    expect(within(screen.getByRole("dialog")).getByRole("button", { name: "Silver" })).toHaveAttribute("aria-pressed", "true")
     await user.click(screen.getByRole("button", { name: "Close" }))
     expect(screen.queryByRole("dialog")).toBeNull()
-    expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
+
+    // And straight after finishing, beside the star that landed.
+    await user.click(screen.getByRole("button", { name: "Get out of bed" }))
+    const scene = document.getElementById("raven-scene")!.closest("section")!
+    expect(scene).toHaveTextContent("Silver Star on your chart")
+    await user.click(within(scene).getByRole("button", { name: "Gold" }))
+    expect(scene).toHaveTextContent("Gold Star on your chart")
+    expect(screen.getByText(/1 star: 1 gold/)).toBeInTheDocument()
+    await user.click(screen.getByRole("button", { name: "Close this scene" }))
   })
 
   it("lets the player change their goal at any time", async () => {
@@ -306,7 +309,7 @@ describe("Voyage 1 play", () => {
     await user.click(screen.getByRole("button", { name: "sit up" }))
     expect(screen.getByRole("region", { name: "sit up · one step" })).toHaveTextContent("Partial ascent logged")
     await user.click(screen.getByRole("button", { name: "feet down" }))
-    expect(screen.getByText(/2 stars: 2 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/2 stars: 2 green/)).toBeInTheDocument()
     expect(screen.getByText(/1 of 5 goals logged/)).toBeInTheDocument()
   })
 
@@ -318,11 +321,11 @@ describe("Voyage 1 play", () => {
     await user.type(screen.getByLabelText("New goal"), "Water the plant")
     await user.click(screen.getByRole("button", { name: "Add goal" }))
     await user.click(screen.getByRole("button", { name: "Water the plant" }))
-    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 green/)).toBeInTheDocument()
     await user.click(screen.getByRole("button", { name: /Water the plant Green Star/ }))
     await user.click(within(screen.getByRole("group", { name: "Arrange Water the plant" })).getByRole("button", { name: "Take off the list" }))
     expect(screen.queryByText("Water the plant")).toBeNull()
-    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 green/)).toBeInTheDocument()
   })
 
   it("talks to the crew and invites Death only on request", async () => {
@@ -397,15 +400,15 @@ describe("cabin extras", () => {
     render(<RavenPanel voyage={finish(startVoyage("2026-12-19"), "bed")} onAction={vi.fn()} onReset={vi.fn()} layout="aboard" storage="private" />)
     const summaries = ["Star chart", "Slippers and clues", "Look around", "Talk to the crew", "Settings", "Reset"]
     for (const s of summaries) expect(screen.getByText(s, { selector: "summary" })).toBeInTheDocument()
-    expect(screen.queryByText(/1 star: 1 Green/)).toBeNull()
+    expect(screen.queryByText(/1 star: 1 green/)).toBeNull()
     expect(screen.queryByRole("button", { name: /Crew dialogue/ })).toBeNull()
 
     await user.click(screen.getByText("Star chart", { selector: "summary" }))
-    expect(screen.getByText(/1 star: 1 Green/)).toBeInTheDocument()
+    expect(screen.getByText(/1 star: 1 green/)).toBeInTheDocument()
 
     await user.click(screen.getByText("Settings", { selector: "summary" }))
     expect(screen.getByRole("button", { name: /Crew dialogue/ })).toBeInTheDocument()
-    expect(screen.queryByText(/1 star: 1 Green/)).toBeNull()
+    expect(screen.queryByText(/1 star: 1 green/)).toBeNull()
     expect(screen.queryByRole("button", { name: "Reset my voyage" })).toBeNull()
 
     await user.click(screen.getByText("Reset", { selector: "summary" }))
@@ -452,7 +455,7 @@ describe("/raven route", () => {
       await userEvent.click(screen.getByRole("button", { name }))
     }
     // The fifth goal brings the Silver Star and the choice of course.
-    expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("A Silver Star joins the chart.")
+    expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("Your stars have drawn together, and a cluster joins the chart.")
     expect(document.getElementById("raven-milestone")).toBeInTheDocument()
     for (const page of ["Today", "Care", "Crew", "Stars", "You"]) {
       const tab = within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page })
@@ -537,7 +540,7 @@ describe("/raven route", () => {
     expect(within(card).getByText(/Crew’s suggestion for today: 4 jobs, with one stretch/)).toBeInTheDocument()
     await userEvent.click(within(card).getByRole("button", { name: "Try the stretch" }))
     expect(spy).toHaveBeenCalledWith(expect.objectContaining({ type: "replace", route: "stretch" }))
-    expect(screen.getByText(/of 6 goals logged|Next Silver Star: \d of 6 goals/)).toBeInTheDocument()
+    expect(screen.getByText(/of 6 goals logged|Next star cluster: \d of 6 goals/)).toBeInTheDocument()
   })
 
   it("opens Botty's chest with the brass key and searches the star book", async () => {

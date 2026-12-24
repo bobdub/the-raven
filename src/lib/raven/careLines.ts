@@ -20,9 +20,9 @@ export const WELCOME = {
     bob("(gets up off her towel and comes over to look at you)"),
     bob("Hello. I’m Bob. I live here. Do you live here now?"),
     bob("This is your cabin. That’s your bunk. The towel’s mine."),
-    bob("You don’t have to do anything yet. I haven’t."),
+    bob("You don’t have to do anything yet. I’m going to go and lie down."),
   ],
-  settle: [bob("Shall we just sit for a minute first? I’m very good at sitting."), bob("I breathe in. Then I breathe out. That’s the whole trick.")],
+  settle: [bob("Shall we just stop for a minute first? I’m lying down already. I’m very good at it."), bob("I breathe in. Then I breathe out. That’s the whole trick.")],
   mood: [bob("What’s the weather like in you?"), bob("There isn’t a right one. I’m a cat. I like all the windows.")],
   crew: [bob("These are the others. They’re nice. One of them is a bit on fire."), bob("You can talk to them whenever you like. Or just wave.")],
   round: [

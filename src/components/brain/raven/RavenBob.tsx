@@ -3,9 +3,9 @@
  *
  * bobdub, 24 December 2026: when you land aboard, Bob “should get up and greet
  * the user”. She wakes on her towel, hops down, trots over, sits facing you and
- * lifts a paw. On a first visit she stays until the welcome is over. Otherwise
- * she keeps you company for a little while, then goes back to her towel and
- * lies down facing the room.
+ * lifts a paw. Then she goes back to her towel and lies down, on a first visit
+ * too (bobdub, 24 December 2026: “bob goes and lies down after she greets a new
+ * user”). The rest of the welcome carries on without her getting up.
  *
  * With motion off she is simply sitting in front of you, then back on her towel.
  */
@@ -23,7 +23,8 @@ const GREETING: Spot = [-0.05, 0, 2.35]
 const GREETING_PHONE: Spot = [-0.05, 0, 1.4]
 /** Asleep, her head is towards the door you come in by. */
 const TOWEL_YAW = 0.7
-const STAYS = 14
+/** Seconds she sits with you: long enough for the wave and a look. */
+const STAYS = 8
 const TROT = 1.1
 
 type Phase = "asleep" | "wake" | "down" | "come" | "greet" | "back" | "up"
@@ -44,7 +45,7 @@ type Pose = { -readonly [K in keyof typeof POSES.lie]: number }
 /** Shared by the cabin's visits, so Bob greets each landing once and not every walk back from another room. */
 export type Greeted = MutableRefObject<number | null>
 
-export function CabinBob({ rest, out, landing, stay, greeted, animate }: { rest: Spot; out: boolean; landing: number; stay: boolean; greeted: Greeted; animate: boolean }) {
+export function CabinBob({ rest, out, landing, greeted, animate }: { rest: Spot; out: boolean; landing: number; greeted: Greeted; animate: boolean }) {
   const root = useRef<Group>(null)
   const body = useRef<Mesh>(null)
   const head = useRef<Group>(null)
@@ -138,7 +139,6 @@ export function CabinBob({ rest, out, landing, stay, greeted, animate }: { rest:
       case "greet":
         want = POSES.sit
         yawTo = Math.atan2(camera.position.x - m.x, camera.position.z - m.z)
-        if (stay) m.t = Math.min(m.t, STAYS - 4)
         if (m.t >= STAYS) go(animate ? "back" : "asleep")
         break
       case "back":

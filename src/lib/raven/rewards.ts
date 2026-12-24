@@ -12,7 +12,7 @@ import type { LocalDay, Star, Voyage } from "./voyage"
 import { PACE, paceOn } from "./pace"
 
 /**
- * Distinct completed goal occurrences for one Silver Star at the starting
+ * Distinct completed goal occurrences for one star cluster at the starting
  * pace. The crew's pace (pace.ts) raises it as a genuine trend builds.
  */
 export const MILESTONE_SIZE = PACE[1].silverEvery
@@ -20,24 +20,24 @@ export const MILESTONE_SIZE = PACE[1].silverEvery
 export interface Progress {
   /** Distinct completed parent occurrences. Steps, ranks and repeats never add to this. */
   goals: number
-  /** Silver milestones reached. */
+  /** Star clusters brought. They were called Silver Stars until people chose their own stars, and are still saved that way. */
   milestones: number
   /** Goals logged towards the next milestone. */
   remainder: number
 }
 
 interface Walk extends Progress {
-  /** Goals the Silver Star in progress needs, or null when none is under way. */
+  /** Goals the star cluster in progress needs, or null when none is under way. */
   size: number | null
-  /** The occurrence that brought each Silver Star, in order. */
+  /** The occurrence that brought each star cluster, in order. */
   reachedBy: string[]
 }
 
 /**
- * Count goals into Silver Stars in the order they were logged. Each Silver
- * Star needs the pace's `silverEvery` on the day its first goal was logged;
+ * Count goals into star clusters in the order they were logged. Each
+ * cluster needs the pace's `silverEvery` on the day its first goal was logged;
  * if the pace eases before it is reached, the easier count applies at once,
- * and a harder pace waits for the next Silver Star. Past Silver Stars never
+ * and a harder pace waits for the next star cluster. Past star clusters never
  * change, because a day's pace depends only on the days before it.
  */
 function walk(v: Pick<Voyage, "completed" | "day" | "gentle">): Walk {
@@ -69,10 +69,10 @@ export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progr
   return { goals, milestones, remainder }
 }
 
-/** The day each Silver Star was reached, in order. */
+/** The day each star cluster was reached, in order. */
 export const silverDays = (v: Pick<Voyage, "completed" | "day" | "gentle">): LocalDay[] => walk(v).reachedBy.map((o) => o.slice(0, 10))
 
-/** Goals the next Silver Star needs in all, at today's pace. Always more than the goals already logged towards it. */
+/** Goals the next star cluster needs in all, at today's pace. Always more than the goals already logged towards it. */
 export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): number {
   const { remainder, size } = walk(v)
   const today = PACE[paceOn(v).tier].silverEvery
@@ -82,7 +82,7 @@ export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): n
 export const milestoneSource = (n: number) => `milestone:${n}`
 
 /**
- * Add one Silver Star for each milestone reached that is not on the chart yet.
+ * Add one star cluster for each milestone reached that is not on the chart yet.
  * Each milestone has a unique source, so it is offered exactly once, however
  * often this runs. Returns the same object when nothing changes.
  */
@@ -101,7 +101,7 @@ export const PRACTICE_REWARD_LABEL = "Practice reward · 1 demo token · no valu
 
 /** A simulated award. It has no value, never touches a real balance and is never converted. */
 export interface PracticeReward {
-  /** The Silver Star source that unlocked it, e.g. "milestone:1". */
+  /** The star cluster source that unlocked it, e.g. "milestone:1". */
   source: string
   label: typeof PRACTICE_REWARD_LABEL
   amount: 1
@@ -109,24 +109,24 @@ export interface PracticeReward {
   simulated: true
 }
 
-/** One practice reward per Silver Star, derived on read so it cannot be duplicated. */
+/** One practice reward per star cluster, derived on read so it cannot be duplicated. */
 export function practiceRewards(v: Voyage): PracticeReward[] {
   return v.stars
     .filter((s) => s.colour === "silver" && s.source.startsWith("milestone:"))
     .map((s) => ({ source: s.source, label: PRACTICE_REWARD_LABEL, amount: 1, unit: "demo token", simulated: true }))
 }
 
-/** What one logged goal brought: its own stars (one per step if it was split) and any Silver Star it completed. */
+/** What one logged goal brought: its own stars (one per step if it was split) and any star cluster it completed. */
 export interface GoalReward {
   stars: Star[]
-  /** True when this goal was the one that brought a Silver Star, and so a practice reward. */
-  silver: boolean
+  /** True when this goal was the one that brought a star cluster, and so a practice reward. */
+  cluster: boolean
 }
 
 export function rewardFor(v: Voyage, occurrence: string): GoalReward {
   const n = walk(v).reachedBy.indexOf(occurrence) + 1
   return {
     stars: v.stars.filter((s) => s.occurrence === occurrence),
-    silver: n > 0 && v.stars.some((s) => s.source === milestoneSource(n)),
+    cluster: n > 0 && v.stars.some((s) => s.source === milestoneSource(n)),
   }
 }

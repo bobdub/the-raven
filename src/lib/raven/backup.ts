@@ -59,6 +59,7 @@ const list = (ok: (x: unknown) => boolean) => (x: unknown) => Array.isArray(x) &
 /** An object whose named parts are all right. Parts not named are let through. */
 const shape = (parts: Record<string, (x: unknown) => boolean>) => (x: unknown) => obj(x) && Object.entries(parts).every(([k, ok]) => ok(x[k]))
 const opt = (ok: (x: unknown) => boolean) => (x: unknown) => maybe(x, ok)
+const colour = (x: unknown) => x === "green" || x === "silver" || x === "gold"
 const rank = opt((x) => x === 1 || x === 2 || x === 3)
 const route = (x: unknown) => x === undefined || x === null || x === "smaller" || x === "alt" || x === "stretch"
 const course = (x: unknown) => x === "tavern" || x === "flower"
@@ -69,10 +70,10 @@ const voyageShape = shape({
   version: (x) => x === VOYAGE_VERSION,
   day,
   mainGoal: str,
-  goals: list(shape({ id: str, label: opt(str), route, rank, steps: opt(list(str)), every: opt((x) => x === "week") })),
+  goals: list(shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week") })),
   completed: list(shape({ occurrence: str, goal: str, day, route, rank })),
   steps: list(str),
-  stars: list(shape({ source: str, colour: (x) => x === "green" || x === "silver" || x === "gold", occurrence: (x) => x === null || str(x), rank })),
+  stars: list(shape({ source: str, colour, occurrence: (x) => x === null || str(x), rank })),
   course: (x) => x === null || course(x),
   setOffDay: opt(day),
   laterCourse: opt(course),

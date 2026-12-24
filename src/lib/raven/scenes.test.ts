@@ -34,7 +34,7 @@ describe("crew responses", () => {
     const five = finish(four, "greeting")
     const s = responseFor(four, five)!
     expect(s.reward).toBe(true)
-    expect(s.stars).toEqual(["green", "silver"])
+    expect(s.stars).toEqual(["green", "cluster"])
     expect(s.lines.some((l) => l.speaker === "Botty")).toBe(true)
     expect(s.lines.some((l) => l.text.startsWith("Two ways on from here"))).toBe(true)
     expect(s.result).toContain("Practice reward · 1 demo token · no value")
@@ -69,15 +69,13 @@ describe("crew responses", () => {
     expect(s.lines[0].speaker).toBe("Robert")
   })
 
-  it("notices a job ranked hard when it is done, and stays quiet about ranking itself", () => {
+  it("shows the star the player chose, and the crew say nothing about it", () => {
     const v = startVoyage("2026-12-19")
-    const hard = applyAction(v, { type: "rank", id: "bed", rank: 3 })
-    expect(responseFor(v, hard)).toBeNull()
-    const s = responseFor(hard, finish(hard, "bed"))!
-    expect(s.lines.map((l) => l.text).join(" ")).toContain("You marked that one hard")
-    expect(s.stars).toEqual(["green"])
-    const easy = applyAction(v, { type: "rank", id: "bed", rank: 1 })
-    expect(responseFor(easy, finish(easy, "bed"))!.lines).toEqual(responseFor(v, finish(v, "bed"))!.lines)
+    const gold = applyAction(v, { type: "star", id: "bed", colour: "gold" })
+    expect(responseFor(v, gold)).toBeNull()
+    const s = responseFor(gold, finish(gold, "bed"))!
+    expect(s).toMatchObject({ stars: ["gold"], goal: "bed" })
+    expect(s.lines).toEqual(responseFor(v, finish(v, "bed"))!.lines)
   })
 
   it("describes the course choice and that the wallet is still missing", () => {
