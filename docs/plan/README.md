@@ -35,7 +35,7 @@ Live, editable versions of the two Claude documents: [analysis](https://claude.a
 - **The app is its own project.** It does not depend on Swarm Space, wait for it or have to match it. Work here never changes or pushes to `bobdub/swarm-space`.
 - **The 3D ship is the app's home, never a requirement.** bobdub asked for it back on 24 December 2026. Everything must also work with the ship switched off or on a device that can't draw it.
 - **Sharing is allowed.** bobdub confirmed on 20 December 2026 that The Raven's art and content are LLM-generated and Creative Commons, and may be shared publicly, including in this repository. Other creators' channels and episodes still need their own permission. Licence: [Creative Commons Attribution 4.0 (CC BY 4.0)](../../LICENSE).
-- **Stars and treasures, no tokens.** Nothing is bought, sold, paid or claimed.
+- **Stars and treasures, no tokens.** Nothing is bought, sold, paid or claimed, except with doubloons (bobdub, 24 December 2026): pirate treasure that Bob brings home, spent and given inside the game. They are never money, a token, SWARM or Raven Gems.
 - **Private stays private.** Goals, care and health entries never reach chat, peers, telemetry or transaction data.
 - **No punishment.** No lost stars, streaks, overdue piles or disappointed crew after an absence.
 - **Write like DWMW.** Each character wants something different; no generic praise.

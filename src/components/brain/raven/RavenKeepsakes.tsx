@@ -86,6 +86,56 @@ function Keepsake({ icon, position }: { icon: string; position: [number, number,
   )
 }
 
+const PILE = 24
+
+/** An open sea chest. The gold rises with what's in the purse, and what was bought stands on a step behind, or two. */
+export function SeaChest({ doubloons, things }: { doubloons: number; things: readonly string[] }) {
+  const coins = Math.min(PILE, Math.ceil(doubloons / 3))
+  return (
+    <group name="sea-chest" userData={{ doubloons, things: things.length }}>
+      <mesh position={[0, 0.13, 0]}>
+        <boxGeometry args={[0.52, 0.26, 0.32]} />
+        <meshStandardMaterial color={WOOD} roughness={0.75} />
+      </mesh>
+      {[-0.2, 0.2].map((x) => (
+        <mesh key={x} position={[x, 0.13, 0]}>
+          <boxGeometry args={[0.04, 0.27, 0.335]} />
+          <meshStandardMaterial color="#b98a3a" metalness={0.6} roughness={0.4} />
+        </mesh>
+      ))}
+      <mesh position={[0, 0.262, 0]}>
+        <boxGeometry args={[0.46, 0.005, 0.26]} />
+        <meshStandardMaterial color={DARK} />
+      </mesh>
+      {/* The lid, thrown back */}
+      <mesh position={[0, 0.38, -0.2]} rotation-x={-0.35}>
+        <boxGeometry args={[0.52, 0.26, 0.05]} />
+        <meshStandardMaterial color={WOOD} roughness={0.75} />
+      </mesh>
+      {Array.from({ length: coins }, (_, i) => (
+        <mesh key={i} position={[Math.sin(i * 2.4) * 0.17, 0.275 + Math.floor(i / 8) * 0.02, Math.cos(i * 1.7) * 0.08]} rotation={[Math.sin(i) * 0.35, 0, Math.cos(i * 3) * 0.35]}>
+          <cylinderGeometry args={[0.045, 0.045, 0.012, 16]} />
+          <meshStandardMaterial color="#f2c14e" emissive="#8a5a10" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+        </mesh>
+      ))}
+      {things.length > 0 && (
+        <group position={[0, 0, -0.5]}>
+          {(things.length > PER_ROW ? [0, 1] : [0]).map((r) => (
+            <mesh key={r} position={[0, 0.17 + r * 0.17, -r * 0.24]}>
+              <boxGeometry args={[1.25, 0.34 + r * 0.34, 0.22]} />
+              <meshStandardMaterial color={r ? DARK : WOOD} roughness={0.8} />
+            </mesh>
+          ))}
+          {things.map((icon, i) => {
+            const row = Math.floor(i / PER_ROW)
+            return <Keepsake key={icon} icon={icon} position={[((i % PER_ROW) - (PER_ROW - 1) / 2) * 0.24, row ? 0.68 : 0.34, row ? -0.24 : 0]} />
+          })}
+        </group>
+      )}
+    </group>
+  )
+}
+
 /** The cushion: a warm blue egg that glows, then Ember, the little blue dragon. Matches `crew/ember/1.webp`. */
 export function EmberCushion({ stage, animate }: { stage: Exclude<EmberState["stage"], "none">; animate: boolean }) {
   const body = useRef<Group>(null)

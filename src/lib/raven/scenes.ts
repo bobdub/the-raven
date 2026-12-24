@@ -6,6 +6,7 @@
  * call these, so a tick in either place produces the same scene.
  */
 import { asset } from "./asset"
+import { doubloonsFound } from "./doubloons"
 import { TREASURES } from "./treasures"
 import {
   COURSES,
@@ -232,6 +233,10 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     results.push(LAST_PAGE.result)
     chapterArt = SCENE_ART.milestone
   }
+
+  // A keepsake from one of the show's places has some of a pirate's change under it.
+  const under = newDone.length ? doubloonsFound(after) - doubloonsFound(before) : 0
+  if (standalone && under > 0) results.push(`There were ${under} doubloons under it. They’re in your sea chest.`)
 
   if (!title && !results.length) return null
   // The first practice token gets the MTCG flight; later Silver Stars keep the bridge crew.

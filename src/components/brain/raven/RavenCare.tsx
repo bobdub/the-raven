@@ -35,6 +35,7 @@ import {
   moodLine,
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
+import { journeyFind } from "../../../lib/raven/doubloons"
 import { placesKnown } from "../../../lib/raven/places"
 import { CHOOSE_LINES } from "../../../lib/raven/lessons"
 import { pathOn, type Path } from "../../../lib/raven/paths"
@@ -254,6 +255,7 @@ export function BobCard({ voyage, onAction, motion, onCare }: CareProps & { onCa
             <>
               <h4 className="raven-care__story">{story.title}</h4>
               <Lines lines={story.lines} motion={motion} label="Bob’s story" />
+              <p>Then she shakes herself, and {journeyFind(told!)} doubloons fall out. They’re in your sea chest, on the Stars page.</p>
             </>
           ) : state === "out" ? (
             <p>Bob is out on a small adventure. She’ll be home in a while, with a story. No need to wait up.</p>
