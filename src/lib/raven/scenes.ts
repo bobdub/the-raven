@@ -29,7 +29,7 @@ import { progress } from "./rewards"
 import { PACE, PACE_RISE_LINES, paceLine, paceOn, paceRoseSinceLastJob } from "./pace"
 import { CHAPTERS, finaleLines, openingLines, progressText } from "./chapters"
 import { catalogueQuest } from "./questCatalogue"
-import { CHEST } from "./rooms"
+import { CHEST, LAST_PAGE } from "./rooms"
 import { FORMING_LINES, constellations, huntHint, namedLine } from "./constellations"
 import { COMPANY_DONE, COMPANY_GOAL, COMPANY_LABEL } from "./company"
 import { crewmateName } from "./lights"
@@ -224,6 +224,13 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     lines.push(...speak(CHEST.opening, prefs))
     results.push(CHEST.openingResult)
     chapterArt = CHEST_ART.open
+  }
+
+  if (after.lastPage && !before.lastPage) {
+    title = LAST_PAGE.title
+    lines.push(...speak(LAST_PAGE.lines, prefs))
+    results.push(LAST_PAGE.result)
+    chapterArt = SCENE_ART.milestone
   }
 
   if (!title && !results.length) return null

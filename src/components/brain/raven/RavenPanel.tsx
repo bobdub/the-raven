@@ -46,11 +46,10 @@ import { PORTRAITS } from "../../../lib/raven/portraits"
 import { SCENE_ART, openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
-import { LIFE_AREAS, type CatalogueQuest } from "../../../lib/raven/questCatalogue"
-import { SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
-import { colourName, searchStarBook, starBook, starCount } from "../../../lib/raven/starBook"
-import { hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
-import { CLUES_TO_FINALE, MAX_GOALS, weekStart } from "../../../lib/raven/voyage"
+import { LAST_PAGE, SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
+import { colourName, editionFor, searchStarBook, sheets, starBook, starCount, type StarEntry } from "../../../lib/raven/starBook"
+import { canTurnLastPage, hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
+import { CLUES_TO_FINALE, weekStart } from "../../../lib/raven/voyage"
 import { chartStars } from "../../../lib/raven/sky"
 import { unnamed } from "../../../lib/raven/constellations"
 import { COMPANY_GOAL, COMPANY_LABEL } from "../../../lib/raven/company"
@@ -65,6 +64,8 @@ import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
+import { RemindersNow, SickBay } from "./RavenSickBay"
+import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
 import "./RavenPanel.css"
 
 /** Something the player looked at or a crew member they spoke to, e.g. from a click in the 3D cabin. */
@@ -233,6 +234,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             <p>That’s today logged. Nothing is owed tomorrow.</p>
           )}
           <AddGoal onAction={onAction} />
+          {app && <Trails voyage={voyage} onAction={onAction} />}
         </>
       )}
       <div className="raven-panel__row raven-panel__row--views" role="group" aria-label="Show tasks">
@@ -293,6 +295,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
+        <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
@@ -304,6 +307,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <MoodCheckIn voyage={voyage} onAction={onAction} motion={prefs.motion} />
         <Breathing onAction={onAction} motion={prefs.motion} />
         <Reflections voyage={voyage} onAction={onAction} motion={prefs.motion} draft={draft} onDraft={setDraft} />
+        <SickBay voyage={voyage} onAction={onAction} motion={prefs.motion} />
       </>
     ),
     crew: (
@@ -331,6 +335,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <Milestone voyage={voyage} onAction={onAction} tokens={false} />
         <TreasureShelf voyage={voyage} />
         <StarChart voyage={voyage} />
+        <Sigils voyage={voyage} />
         {sky}
         {voyage.chestOpen && <StarBook voyage={voyage} />}
         <Pace voyage={voyage} onAction={onAction} />
@@ -383,6 +388,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {scene.current?.announce ?? ""}
       </p>
 
+      {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") && nextTask}
       {app && page === "today" && walk}
       <RealHelp />
@@ -806,6 +812,7 @@ function Meter({ value, max, label }: { value: number; max: number; label: strin
 }
 
 function StarChart({ voyage }: { voyage: Voyage }) {
+  const [prefs, setPrefs] = usePrefs()
   const stars = chartStars(voyage)
   const count = (c: Star["colour"]) => stars.filter((s) => s.colour === c).length
   const summary = `${stars.length} ${stars.length === 1 ? "star" : "stars"}: ${count("green")} Green, ${count("silver")} Silver${count("gold") ? `, ${count("gold")} Gold` : ""}`
@@ -815,10 +822,15 @@ function StarChart({ voyage }: { voyage: Voyage }) {
       <p>{summary}</p>
       {!!voyage.sky?.length && <p className="raven-panel__giver">A fresh chart. Your earlier stars are in your sky, and every one is still yours.</p>}
       {stars.length > 0 && (
+        <button type="button" aria-pressed={!!prefs.quiet} onClick={() => setPrefs({ quiet: !prefs.quiet })}>
+          Quieter chart {prefs.quiet ? "on" : "off"}
+        </button>
+      )}
+      {stars.length > 0 && !prefs.quiet && (
         <ul className="raven-panel__stars" aria-label="Stars on the chart">
           {stars.map((s) => (
-            <li key={s.source} className={`raven-star raven-star--${s.colour}${rankClass(s.rank)}`} title={starTitle(s, voyage)}>
-              <span aria-hidden="true">★</span>
+            <li key={s.source} title={starTitle(s, voyage)}>
+              <StarMark colour={s.colour} rank={s.rank} edition={s.colour === "green" && s.occurrence ? editionFor(s.occurrence.slice(11)) : null} />
               <span className="raven-visually-hidden">
                 {STAR_NAME[s.colour]} Star, {starTitle(s, voyage)}
               </span>
@@ -910,39 +922,10 @@ function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & Rave
       )}
       {finale && voyage.laterCourse && chapterStates(voyage).every((c) => c.finale) && (
         <p className="raven-panel__giver">
-          Both chapters are done. {voyage.chestOpen ? "The star book is out of Botty’s chest." : "Botty’s chest, marked SAFE, is waiting in the control room."} The wallet is still missing.
+          Both chapters are done. {voyage.lastPage ? LAST_PAGE.done : voyage.chestOpen ? LAST_PAGE.ready : "Botty’s chest, marked SAFE, is waiting in the control room."}{voyage.lastPage ? "" : " The wallet is still missing."}
         </p>
       )}
     </section>
-  )
-}
-
-/** The crew's optional jobs with a button to add each to the list. Shared by chapters and rooms. */
-function QuestOffers({ offers, unit, voyage, onAction }: { offers: { quest: CatalogueQuest; found: boolean }[]; unit: string } & RavenPanelProps) {
-  const [prefs] = usePrefs()
-  const full = voyage.goals.length >= MAX_GOALS
-  return (
-    <>
-      <h4>The crew’s jobs</h4>
-      <p className="raven-panel__giver">Optional. Take on one, a few or none. A job you add stays on your list until you take it off.</p>
-      <ul className="raven-panel__offers" aria-label="Jobs the crew offer">
-        {offers.map(({ quest, found: done }) => (
-          <li key={quest.id} className="raven-panel__crew">
-            <CrewPortrait who={quest.giver} size={2.5} motion={prefs.motion} />
-            <div>
-              <p className="raven-panel__giver">
-                From {quest.giver} · {LIFE_AREAS[quest.area]}
-                {done ? ` · ${unit} found` : ""}
-              </p>
-              {prefs.dialogue && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
-              <button type="button" disabled={full} onClick={() => onAction({ type: "acceptQuest", id: quest.id })}>
-                Add “{quest.label}” to my list
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </>
   )
 }
 
@@ -961,9 +944,17 @@ function RoomCard({ state, voyage, onAction }: { state: ShipRoomState } & RavenP
       {info.room === "bridge" && (
         <div className="raven-panel__chest">
           {voyage.chestOpen ? (
-            <p>
-              <strong>Botty’s chest is open.</strong> The star book is inside, with every star you’ve earned. Botty’s second note says the wallet has moved somewhere safer.
-            </p>
+            <>
+              <p>
+                <strong>Botty’s chest is open.</strong> The star book is inside, with every star you’ve earned.{voyage.lastPage ? "" : " Botty’s second note says the wallet has moved somewhere safer."}
+              </p>
+              <p>{voyage.lastPage ? LAST_PAGE.done : canTurnLastPage(voyage) ? LAST_PAGE.ready : LAST_PAGE.stuck}</p>
+              {canTurnLastPage(voyage) && (
+                <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "turnLastPage" })}>
+                  Turn the last page <span className="raven-panel__giver">with Dan’s pressed petal</span>
+                </button>
+              )}
+            </>
           ) : hasBrassKey(voyage) ? (
             <>
               <p>The brass key from under the tavern floorboard looks exactly the right size for the chest marked SAFE.</p>
@@ -995,6 +986,7 @@ function StarBook({ voyage }: { voyage: Voyage }) {
   const inputId = useId()
   const pages = starBook(voyage)
   const shown = searchStarBook(pages, query)
+  const searching = !!query.trim()
   const total = shown.reduce((n, p) => n + p.entries.length, 0)
   return (
     <section aria-labelledby="raven-star-book" className="raven-panel__card raven-panel__card--book">
@@ -1004,38 +996,55 @@ function StarBook({ voyage }: { voyage: Voyage }) {
       </p>
       <div className="raven-panel__row">
         <label htmlFor={inputId}>Search the star book</label>
-        <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="A job, a date, a crew member or a colour" />
+        <input id={inputId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="A job, a date, a crew member or a colour" autoComplete="off" />
       </div>
       <p role="status" aria-live="polite">
-        {query.trim() ? `${starCount(total)} found.` : `${starCount(total)} on ${pages.length} ${pages.length === 1 ? "chart" : "charts"}.`}
+        {searching ? `${starCount(total)} found.` : `${starCount(total)} on ${pages.length} ${pages.length === 1 ? "chart" : "charts"}.`}
       </p>
       {shown.map((p) => (
         <section key={p.chart.id} className="raven-book__page" aria-label={`${p.chart.title}: ${starCount(p.entries.length).toLowerCase()}`}>
           <h4>
             {p.chart.title} <span className="raven-panel__giver">· {p.chart.about} · {starCount(p.entries.length).toLowerCase()}</span>
           </h4>
-          <ul className="raven-book__entries">
-            {p.entries.map((e) => (
-              <li key={e.source}>
-                <span className={`raven-star raven-star--${e.colour}${rankClass(e.rank)}`} aria-hidden="true">
-                  ★
-                </span>{" "}
-                <span className="raven-visually-hidden">{colourName(e.colour)} Star: </span>
-                {e.label}
-                {e.step ? ` (${e.step})` : ""}
-                <span className="raven-panel__giver">
-                  {e.day ? ` · ${e.day}` : ""}
-                  {e.giver ? ` · ${e.giver}` : ""}
-                  {e.rank ? ` · ${rankLabel(e.rank)}` : ""}
-                </span>
-              </li>
-            ))}
-          </ul>
+          {searching ? <BookEntries entries={p.entries} /> : sheets(p).map((sheet, i) =>
+            i === 0 ? (
+              <BookEntries key={sheet.number} entries={sheet.entries} />
+            ) : (
+              <details key={sheet.number} className="raven-panel__more">
+                <summary>
+                  Finished sheet {sheet.number}
+                  {sheet.entries[0].day ? `, ${sheet.entries.at(-1)!.day} to ${sheet.entries[0].day}` : ""}
+                </summary>
+                <BookEntries entries={sheet.entries} />
+              </details>
+            ),
+          )}
         </section>
       ))}
       {!pages.length && <p>The book is empty for now. The first star goes in as soon as it lands.</p>}
       {pages.length > 0 && !shown.length && <p>Nothing in the book matches that. Try a job, a date like 2026-12, a crew member or a colour.</p>}
     </section>
+  )
+}
+
+function BookEntries({ entries }: { entries: StarEntry[] }) {
+  return (
+    <ul className="raven-book__entries">
+      {entries.map((e) => (
+        <li key={e.source}>
+          <StarMark colour={e.colour} rank={e.rank} edition={e.edition} />{" "}
+          <span className="raven-visually-hidden">{colourName(e.colour)} Star: </span>
+          {e.label}
+          {e.step ? ` (${e.step})` : ""}
+          <span className="raven-panel__giver">
+            {e.day ? ` · ${e.day}` : ""}
+            {e.giver ? ` · ${e.giver}` : ""}
+            {e.edition ? ` · ${e.edition.name}` : ""}
+            {e.rank ? ` · ${rankLabel(e.rank)}` : ""}
+          </span>
+        </li>
+      ))}
+    </ul>
   )
 }
 
