@@ -19,13 +19,24 @@ So there are two Ravens, and both continue:
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
+## The ship
+
+bobdub first said the app would not be 3D, then on 24 December 2026 asked for the ship back: “go back and find the version we built of the interior of the ship with the doors that lead to the galley and control room - bring that version back”.
+
+- **Arriving.** A meadow at dusk, The Raven hovering over the dock with her beam down to the beacon, and Bob beside you. Walk up and board, or press **Step aboard** from where you are. A golden portal leads to your cabin. A reload doesn't ask you to board again until the tab is closed.
+- **Your cabin.** The room as it was, with the doors to the control room and the galley open from the first visit. The optional jobs behind them still arrive with the second voyage, and the tavern door with its chapter.
+- **Where rewards live.** Stars hang on the cabin door. Treasures stand on a shelf with 14 places. The warm egg, then Ember, has a cushion on the floor. Constellations are in the control room window.
+- **Bob is really out** when she is on an adventure: she isn't in any of the rooms.
+- **On a phone** the room is above the Today page. The other pages use the whole screen.
+- **Without 3D** the same pages open on their own, with a picture of the ship to arrive at. **3D ship** can be switched off on the You page.
+
 ## The five pages
 
 | Page | What is there |
 | --- | --- |
-| **Today** | The next task, the whole list, what the crew say when something is ticked, and Bob |
+| **Today** | The next task, the whole list, what the crew say when something is ticked, the doors to the other rooms, Bob, and looking around |
 | **Care** | The mood check-in, breathing with Bob, and somewhere to write |
-| **Crew** | Talking to the crew and becoming friends, DWMW episodes, their optional jobs and story chapters, and looking around |
+| **Crew** | Everyone in their own picture, to talk to and become friends with; DWMW episodes; their optional jobs and story chapters |
 | **Stars** | Silver Stars, the treasure shelf, the star chart, constellations and the star book |
 | **You** | Settings, “Keep it gentle”, and starting again |
 
@@ -35,7 +46,7 @@ Someone should be able to use the app for years and never go further. Merging th
 
 From bobdub, 24 December 2026: “Bob must be the companion - and so must the DWMW crew - you must be able to talk to them be friends with them and watch their youtube videos”.
 
-- **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, and what's here. Each part can be skipped, and **Straight to my day** is always there.
+- **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, the crew, and what's here. Each part can be skipped, and **Straight to my day** is always there.
 - **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, ten stories so far.
 - **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
 - **Ember** is a baby dragon people earn. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
@@ -72,12 +83,11 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 ## Carried over from the earlier game
 
 - **As it was:** the crew and their voices, tasks and steps, star ranks, the crew's pace, weekly goals, “Keep it gentle”, real help, constellations, the story chapters and private saves.
-- **In words and pictures instead of 3D:** the cabin, control room, galley, tavern and Botty's chest.
-- **Left out:** walking around, tokens, and company or lights between players, which only ever had pretend crewmates.
+- **In 3D, as before:** the cabin, control room, galley, tavern and Botty's chest.
+- **Left out:** tokens, and company or lights between players, which only ever had pretend crewmates.
 
 ## Still to decide
 
-- Where it is hosted, for testing with Otto through a Swarm Space project and then for the public: its own web address, or a page inside Swarm Space. It has no public address yet.
-- Whether to remove the 3D code from this repository.
-- **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links, and Ember is an emoji. The wider MintMe universe is not linked yet.
+- **Where it is hosted.** bobdub wants to build it here, enter it through the Bob's Raven project in Swarm Space for testing, and says “it will need its own webpage”. The choice is its own web address that the project links to (Claude's recommendation), or a page inside Swarm Space. It has no public address yet.
+- **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links. In the cabin Ember is a small orange dragon made for this app, as a stand-in, and an emoji on the page. The wider MintMe universe is not linked yet.
 - The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.

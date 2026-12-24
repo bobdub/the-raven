@@ -42,7 +42,8 @@ import {
 import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { TREASURES, treasures } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
-import { openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
+import { PORTRAITS } from "../../../lib/raven/portraits"
+import { SCENE_ART, openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
 import { LIFE_AREAS, type CatalogueQuest } from "../../../lib/raven/questCatalogue"
@@ -90,6 +91,8 @@ export interface RavenLogProps extends RavenPanelProps {
   /** Aboard with 3D: which room the view shows, and a way to walk between them. Hidden when not provided. */
   room?: Room
   onRoom?: (room: Room) => void
+  /** The self-care app turned to another page. */
+  onPage?: (page: Page) => void
 }
 
 /** The rooms the 3D view can show. The tavern opens with its chapter; the control room and galley with Voyage 2. */
@@ -101,7 +104,7 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 /** The self-care app's pages, in the order of the bar at the bottom. */
-type Page = "today" | "care" | "crew" | "stars" | "you"
+export type Page = "today" | "care" | "crew" | "stars" | "you"
 const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string }> = [
   { id: "today", label: "Today", icon: "☀" },
   { id: "care", label: "Care", icon: "♥" },
@@ -146,7 +149,7 @@ function useTapGuard(onAction: RavenPanelProps["onAction"]): RavenPanelProps["on
   }, [])
 }
 
-export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom, crewmates, company }: RavenLogProps) {
+export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storage, onReset, inspect, today, room, onRoom, onPage, crewmates, company }: RavenLogProps) {
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const app = layout === "app"
@@ -162,8 +165,11 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const turnTo = (to: Page) => {
     if (to === page) return
     scene.clear()
+    setWatch(0)
     setPage(to)
+    onPage?.(to)
     window.scrollTo(0, 0)
+    pageTitle.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
     pageTitle.current?.focus({ preventScroll: true })
   }
 
@@ -172,9 +178,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const watchNonce = inspect && isScreen(inspect) ? inspect.nonce : 0
   useEffect(() => {
     if (!watchNonce) return
+    if (app) turnTo("crew")
     setFold("screening")
     setWatch(watchNonce)
-  }, [watchNonce])
+  }, [watchNonce]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The screen in the tavern was clicked: play over the whole window.
   const [cinema, setCinema] = useState(false)
@@ -243,14 +250,16 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const chapters = chapterStates(voyage)
   const tavernOpen = chapters.some((c) => c.open && c.chapter.course === "tavern")
   const roomsOpen = roomOpen(voyage)
+  // In the self-care app the doors are open from the first visit. The jobs behind them still wait for Voyage 2.
+  const doorsOpen = roomsOpen || (app && !!onRoom)
   const here: Room = room ?? "cabin"
   const ways: { to: Room; label: string }[] = [
     ...(here !== "cabin" ? [{ to: "cabin" as const, label: "Back to your cabin" }] : []),
-    ...(roomsOpen ? SHIP_ROOM_IDS.filter((r) => r !== here).map((r) => ({ to: r, label: SHIP_ROOMS[r].walk })) : []),
+    ...(doorsOpen ? SHIP_ROOM_IDS.filter((r) => r !== here).map((r) => ({ to: r, label: SHIP_ROOMS[r].walk })) : []),
     ...(tavernOpen && here !== "tavern" ? [{ to: "tavern" as const, label: "Follow the paw prints to the tavern" }] : []),
   ]
   const walk =
-    onRoom && ways.length && (roomsOpen || tavernOpen) ? (
+    onRoom && ways.length && (doorsOpen || tavernOpen) ? (
       <div className="raven-panel__row" role="group" aria-label="Walk">
         {ways.map((w) => (
           <button key={w.to} type="button" onClick={() => onRoom(w.to)}>
@@ -287,6 +296,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
+        {app && <LookAround voyage={voyage} onPick={scene.show} />}
       </>
     ),
     care: (
@@ -298,7 +308,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     ),
     crew: (
       <>
-        <TalkToCrew
+        <MeetCrew
           voyage={voyage}
           onPick={(what) => {
             scene.show(what)
@@ -313,7 +323,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
         ))}
         <Aboard voyage={voyage} />
-        <LookAround voyage={voyage} onPick={scene.show} />
       </>
     ),
     stars: (
@@ -329,7 +338,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     ),
     you: (
       <>
-        <Settings storage={storage} voyage={voyage} onAction={onAction} />
+        <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
         {onReset && <Reset onReset={onReset} />}
       </>
     ),
@@ -375,6 +384,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </p>
 
       {(!app || page === "today") && nextTask}
+      {app && page === "today" && walk}
       <RealHelp />
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
@@ -482,6 +492,8 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
   const [reveal, setReveal] = useState(0)
   const [current, setCurrent] = useState<ShownScene | null>(() => {
     const s = welcomeScene(voyage, today, prefs) ?? openingScene(prefs)
+    // In the self-care app the player has just walked past this picture on the way in.
+    if (standalone) delete s.art
     return { scene: s, announce: "" }
   })
 
@@ -1044,8 +1056,42 @@ function LookAround({ voyage, onPick }: { voyage: Voyage; onPick: (what: Inspect
   )
 }
 
-/** With a voyage (the self-care app), it also shows friendships. */
-function TalkToCrew({ onPick, voyage }: { onPick: (what: Inspect) => void; voyage?: Voyage }) {
+/** Which of each person's pictures introduces them best. The rest turn up as you talk. */
+const FACE: Partial<Record<CrewId, number>> = { mike: 4, bob: 1 }
+
+/** The self-care app's crew, each in their own picture, with your friendships. */
+function MeetCrew({ onPick, voyage }: { onPick: (what: Inspect) => void; voyage: Voyage }) {
+  return (
+    <section aria-labelledby="raven-talk" className="raven-panel__card">
+      <h3 id="raven-talk">Meet the crew</h3>
+      <img className="raven-panel__art" src={SCENE_ART.milestone.src} alt={SCENE_ART.milestone.alt} decoding="async" />
+      <p className="raven-panel__giver">Talk to anyone, as often as you like. Nothing here is needed for a star.</p>
+      <ul className="raven-crew" aria-label="Crew">
+        {CREW_ROSTER.map((c) => (
+          <li key={c.id}>
+            <button type="button" onClick={() => onPick({ kind: "talk", crew: c.id })}>
+              <CrewPicture crew={c.id} />
+              <strong>{c.aboard ? `Talk to ${c.name}` : `Invite ${c.name} for tea`}</strong>
+            </button>
+            <p className="raven-panel__giver">
+              {friendLabel(voyage, c.id) && <strong className="raven-care__friend">{friendLabel(voyage, c.id)}. </strong>}
+              {c.role}
+            </p>
+            <FriendNote voyage={voyage} crew={c.id} />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** One crew member's whole picture. The button beside it names them, so it needs no text of its own. */
+function CrewPicture({ crew }: { crew: CrewId }) {
+  const clip = PORTRAITS.find((p) => p.id === crew)?.clips[FACE[crew] ?? 0]
+  return clip ? <img src={clip.still} alt="" loading="lazy" decoding="async" style={{ objectPosition: clip.focus }} /> : null
+}
+
+function TalkToCrew({ onPick }: { onPick: (what: Inspect) => void }) {
   return (
     <section aria-labelledby="raven-talk" className="raven-panel__card">
       <h3 id="raven-talk">Talk to the crew</h3>
@@ -1058,11 +1104,7 @@ function TalkToCrew({ onPick, voyage }: { onPick: (what: Inspect) => void; voyag
               <button type="button" onClick={() => onPick({ kind: "talk", crew: c.id })}>
                 {c.aboard ? `Talk to ${c.name}` : `Invite ${c.name} for tea`}
               </button>
-              <p className="raven-panel__giver">
-                {voyage && friendLabel(voyage, c.id) && <strong className="raven-care__friend">{friendLabel(voyage, c.id)}. </strong>}
-                {c.role}
-              </p>
-              {voyage && <FriendNote voyage={voyage} crew={c.id} />}
+              <p className="raven-panel__giver">{c.role}</p>
             </div>
           </li>
         ))}
@@ -1188,7 +1230,7 @@ function Fold({ id, title, open, onOpen, children }: { id: string; title: string
   )
 }
 
-function Settings({ storage, voyage, onAction }: { storage?: "private" | "demo" } & RavenPanelProps) {
+function Settings({ storage, voyage, onAction, ship = false }: { storage?: "private" | "demo"; ship?: boolean } & RavenPanelProps) {
   const [prefs, setPrefs] = usePrefs()
   const gentle = gentleOn(voyage)
   return (
@@ -1201,6 +1243,11 @@ function Settings({ storage, voyage, onAction }: { storage?: "private" | "demo" 
         <button type="button" aria-pressed={prefs.motion} onClick={() => setPrefs({ motion: !prefs.motion })}>
           Motion {prefs.motion ? "on" : "off"}
         </button>
+        {ship && (
+          <button type="button" aria-pressed={prefs.ship !== false} onClick={() => setPrefs({ ship: prefs.ship === false })}>
+            3D ship {prefs.ship !== false ? "on" : "off"}
+          </button>
+        )}
       </div>
       <div className="raven-panel__row">
         <button type="button" aria-pressed={gentle} onClick={() => onAction({ type: "keepGentle", on: !gentle })}>
@@ -1227,7 +1274,7 @@ function Settings({ storage, voyage, onAction }: { storage?: "private" | "demo" 
  * The way to real people, outside the story. Always in the same place, and
  * never opened, suggested or hidden because of anything in the player's log.
  */
-function RealHelp() {
+export function RealHelp() {
   return (
     <details className="raven-panel__more raven-panel__help">
       <summary>Talk to a real person</summary>
