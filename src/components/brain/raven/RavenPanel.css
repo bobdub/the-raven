@@ -241,7 +241,7 @@
 .raven-care__text { white-space: pre-wrap; }
 .raven-care__ember { border-color: #b8622c; }
 .raven-care__pet { display: flex; gap: 0.75rem; align-items: center; }
-.raven-care__pet > span { font-size: 2.5rem; line-height: 1; }
+.raven-care__pet > img { width: 8rem; max-width: 40%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.75rem; }
 .raven-care__pet p { margin: 0; }
 .raven-care__friend { color: var(--raven-accent); }
 .raven-panel .raven-care__story { margin: 0 0 0.5rem; }

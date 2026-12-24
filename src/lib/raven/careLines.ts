@@ -132,7 +132,7 @@ export const ADVENTURES: readonly Adventure[] = [
     lines: [
       bob("I found a warm rock behind the engines. I sat on it for a bit. Then it moved."),
       line("Roger", "It is not a rock. It is an egg."),
-      bob("I brought it home. Is that all right? I think it likes it when you look after yourself. It goes a bit orange."),
+      bob("I brought it home. Is that all right? I think it likes it when you look after yourself. It goes a bit blue."),
     ],
   },
   {
@@ -200,7 +200,11 @@ export const FRIEND_SECRETS: Record<CrewId, Line> = {
 
 // ── Ember ──────────────────────────────────────────────────────────────
 
-/** Ember comes from the Embers saga by MindsGaming. Nothing here adds to her story: the books below tell it. */
+/**
+ * Ember is the little blue dragon people earn, inspired by the Embers stories
+ * by MindsGaming. She is her own character: she is not Mike, was never Mike,
+ * and is no relation (bobdub, 24 December 2026). Nothing here adds to her story: the books below tell it.
+ */
 export const EMBER_HATCHES: readonly Line[] = [
   bob("The rock’s got a face."),
   line("Ember", "(sneezes one small spark, and looks as surprised as you do)"),

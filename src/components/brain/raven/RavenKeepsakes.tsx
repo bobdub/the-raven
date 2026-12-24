@@ -83,7 +83,7 @@ function Keepsake({ icon, position }: { icon: string; position: [number, number,
   )
 }
 
-/** The cushion: a warm egg that glows, then Ember. Ember's look is a stand-in until bobdub picks one. */
+/** The cushion: a warm blue egg that glows, then Ember, the little blue dragon. Matches `crew/ember/1.webp`. */
 export function EmberCushion({ stage, animate }: { stage: Exclude<EmberState["stage"], "none">; animate: boolean }) {
   const body = useRef<Group>(null)
   const shell = useRef<MeshStandardMaterial>(null)
@@ -106,7 +106,7 @@ export function EmberCushion({ stage, animate }: { stage: Exclude<EmberState["st
       <group ref={body} position={[0, 0.17, 0]}>{stage === "egg" ? (
         <mesh position={[0, 0.14, 0]} scale={[0.8, 1.05, 0.8]}>
           <sphereGeometry args={[0.18, 24, 18]} />
-          <meshStandardMaterial ref={shell} color="#e8a35a" emissive="#ff7a2a" emissiveIntensity={0.5} roughness={0.5} />
+          <meshStandardMaterial ref={shell} color="#4a94e0" emissive="#2f7fe0" emissiveIntensity={0.5} roughness={0.5} />
         </mesh>
       ) : (
         <Dragon />
@@ -116,8 +116,8 @@ export function EmberCushion({ stage, animate }: { stage: Exclude<EmberState["st
 }
 
 function Dragon() {
-  const scale = "#e0762f"
-  const belly = "#ffd9a0"
+  const scale = "#3f8fe0"
+  const belly = "#ffe3ad"
   return (
     <group rotation-y={-0.35}>
       <mesh position={[0, 0.12, 0]} scale={[0.85, 1, 0.85]}>
@@ -135,13 +135,13 @@ function Dragon() {
       </mesh>
       <mesh position={[0, 0.28, 0.14]} scale={[1, 0.7, 0.9]}>
         <sphereGeometry args={[0.07, 16, 12]} />
-        <meshStandardMaterial color="#ee9350" roughness={0.7} />
+        <meshStandardMaterial color="#a9dcff" roughness={0.7} />
       </mesh>
       {[-1, 1].map((s) => (
         <group key={s}>
           <mesh position={[s * 0.06, 0.35, 0.125]}>
             <sphereGeometry args={[0.035, 14, 12]} />
-            <meshStandardMaterial color="#1b120c" roughness={0.2} />
+            <meshStandardMaterial color="#c9822a" roughness={0.2} />
           </mesh>
           <mesh position={[s * 0.05, 0.365, 0.157]}>
             <sphereGeometry args={[0.01, 8, 6]} />
@@ -154,7 +154,7 @@ function Dragon() {
           {/* Wings, too small for anything yet */}
           <mesh position={[s * 0.17, 0.2, -0.05]} rotation={[0, s * 0.5, -s * 0.9]} scale={[1, 1, 0.25]}>
             <coneGeometry args={[0.075, 0.2, 3]} />
-            <meshStandardMaterial color="#b8471f" roughness={0.8} />
+            <meshStandardMaterial color="#2a5fb5" roughness={0.8} />
           </mesh>
           <mesh position={[s * 0.08, 0.01, 0.09]} scale={[0.8, 0.5, 1.2]}>
             <sphereGeometry args={[0.05, 12, 10]} />

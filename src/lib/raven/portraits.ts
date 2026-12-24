@@ -121,7 +121,18 @@ export const PORTRAITS: readonly CrewPortrait[] = [
     alt: "Storyella the Fairy, with amber-glass wings, aboard The Raven.",
     clips: [still("storyella", 1, "45% 25%"), still("storyella", 2, "42% 25%")],
   },
+  {
+    // Not crew and never Mike: her own character, inspired by MindsGaming's Embers stories. Original art, drawn for this app.
+    id: "ember",
+    name: "Ember",
+    names: ["Ember"],
+    alt: "Ember, a little blue dragon with amber eyes and small wings, sitting on a red cushion.",
+    clips: [still("ember", 1, "50% 35%")],
+  },
 ]
+
+/** Ember before she hatches. */
+export const EGG_ART = { src: `${BASE}crew/ember/egg.webp`, alt: "A speckled blue egg on a red cushion, glowing at the edges." }
 
 /** The view from the bridge: a golden vortex. Used behind the cabin porthole while in orbit. */
 export const SHIP_VIEW: PortraitClip = {
