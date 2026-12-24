@@ -51,7 +51,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Open a saved copy when the save on the device is damaged (PR 62)
 - [x] Leave a black room for the plain pages when 3D goes away (PR 62)
 - [ ] After the open pull requests merge, run every check on `main` again
-- [ ] A screen reader pass over arrival, Bob's question and saving a copy
+- [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
+- [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
 - [ ] Pictures for the five places, and shelf spines
