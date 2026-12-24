@@ -9,7 +9,7 @@ import {
   inRange,
   type BoardingContext,
 } from "../../../lib/raven/boarding"
-import { finish, rollDay, startVoyage, voyageReducer } from "../../../lib/raven/voyage"
+import { finish, rollDay, startVoyage, applyAction } from "../../../lib/raven/voyage"
 
 const ready: BoardingContext = { lobby: true, atDock: true, onBoat: false, placing: false }
 
@@ -108,9 +108,9 @@ describe("cabinScene", () => {
 
   it("has Death in the galley only once you have talked to him yourself", () => {
     const v = startVoyage("2026-12-19")
-    expect(cabinScene(voyageReducer(v, { type: "care", change: { do: "talk", crew: "mike" } })).deathInvited).toBe(false)
+    expect(cabinScene(applyAction(v, { type: "care", change: { do: "talk", crew: "mike" } })).deathInvited).toBe(false)
     expect(cabinScene(rollDay(v, "2026-12-24")).deathInvited).toBe(false)
-    expect(cabinScene(voyageReducer(v, { type: "care", change: { do: "talk", crew: "death" } })).deathInvited).toBe(true)
+    expect(cabinScene(applyAction(v, { type: "care", change: { do: "talk", crew: "death" } })).deathInvited).toBe(true)
   })
 
   it("derives props from completed actions and course", () => {

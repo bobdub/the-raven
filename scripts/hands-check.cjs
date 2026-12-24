@@ -63,7 +63,7 @@ const check = (name, ok) => {
     await page.waitForTimeout(3500)
     await page.mouse.click(695, 500)
     await page.waitForTimeout(1500)
-    check("Death isn't in the galley uninvited", (await page.getByRole("heading", { name: "Talking with Death" }).count()) === 0)
+    check("Death isn't in the galley uninvited", (await page.getByRole("heading", { name: "Tea with Death" }).count()) === 0)
     await page.mouse.click(345, 440)
     check("pressing Edworthy starts a talk with him", await seen(page.getByRole("heading", { name: "Talking with Lord Edworthy" })))
     await go("Crew")
@@ -73,7 +73,7 @@ const check = (name, ok) => {
     await go("Today")
     await page.waitForTimeout(3000)
     await page.mouse.click(695, 500)
-    check("once you've talked to him he's there, with tea", await seen(page.getByRole("heading", { name: "Talking with Death" })))
+    check("once you've talked to him he's there, with tea", await seen(page.getByRole("heading", { name: "Tea with Death" })))
     await shot("4-galley")
   } else {
     await page.waitForTimeout(2500)
