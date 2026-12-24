@@ -19,7 +19,7 @@
   overflow-wrap: anywhere;
 }
 .raven-panel--aboard { background: transparent; padding: 0; max-width: none; }
-.raven-panel *, .raven-panel *::before, .raven-panel *::after { box-sizing: inherit; }
+.raven-panel *, .raven-panel *::before, .raven-panel *::after { box-sizing: border-box; }
 .raven-panel h2, .raven-panel h3 { margin: 0 0 0.5rem; line-height: 1.25; }
 .raven-panel h2 { font-size: 1.5rem; color: var(--raven-amber); letter-spacing: 0.02em; }
 .raven-panel h3 { font-size: 1.125rem; }
@@ -215,8 +215,8 @@
 /* The self-care app: five pages with a bar at the bottom */
 .raven-panel--app { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
 .raven-panel--app h2:focus { outline: none; }
-.raven-app__bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; justify-content: center; gap: 0.25rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom)); background: #1a140f; border-top: 1px solid var(--raven-edge); }
-.raven-panel .raven-app__bar button { flex: 1 1 0; max-width: 10rem; min-width: 0; min-height: 3.25rem; padding: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 0.875rem; background: none; border-color: transparent; color: var(--raven-muted); }
+.raven-app__bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom)); background: #1a140f; border-top: 1px solid var(--raven-edge); }
+.raven-panel .raven-app__bar button { flex: 1 1 3rem; max-width: 10rem; min-width: min-content; overflow-wrap: normal; min-height: 3.25rem; padding: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 0.875rem; background: none; border-color: transparent; color: var(--raven-muted); }
 .raven-app__bar button span { font-size: 1.25rem; }
 .raven-panel .raven-app__bar button[aria-current="page"] { background: #3a2e20; border-color: var(--raven-amber); color: var(--raven-ink); }
 .raven-treasures { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }

@@ -176,8 +176,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   // After Bob's welcome, or if this page's path has gone, start from the first page.
   const met = !!voyage.care?.met
   const wasMet = useRef(met)
+  const opened = useRef(false)
   useEffect(() => {
     if ((met && !wasMet.current) || !tabs.some((t) => t.id === page)) setPage(home)
+    // The opening scene is about the bunk and the first job, so it waits on My voyage.
+    if (met && !opened.current) {
+      opened.current = true
+      if (app && (!mine || page === "join")) scene.clear()
+    }
     wasMet.current = met
   }) // eslint-disable-line react-hooks/exhaustive-deps
   const tellPage = useRef(onPage)

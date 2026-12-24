@@ -27,6 +27,6 @@ They are saved as `voyage.sickBay`, inside the same encrypted save as goals and 
 ## Risks that remain
 
 1. **The web address is shared.** `bobdub.github.io` is one address to a browser, so any other GitHub Pages site on bobdub's account could read this app's save. Don't publish anything untrusted there. The proper fix is a web address of the app's own, before the public release. Moving address later leaves saves behind, so it is better done early.
-2. **Browsers can clear saves.** Safari can delete a site's data after [seven days of browser use without a visit](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria). This affects stars as well as health notes. Opening the Sick Bay asks the browser to keep the data, but it may refuse. There is no backup or restore yet.
+2. **Browsers can clear saves.** Safari can delete a site's data after [seven days of browser use without a visit](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria). This affects stars as well as health notes. Opening the Sick Bay asks the browser to keep the data, but it may refuse. Since 24 December 2026 a player can save a copy from the You page. It includes these notes, so it is always locked with a phrase, and the page says so first.
 3. **No passcode.** A lock would help on shared devices, but a forgotten one would lose the notes.
 4. **Reminders can't ring.** They show only while the app is open. The app says to set an alarm for anything important.
