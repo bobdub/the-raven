@@ -19,6 +19,7 @@
  */
 import type { Line } from "./crew"
 import { isToken, type OwnToken } from "./walletLessons"
+import { THINGS, inWallet, spent, withThing, type ThingId } from "./walletShelf"
 
 const line = (speaker: string, text: string): Line => ({ speaker, text })
 
@@ -62,6 +63,8 @@ export interface WalletBook {
   lost?: boolean
   /** The player's own Creator Token. It exists only here. */
   token?: OwnToken
+  /** Taken from Botty's shelf. */
+  things?: ThingId[]
 }
 
 export type WalletChange =
@@ -72,13 +75,18 @@ export type WalletChange =
   | { do: "find"; cards: CardId[] }
   | { do: "token"; token: OwnToken }
   | { do: "done"; id: ActivityId }
+  | { do: "take"; id: ThingId }
+  | { do: "return"; id: ThingId }
   | { do: "clear" }
 
 /** The only place the name is written. */
 export const GEMS = "Raven Gems"
 /** Paid the first time only, so repeating an activity is for its own sake. */
 export const GEMS_EACH = 10
-export const gems = (b: WalletBook | undefined): number => (b?.done.length ?? 0) * GEMS_EACH
+const earned = (b: WalletBook | undefined): number => (b?.done.length ?? 0) * GEMS_EACH
+/** What is left after Botty's shelf. */
+export const gems = (b: WalletBook | undefined): number => Math.max(0, earned(b) - spent(b))
+export const canTake = (b: WalletBook, id: ThingId): boolean => THINGS.some((t) => t.id === id) && spent({ ...b, things: withThing(b, id) }) <= earned(b)
 /** The one Botty sends in Pockets. */
 export const creatorTokens = (b: WalletBook | undefined): number => (b?.done.includes("pockets") ? 1 : 0)
 
@@ -104,6 +112,10 @@ export function changeWallet(b: WalletBook | undefined, c: WalletChange): Wallet
     }
     case "done":
       return isActivity(c.id) ? finish(b, c.id) : b
+    case "take":
+      return canTake(b, c.id) ? { ...b, things: withThing(b, c.id) } : b
+    case "return":
+      return inWallet(b).some((t) => t.id === c.id) ? { ...b, things: inWallet(b).flatMap((t) => (t.id === c.id ? [] : t.id)) } : b
   }
 }
 
