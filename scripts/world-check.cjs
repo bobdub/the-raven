@@ -33,6 +33,8 @@ async function run(browser, size, viewport) {
   const noScroll = async (name) => say(`${name}: no sideways scroll`, (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
   const seen = (locator) => locator.waitFor({ timeout: 5000 }).then(() => true, () => false)
 
+  // Answers the "18 or over" question when the app asks it.
+  await page.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
   await page.clock.install({ time: new Date(2026, 11, 24, 9) })
   await page.goto(`${BASE}/`)
   await button("Step aboard").click()
