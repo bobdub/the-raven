@@ -609,3 +609,21 @@ describe("the screening wall", () => {
     expect(spy).not.toHaveBeenCalled()
   })
 })
+
+describe("the creator shelves in the app", () => {
+  it("opens from Today with nothing done, credits the creator, and rewards nothing", async () => {
+    const spy = vi.fn()
+    render(<RavenPanel voyage={{ ...startVoyage("2026-12-19"), care: { met: true } }} onAction={spy} layout="app" />)
+    await userEvent.click(screen.getByRole("button", { name: "Open the creator shelves" }))
+    expect(screen.getByRole("heading", { name: "The creator shelves" })).toHaveFocus()
+    expect(document.querySelector("iframe")).toBeNull()
+    await userEvent.click(screen.getByRole("button", { name: "DWMW Underground" }))
+    await userEvent.click(screen.getByRole("button", { name: "Play Dungeon Island" }))
+    expect(screen.getByTitle("Dungeon Island, by DWMW Underground, on YouTube")).toHaveAttribute("src", expect.stringContaining("zhZu4j4aH_c"))
+    await userEvent.click(screen.getByRole("button", { name: "Navakavada" }))
+    expect(screen.getByText(/Channel link to come/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Close the screen" }))
+    expect(document.querySelector("iframe")).toBeNull()
+    expect(spy).not.toHaveBeenCalled()
+  })
+})

@@ -19,7 +19,8 @@ import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, SRGBColorSpace, type Group, type Mesh } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
-import { Bob, CrewScreen, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
+import { CREATOR_SHELVES } from "../../../lib/raven/creators"
+import { Bob, CrewScreen, DoorSign, PawTrail, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 import { Botty } from "./RavenBotty"
 import { TavernDoor } from "./RavenTavernDoor"
 
@@ -75,6 +76,10 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
       </Pickable>
       <Pickable onPick={() => (scene.brassKey && !scene.chestOpen ? pick({ kind: "openChest" }) : pick({ kind: "look", target: "chest" }))}>
         <Chest open={scene.chestOpen} keyReady={scene.brassKey && !scene.chestOpen} animate={animate} />
+      </Pickable>
+      {/* Across from the chest: a shelf of tapes, one for each creator */}
+      <Pickable onPick={() => pick({ kind: "look", target: "screen" })}>
+        <CreatorRack />
       </Pickable>
       {/* Botty keeps an eye on it */}
       <Pickable onPick={() => pick({ kind: "talk", crew: "botty" })}>
@@ -554,6 +559,68 @@ function Chest({ open, keyReady, animate }: { open: boolean; keyReady: boolean; 
           </mesh>
         </group>
       )}
+    </group>
+  )
+}
+
+/** Six tall tapes with their creators' names on the spines. Opens the creator shelves in the ship log. */
+function CreatorRack() {
+  return (
+    <group position={[-1.72, 0, 0.75]} rotation-y={Math.PI / 2 - 0.45} name="creator-rack">
+      <mesh position={[0, 0.5, -0.12]}>
+        <boxGeometry args={[1.3, 1.0, 0.04]} />
+        <meshStandardMaterial color="#2e2017" roughness={0.85} />
+      </mesh>
+      {[0.03, 0.98].map((y) => (
+        <mesh key={y} position={[0, y, 0]}>
+          <boxGeometry args={[1.34, 0.05, 0.3]} />
+          <meshStandardMaterial color="#5a3d28" roughness={0.75} />
+        </mesh>
+      ))}
+      {[-1, 1].map((s) => (
+        <mesh key={s} position={[s * 0.65, 0.5, 0]}>
+          <boxGeometry args={[0.05, 1.0, 0.3]} />
+          <meshStandardMaterial color="#5a3d28" roughness={0.75} />
+        </mesh>
+      ))}
+      {CREATOR_SHELVES.map((s, i) => (
+        <Tape key={s.id} name={s.name} colour={s.colour} x={(i - (CREATOR_SHELVES.length - 1) / 2) * 0.2} />
+      ))}
+      <DoorSign text="CREATORS" position={[0, 1.12, 0.05]} />
+      <pointLight position={[0, 1.2, 0.8]} intensity={1.6} distance={2.2} color="#ffd9a0" />
+    </group>
+  )
+}
+
+function Tape({ name, colour, x }: { name: string; colour: string; x: number }) {
+  const spine = useMemo(() => {
+    const c = document.createElement("canvas")
+    c.width = 512
+    c.height = 96
+    const g = c.getContext("2d")!
+    g.fillStyle = colour
+    g.fillRect(0, 0, 512, 96)
+    g.fillStyle = "#fff4dc"
+    g.font = "bold 40px sans-serif"
+    g.textAlign = "center"
+    g.textBaseline = "middle"
+    g.fillText(name, 256, 50, 480)
+    const t = new CanvasTexture(c)
+    t.colorSpace = SRGBColorSpace
+    return t
+  }, [name, colour])
+  useEffect(() => () => spine.dispose(), [spine])
+  return (
+    <group position={[x, 0.5, 0.02]}>
+      <mesh>
+        <boxGeometry args={[0.17, 0.86, 0.2]} />
+        <meshStandardMaterial color={colour} roughness={0.7} />
+      </mesh>
+      {/* Read from the bottom up, like a book */}
+      <mesh position={[0, 0, 0.102]} rotation-z={Math.PI / 2}>
+        <planeGeometry args={[0.84, 0.16]} />
+        <meshBasicMaterial map={spine} toneMapped={false} />
+      </mesh>
     </group>
   )
 }
