@@ -19,6 +19,8 @@ Last updated 24 December 2026 · Save and restore, the two paths and Join the cr
 - **DWMW world (PR 64).** Pictures of Bob in the five places, shown with her stories. In the crew chat: hand Dan two things, ask Robert's orb for a puzzle or give up, play Otto's bass (sound only when a string is pressed). None of it is saved or scored. Storyella flies in the tavern, which gains a fire with a pot, candles, mugs and the four sky charts. Check: `scripts/hands-check.cjs` (phone, or ship as the third argument). The wording and drawings are Proposed in `docs/dwmw-canon.md`.
 - **DWMW world (PR 65).** Captain Otto sits by the tavern fire with his bass as a 3D figure, and pressing him starts a talk. Each creator shelf has a plain sign on its spine and beside its name in the ship log, drawn for the app and not the creators' logos.
 - **DWMW world (PR 66).** Mike stands in the control room and Dan sits in the tavern as 3D figures, after their approved pictures. The approved pictures and screens stay.
+- **DWMW world (PR 69).** bobdub loves the 3D Otto, Dan and Mike, so Roger, Robert, Edworthy and Death follow in the same style. Death is in the galley only once the player has talked to him.
+- **Creator shelves (PR 70).** bobdub gave the channel addresses for Mescaline City Blues, The Wonderful World Of Weirdness (now spelled the channel's way) and Navakavada. Their shelves have videos. Conspiracy and horror series and songs with death in the title were left off, because this is a self-care app.
 
 ## The self-care app (24 December 2026)
 
