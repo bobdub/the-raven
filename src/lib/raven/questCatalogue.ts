@@ -1053,7 +1053,7 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     ask: [{ speaker: "Robert", text: "Bob got halfway up a volcano made of imagination. You could do a little of the other half. It needn’t be good. Mine smoke." }],
     accept: [{ speaker: "Robert", text: "Excellent. I’ll stand well back, for once." }],
     done: [
-      { speaker: "Robert", text: "It wasn’t there this morning, and now it is. I’ve spent years trying to do that with a wand." },
+      { speaker: "Robert", text: "It wasn’t there this morning, and now it is. I’ve spent years trying to do that with an orb." },
       { speaker: "Bob", text: "Is it a volcano? It can be if you like." },
     ],
     doneMore: [

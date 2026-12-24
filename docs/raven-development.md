@@ -18,7 +18,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Writing to the crew, finished (24 December 2026, waiting for bobdub to try it):** a chat on the Crew page with Otto, Mike, Bob, Roger, Robert, Edworthy, Dan, Storyella, Death and Botty. `src/lib/raven/chat.ts` works out what a message is about (about 30 subjects) and keeps the conversation; `chatLines.ts` has every reply, by character; `RavenChat.tsx` is the screen. The danger check runs before everything else and is tested in `chat.test.ts`. It matches English phrases, so it can miss things said another way. Remaining: bobdub to approve the lines, which are Claude's.
 
-**DWMW continuity pass, finished (24 December 2026, in a pull request, waiting for bobdub):** the reference is [`dwmw-canon.md`](dwmw-canon.md), with the audit of nine files, what is only proposed, and seven questions for bobdub.
+**DWMW continuity pass, finished (24 December 2026, in a pull request, waiting for bobdub):** the reference is [`dwmw-canon.md`](dwmw-canon.md), with the audit of nine files, what is only proposed, and the questions still open for bobdub.
 - Mike is himself again, not a dragon. Ember is her own little blue dragon with her own pictures.
 - Botty is one of ten friends, with talks, and stands beside his chest and on the tavern bar (`RavenBotty.tsx`).
 - Invented histories, wallet hints and lecturing lines are out of `pep.ts`, `careLines.ts` and `chatLines.ts`.
@@ -74,6 +74,8 @@ npm run dev
 
 | Topic | Decision | Source |
 | --- | --- | --- |
+| What the wallet is for | “dude where is my wallet” is a device to get people setting up a wallet and minting their own token, to practise financial responsibility. MintMe is an important tool in the universe. Community (DAO) governance should reward people for what they do well, in practice. | bobdub, 24 December 2026. How it fits the token-free app is [a proposal](https://claude.ai/artifact/3NA6mkdoGGi4JqYmLNkh27); nothing is built |
+| Canon answers | “Dan”. Robert has an orb and no wand. “Sucked into the Feed”. Dan's masked picture is his look aboard. MindsGaming is happy for Ember. | bobdub, 24 December 2026 |
 | Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
 | Botty | A full friend like the other crew, distinct from Browkoski. | bobdub, 24 December 2026: “Add him properly” |
 | The tavern | Its door is a teleporter, open independently of the floorboard quest. | bobdub, 24 December 2026: “unlocking clues is a separate matter” |
@@ -479,7 +481,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
 - Swarm Space ship, now PR 652 is merged: check DWMW playback, the tavern door on a phone, and the door with people on separate internet connections. Two linked browsers on one machine went through it at once without trouble.
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too. The full list of missing art is in [`dwmw-canon.md`](dwmw-canon.md).
-- Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops, and whether Dan’s masked image is right for his shipboard look (the guide leaves it open).
+- Approval of the Voyage 2 story (the brass key, Botty's note, the petal) and the twelve new jobs. Approval of the new dialogue and the art crops.
 - Approval of the chest story (SAFE on the lid, “LOCATION: SAFER”), the six room jobs and the star book's charts. Whether the star book should wait in the chest or be there from the start for players who haven't reached the tavern.
 - The numbers in **The crew's pace**: the five paces, the rise and floor bars, two weeks between rises, and from which pace steps and the smaller version stop earning stars.
 - Which rewards from **Rewards and Swarm Space credits** to write first.

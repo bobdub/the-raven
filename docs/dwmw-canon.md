@@ -27,8 +27,8 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
 | **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
-| **Robert** | Curls, spectacles, blue and gold, a scrying orb | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
-| **Dan / SatoriD** | Bees, flowers, monarch wings; sometimes a mask | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
+| **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
+| **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
 | **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |
 | **Death** | Dark-haired man of about forty. Dark clothes or a suit, sometimes a “World's Best Dad” apron. Not a skeleton | Quiet company and tea, **only when invited**. An absence never summons him. Views on tea tutorials |
 | **Botty** | Small oblong artificial agent with luminous eyes and a hologram | The trading host. Confident, formal, in capitals, and says “I”. **Not Browkoski**, though Otto_Ex voices both |
@@ -36,7 +36,7 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
 | **Quantous / Q** | Male magic user, dark armour, purple | Seen in Roleplay Adventures |
 | **Mason** | Turquoise-blue, finely scaled scholar with horns and fins | Dungeon master. Keep him apart from Mike |
-| **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). She has no history here beyond hatching; the books tell her story |
+| **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). MindsGaming is happy for her to be here. She has no history here beyond hatching; the books tell her story |
 
 ### Variants · Episode only
 
@@ -57,7 +57,7 @@ Name the episode and the scene whenever a line or a job uses one.
 
 | Episode | What is known |
 | --- | --- |
-| **Sucked into the Ded** (YouTube: *Sucked into the Feed*) | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast |
+| **Sucked into the Feed** | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast |
 | **Botty Learns Trading** (The Swarm, Episode 4) | Browkoski comes through the wall. A vortex turns the tavern inside out. In the Trading Dimension the trees are red and green candlesticks, and Botty's face hangs in the sky with stars circling it. That night the wallet is under a tavern floorboard |
 | **Dude, Where's My Off Switch?** (script) | Lord Edworthy unplugs Botty for a kettle. Botty answers from the spout. That night the wallet peeps from under the teapot |
 | **Roleplay 4, Five Pools** | Five black mirror pools, jellyfish, a chest, five dragon shards |
@@ -111,15 +111,16 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
 | `screenings.ts` | Eight episodes from one channel | Kept, with six shelves beside it in `creators.ts` |
 
+## Answered by bobdub, 24 December 2026
+
+The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucked into the Feed”. Dan's masked picture is how he looks aboard. MindsGaming is happy for Ember to be here.
+
+**What the wallet is for.** “Dude, where is my wallet” is a device to get people setting up a wallet and minting their own token, as a way to practise financial responsibility and freedom.
+
 ## Questions only bobdub can answer
 
-1. **DAn or Dan?** The guide writes “DAn”. The app writes “Dan”.
-2. **Does Robert have a wand?** The guide gives him an orb. The app's lines mention both.
-3. **“Sucked into the Ded” or “Feed”?** The script and YouTube differ. The shelf uses YouTube's title.
-4. **Is Dan's masked picture his everyday look aboard?**
-5. **What happens in Mythtropica?** Bob's visit is kept light until there is a real scene to use.
-6. **Is MindsGaming happy for Ember to be here?**
-7. **Should the third note stay?** See Proposed.
+1. **What happens in Mythtropica?** Bob's visit is kept light until there is a real scene to use.
+2. **Should Botty's third note stay?** See Proposed.
 
 ## Artwork still needed
 
@@ -127,7 +128,6 @@ Until then these use the stand-in named.
 
 | Needed | Stand-in now |
 | --- | --- |
-| Ember and her egg, approved by bobdub and MindsGaming | An original drawing made for the app |
 | Mike, Otto, Roger, Robert, Edworthy, Dan, Storyella and Death as 3D figures | Their pictures on the ship's screens. Only Bob and Botty are modelled |
 | Pictures of the five places | Words only |
 | Spines or logos for the six creator shelves | Plain coloured spines with the channel's name |
