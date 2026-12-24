@@ -1,0 +1,134 @@
+# DWMW canon reference
+
+One place to check a character, a place or an episode before writing a line for The Raven. Written 24 December 2026 at bobdub's request.
+
+**Three kinds of thing live here, and they stay apart.**
+
+| Label | Meaning | Who can change it |
+| --- | --- | --- |
+| **Established** | In the [world guide](plan/dwmw-world-guide.pdf), the [Voyage 1 brief](plan/voyage-1-brief.md), or said by bobdub | bobdub |
+| **Episode only** | True in one named episode or adventure. A different answer can be right on a different night | bobdub |
+| **Proposed** | Written for The Raven by Claude. Playable, but not DWMW history until bobdub says so | bobdub approves or drops it |
+
+If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
+
+## The world · Established
+
+- **Dude, Where's My Wallet?** is collaborative surreal science-fiction comedy. Something ordinary goes wrong, the consequences grow, and nobody announces the joke.
+- **Mike's wallet has not been found.** Nobody aboard knows where it is, and nobody is hiding it. A line may joke about looking. It may not say, or hint, that a character knows.
+- **bobdub** is the creator and a performer. In the app they are not a character.
+
+## Characters · Established
+
+| Who | What they look like | How they are |
+| --- | --- | --- |
+| **Bob the Green Cat** | A green cat | She. Speaks. Curious, affectionate, asks the devastatingly obvious question. A member of the crew with her own priorities. The companion who welcomes people aboard |
+| **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
+| **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously |
+| **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
+| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
+| **Robert** | Curls, spectacles, blue and gold, a scrying orb | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
+| **Dan / SatoriD** | Bees, flowers, monarch wings; sometimes a mask | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
+| **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |
+| **Death** | Dark-haired man of about forty. Dark clothes or a suit, sometimes a “World's Best Dad” apron. Not a skeleton | Quiet company and tea, **only when invited**. An absence never summons him. Views on tea tutorials |
+| **Botty** | Small oblong artificial agent with luminous eyes and a hologram | The trading host. Confident, formal, in capitals, and says “I”. **Not Browkoski**, though Otto_Ex voices both |
+| **Sandwich** | A Sloppy Joe on a plate, red heels | She. Dry |
+| **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
+| **Quantous / Q** | Male magic user, dark armour, purple | Seen in Roleplay Adventures |
+| **Mason** | Turquoise-blue, finely scaled scholar with horns and fins | Dungeon master. Keep him apart from Mike |
+| **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). She has no history here beyond hatching; the books tell her story |
+
+### Variants · Episode only
+
+- **Mike:** grey hoodie and a handheld screen in the clay episodes. His performer also plays the bartender.
+- **Roger:** a mechanical body in some adventures; a masked ninja in Roleplay Adventures.
+- **Bob:** Jarc the archer in Roleplay Adventures. Berry is a separate brown bear.
+
+## Places · Established
+
+- **The Raven:** dark low hull, hooked beak, amber eye and instruments, plating like feathers. Warm inside, deep space outside.
+- **The Green Cat & Red Dragon:** the tavern, with its hearth and four sky charts. Its door on the Swarm Space ship is a teleporter, and it is one here too.
+- **The Dead Internet Dimension:** where Death gets stuck.
+- **The Trading Dimension, Pirate Bay, the Five Pools, Mythtropica:** see the episodes below.
+
+## Episodes · Episode only
+
+Name the episode and the scene whenever a line or a job uses one.
+
+| Episode | What is known |
+| --- | --- |
+| **Sucked into the Ded** (YouTube: *Sucked into the Feed*) | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast |
+| **Botty Learns Trading** (The Swarm, Episode 4) | Browkoski comes through the wall. A vortex turns the tavern inside out. In the Trading Dimension the trees are red and green candlesticks, and Botty's face hangs in the sky with stars circling it. That night the wallet is under a tavern floorboard |
+| **Dude, Where's My Off Switch?** (script) | Lord Edworthy unplugs Botty for a kettle. Botty answers from the spout. That night the wallet peeps from under the teapot |
+| **Roleplay 4, Five Pools** | Five black mirror pools, jellyfish, a chest, five dragon shards |
+| **Roleplay 5, Village and wall** | The Rusty Dragon, the rickety wall, traders, a castle, scrying |
+| **Roleplay 6, Breaking Down a Wall** | Q and Otto reveal a doorway. Roger has ice cream. A dragon skeleton provides a map |
+| **Roleplay 7, Dragon Cave** | An ogre, loot, a Dragon-Slayer Sword, a fast-travel tablet, the dragon fight |
+| **Roleplay 8, Pirate Bay** | An island and a cube door. A key fails, an axe fails, heads collide |
+| **Volcano doors** | The staircase must move to the high doors. 36, 23 and 42. The lava god arrives |
+| **The mansion** | Otto and Bob cross the desert. Cave walls show the future. Q and Lord Edworthy reach Candyland. The promised board game is never found |
+| **Mythtropica** | Only the titles are known: Episode 1, *Plato Wings*, *The Volcano of Imagination* |
+
+## Approved for The Raven · bobdub
+
+- Bob is the companion, wakes and greets each arrival, and everyone aboard can be a friend.
+- The cabin, galley and control room; the golden portal and beam; Death's tea; stars and treasures.
+- Mike and Ember are separate. Botty is a full friend. The tavern door is a teleporter that opens without the floorboard story.
+- Bob goes to Mythtropica, Pirate Bay, the Five Pools, the Trading Dimension and the Dead Internet Dimension, with small optional jobs and keepsakes.
+- Six creator shelves, free to watch, no reward.
+- Looking after yourself and learning Swarm Space are two paths, and neither needs the other.
+
+## Proposed · waiting for bobdub
+
+All of this is in the app now and can be changed or dropped without harming a save.
+
+| What | Where |
+| --- | --- |
+| The brass key, Botty's three notes (SAFE, SAFER, WITH A FRIEND), Dan's petal, the chest and star book | `chapters.ts`, `rooms.ts` |
+| The third note's idea that somebody is looking after the wallet. It never says who, but it does soften “nobody knows” | `LAST_PAGE` in `rooms.ts` |
+| The two slippers and the flower growing in one | `crew.ts`, `talk.ts` |
+| Every crew job and its lines | `questCatalogue.ts` |
+| What Bob does in the five places, their jobs and their keepsakes. The places and scenes are the show's; her visit is new | `careLines.ts`, `questCatalogue.ts` |
+| Bob's ten other adventures, and Ember's egg coming home on the second | `careLines.ts` |
+| 24 constellation legends and 14 treasures | `legends.ts`, `treasures.ts` |
+| Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
+| Life aboard: the small scenes between the crew | `shipLife.ts` |
+| The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
+
+**A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character. Those are bobdub's to write.
+
+## Audit, 24 December 2026
+
+| File | Found | Now |
+| --- | --- | --- |
+| `crew.ts` | Quest lines fit. No change needed | As it was |
+| `talk.ts` | No Botty; the tavern locked behind the story | Botty has talks. The tavern can be looked at any time, and says nothing about the floorboard before that chapter |
+| `pep.ts` | Mike hoarding gold as an ancient dragon; Edworthy's butler and duel; Otto the cabin boy; Death's cat and cottage. Several lecturing nudges | All removed. 17 nudges rewritten without the lecture |
+| `careLines.ts` | Mike's secret: he knows where the wallet is. Ember “goes a bit orange” | Secret removed. Ember is blue, and Mike says he's “a whole other thing” |
+| `chatLines.ts` | Botty not a friend. Three replies hinted at the wallet's place, or said Death and Storyella know it. Edworthy called everybody “dear fellow” | Botty's chat counts for friendship. The hints are gone. “Dear friend” |
+| `portraits.ts` | Mike described as a dragon; Death in a robe | Described as he is drawn. Ember has her own pictures |
+| `chapters.ts` | Fits. The key and notes are Proposed | Listed above |
+| `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
+| `screenings.ts` | Eight episodes from one channel | Kept, with six shelves beside it in `creators.ts` |
+
+## Questions only bobdub can answer
+
+1. **DAn or Dan?** The guide writes “DAn”. The app writes “Dan”.
+2. **Does Robert have a wand?** The guide gives him an orb. The app's lines mention both.
+3. **“Sucked into the Ded” or “Feed”?** The script and YouTube differ. The shelf uses YouTube's title.
+4. **Is Dan's masked picture his everyday look aboard?**
+5. **What happens in Mythtropica?** Bob's visit is kept light until there is a real scene to use.
+6. **Is MindsGaming happy for Ember to be here?**
+7. **Should the third note stay?** See Proposed.
+
+## Artwork still needed
+
+Until then these use the stand-in named.
+
+| Needed | Stand-in now |
+| --- | --- |
+| Ember and her egg, approved by bobdub and MindsGaming | An original drawing made for the app |
+| Mike, Otto, Roger, Robert, Edworthy, Dan, Storyella and Death as 3D figures | Their pictures on the ship's screens. Only Bob and Botty are modelled |
+| Pictures of the five places | Words only |
+| Spines or logos for the six creator shelves | Plain coloured spines with the channel's name |
+| Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella | Still pictures |

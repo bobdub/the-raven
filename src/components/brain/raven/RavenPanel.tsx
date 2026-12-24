@@ -64,6 +64,7 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
+import { LifeAboard } from "./RavenLife"
 import { CreatorShelves } from "./RavenCreators"
 import { RavenChat, startChats } from "./RavenChat"
 import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
@@ -306,6 +307,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
+        {app && <LifeAboard day={voyage.day} motion={prefs.motion} />}
         {app && (
           <LookAround
             voyage={voyage}
