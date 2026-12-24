@@ -13,7 +13,7 @@ When two documents disagree, use the first one in this list.
 3. **[`../raven-development.md`](../raven-development.md)**: the living development log. Its Decisions table records every rule agreed since the plan was written.
 4. **[`voyage-1-brief.md`](voyage-1-brief.md)**: bobdub's 19 December brief, with the decisions on stars, build order, the feature switch, reset and storage.
 5. **[`implementation-plan.md`](implementation-plan.md)**, **[`design-book.md`](design-book.md)** and **[`dwmw-world-guide.pdf`](dwmw-world-guide.pdf)**: the engineering tickets, the game design, and the DWMW characters, worlds and voice.
-6. **[`plan-analysis.md`](plan-analysis.md)** and **[`swarm-space-integration.md`](swarm-space-integration.md)**: Claude's review of the plan and the route into Swarm Space. These are advice, not decisions.
+6. **[`plan-analysis.md`](plan-analysis.md)**, **[`swarm-space-integration.md`](swarm-space-integration.md)** and **[`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md)**: Claude's review of the plan, the route into Swarm Space, and how people learn to use it with friends. These are advice, not decisions.
 
 ## The documents
 
@@ -25,6 +25,7 @@ When two documents disagree, use the first one in this list.
 | [`dwmw-world-guide.pdf`](dwmw-world-guide.pdf) | The illustrated DWMW guide: characters and their variants, the ship, the tavern, Roleplay Adventures, writing the next scene |
 | [`plan-analysis.md`](plan-analysis.md) | Review of the plan: clarity, feasibility, gaps, risks, sequencing, and which findings are resolved. Some items marked open there have since been decided in the development log |
 | [`swarm-space-integration.md`](swarm-space-integration.md) | How The Raven could run inside a Swarm Space project hub, starting with a local experiment |
+| [`onboarding-to-swarm-space.md`](onboarding-to-swarm-space.md) | Proposal: an analysis of Swarm Space for newcomers, and how Bob's Raven teaches people to use it with friends |
 
 Live, editable versions of the two Claude documents: [analysis](https://claude.ai/artifact/D8NKSkHYY3npafZ9YbSMp5) and [integration plan](https://claude.ai/artifact/9e1vkZ1z3SdbvkRszuHX3k). Their diagrams appear only in the live versions. Update the copies here when they change.
 
