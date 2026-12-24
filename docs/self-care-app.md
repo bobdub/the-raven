@@ -8,6 +8,17 @@ A person opens The Raven and sees one small thing they could do. They can make i
 
 It is for anyone, at their own level of self-care. It never asks what knocked someone off course.
 
+## Where it is heading
+
+From bobdub, 24 December 2026: an app like Finch, with DWMW's themes and characters in place of Finch's. It is “the version for people who are onboarding to a full community experience”.
+
+So there are two Ravens, and both continue:
+
+- **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
+- **The ship in Swarm Space** is the full community, built with Q. It carries on separately.
+
+Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
+
 ## The four pages
 
 | Page | What is there |
