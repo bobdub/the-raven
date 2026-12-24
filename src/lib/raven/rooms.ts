@@ -15,7 +15,9 @@
  */
 import { DEFAULT_PREFS, type CrewPrefs, type Line } from "./crew"
 import { questsIn, type CatalogueQuest } from "./questCatalogue"
-import { hasBrassKey, roomFinds, roomOpen, type ShipRoom, type Voyage } from "./voyage"
+import { pathOn } from "./paths"
+import { progress } from "./rewards"
+import { CLUES_TO_FINALE, chapterOpen, cluesFound, finaleReached, hasBrassKey, roomFinds, roomOpen, voyage2Open, type ShipRoom, type Voyage } from "./voyage"
 
 export interface ShipRoomInfo {
   room: ShipRoom
@@ -66,9 +68,10 @@ export const CHEST = {
   lockedNoKey: {
     text: "An old sea chest with brass corners. SAFE is stencilled on the lid in Botty’s capitals. It is locked, and the keyhole is small and brass-shaped.",
     lines: [
-      { speaker: "Bob", text: "It says SAFE." },
-      { speaker: "Roger", text: "Botty labels things by what they are. He labelled the kettle KETTLE and the captain CAPTAIN." },
-      { speaker: "Captain Otto", text: "It was a sticker. It came off." },
+      { speaker: "Bob", text: "It won’t open." },
+      { speaker: "Botty", text: "CORRECT. IT IS LOCKED. YOU HAVE NOT BROKEN IT. ONE BRASS KEY OPENS IT. I DO NOT HAVE THE KEY. I HAVE THE RULES." },
+      { speaker: "Bob", text: "What are the rules?" },
+      { speaker: "Botty", text: "NO HURRY. NO PENALTY. THE CHEST WILL WAIT. IT IS VERY GOOD AT IT." },
     ] as Line[],
   },
   lockedWithKey: {
@@ -144,11 +147,22 @@ export function roomState(v: Voyage, room: ShipRoom): ShipRoomState {
 /** What the chest shows when looked at. */
 export function chestLook(v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): { text: string; lines: Line[] } {
   const c = v.lastPage ? CHEST.finished : v.chestOpen ? CHEST.open : hasBrassKey(v) ? CHEST.lockedWithKey : CHEST.lockedNoKey
-  return { text: c.text, lines: prefs.dialogue ? c.lines : [] }
+  return { text: c === CHEST.lockedNoKey ? `${c.text} ${keyHint(v)}` : c.text, lines: prefs.dialogue ? c.lines : [] }
 }
 
-/** Where the brass key is, for a player who has the chest but not the key yet. */
+/** What to do next to get the brass key, for a player who doesn't have it yet. Always the plain next step, wherever they are. */
 export function keyHint(v: Voyage): string {
-  if (v.course === "tavern" || v.laterCourse === "tavern") return "The key may turn up under the tavern floorboard. Three clues lift it."
-  return "Roger thinks the key is somewhere in The Green Cat & Red Dragon. Once Dan’s garden has grown, Captain Otto can take you there."
+  const jobs = (n: number) => `You’ve done ${n} of ${CLUES_TO_FINALE}.`
+  if (!pathOn(v, "voyage")) return "The brass key turns up during My voyage. You can switch that on under You, whenever you like."
+  if (chapterOpen(v, "tavern"))
+    return `The brass key is under the tavern floorboard. Three of the crew’s tavern jobs lift it. They’re on the Crew page. ${jobs(cluesFound(v, "tavern").length)}`
+  if (v.course === "tavern") return "The brass key is at the tavern. The Raven sets off in the morning, or press Set off now on the Crew page."
+  if (v.course === "flower") {
+    if (finaleReached(v, "flower")) return "The brass key is at the tavern. Press Follow the paw prints on the Crew page to go and look."
+    return voyage2Open(v)
+      ? `The brass key is at the tavern. First, do three of the crew’s jobs for Dan’s garden, on the Crew page. ${jobs(cluesFound(v, "flower").length)} Then you can follow the paw prints there.`
+      : "The brass key is at the tavern, and Dan’s garden comes first. The Raven sets off in the morning, or press Set off now on the Crew page."
+  }
+  if (progress(v).milestones >= 1) return "The brass key is at the tavern. Captain Otto has a choice waiting for you on Today. Follow the paw prints is the quick way to it."
+  return "It opens with a brass key, which turns up later. Start with your own list on Today. Your first Silver Star brings Captain Otto with a choice of where to go, and the key is at the tavern."
 }
