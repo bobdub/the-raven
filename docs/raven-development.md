@@ -8,6 +8,9 @@ Last updated 24 December 2026 · Save and restore, the two paths and Join the cr
 
 - **Three workstreams.** bobdub asked for one short current plan, archived decisions, one remaining-work list, and three workstreams on separate branches. The plan is [`plan/current-plan.md`](plan/current-plan.md). Nothing merges or publishes without bobdub's approval.
 - **Published:** `2889983` (pull request 57, the first three wallet activities) went live when bobdub asked for it. The paths check passes on the live page.
+- **Offline play moves on with the app (PR 73).** The worker's own file never changed between publishes, so browsers never replaced it, and offline people got the first version they ever visited with their newer save. The build now stamps it. A new version is only used once its pages and scripts have all arrived, the one before is kept for tabs left open, and a page that takes over five seconds opens from the device. Check: `node scripts/update-check.cjs [build folder] [an earlier build folder]`, which serves the builds itself.
+- **Awkward screens (PR 74).** Bigger links for Find a Helpline and the top of `/raven`, no sideways scroll on You at 200% text, and a loading line that can be read. Check: `scripts/small-screens-check.cjs`.
+- **Published:** `c2f6c99` (pull requests 71 and 72, Death's videos) went live on 25 December 2026 when bobdub said yes.
 - **Published:** `44932a9` (pull requests 68 to 70) went live on 25 December 2026 when bobdub asked for it. On the live page, a save made on 24 December opened with its star, and the paths, reliability and hands checks pass.
 - **Published:** `a8b5f7d` (pull requests 58 to 67) went live when bobdub asked for it. The checks passed on `main` first, except the together check, whose result was only read on the live page. On the live page, a save made in the version before opened with its star and paths, and the paths, wallet, reliability, together and hands checks pass.
 - **A damaged save can be replaced by a copy (PR 62).** `replaceDamaged` in `save.ts` moves the damaged record aside in the same step as storing the new one, and `DamagedSave` in `RavenBackup.tsx` is the screen. Starting again deletes the records set aside too. `LostScene` in `RavenWalk.tsx` opens the plain pages when 3D goes away for four seconds. Check: `scripts/reliability-check.cjs [base] [folder] [phone|desktop]`.
@@ -22,7 +25,7 @@ Last updated 24 December 2026 · Save and restore, the two paths and Join the cr
 - **DWMW world (PR 66).** Mike stands in the control room and Dan sits in the tavern as 3D figures, after their approved pictures. The approved pictures and screens stay.
 - **DWMW world (PR 69).** bobdub loves the 3D Otto, Dan and Mike, so Roger, Robert, Edworthy and Death follow in the same style. Death is in the galley only once the player has talked to him.
 - **Creator shelves (PR 70).** bobdub gave the channel addresses for Mescaline City Blues, The Wonderful World Of Weirdness (now spelled the channel's way) and Navakavada. Their shelves have videos. Conspiracy and horror series were left off, because this is a self-care app.
-- **Death's videos (PR 71, not live yet).** bobdub: Death is central to the show, so his videos belong on the shelves. Adds the Death's Throne series and six Mescaline City Blues songs that PR 70 left off for their titles.
+- **Death's videos (PR 71).** bobdub: Death is central to the show, so his videos belong on the shelves. Adds the Death's Throne series and six Mescaline City Blues songs that PR 70 left off for their titles.
 
 ## The self-care app (24 December 2026)
 
