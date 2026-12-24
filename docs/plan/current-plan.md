@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 72, which is live.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 75. Pull request 72 is live.
 
 ## What The Raven is
 
@@ -53,8 +53,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Ask if someone is 18 or over at the earlier game's addresses too (PR 67)
 - [x] Run every check on `main` with everything merged, and on the live page after publishing
 - [x] Keep a screen reader's place on arrival, at Bob's question and while saving or opening a copy (PR 62)
-- [ ] Open the newest version when offline, not the first one visited (PR 73, waiting to be merged)
-- [ ] Make every page usable on very small and sideways phones and with large text (PR 74, waiting to be merged)
+- [x] Open the newest version when offline, not the first one visited (PR 73)
+- [x] Make every page usable on very small and sideways phones and with large text (PR 74)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
@@ -71,8 +71,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [ ] Hear Otto's bass, and try the new figures, on a real phone
 
 **Wallet learning**
-- [ ] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75, waiting to be merged)
-- [ ] Links to money advice in five countries (PR 75, waiting to be merged)
+- [x] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75)
+- [x] Links to money advice in five countries (PR 75)
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when
 
