@@ -811,7 +811,7 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     ask: [{ speaker: "Lord Edworthy", text: "I propose ten minutes. I shall time them. I have a sundial, so do bear with me." }],
     accept: [{ speaker: "Lord Edworthy", text: "Then we begin. You with the thing, and I with a cushion." }],
     done: [
-      { speaker: "Lord Edworthy", text: "Ten minutes! In my family that would be considered a career." },
+      { speaker: "Lord Edworthy", text: "Ten minutes! There are careers with less in them." },
       { speaker: "Roger", text: "The sundial says it is still Wednesday." },
     ],
     doneMore: [
@@ -933,7 +933,7 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     accept: [{ speaker: "Death", text: "There is no hurry. I am rarely the one who is late." }],
     done: [
       { speaker: "Death", text: "Thank you for telling me, or for not telling me." },
-      { speaker: "Bob", text: "(leans against his robe, and he lets her)" },
+      { speaker: "Bob", text: "(leans against his apron, and he lets her)" },
     ],
     doneMore: [
       [{ speaker: "Death", text: "I remember them too, you know. It is most of what I do." }],

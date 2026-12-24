@@ -105,7 +105,7 @@ const TALK: Record<CrewId, Talk> = {
     [{ speaker: "Storyella", text: "oooooooooo" }, { speaker: "Roger", text: "She says the light by your bunk is a good colour today." }],
   ],
   death: () => [
-    [{ speaker: "Death", text: "Kettle’s on. I’m off duty. The apron says so." }],
+    [{ speaker: "Death", text: "Kettle’s on. I’m off duty. Hence the apron." }],
     [{ speaker: "Death", text: "I watched a tea tutorial. Forty minutes. The kettle boiled at thirty-eight." }],
     [{ speaker: "Death", text: "(pours two cups, sits with you, and says nothing at all for a while)" }],
   ],

@@ -187,15 +187,15 @@ export const BOB_HOME: readonly string[] = [
 // ── What friends tell you ──────────────────────────────────────────────
 
 export const FRIEND_SECRETS: Record<CrewId, Line> = {
-  otto: line("Captain Otto", "I still pack a bag before every voyage, in case I lose my nerve. I have never unpacked it. I’ve never needed it either."),
-  mike: line("Mike", "I know where I last had the wallet, dude. I just like it when everybody helps me look."),
+  otto: line("Captain Otto", "Some nights I leave the heading blank and sit with the stars. It’s the nearest thing I have to praying. Or to parking."),
+  mike: line("Mike", "I always spot the thing that’s about to fall off. Sometimes I let it. If it’s ever about to fall on you, I’ll say, dude."),
   bob: bob("I don’t need the towel. I just like to be where you’re going to be."),
   roger: line("Roger", "When it is quiet I replay the sound of everyone at breakfast. It has no navigational value."),
-  robert: line("Robert", "My first spell was meant to make me brave. It made toast. I had the toast, and then I was all right."),
+  robert: line("Robert", "I ask the orb things I already know. It’s good to have company while you work up to them."),
   edworthy: line("Lord Edworthy", "I have never finished a list. I have, however, had a great many good mornings while writing them."),
-  dan: line("Dan", "The mask is so I can see people before they decide what I am. You can see me fine."),
-  storyella: line("Storyella", "oooooooooo (Roger’s log: “She says she was very quiet once, and somebody waited.”)"),
-  death: line("Death", "People think I only come at the end. Mostly I’m just passing, and I like to see a light on."),
+  dan: line("Dan", "I never know what the third thing will be either. I hold two things close together, and I wait."),
+  storyella: line("Storyella", "oooooooooo (Roger’s log: “She says she has been watching you being kind when nobody was looking. She was looking.”)"),
+  death: line("Death", "I still play that tea tutorial sometimes. I know how to make tea. I just like the company."),
 }
 
 // ── Ember ──────────────────────────────────────────────────────────────
@@ -204,7 +204,7 @@ export const FRIEND_SECRETS: Record<CrewId, Line> = {
 export const EMBER_HATCHES: readonly Line[] = [
   bob("The rock’s got a face."),
   line("Ember", "(sneezes one small spark, and looks as surprised as you do)"),
-  line("Mike", "Dude. That’s a baby dragon. I’d know. I was one."),
+  line("Mike", "Dude. That’s a baby dragon. I’m a whole other thing. Hey, little dude."),
   bob("She’s called Ember. I asked her. She glowed at that one."),
 ]
 
