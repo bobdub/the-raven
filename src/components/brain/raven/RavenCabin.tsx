@@ -18,6 +18,7 @@
  * reaching world tools, keeps call status visible with a mute toggle, and
  * hosts the ship log as its children.
  */
+import { asset } from "../../../lib/raven/asset"
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type MutableRefObject, type ReactNode } from "react"
 import { useFrame, useThree, type ThreeEvent } from "@react-three/fiber"
 import { Hud, PerspectiveCamera } from "@react-three/drei"
@@ -408,7 +409,7 @@ export function EpisodeScreen({
   scale?: number
 }) {
   const still = useMemo(() => {
-    const t = new TextureLoader().load("/raven/scenes/raven-hull.webp")
+    const t = new TextureLoader().load(asset("raven/scenes/raven-hull.webp"))
     t.colorSpace = SRGBColorSpace
     return t
   }, [])

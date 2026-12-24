@@ -1,0 +1,25 @@
+/** The Raven · what the player needs to know about their save: loading, locked, not saved, or a demo that resets. */
+import { statusMessage, type ShipLog } from "../../../lib/raven/useShipLog"
+
+export function ShipLogNotices({ log }: { log: Pick<ShipLog, "status" | "error" | "retry"> }) {
+  const message = statusMessage(log)
+  return (
+    <>
+      {log.status === "temporary" && (
+        <p role="note" style={{ margin: "0.5rem 0", padding: "0.5rem 0.75rem", border: "1px dashed #d2bf9f", borderRadius: "0.5rem" }}>
+          Demo storage: this browser cannot keep a private save, so this voyage resets when you close the page. Use fictional goals.
+        </p>
+      )}
+      {message && (
+        <p role={log.status === "loading" ? "status" : "alert"} style={{ margin: "0.5rem 0" }}>
+          {message}{" "}
+          {log.status === "save-error" && (
+            <button type="button" onClick={log.retry} style={{ minHeight: 44 }}>
+              Try again
+            </button>
+          )}
+        </p>
+      )}
+    </>
+  )
+}

@@ -424,6 +424,65 @@ describe("/raven route", () => {
     expect(document.querySelector("canvas")).toBeNull()
   })
 
+  it("opens the self-care app at the front door, without 3D or tokens", async () => {
+    render(
+      <MemoryRouter initialEntries={["/"]}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+    // Bob says hello once, and one button always goes straight to the day.
+    expect(await screen.findByText(/I’m Bob/)).toBeInTheDocument()
+    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Straight to my day" }))
+    expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: /3D/ })).toBeNull()
+    for (const name of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen", "Start work", "Send a greeting"]) {
+      await userEvent.click(screen.getByRole("button", { name }))
+    }
+    // The fifth goal brings the Silver Star and the choice of course.
+    expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("A Silver Star joins the chart.")
+    expect(document.getElementById("raven-milestone")).toBeInTheDocument()
+    for (const page of ["Today", "Care", "Crew", "Stars", "You"]) {
+      const tab = within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page })
+      await userEvent.click(tab)
+      expect(tab).toHaveAttribute("aria-current", "page")
+      expect(screen.getByRole("heading", { level: 2, name: page })).toBeInTheDocument()
+      expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+      expect(document.body).not.toHaveTextContent(/token|practice reward|simulated|Swarm Space/i)
+    }
+  })
+
+  it("checks in, writes and keeps a page, and befriends the crew in the app", async () => {
+    const AppHarness = () => {
+      const [v, setV] = useState(startVoyage("2026-12-24"))
+      return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
+    }
+    render(<AppHarness />)
+    const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+    await userEvent.click(screen.getByRole("button", { name: "Hello, Bob" }))
+    expect(screen.getByRole("button", { name: "Breathe for a minute" })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    await userEvent.click(screen.getByRole("button", { name: "Stormy" }))
+    expect(screen.getByText(/she’s a made-up cat/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole("button", { name: "Next" }))
+    await userEvent.click(screen.getByRole("button", { name: "Start my day" }))
+
+    await go("Care")
+    await userEvent.type(screen.getByLabelText("Your page"), "It rained")
+    await go("Crew")
+    await userEvent.click(screen.getByRole("button", { name: "Talk to Mike" }))
+    expect(screen.getByText("You’ve met.")).toBeInTheDocument()
+    await go("Care")
+    expect(screen.getByLabelText("Your page")).toHaveValue("It rained")
+    await userEvent.click(screen.getByRole("button", { name: "Keep this page" }))
+    expect(screen.getByText("Your pages (1)")).toBeInTheDocument()
+
+    await go("Today")
+    await userEvent.click(screen.getByRole("button", { name: "Get out of bed" }))
+    await userEvent.click(screen.getByRole("button", { name: "Off you go, Bob" }))
+    expect(screen.getByText(/out on a small adventure/)).toBeInTheDocument()
+  })
+
   it("plays Voyage 2: set off, take on the crew's jobs, find three clues and lift the floorboard", async () => {
     const user = userEvent.setup()
     let v = ["bed", "wash", "galley", "work", "greeting"].reduce(finish, startVoyage("2026-12-19"))

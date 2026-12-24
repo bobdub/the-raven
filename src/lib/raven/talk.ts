@@ -7,6 +7,7 @@
  * slippers, flower and course), then a pep talk from pep.ts that never repeats.
  * Every talk shows the character's portrait clip as the scene's picture.
  */
+import { asset } from "./asset"
 import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
 import { pepTalk } from "./pep"
@@ -129,14 +130,14 @@ export function talkArt(id: CrewId, n = 0): SceneArt | undefined {
 }
 
 const SCENE_ART_TAVERN: SceneArt = {
-  src: "/raven/scenes/tavern-hearth.webp",
+  src: asset("/raven/scenes/tavern-hearth.webp"),
   alt: "Inside The Green Cat & Red Dragon: timber tables, a stone hearth with a roaring fire and a dragon skull above it.",
 }
 
 /** The view from the cabin porthole: an umbrella drifting past in space. */
 export const PORTHOLE_ART: SceneArt = {
-  src: "/raven/ship/umbrella.webp",
-  video: "/raven/ship/umbrella.mp4",
+  src: asset("/raven/ship/umbrella.webp"),
+  video: asset("/raven/ship/umbrella.mp4"),
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
@@ -144,7 +145,7 @@ export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "des
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
-  src: "/raven/scenes/bridge-crew.webp",
+  src: asset("/raven/scenes/bridge-crew.webp"),
   alt: "The Raven’s control room: amber consoles, Captain Otto at the controls, Bob on a chair and space through the wide window.",
 }
 
