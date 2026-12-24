@@ -13,6 +13,7 @@ Last updated 24 December 2026 · Save and restore, the two paths and Join the cr
 - **Star choice (PR 60).** “all self care tasks are marked achieved with a gold or a silver or a green star - the user assigns their own start to the goal they choose according to their own criteria which are not shared” (bobdub). It replaces star ranks and the automatic Silver Star, which is now the star cluster and is saved as before. Check: `scripts/own-stars-check.cjs`.
 - **Bob (PR 60).** “bob goes and lies down after she greets a new user” (bobdub).
 - **Wallet activities (PR 61).** Nine more, making twelve. What to accept, and where the Swarm papers and code differ, are in `docs/wallet-learning.md`. Check: `scripts/wallet-check.cjs`.
+- **DWMW world (PR 64).** Pictures of Bob in the five places, shown with her stories. In the crew chat: hand Dan two things, ask Robert's orb for a puzzle or give up, play Otto's bass (sound only when a string is pressed). None of it is saved or scored. Storyella flies in the tavern, which gains a fire with a pot, candles, mugs and the four sky charts. Check: `scripts/hands-check.cjs` (phone, or ship as the third argument). The wording and drawings are Proposed in `docs/dwmw-canon.md`.
 
 ## The self-care app (24 December 2026)
 

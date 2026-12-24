@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` at pull request 57 with pull requests 58 to 62 open.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 24 December 2026, for `main` at pull request 57 with pull requests 58 to 64 open.
 
 ## What The Raven is
 
@@ -55,8 +55,13 @@ This is the only list. Everything in the first three groups can go ahead without
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **DWMW world**
-- [ ] Pictures for the five places, and shelf spines
-- [ ] More distinct crew interactions and ship rooms, from the canon
+- [x] Pictures for the five places (PR 64)
+- [x] Something of their own to do with Dan, Robert and Otto; Storyella and the sky charts in the tavern (PR 64)
+- [ ] Spines for the creator shelves
+- [ ] 3D figures for Mike, Otto, Roger, Robert, Edworthy, Dan and Death
+- [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
+- [ ] More to do in the cabin, control room and galley, from the canon
+- [ ] Hear Otto's bass on a real phone. Only checked for errors
 
 **Wallet learning**
 - [ ] A use for Raven Gems
