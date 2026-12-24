@@ -1,8 +1,8 @@
 # From Bob’s Raven to Swarm Space
 
-24 December 2026. The two separate paths are bobdub's decision. **The rest is a proposal by Claude, not yet agreed.** The live version, with its diagram, is [here](https://claude.ai/artifact/92pXNKQJJq2w26fzi7cN11). Update this copy when it changes.
+24 December 2026. What bobdub has decided is listed near the end. **The rest is a proposal by Claude, not yet agreed.** The live version, with its diagram, is [here](https://claude.ai/artifact/92pXNKQJJq2w26fzi7cN11). Update this copy when it changes.
 
-**Bob’s Raven should offer two separate paths: looking after yourself, and learning to use Swarm Space with friends.** A person can choose either one or both, and neither waits for the other. The Swarm Space path teaches seven small skills, then a friend who is already there sends a link. The first visit needs no account.
+**Bob’s Raven is for adults and has two separate paths: My voyage, for looking after yourself, and Join the crew, for learning to use Swarm Space with friends.** A person can choose either one or both, and neither waits for the other. Join the crew teaches seven small skills, then a friend who is already in Swarm Space sends a link. The first visit needs no account.
 
 Swarm Space is ready for a first try: the link, private messages, private projects and account recovery all worked. It doesn’t yet teach people that nobody can reset their password, that the first chat is public, or that both friends must be online.
 
@@ -44,11 +44,11 @@ The hard part is what happens around the connection: strangers arrive first, and
 
 ## The onboarding design
 
-Self-care and Swarm Space run side by side in the same app. Someone can come only to look after themselves, only to learn Swarm Space, or for both. On the Swarm Space path, nobody arrives alone: a friend who is already there brings them in.
+**My voyage** and **Join the crew** run side by side in the same app. Someone can come only to look after themselves, only to learn Swarm Space, or for both. Nobody arrives in Swarm Space alone: a friend who is already there brings them in.
 
-**Look after myself:** the Today, Care and Stars pages. No order and no finish line.
+**My voyage**, for looking after yourself: the Today, Care and Stars pages. No order and no finish line.
 
-**Use Swarm Space with friends:** five stages. The first two are in the app, and the rest are in Swarm Space with people you chose.
+**Join the crew**, for learning to use Swarm Space with friends: five stages. The first two are in the app, and the rest are in Swarm Space with people you chose.
 
 1. **Learn seven things.** Short lessons from the crew, in any order. Skip any.
 2. **Choose one friend.** Someone you already know. Agree a time together. The friend sends a link.
@@ -60,12 +60,12 @@ Self-care and Swarm Space run side by side in the same app. Someone can come onl
 
 | When | What happens |
 | --- | --- |
-| First visit | After saying hello, Bob asks, “What would you like to do here?” There are two buttons, **Look after myself** and **Use Swarm Space with friends**. Pick one or both, or press **Just look around**. |
-| After choosing | Bob’s welcome covers only what was picked. Someone who came for Swarm Space isn’t asked about their mood or given a task. |
-| Every visit | Self-care has the **Today**, **Care** and **Stars** pages. Swarm Space has one page of its own. **Crew** and **You** are for everyone. With both paths, the app opens on the one used last. |
+| First visit | Before boarding, one line says The Raven is for adults, with a button to confirm being 18 or over. It asks for no date of birth. Then Bob says hello and asks, “What would you like to do here?” There are two buttons, **My voyage** and **Join the crew**, each with a line saying what it is for. Pick one or both, or press **Just look around**. |
+| After choosing | Bob’s welcome covers only what was picked. Someone who picked only **Join the crew** isn’t asked about their mood or given a task. |
+| Every visit | **My voyage** has the **Today**, **Care** and **Stars** pages. **Join the crew** has one page of its own. **Crew**, where the characters are, and **You** are for everyone. With both paths, the app opens on the one used last. |
 | Adding a path later | **You** has a switch for each path. The new one starts straight away, whatever has or hasn’t been done on the other. |
 | Leaving a path | Switch it off. Its pages are put away and nothing is deleted. Switching it back on returns to the same place. |
-| People already using the app | They stay on self-care and nothing changes. The Swarm Space switch appears on **You**, with no pop-up. |
+| People already using the app | They confirm once that they are 18 or over, then stay on **My voyage** with everything as it was. The **Join the crew** switch appears on **You**, with no pop-up. |
 
 ### Where the first design leaned on self-care
 
@@ -76,20 +76,20 @@ Four parts did. Each is now changed:
 | Looking after yourself was stage 1 of the way to Swarm Space | It is its own path, with no stages and no end |
 | Captain Otto mentioned Swarm Space after the first constellation, which takes weeks of self-care | It is offered on the first visit, and stars never trigger it |
 | Botty’s lesson used the chest in the control room, which opens only with a key from the self-care story | Botty brings a small box of its own |
-| Lessons were crew jobs in the control room, beside the self-care jobs | They sit on the Swarm Space page and are open from the first day |
+| Lessons were crew jobs in the control room, beside the self-care jobs | They sit on the **Join the crew** page and are open from the first day |
 
 None of the seven lessons needs a star, a finished task or a check-in.
 
 ### Rules for both paths
 
 - **Always a choice.** Someone can stay on either path for years and never try the other. No countdown, no “you’re ready”, no disappointed crew.
-- **Neither path advertises the other.** Lessons never appear among the day’s tasks, and self-care never appears on the Swarm Space page.
+- **Neither path pushes the other.** The app can name Swarm Space openly, because it is part of it all. Lessons still never appear among the day’s tasks, and tasks never appear on the **Join the crew** page.
 - **No test.** Lessons can be skipped and repeated. Each person decides when they’re ready.
 - **Nothing private crosses.** Goals, moods, writing and stars stay in the app. The only thing that travels is an ordinary web link.
-- **No reward for crossing.** A finished lesson raises a signal flag on the Swarm Space page. It earns no star, and tokens are never offered as a prize.
+- **No reward for crossing.** A finished lesson raises a signal flag on the **Join the crew** page. It earns no star, and tokens are never offered as a prize.
 - **Help stays close.** **Talk to a real person** is on every screen, whichever path someone is on.
 
-### Swarm Space, stage 1: the seven lessons
+### Join the crew, stage 1: the seven lessons
 
 Each lesson should take about three minutes and end with something useful. They can be done in any order, and someone whose friend is ready now can skip straight to the first visit.
 
@@ -107,7 +107,7 @@ Botty’s lesson uses a phrase made up for practice, never a real password. Forg
 
 Roger’s lesson is the one thing both paths share. Saving a copy also sits on **You** for everyone, because it protects stars as well as lessons. Someone using both paths gets one file with both in it, and Roger says so first, because it can hold private writing.
 
-### Swarm Space, stages 2 and 3: a friend and a first visit
+### Join the crew, stages 2 and 3: a friend and a first visit
 
 Choose someone you already know and agree a time. The visit works in Swarm Space as it is today. Allow about 20 minutes, with both people online.
 
@@ -117,7 +117,7 @@ Choose someone you already know and agree a time. The visit works in Swarm Space
 4. They open the menu, then **Chat**, then **Peers**, and choose their friend. **Peers** is the private side. The first thing shown is the public room.
 5. They say hello. That is the whole visit. Closing the page ends it.
 
-### Swarm Space, stage 4: make it yours
+### Join the crew, stage 4: make it yours
 
 On another day, if they want to come back:
 
@@ -127,7 +127,7 @@ On another day, if they want to come back:
 4. Prove it works: open the recovery link in a different browser and get back in.
 5. The friend makes a project, switches **Public Project** off, and adds the newcomer from **Members** by typing their name.
 
-### Swarm Space, stage 5: the shared ship
+### Join the crew, stage 5: the shared ship
 
 This is where people graduate to, and it only ever depends on this path. Go aboard together the first time. The crew should say plainly what is different there:
 
@@ -141,18 +141,18 @@ Later, someone who has crossed can bring one other person over. That is the **li
 
 1. **Try the crossing by hand.** bobdub and Otto follow stages 2 to 4 on their own phones. Nothing needs building, and it shows where real people stumble.
 2. **Save a copy and open it again**, on the **You** page. It protects real stars today and becomes Roger’s lesson later.
-3. **The choice of paths:** Bob’s question, the two switches on **You**, and a Swarm Space page with the first-visit steps and a message to copy to a friend. The path is useful from here, before the other lessons exist.
-4. **The other six lessons**, on the Swarm Space page.
+3. **The choice of paths:** the adults-only line, Bob’s question, the two switches on **You**, and a **Join the crew** page with the first-visit steps and a message to copy to a friend. The path is useful from here, before the other lessons exist.
+4. **The other six lessons**, on the **Join the crew** page.
 5. **Ask Q about the Swarm Space changes**: make Offline Mode stay offline, add a recovery step after sign-up, open Chat on private messages, start projects as private, and repair or remove the old tour. Nothing in Swarm Space changes until bobdub says so.
 
 **The test for step 1:** Otto gets from the link to a private hello in five minutes without help, gets the account back in another browser, and can say who will see a message before sending it.
 
-## Choices for bobdub
+## What bobdub decided
 
-- [ ] **What are the two paths called?** Suggested: **Look after myself** and **Use Swarm Space with friends**, because they say what each one is for.
-- [ ] **Can the app name Swarm Space?** At the moment it deliberately doesn’t. People can’t choose a path they can’t see, so the suggestion is yes, but only in Bob’s question, on the switch and on that path’s own page.
-- [ ] **Is there a minimum age for visiting Swarm Space?** Suggested: adults only until bobdub and Q have agreed a rule, because the village has strangers and voice chat. The lessons and self-care stay open to everyone.
+- **Names:** the paths are **My voyage** and **Join the crew**.
+- **Swarm Space:** it is part of it all, so the app can name it.
+- **Age:** adults only. Claude has read this as the whole app, both paths, at 18 or over.
 
 ## How this was checked
 
-Swarm Space was read and run at release 0.258 on 24 December 2026, using made-up accounts on one computer. Not tested: real phones, different networks, the 3D world, voice, and anything involving real money. The two separate paths are bobdub’s decision. How someone chooses, the lessons, their order and the wording are Claude’s proposals, and none of it is built.
+Swarm Space was read and run at release 0.258 on 24 December 2026, using made-up accounts on one computer. Not tested: real phones, different networks, the 3D world, voice, and anything involving real money. The two separate paths, their names, naming Swarm Space and adults only are bobdub’s decisions. How someone chooses, the lessons, their order and the other wording are Claude’s proposals, and none of it is built.

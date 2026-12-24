@@ -6,7 +6,7 @@ bobdub's own app, for people to use. Decided 24 December 2026. This is the plan 
 
 A person opens The Raven and sees one small thing they could do. They can make it smaller, swap it, leave it for later or tick it. The crew notice, in their own odd way, and a star stays on the chart for good.
 
-It is for anyone, at their own level of self-care. It never asks what knocked someone off course.
+It is for adults, at their own level of self-care. It never asks what knocked someone off course.
 
 ## Where it is heading
 
@@ -17,7 +17,7 @@ So there are two Ravens, and both continue:
 - **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
 - **The ship in Swarm Space** is the full community, built with Q. It carries on separately. In bobdub's words, it “is for people who graduate from this program”.
 
-The app has two separate paths, looking after yourself and learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Only the first is built; the second is [a proposal](plan/onboarding-to-swarm-space.md).
+The app has two separate paths: **My voyage**, for looking after yourself, and **Join the crew**, for learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Only the first is built; the second is [a proposal](plan/onboarding-to-swarm-space.md).
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
