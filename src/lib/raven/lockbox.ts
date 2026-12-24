@@ -1,6 +1,6 @@
 /**
- * The Raven · locking words with a phrase. Used by a saved copy
- * of a voyage.
+ * The Raven · locking words with a phrase. Used by Botty's
+ * practice box and by a saved copy of a voyage.
  *
  * AES-GCM, with a key made from the phrase by PBKDF2. The phrase is never
  * kept, so nobody can reset it.

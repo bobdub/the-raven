@@ -10,6 +10,7 @@
  * A file can come from anywhere, so its shape is checked before it is opened.
  * Parts this version doesn't know are kept, so a newer copy loses nothing.
  */
+import { isLesson } from "./lessons"
 import { isLocked, lock, unlock, type Locked } from "./lockbox"
 import { VOYAGE_VERSION, localDay, type Voyage } from "./voyage"
 
@@ -96,6 +97,7 @@ const voyageShape = shape({
       reminders: list(shape({ id: str, text: str, date: day, time: str, repeat: (x) => x === "once" || x === "day" || x === "week", seen: opt(str) })),
     }),
   ),
+  paths: opt(shape({ voyage: opt(bool), crew: opt(bool), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
 
 const parse = (text: string): unknown => {
@@ -132,6 +134,8 @@ export function contents(v: Voyage): string {
   if (v.sky?.length) parts.push(count(v.sky.length, "constellation"))
   if (v.care?.reflections?.length) parts.push(count(v.care.reflections.length, "written page"))
   if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
+  const flags = v.paths?.lessons?.filter(isLesson).length
+  if (flags) parts.push(count(flags, "signal flag"))
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
 }
 

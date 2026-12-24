@@ -14,6 +14,7 @@ import { RavenArrival } from "../components/brain/raven/RavenArrival"
 import { RavenPanel, RealHelp } from "../components/brain/raven/RavenPanel"
 import { SceneBoundary } from "../components/brain/raven/RavenWalk"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
+import { isAdult } from "../lib/raven/paths"
 import { usePrefs } from "../lib/raven/prefs"
 import { useShipLog, type ShipLog } from "../lib/raven/useShipLog"
 import { webglAvailable } from "../lib/raven/webgl"
@@ -36,7 +37,7 @@ export default function RavenApp() {
   const [prefs] = usePrefs()
   const [gl] = useState(webglAvailable)
   const [crashed, setCrashed] = useState(false)
-  const [aboard, setAboard] = useState(readAboard)
+  const [aboard, setAboard] = useState(() => readAboard() && isAdult())
   const [boarded, setBoarded] = useState(aboard)
   const ship = gl && !crashed && prefs.ship !== false
 

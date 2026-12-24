@@ -253,9 +253,11 @@
 .raven-arrival__words { position: relative; box-sizing: border-box; width: 100%; padding: 8rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: center; text-align: center; background: linear-gradient(180deg, transparent, rgba(10, 7, 16, 0.85) 45%, #0a0710); }
 .raven-arrival__words h1 { margin: 0; font-size: 2.25rem; line-height: 1.2; color: #ffc56a; text-shadow: 0 2px 1rem #000; }
 .raven-arrival__words p { margin: 0 0 1rem; text-shadow: 0 1px 0.5rem #000; }
-.raven-arrival__words > button { min-height: 3.25rem; padding: 0.5rem 1.5rem; border-radius: 0.5rem; border: 1px solid #6b5230; background: #2d241a; color: inherit; font: inherit; cursor: pointer; }
-.raven-arrival__words > .raven-arrival__board { min-width: min(18rem, 100%); background: #6fe39a; border-color: #6fe39a; color: #0d2516; font-weight: 700; font-size: 1.125rem; }
-.raven-arrival__words > button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.raven-arrival__words > button, .raven-arrival__adult button { min-height: 3.25rem; padding: 0.5rem 1.5rem; border-radius: 0.5rem; border: 1px solid #6b5230; background: #2d241a; color: inherit; font: inherit; cursor: pointer; }
+.raven-arrival__words .raven-arrival__board { min-width: min(18rem, 100%); background: #6fe39a; border-color: #6fe39a; color: #0d2516; font-weight: 700; font-size: 1.125rem; }
+.raven-arrival__words button:focus-visible { outline: 3px solid #ffd166; outline-offset: 2px; }
+.raven-arrival__adult { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; max-width: 30rem; }
+.raven-arrival__adult p { margin: 0; }
 .raven-arrival__help { width: 100%; max-width: 30rem; padding: 1rem 0 0; background: none; text-align: left; }
 .raven-arrival__help .raven-panel__help { margin: 0; background: rgba(18, 14, 11, 0.9); }
 .raven-arrival__loading { margin: 0; padding: 1.5rem; min-height: 100vh; box-sizing: border-box; background: #120e0b; color: #f6ecd9; font: 1rem/1.5 system-ui, sans-serif; }
