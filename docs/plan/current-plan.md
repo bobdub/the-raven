@@ -1,6 +1,6 @@
 # The Raven · current plan
 
-**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 75, which is live.
+**This page wins.** If any other page in this repository says something different, follow this one, unless bobdub has said something newer. Last updated 25 December 2026, for `main` at pull request 77, which is live.
 
 ## What The Raven is
 
@@ -66,8 +66,8 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Videos on the shelves for Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada (PR 70)
 - [x] Death's own videos on the shelves (PR 71)
 - [ ] The creators' own logos, if they would like them used
-- [ ] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella
-- [ ] More to do in the cabin, control room and galley, from the canon
+- [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
+- [x] More to do in the cabin, control room and galley, from the canon (PR 77)
 - [ ] Hear Otto's bass, and try the new figures, on a real phone
 
 **Wallet learning**
