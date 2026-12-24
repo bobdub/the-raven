@@ -79,5 +79,5 @@ Nothing has a price, nothing can be missed, and ticking faster gains nothing ext
 
 - Where it is hosted, for testing with Otto through a Swarm Space project and then for the public: its own web address, or a page inside Swarm Space. It has no public address yet.
 - Whether to remove the 3D code from this repository.
-- **Ember and the Embers stories.** bobdub wants Ember to lead into the Ember stories and the MintMe universe. The app needs to know which stories, who wrote them and whether they may be used, and what Ember looks like. Until then Ember has no backstory here, and nothing links to MintMe.
+- **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures and Embers Ashes on Wattpad. Embers Brew is left out because Wattpad marks it Mature. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links, and Ember is an emoji. The wider MintMe universe is not linked yet.
 - The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.

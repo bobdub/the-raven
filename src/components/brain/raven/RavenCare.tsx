@@ -22,6 +22,7 @@ import {
   BREATH_ADVICE,
   BREATH_DONE,
   BREATH_WORDS,
+  EMBER_BOOKS,
   EMBER_HATCHES,
   EMBER_LINES,
   FRIEND_SECRETS,
@@ -247,10 +248,27 @@ function EmberCard({ voyage, onAction, motion }: CareProps) {
           </button>
         </>
       ) : (
-        <div className="raven-care__pet">
-          <span aria-hidden="true">🐉</span>
-          <p className="raven-line__action">Ember {ofTheDay(EMBER_LINES, voyage.day).slice(1, -1)}.</p>
-        </div>
+        <>
+          <div className="raven-care__pet">
+            <span aria-hidden="true">🐉</span>
+            <p className="raven-line__action">Ember {ofTheDay(EMBER_LINES, voyage.day).slice(1, -1)}.</p>
+          </div>
+          <details className="raven-panel__more raven-care__books">
+            <summary>Ember’s stories</summary>
+            <p>Ember comes from the Embers saga, by {EMBER_BOOKS.author}.</p>
+            <ul className="raven-panel__clues">
+              {EMBER_BOOKS.books.map((b) => (
+                <li key={b.url}>
+                  <a className="raven-panel__link" href={b.url} target="_blank" rel="noopener noreferrer">
+                    {b.title}
+                  </a>
+                  : {b.about}
+                </li>
+              ))}
+            </ul>
+            <p className="raven-panel__giver">These open on Wattpad, a separate website. Nothing from here goes with you.</p>
+          </details>
+        </>
       )}
     </section>
   )

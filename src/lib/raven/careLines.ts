@@ -198,20 +198,34 @@ export const FRIEND_SECRETS: Record<CrewId, Line> = {
 
 // ── Ember ──────────────────────────────────────────────────────────────
 
-/** Ember is bobdub's baby dragon. Nothing here says how Ember fits the Embers stories: that is still to be written. */
+/** Ember comes from the Embers saga by MindsGaming. Nothing here adds to her story: the books below tell it. */
 export const EMBER_HATCHES: readonly Line[] = [
   bob("The rock’s got a face."),
   line("Ember", "(sneezes one small spark, and looks as surprised as you do)"),
   line("Mike", "Dude. That’s a baby dragon. I’d know. I was one."),
-  bob("It’s called Ember. I asked it. It went orange at that one."),
+  bob("She’s called Ember. I asked her. She glowed at that one."),
 ]
 
 export const EMBER_LINES: readonly string[] = [
   "(hiccups, and the lamp comes on)",
   "(is asleep on Bob, who is asleep on the towel)",
   "(brings you a warm button, puts it down, and waits)",
-  "(tries a roar; it comes out as a kettle)",
+  "(tries a roar, which comes out as a kettle)",
   "(follows you to the door and back, twice)",
   "(has found the sun on the floor and is holding it down)",
   "(climbs onto your list and curls up on the part you haven’t done)",
 ]
+
+/**
+ * The Embers saga, read on Wattpad. Links only: no text or cover art is copied.
+ * Embers Brew is left out because Wattpad marks it Mature, and people may open
+ * this app on a bad day.
+ */
+export const EMBER_BOOKS: { author: string; books: ReadonlyArray<{ title: string; about: string; url: string }> } = {
+  author: "MindsGaming",
+  books: [
+    { title: "Embers Relics", about: "the artifacts and relics of the saga", url: "https://www.wattpad.com/story/393102009-embers-relics" },
+    { title: "Embers Adventures", about: "adventure poems, with dragons", url: "https://www.wattpad.com/1501416277-embers-adventures" },
+    { title: "Embers Ashes", about: "a collection of poems", url: "https://www.wattpad.com/story/376596018-embers-ashes" },
+  ],
+}
