@@ -18,10 +18,21 @@ import { CrewPortrait } from "./CrewPortrait"
 export function StarMark({ colour, rank, edition }: { colour: StarColour; rank?: Rank | null; edition?: Edition | null }) {
   return (
     <span className={`raven-star raven-star--${edition?.id ?? colour}${rank ? ` raven-star--rank${rank}` : ""}`} aria-hidden="true">
-      {edition ? `${edition.mark}${edition.id === "paw" ? "" : "\uFE0E"}` : "★"}
+      {edition?.id === "paw" ? <Paw /> : edition ? `${edition.mark}\uFE0E` : "★"}
     </span>
   )
 }
+
+/** Drawn, because a paw emoji can't be made green. */
+const Paw = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor">
+    <path d="M12 12c-3.5 0-6 3-6 5.5 0 2 1.5 3 3 3 1.2 0 2-.5 3-.5s1.8.5 3 .5c1.5 0 3-1 3-3 0-2.5-2.5-5.5-6-5.5z" />
+    <ellipse cx="4.5" cy="11" rx="2" ry="2.7" />
+    <ellipse cx="9" cy="6" rx="2.1" ry="2.9" />
+    <ellipse cx="15" cy="6" rx="2.1" ry="2.9" />
+    <ellipse cx="19.5" cy="11" rx="2" ry="2.7" />
+  </svg>
+)
 
 /** What the player wants, then two ways to it. The answer is only held here, and gone when the page is left. */
 export function WhereTo({ voyage, onAction, motion, onCare }: RavenPanelProps & { motion: boolean; onCare: () => void }) {

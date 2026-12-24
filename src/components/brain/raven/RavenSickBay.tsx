@@ -62,7 +62,7 @@ export function SickBay({ voyage, onAction, motion }: RavenPanelProps & { motion
           <ul className="raven-panel__clues">
             <li>It never tells you what a number means, and it earns no stars. Nothing you write changes anything else here.</li>
             <li>It’s saved on this device only. Someone who can use this device and open this app could read it.</li>
-            <li>There’s no copy anywhere else. If this browser’s data is cleared, your notes go too.</li>
+            <li>There’s no copy anywhere else. If this browser’s data is cleared, your notes go too. Some browsers clear sites that haven’t been opened for a while.</li>
           </ul>
           <button
             type="button"
@@ -384,6 +384,8 @@ function Summary({ book }: { book: SickBayBook }) {
       <div className="raven-panel__row">
         <label htmlFor={`${id}-from`}>From</label>
         <input id={`${id}-from`} type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} />
+      </div>
+      <div className="raven-panel__row">
         <label htmlFor={`${id}-to`}>To</label>
         <input id={`${id}-to`} type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} />
       </div>

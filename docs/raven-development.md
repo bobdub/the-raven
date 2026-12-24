@@ -14,6 +14,8 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **The ship is back, finished:** arriving in the meadow (`RavenMeadow.tsx`, `RavenArrival.tsx`), the portal, and the 3D cabin, control room and galley (`RavenShip.tsx`, using the earlier `RavenCabin.tsx` with its new `home` option). Treasures and Ember have places in the cabin (`RavenKeepsakes.tsx`). The Crew page shows everyone in their own picture, with six more from bobdub's art pack. The 3D loads separately, so the pages still open without it. Browser checks: `scripts/ship-check.cjs [base] [folder] [desktop|phone]` for the ship and `scripts/app-check.cjs` for the pages alone.
 
+**Voyage 2, finished (not published yet):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
+
 **Hosting, live:** first published 24 December 2026 from `831ffc6`; the ship checks pass on the live page at computer and phone sizes. It is its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
@@ -406,7 +408,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 16 files, 252 tests.
+- `npm test`: 18 files, 271 tests.
+- `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.
@@ -418,6 +421,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ## Remaining work
 
 **Needs bobdub’s judgement**
+- Voyage 2 in the app: the 15 crew jobs, the six choices, the days for each line of a mark, and the ending “LOCATION: WITH A FRIEND”. Whether to get a web address of the app's own before the public release.
 - The self-care app: the treasure list and its lines, whether the 3D code should be removed, and where people will open the app from.
 - Swarm Space ship, now PR 652 is merged: check DWMW playback, the tavern door on a phone, and the door with people on separate internet connections. Two linked browsers on one machine went through it at once without trouble.
 - More visuals for looking around: the bunk, towels, slippers, desk, galley hatch, star chart and intercom still have text only. Death and Storyella have a still each but no clips. Roger, Robert, Edworthy, Dan and Botty have stills only too.
@@ -436,7 +440,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - Port into the real Brain (`BrainUniverseScene.tsx`) once the playtest is done: copy `src/lib/raven/`, `src/components/brain/raven/` and `public/raven/`, mount the dock near The Green Cat & Red Dragon, pass real boat, build, room and call state, and feed `configureSaves({ keys })` from Swarm Space accounts.
 - When porting lights: replace `lights.ts` with real connections, send over the mesh to one person, and check the weekly limit on the receiving side too, since a sender's device can't be trusted to. Blocking someone must stop their lights.
 - The screening room proper (its own room, shelves for other channels, screening quests with authorised files) is still to build; the screening wall only covers watching DWMW on YouTube.
-- Voyage 2, next slices: where the wallet went after the chest (“LOCATION: SAFER”); more rooms (bathroom, exercise, screening room, mission room, crew quarters, portal) with their quests in the catalogue; star book extras from the design book (episode and friend search, gifted and purchased stars, star editions, a quieter display); journal, living sigils and the choice map. Sick Bay waits for its privacy review; surprise rewards wait for bobdub's numbers.
+- Voyage 2 is finished in the self-care app. Optional later: more rooms (bathroom, exercise, screening room, mission room, crew quarters), and a backup and restore for saves. Surprise rewards wait for bobdub's numbers.
 - Walking around the ship (planned direction, bobdub 20 December 2026): the tavern, the control room and the galley so far. Extend it to the other rooms as they are built. Keep a one-tap route to every goal through the ship log, so a low-energy day never needs walking.
 - Proper 3D crew models instead of portraits on the intercom; Bob is the only modelled character so far.
 - Port the stand-in tavern's floorboard, crew and clues into the real Swarm Space venue.

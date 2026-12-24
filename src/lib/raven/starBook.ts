@@ -65,14 +65,15 @@ export function chartFor(id: GoalId): ChartId {
 export interface Edition {
   id: "pollen" | "spell" | "black-gold" | "paw" | "flask" | "mispriced"
   name: string
-  mark: string
+  /** The paw has none: it is drawn (StarMark). */
+  mark?: string
 }
 
 const EDITIONS: Partial<Record<QuestGiverId, Edition>> = {
   dan: { id: "pollen", name: "Amber pollen", mark: "✺" },
   robert: { id: "spell", name: "Purple spell", mark: "✦" },
   death: { id: "black-gold", name: "Black and gold", mark: "★" },
-  bob: { id: "paw", name: "Green paw", mark: "🐾" },
+  bob: { id: "paw", name: "Green paw" },
   edworthy: { id: "flask", name: "Tiny flask", mark: "⚗" },
   botty: { id: "mispriced", name: "Mispriced", mark: "✪" },
 }

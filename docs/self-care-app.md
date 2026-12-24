@@ -34,10 +34,10 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 
 | Page | What is there |
 | --- | --- |
-| **Today** | The next task, the whole list, what the crew say when something is ticked, the doors to the other rooms, Bob, and looking around |
-| **Care** | The mood check-in, breathing with Bob, and somewhere to write |
+| **Today** | The next task, the whole list, what the crew say when something is ticked, the doors to the other rooms, what would you like, reminders, Bob, and looking around |
+| **Care** | The mood check-in, breathing with Bob, somewhere to write, and the Sick Bay |
 | **Crew** | Everyone in their own picture, to talk to and become friends with; DWMW episodes; their optional jobs and story chapters |
-| **Stars** | Silver Stars, the treasure shelf, the star chart, constellations and the star book |
+| **Stars** | Silver Stars, the treasure shelf, the star chart, your marks, constellations and the star book |
 | **You** | Settings, “Keep it gentle”, and starting again |
 
 **Talk to a real person** is on every page, in the same place.
@@ -60,6 +60,20 @@ Bob never gets hungry, ill or sad, and an absence changes nothing.
 - **Reflections:** a question from the crew and a page to write on. Pages can be thrown away for good.
 
 None of these earns a star, so nobody is paid for a mood or for what they write.
+
+## Voyage 2 · Life aboard The Raven
+
+Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. The words, numbers and ending are Claude's, for bobdub to approve.
+
+- **Ideas from the crew** (under **Whole list**): 15 jobs across the parts of life, 14 open from the first day. Death’s job, remembering someone, appears once he has been invited to tea.
+- **What would you like?** Six answers, each with a quiet way and a livelier one. The answer is never saved.
+- **Your marks:** one drawing for each part of life. Lines come on 1, 3, 7, 14, 30 and 60 different days and never fade.
+- **Star editions:** a crew job's star looks like its giver, such as amber pollen from Dan. Each still counts as one Green Star.
+- **Star book sheets** of 20, and a **Quieter chart** that shows totals in words.
+- **The last page:** with both chapters done and the chest open, Dan's petal lifts it. Botty's third note says the wallet is with a friend, which leads to Voyage 3.
+- **The Sick Bay:** symptoms, readings, reminders and a summary. See [the privacy review](sick-bay-privacy.md).
+
+**Left out:** gifted and purchased stars, and Botty's practice trading, because the app has no other players and no tokens. More ship rooms can come later.
 
 ## Rewards
 
@@ -96,5 +110,7 @@ Decided by bobdub, 24 December 2026: its own web page, on GitHub Pages, at `http
 
 ## Still to decide
 
+- **A web address of the app's own.** Other GitHub Pages sites on the same account could read its saves, and moving later leaves saves behind. See [the privacy review](sick-bay-privacy.md).
+- **Backup and restore**, because browsers can clear saves.
 - **Ember.** She is from the Embers saga by MindsGaming. Once hatched, she links to Embers Relics, Embers Adventures, Embers Ashes and Embers Brew on Wattpad. bobdub wants Brew in because it contains all the philosophy; Wattpad marks it Mature, so its line says so. Wattpad labels Relics, Ashes and Brew “Public Domain”; bobdub still needs to say whether MindsGaming is happy for Ember and the cover art to be used here. Until then the app only links. In the cabin Ember is a small orange dragon made for this app, as a stand-in, and an emoji on the page. The wider MintMe universe is not linked yet.
 - The numbers and words for Bob, the crew and Ember, which are Claude's, for bobdub to approve.
