@@ -17,6 +17,8 @@ So there are two Ravens, and both continue:
 - **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
 - **The ship in Swarm Space** is the full community, built with Q. It carries on separately. In bobdub's words, it “is for people who graduate from this program”.
 
+The app has two separate paths, looking after yourself and learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Only the first is built; the second is [a proposal](plan/onboarding-to-swarm-space.md).
+
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
 ## The ship
