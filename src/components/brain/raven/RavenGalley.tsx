@@ -15,6 +15,7 @@ import type { Group, PointLight } from "three"
 import type { CabinScene } from "../../../lib/raven/boarding"
 import { Death } from "./RavenDeath"
 import { Edworthy } from "./RavenEdworthy"
+import { press, useLastPressed } from "../../../lib/raven/roomThings"
 import { Bob, CrewScreen, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 
 const METAL = "#1d1813"
@@ -31,6 +32,7 @@ export const GALLEY_START: [number, number, number] = [0, 1.7, 3.4]
 
 export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
   const has = (id: string) => scene.galleyFinds.includes(id)
+  const pressed = useLastPressed("galley")
   return (
     <group name="raven-galley">
       <color attach="background" args={["#0a0806"]} />
@@ -40,9 +42,16 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
       <Shell />
       <Pickable onPick={() => pick({ kind: "look", target: "galley" })}>
         <Counter />
-        <Stove lit={has("q-galley-cook")} animate={animate} />
         <Shelf mug={has("q-galley-drink")} jar={has("q-galley-list")} />
         <Orb animate={animate} />
+      </Pickable>
+      <Pickable
+        onPick={() => {
+          press("galley", "kettle")
+          pick({ kind: "look", target: "kettle" })
+        }}
+      >
+        <Stove lit={has("q-galley-cook")} animate={animate} botty={pressed === "kettle"} />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "bob" })}>
         <group position={[-0.85, 0.86, BACK_Z + 0.4]}>
@@ -160,8 +169,8 @@ function Counter() {
   )
 }
 
-/** Two rings and a kettle. Robert's job lights a ring for good. */
-function Stove({ lit, animate }: { lit: boolean; animate: boolean }) {
+/** Two rings and a kettle. Robert's job lights a ring for good. Put the kettle on, and Botty looks out of it. */
+function Stove({ lit, animate, botty }: { lit: boolean; animate: boolean; botty: boolean }) {
   const flame = useRef<Group>(null)
   const glow = useRef<PointLight>(null)
   useFrame(({ clock }) => {
@@ -194,7 +203,7 @@ function Stove({ lit, animate }: { lit: boolean; animate: boolean }) {
         </group>
       )}
       {/* The kettle, on the right ring */}
-      <group position={[0.22, 0.05, 0]}>
+      <group position={[0.24, 0.05, 0]} scale={1.5}>
         <mesh position={[0, 0.11, 0]}>
           <cylinderGeometry args={[0.1, 0.13, 0.2, 16]} />
           <meshStandardMaterial color="#b0442c" metalness={0.4} roughness={0.4} />
@@ -207,6 +216,39 @@ function Stove({ lit, animate }: { lit: boolean; animate: boolean }) {
           <torusGeometry args={[0.07, 0.012, 6, 14, Math.PI]} />
           <meshStandardMaterial color="#1a1410" />
         </mesh>
+        {botty && <KettleFace animate={animate} />}
+      </group>
+    </group>
+  )
+}
+
+/** Two round teal eyes on the front of the kettle, and steam from the spout. */
+function KettleFace({ animate }: { animate: boolean }) {
+  const steam = useRef<Group>(null)
+  useFrame(({ clock }) => {
+    if (!animate) return
+    steam.current?.children.forEach((puff, i) => {
+      const k = (clock.getElapsedTime() * 0.4 + i / 4) % 1
+      puff.position.set(0.21 + Math.sin(k * 5 + i) * 0.03, 0.22 + k * 0.4, 0)
+      puff.scale.setScalar(0.4 + k)
+    })
+  })
+  return (
+    <group name="botty-kettle">
+      {[-0.045, 0.045].map((x) => (
+        <mesh key={x} position={[x, 0.13, 0.118]} scale={[1, 1.35, 0.4]}>
+          <sphereGeometry args={[0.028, 14, 10]} />
+          <meshBasicMaterial color="#4af0e0" toneMapped={false} />
+        </mesh>
+      ))}
+      <pointLight position={[0, 0.14, 0.3]} intensity={0.8} distance={1.1} color="#4af0e0" />
+      <group ref={steam}>
+        {[0, 1, 2, 3].map((i) => (
+          <mesh key={i} position={[0.21, 0.24 + i * 0.09, 0]} scale={0.5 + i * 0.2}>
+            <sphereGeometry args={[0.05, 10, 8]} />
+            <meshBasicMaterial color="#e8f4f2" transparent opacity={0.22} depthWrite={false} />
+          </mesh>
+        ))}
       </group>
     </group>
   )

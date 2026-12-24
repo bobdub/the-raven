@@ -1,6 +1,6 @@
 /**
  * Browser check for the pictures of Bob's places, what Dan, Robert and Otto let you
- * hold, and Storyella in the tavern. Against `npx vite preview --port 4173`.
+ * hold, the crew in their rooms, and the things to press aboard. Against `npx vite preview --port 4173`.
  * Usage: node scripts/hands-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
@@ -40,6 +40,9 @@ const check = (name, ok) => {
   if (SHIP) {
     await button("Go straight in").click()
     await button("Straight to my day").click()
+    await page.waitForTimeout(3500)
+    await page.mouse.click(472, 389)
+    check("the cabin speaker reaches Roger", await seen(page.getByText(/That was also me/)))
     await button("Take the teleporter to the tavern").click()
     await page.waitForTimeout(5000)
     await shot("1-storyella")
@@ -59,6 +62,12 @@ const check = (name, ok) => {
     await page.mouse.click(530, 440)
     check("pressing Robert starts a talk with him", await seen(page.getByRole("heading", { name: "Talking with Robert the Wizard" })))
     await shot("3-control-room")
+    for (const [name, says] of [["dim", /dashboard dims/], ["star", /It is a star/], ["paw", /green paw appears/], ["tea", /cup of tea rises/]]) {
+      await page.mouse.click(268, 470)
+      check(`the button panel works (${name})`, await seen(page.getByText(says)))
+      await page.waitForTimeout(3500)
+      await shot(`3-${name}`)
+    }
     await button("Go through the hatch to the galley").click()
     await page.waitForTimeout(3500)
     await page.mouse.click(695, 500)
@@ -66,6 +75,9 @@ const check = (name, ok) => {
     check("Death isn't in the galley uninvited", (await page.getByRole("heading", { name: "Tea with Death" }).count()) === 0)
     await page.mouse.click(345, 440)
     check("pressing Edworthy starts a talk with him", await seen(page.getByRole("heading", { name: "Talking with Lord Edworthy" })))
+    await page.mouse.click(510, 370)
+    check("the kettle answers", await seen(page.getByText(/I AM THE KETTLE NOW/)))
+    await shot("4-kettle")
     await go("Crew")
     await button("Death").click()
     await page.getByRole("textbox", { name: "Write to Death" }).fill("Would you like some tea?")
@@ -115,6 +127,13 @@ const check = (name, ok) => {
     await shot("3-bass", button("Second string"))
     await noScroll("the chat")
     await go("Today")
+    await page.getByText("Press something aboard").click()
+    await button("The plain button").click()
+    check("Roger won't say which button does nothing", await seen(page.getByText(/That may be the one/)))
+    await button("Your cabin").click()
+    await button("Call the engines").click()
+    check("the cabin speaker reaches Roger, twice", await seen(page.getByText(/That was also me/)))
+    await shot("4-press", button("Call the engines"))
     await button("Open the creator shelves").click()
     const shelves = page.getByRole("group", { name: "Creators" })
     check("every creator shelf has its own sign", new Set(await shelves.locator("path").evaluateAll((p) => p.map((e) => e.getAttribute("d")))).size === (await shelves.getByRole("button").count()))

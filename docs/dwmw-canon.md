@@ -101,6 +101,8 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | The things to hand Dan, and Otto's line once all four strings are played | `hands.ts` |
 | How the four sky charts, flying Storyella, Otto with his bass and Dan look in the tavern, and Mike in the control room. bobdub loves Otto, Dan and Mike (24 December 2026) | `RavenTavernDressing.tsx`, `RavenStoryella.tsx`, `RavenOtto.tsx`, `RavenDan.tsx`, `RavenMike.tsx` |
 | Roger folding his arms in the tavern, Robert with his orb in the control room, Edworthy drying a plate in the galley, and Death there with tea once you have talked to him | `RavenRoger.tsx`, `RavenRobert.tsx`, `RavenEdworthy.tsx`, `RavenDeath.tsx` |
+| The things to press aboard and what they do: six buttons in the control room, the kettle, bread bin and cups in the galley, and the brass speaker in the cabin. The button that does nothing and Botty answering from the kettle come from the show; the rest is new | `roomThings.ts` |
+| Gentle movement added to the approved pictures of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella: a slow drift, breathing lights, sparks, petals and steam. No face or pose is changed | `public/raven/crew/`, made by `scripts/art/move-portraits.py` |
 | The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
 
 **A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character. Those are bobdub's to write.
@@ -137,4 +139,4 @@ Until then these use the stand-in named.
 | Needed | Stand-in now |
 | --- | --- |
 | The creators' own logos for the six shelves, if they would like them used | A coloured spine with the channel's name and a plain sign drawn for this app |
-| Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella | Still pictures |
+| Footage of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella actually moving, from the show | Their own pictures, gently brought to life |

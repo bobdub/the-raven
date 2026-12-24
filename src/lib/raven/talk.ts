@@ -7,6 +7,7 @@
  * slippers, flower and course), then a pep talk from pep.ts that never repeats.
  * Every talk shows the character's portrait clip as the scene's picture.
  */
+import { lastPressed, thingsIn, type ThingRoom } from "./roomThings"
 import { cabinThings, doubloonsShown, purse } from "./doubloons"
 import { asset } from "./asset"
 import { chestArt } from "./chestArt"
@@ -183,7 +184,7 @@ export const PORTHOLE_ART: SceneArt = {
   alt: "Through the ship’s window, a lone black umbrella drifts past in the dark.",
 }
 
-export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "tavernScreen" | "sky" | "lantern" | "shelf" | "ember" | "doubloons"
+export type LookTarget = "bunk" | "slipper" | "towel" | "chart" | "hatch" | "desk" | "porthole" | "intercom" | "floorboard" | "hearth" | "bridge" | "chest" | "tavernDoor" | "galley" | "screen" | "tavernScreen" | "sky" | "lantern" | "shelf" | "ember" | "doubloons" | "speaker" | "controls" | "kettle"
 
 /** The control room, after the bridge in the art pack. */
 export const BRIDGE_ART: SceneArt = {
@@ -204,14 +205,17 @@ export const LOOK_TARGETS: ReadonlyArray<{ id: LookTarget; label: string; when?:
   { id: "porthole", label: "Look out of the porthole" },
   { id: "chart", label: "Look at the star chart" },
   { id: "intercom", label: "Look at the intercom" },
+  { id: "speaker", label: "Look at the brass speaker", when: (v) => !!v.care?.met },
   { id: "floorboard", label: "Look at the floorboard", when: tavernOpen },
   { id: "hearth", label: "Look at the tavern hearth", when: tavernOpen },
   { id: "bridge", label: "Look around the control room", when: (v) => roomOpen(v) },
+  { id: "controls", label: "Look at the button panel", when: (v) => !!v.care?.met || roomOpen(v) },
   { id: "chest", label: "Look at the chest marked SAFE", when: (v) => !!v.care?.met || roomOpen(v) },
   { id: "tavernDoor", label: "Look at the tavern door", when: (v) => !!v.care?.met || (roomOpen(v) && !chapterOpen(v, "tavern")) },
   { id: "sky", label: "Look at your sky", when: (v) => !!v.sky?.length },
   { id: "lantern", label: "Look at the lantern", when: (v) => !!v.lanterns?.length },
   { id: "galley", label: "Look around the galley", when: (v) => roomOpen(v) },
+  { id: "kettle", label: "Look at the kettle", when: (v) => !!v.care?.met || roomOpen(v) },
   // The self-care app's cabin.
   { id: "shelf", label: "Look at your treasure shelf", when: (v) => !!v.care?.met },
   { id: "doubloons", label: "Look in the sea chest", when: doubloonsShown },
@@ -228,7 +232,18 @@ export const lookTargets = (v: Voyage) => LOOK_TARGETS.filter((t) => !t.when || 
 export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT_PREFS): { text: string; lines: Line[]; art?: SceneArt } {
   const say = (lines: Line[]) => (prefs.dialogue ? lines : [])
   const story = slippers(v)
+  /** The last thing pressed in that room, or what there is to press. */
+  const pressedIn = (room: ThingRoom) => {
+    const thing = lastPressed(room)
+    return thing ? { text: thing.sight, lines: say([...thing.lines]) } : { text: thingsIn(room).about, lines: [] }
+  }
   switch (target) {
+    case "speaker":
+      return pressedIn("cabin")
+    case "controls":
+      return pressedIn("bridge")
+    case "kettle":
+      return pressedIn("galley")
     case "bunk":
       return isComplete(v, "bed")
         ? { text: "The bunk light is on. The blanket remembers the shape of you.", lines: say([{ speaker: "Roger", text: "Bunk vacated. Bunk remains available." }]) }
