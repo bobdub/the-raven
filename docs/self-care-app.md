@@ -17,7 +17,7 @@ So there are two Ravens, and both continue:
 - **This app** is the gentle way in, for one person looking after themselves. It is bobdub's own.
 - **The ship in Swarm Space** is the full community, built with Q. It carries on separately. In bobdub's words, it “is for people who graduate from this program”.
 
-The app has two separate paths: **My voyage**, for looking after yourself, and **Join the crew**, for learning to use Swarm Space with friends. In bobdub's words, “a user can choose one or both”, and neither waits for the other. Both are built; the words of the second are drafts for bobdub ([the design](plan/onboarding-to-swarm-space.md)).
+The app has separate paths: **My voyage**, for looking after yourself, **Join the crew**, for learning to use Swarm Space with friends, and **Dude, Where's My Wallet?**, for learning about money with a practice wallet (its first part is built, for bobdub to review). In bobdub's words, “a user can choose one or both”, and none waits for another. The words of Join the crew are drafts for bobdub ([the design](plan/onboarding-to-swarm-space.md)).
 
 Someone should be able to use the app for years and never go further. Merging the two, and using Swarm Space's token economy for rewards, were earlier ideas and are not decided.
 
@@ -35,7 +35,7 @@ bobdub first said the app would not be 3D, then on 24 December 2026 asked for th
 
 ## The pages
 
-Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **My voyage**, **Join** belongs to **Join the crew**, and **Crew** and **You** are always there.
+Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **My voyage**, **Join** belongs to **Join the crew**, **Wallet** belongs to **Dude, Where's My Wallet?**, and **Crew** and **You** are always there.
 
 | Page | What is there |
 | --- | --- |
@@ -44,7 +44,8 @@ Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **M
 | **Crew** | Everyone in their own picture, to talk to and become friends with; DWMW episodes; their optional jobs and story chapters |
 | **Stars** | Silver Stars, the treasure shelf, the star chart, your marks, constellations and the star book |
 | **Join** | The steps of a first visit to Swarm Space, and seven optional lessons |
-| **You** | The two paths, settings, “Keep it gentle”, saving or opening a copy, and starting again |
+| **Wallet** | A practice wallet, three things to do with it, and trophies |
+| **You** | The paths, settings, “Keep it gentle”, saving or opening a copy, and starting again |
 
 **Talk to a real person** is on every page, in the same place.
 
@@ -88,7 +89,7 @@ Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. Th
 
 ## Rewards
 
-Stars, treasures and doubloons only.
+Stars, treasures and doubloons only, for looking after yourself. The optional **Dude, Where's My Wallet?** path has its own Raven Gems and trophies, which stay in the game and can't be turned into SWARM.
 
 - **Green Star:** for each thing done.
 - **Silver Star:** for every five goals at the starting pace, over as many days as it takes.

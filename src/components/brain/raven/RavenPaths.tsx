@@ -1,4 +1,4 @@
-/** The Raven · choosing between the two paths: Bob's question on the first visit, and the switches on the You page. */
+/** The Raven · choosing between the paths: Bob's question on the first visit, and the switches on the You page. */
 import type { ReactNode } from "react"
 import type { Line } from "../../../lib/raven/crew"
 import { PATHS, pathOn, type Path } from "../../../lib/raven/paths"
@@ -39,8 +39,8 @@ export function PathsCard({ voyage, onAction }: RavenPanelProps) {
   return (
     <section aria-labelledby="raven-paths" className="raven-panel__card">
       <h3 id="raven-paths">Your paths</h3>
-      <PathChoice picked={{ voyage: pathOn(voyage, "voyage"), crew: pathOn(voyage, "crew") }} onPick={(path, on) => onAction({ type: "paths", change: { do: "set", path, on } })} />
-      <p className="raven-panel__giver">Have either, both or neither. Switching one off puts its pages away and keeps everything in them.</p>
+      <PathChoice picked={{ voyage: pathOn(voyage, "voyage"), crew: pathOn(voyage, "crew"), wallet: pathOn(voyage, "wallet") }} onPick={(path, on) => onAction({ type: "paths", change: { do: "set", path, on } })} />
+      <p className="raven-panel__giver">Have as many as you like, or none. Switching one off puts its pages away and keeps everything in them.</p>
     </section>
   )
 }

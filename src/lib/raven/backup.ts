@@ -13,6 +13,7 @@
 import { isLesson } from "./lessons"
 import { isLocked, lock, unlock, type Locked } from "./lockbox"
 import { VOYAGE_VERSION, localDay, type Voyage } from "./voyage"
+import { isActivity } from "./wallet"
 
 const APP = "the-raven"
 const FORMAT = 1
@@ -105,7 +106,7 @@ const voyageShape = shape({
       opened: opt(list(shape({ code: str, day }))),
     }),
   ),
-  paths: opt(shape({ voyage: opt(bool), crew: opt(bool), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
+  paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
 
 const parse = (text: string): unknown => {
@@ -144,6 +145,8 @@ export function contents(v: Voyage): string {
   if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
   const flags = v.paths?.lessons?.filter(isLesson).length
   if (flags) parts.push(count(flags, "signal flag"))
+  const trophies = v.paths?.purse?.done.filter(isActivity).length
+  if (trophies) parts.push(count(trophies, "wallet trophy", "wallet trophies"))
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
 }
 

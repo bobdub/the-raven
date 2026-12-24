@@ -73,6 +73,7 @@ import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } 
 import { BackupCard, type Restore } from "./RavenBackup"
 import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
+import { PracticeWallet } from "./RavenWallet"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
 import "./RavenPanel.css"
@@ -116,12 +117,13 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 /** The self-care app's pages, in the order of the bar at the bottom. */
-export type Page = "today" | "care" | "join" | "crew" | "stars" | "you"
+export type Page = "today" | "care" | "join" | "wallet" | "crew" | "stars" | "you"
 /** Pages with a path show only while that path is on. The others are for everyone. */
 const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string; path?: Path; title?: string }> = [
   { id: "today", label: "Today", icon: "☀", path: "voyage" },
   { id: "care", label: "Care", icon: "♥", path: "voyage" },
   { id: "join", label: "Join", icon: "⚑", path: "crew", title: "Join the crew" },
+  { id: "wallet", label: "Wallet", icon: "◈", path: "wallet", title: "Dude, Where’s My Wallet?" },
   { id: "crew", label: "Crew", icon: "☕" },
   { id: "stars", label: "Stars", icon: "★", path: "voyage" },
   { id: "you", label: "You", icon: "⚙" },
@@ -174,8 +176,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   // A new page starts at its top, without the last page's scene.
   const home = shipPage(voyage)
   const mine = pathOn(voyage, "voyage")
-  const joining = pathOn(voyage, "crew")
-  const [page, setPage] = useState<Page>(() => (joining && lastPath() === "crew" ? "join" : home))
+  const [page, setPage] = useState<Page>(() => {
+    const last = lastPath()
+    return last !== "voyage" && pathOn(voyage, last) ? (last === "crew" ? "join" : "wallet") : home
+  })
   const tabs = PAGES.filter((p) => !p.path || pathOn(voyage, p.path))
   // After Bob's welcome, or if this page's path has gone, start from the first page.
   const met = !!voyage.care?.met
@@ -186,7 +190,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     // The opening scene is about the bunk and the first job, so it waits on My voyage.
     if (met && !opened.current) {
       opened.current = true
-      if (app && (!mine || page === "join")) scene.clear()
+      if (app && (!mine || page === "join" || page === "wallet")) scene.clear()
     }
     wasMet.current = met
   }) // eslint-disable-line react-hooks/exhaustive-deps
@@ -361,6 +365,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </>
     ),
     join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
+    wallet: <PracticeWallet voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
       <>
         <MoodCheckIn voyage={voyage} onAction={onAction} motion={prefs.motion} />
