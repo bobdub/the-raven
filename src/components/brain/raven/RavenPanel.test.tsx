@@ -639,7 +639,7 @@ describe("the creator shelves in the app", () => {
     await userEvent.click(screen.getByRole("button", { name: "Play Dungeon Island" }))
     expect(screen.getByTitle("Dungeon Island, by DWMW Underground, on YouTube")).toHaveAttribute("src", expect.stringContaining("zhZu4j4aH_c"))
     await userEvent.click(screen.getByRole("button", { name: "Navakavada" }))
-    expect(screen.getByText(/Channel link to come/)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Play The Buddha’s Journey" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Close the screen" }))
     expect(document.querySelector("iframe")).toBeNull()
     expect(spy).not.toHaveBeenCalled()

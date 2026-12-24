@@ -3,10 +3,13 @@ import { CREATOR_SHELVES, PROGRAMMES, programmeUrl, uploader } from "./creators"
 
 describe("the creator shelves", () => {
   it("has the six shelves from the design book", () => {
-    expect(CREATOR_SHELVES.map((s) => s.name)).toEqual(["Dude, Where’s My Wallet?", "DWMW Underground", "Sloppy Jo Videos", "Mescaline City Blues", "Wonderful World of Weirdness", "Navakavada"])
+    expect(CREATOR_SHELVES.map((s) => s.name)).toEqual(["Dude, Where’s My Wallet?", "DWMW Underground", "Sloppy Jo Videos", "Mescaline City Blues", "The Wonderful World Of Weirdness", "Navakavada"])
+  })
+  it("has something to play on every shelf", () => {
+    for (const s of CREATOR_SHELVES) expect(s.programmes.length, s.name).toBeGreaterThan(0)
   })
   it("links only to YouTube, credits every programme, and lists no video twice", () => {
-    for (const s of CREATOR_SHELVES) if (s.url) expect(s.url).toMatch(/^https:\/\/www\.youtube\.com\/@\w+$/)
+    for (const s of CREATOR_SHELVES) expect(s.url).toMatch(/^https:\/\/www\.youtube\.com\/@[\w-]+$/)
     for (const { shelf, programme } of PROGRAMMES) {
       expect(programme.videos.length).toBeGreaterThan(0)
       expect(uploader(shelf, programme).url).not.toBe("")
