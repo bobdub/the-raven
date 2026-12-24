@@ -16,6 +16,15 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Hosting, decided:** its own page on GitHub Pages, linked from the Bob's Raven project in Swarm Space (bobdub, 24 December 2026). `.github/workflows/publish.yml` puts `main` at `https://bobdub.github.io/the-raven/`. It only runs when started by hand, and needs Pages switched on first (Settings, Pages, Source: GitHub Actions). The app was checked from a `/the-raven/` folder, online and offline.
 
+**What the app is for, decided:** it teaches people to be self-sufficient enough to use Swarm Space with their friends, and the shared ship there is for people who graduate from it (bobdub, 24 December 2026).
+
+**Onboarding, proposed and not built:** [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md). Seven optional crew lessons, then one friend already in Swarm Space sends a link, and the first visit needs no account. Remaining, in order:
+- bobdub and Otto try the crossing by hand on their own phones.
+- Save a copy of a voyage and open it again. Stars are kept only in the browser today, and Safari deletes a site's data after 7 days without a visit unless the app is on the Home Screen.
+- The other six lessons, then the crossing page.
+- Ask Q about the Swarm Space changes, starting with Offline Mode, which still connects.
+- bobdub to choose when the crossing appears, whether the app may mention Swarm Space, and a minimum age.
+
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
 
 ## Where the game lives for now
