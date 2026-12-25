@@ -179,11 +179,11 @@ export const STORIES: Readonly<Record<VoyageId, readonly [SailingStory, SailingS
   ],
   mythtropica: [
     {
-      title: "The other half of the path",
+      title: "The other half of the bridge",
       out: [bob("I’m going to do the other half. I had a lie-down in the first half."), robert("I shall follow at a distance that’s safe for both of us.")],
-      home: [bob("There’s a smaller volcano on top of it."), robert("And on top of that one?"), bob("I stopped looking. It was lunchtime.")],
-      log: "The path is made by walking on it. Where nobody has been there is only a slope. Bob’s half has pawprints in it, and two flat places where she lay down, and overnight those have turned into steps.",
-      prize: { icon: "🐾", name: "Two steps from the path" },
+      home: [bob("The clouds watched me the whole way. They’ve got eyes."), robert("What did you do?"), bob("I blinked slowly. They blinked back.")],
+      log: "The bridges at Mythtropica are glass, and the lava lights them from underneath. Bob’s half has pawprints on it, and two round patches where she lay down. The glass is a little clearer there. You can see all the way to the bottom, and it’s rather pretty.",
+      prize: { icon: "🐾", name: "A pawprint in warm glass" },
     },
     {
       title: "The slope of bad ideas",

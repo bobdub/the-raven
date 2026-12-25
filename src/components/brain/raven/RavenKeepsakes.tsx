@@ -7,7 +7,7 @@
  * is in RavenEmberFigure.tsx.
  */
 import { useEffect, useMemo } from "react"
-import { CanvasTexture, SRGBColorSpace } from "three"
+import { CanvasTexture, SRGBColorSpace, Shape, ShapeGeometry } from "three"
 import { SHELF_PLACES, onShelf, type Treasure } from "../../../lib/raven/treasures"
 
 const WOOD = "#5a3d28"
@@ -146,6 +146,19 @@ export interface Shown {
   edition?: string
 }
 
+/** Bob's face, as on every dubbloon in “The Dragon's Liquidity”. */
+const BOB_FACE = (() => {
+  const face = new Shape()
+  face.moveTo(-0.027, 0.03)
+  face.lineTo(-0.01, 0.018)
+  face.lineTo(0.01, 0.018)
+  face.lineTo(0.027, 0.03)
+  face.lineTo(0.026, -0.006)
+  face.quadraticCurveTo(0, -0.042, -0.026, -0.006)
+  face.closePath()
+  return new ShapeGeometry(face)
+})()
+
 /** An open sea chest. The gold rises with what's in the purse, and what was bought stands on a step behind, or two. */
 export function SeaChest({ doubloons, things }: { doubloons: number; things: readonly Shown[] }) {
   const coins = Math.min(PILE, Math.ceil(doubloons / 3))
@@ -174,6 +187,9 @@ export function SeaChest({ doubloons, things }: { doubloons: number; things: rea
         <mesh key={i} position={[Math.sin(i * 2.4) * 0.17, 0.275 + Math.floor(i / 8) * 0.02, Math.cos(i * 1.7) * 0.08]} rotation={[Math.sin(i) * 0.35, 0, Math.cos(i * 3) * 0.35]}>
           <cylinderGeometry args={[0.045, 0.045, 0.012, 16]} />
           <meshStandardMaterial color="#f2c14e" emissive="#8a5a10" emissiveIntensity={0.35} metalness={0.5} roughness={0.35} />
+          <mesh geometry={BOB_FACE} position={[0, 0.0065, 0]} rotation-x={-Math.PI / 2}>
+            <meshStandardMaterial color="#4d8f3a" emissive="#1f4a16" emissiveIntensity={0.4} roughness={0.6} />
+          </mesh>
         </mesh>
       ))}
       {things.length > 0 && (

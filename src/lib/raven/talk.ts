@@ -150,7 +150,7 @@ const TALK: Record<CrewId, Talk> = {
   ],
   death: () => [
     [{ speaker: "Death", text: "Kettle’s on. I’m off duty. Hence the apron." }],
-    [{ speaker: "Death", text: "I watched a tea tutorial. Forty minutes. The kettle boiled at thirty-eight." }],
+    [{ speaker: "Death", text: "I watched a tea tutorial. It’s four minutes long. I was there three weeks." }],
     [{ speaker: "Death", text: "(pours two cups, sits with you, and says nothing at all for a while)" }],
   ],
 }
@@ -367,8 +367,8 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       const things = onShow(v)
       const beside = things.length ? ` Beside it: ${things.map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)).join(", ")}.` : ""
       return {
-        text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 dubbloon" : `are ${n} dubbloons`} in it.`}${beside}`,
-        lines: say([{ speaker: "Captain Otto", text: "A chest is only a box that has been somewhere." }]),
+        text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 dubbloon" : `are ${n} dubbloons`} in it.`}${beside}${n ? " Every dubbloon has Bob’s face on it." : ""}`,
+        lines: say(n ? [{ speaker: "Bob", text: "That’s me. And that’s me. That one’s upside down." }] : [{ speaker: "Captain Otto", text: "A chest is only a box that has been somewhere." }]),
       }
     }
     case "ember": {

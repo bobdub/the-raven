@@ -375,13 +375,13 @@ const PLACES = {
   },
 
   mythtropica(scene, camera) {
-    sky(scene, [[0, "#1d2a5e"], [0.4, "#6a5aa8"], [0.68, "#f2a0a0"], [0.85, "#ffe0a8"], [1, "#ffe0a8"]])
-    scene.fog = new THREE.Fog("#d3a0b0", 14, 40)
+    sky(scene, [[0, "#2a2350"], [0.4, "#8a5a6e"], [0.66, "#f0b45e"], [0.85, "#ffe29a"], [1, "#ffe29a"]])
+    scene.fog = new THREE.Fog("#e0b060", 14, 40)
     stars(scene, 45, 29, 7)
     scene.add(new THREE.HemisphereLight("#ffe0d0", "#4a4a68", 1.4))
     sun(scene, "#ffd8a0", 3, [6, 8, 6])
-    ground(scene, "#4f9a6a", 51, 0.5)
-    // The volcano, with a path that goes round it
+    ground(scene, "#d9a83a", 51, 0.5)
+    // The volcano on the golden planet, with a bridge of lava-lit glass round it (“The Volcano of Imagination”)
     const top = [0.9, 0, -5.4]
     const cone = new THREE.CylinderGeometry(0.95, 5.2, 5.6, 26, 9)
     const r = dice(8)
@@ -401,7 +401,8 @@ const PLACES = {
       const wide = THREE.MathUtils.lerp(5.12, 2.72, k)
       return new THREE.Vector3(top[0] + Math.cos(a) * wide, 0.22 + k * 3.05, top[2] + Math.sin(a) * wide)
     }))
-    put(scene, new THREE.TubeGeometry(path, 90, 0.17, 8), mat("#f0cf9a"))
+    put(scene, new THREE.TubeGeometry(path, 90, 0.17, 8), mat("#ffcf9a", { emissive: "#ff6a1e", emissiveIntensity: 0.55, roughness: 0.08, transparent: true, opacity: 0.72 }))
+    put(scene, new THREE.TubeGeometry(path, 90, 0.05, 6), glow("#ffd27a"))
     // What comes out of it is whatever anybody thinks of
     const thought = (at, size, colour) => {
       for (const [x, y, s] of [[0, 0, 1], [0.8, -0.12, 0.72], [-0.8, -0.1, 0.75], [0.35, 0.42, 0.72], [-0.35, 0.36, 0.66]]) {
@@ -411,6 +412,13 @@ const PLACES = {
     thought([0.95, 6.35, -5.4], 0.6, "#ffd9a0")
     thought([-0.9, 7.15, -6], 0.85, "#f7a8c0")
     thought([3.2, 7.2, -6.3], 0.95, "#a8d8f0")
+    // The clouds form eyes, and they follow whoever comes (“Mythtropica Episode 1”)
+    for (const [x, y, z, s] of [[-0.9, 7.2, -5.3, 1], [3.2, 7.25, -5.45, 1.1]]) {
+      for (const side of [-1, 1]) {
+        put(scene, ball(0.17 * s), glow("#fffbe8"), [x + side * 0.3 * s, y, z], [0, 0, 0], [1.25, 0.8, 0.4]).castShadow = false
+        put(scene, ball(0.085 * s), glow("#3a2030"), [x + side * 0.3 * s + (x > 0 ? 0.05 : 0.07), y - 0.05, z + 0.09], [0, 0, 0], [1, 1, 0.4]).castShadow = false
+      }
+    }
     const dream = (geometry, colour, at, turn, scale = 1) => put(scene, geometry, mat(colour, { emissive: colour, emissiveIntensity: 0.35, flatShading: true }), at, turn, scale)
     dream(new THREE.TorusKnotGeometry(0.28, 0.09, 80, 10), "#7fe0d0", [-2.9, 5.6, -5], [0.4, 0.2, 0])
     dream(new THREE.OctahedronGeometry(0.42), "#ffd35e", [4.9, 5.4, -5.5], [0.2, 0.5, 0.2])

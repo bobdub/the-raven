@@ -36,6 +36,9 @@ import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 
 type Props = RavenPanelProps & { motion: boolean }
 
+/** The lore of the show is gospel, so nothing written here is passed off as part of it. */
+const NEW_STORY = "A new story, written for The Raven. It isn’t from the show."
+
 const Lines = ({ lines, motion, label }: { lines: readonly Line[]; motion: boolean; label: string }) => (
   <ul className="raven-panel__lines" aria-label={label}>
     {lines.map((l) => (
@@ -184,6 +187,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
         <p>{whatItTook(voyage, told)}</p>
         <h5>From the ship’s log</h5>
         <p className="raven-sailing__log">{log}</p>
+        <p className="raven-panel__giver">{NEW_STORY}</p>
         {job && (
           <p>
             <button type="button" onClick={() => onAction({ type: "remove", id: job.id })}>
@@ -467,6 +471,7 @@ export function PrizeCard({ voyage, motion }: { voyage: Voyage; motion: boolean 
       </ul>
       <details className="raven-panel__more">
         <summary>The story so far</summary>
+        <p className="raven-panel__giver">These are new stories, written for The Raven. They aren’t from the show.</p>
         {ROUTES.filter((r) => best.some((b) => b.voyage === r.id)).map((r) => (
           <div key={r.id}>
             <h4>{r.name}</h4>

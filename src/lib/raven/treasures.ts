@@ -51,7 +51,7 @@ export const TREASURES: readonly Treasure[] = [
   t("spectacles", "👓", "Spectacles for looking at Tuesdays", "Tuesdays look much better than people say.", "Lord Edworthy", "I wore them on a Wednesday. I shan’t do that again."),
   t("skittle", "🎳", "The skittle that didn’t fall", "The others all speak highly of it.", "Mike", "Dude, it was just standing there. In all that."),
   t("acorn", "🌰", "An acorn with plans", "Large ones. It won’t be hurried.", "Dan", "A small brown thing and a hundred years. I put it where it can see out."),
-  t("cork", "🍾", "A cork from a party nobody remembers", "Everybody agrees it was good.", "Captain Otto", "I have the scar. I don’t have the story."),
+  t("cork", "🍾", "A cork from a party nobody remembers", "Everybody agrees it was good.", "Captain Otto", "I have the cork. I don’t have the story."),
   t("chalk", "🖍️", "The last inch of a red crayon", "The best inch. It’s been everywhere.", "Bob", "I licked it. It’s not as red as it looks."),
   t("snowflake", "❄️", "Two identical snowflakes", "Not supposed to exist. They’ve asked us to be discreet.", "Roger", "I have logged one of them."),
   t("bookmark", "🔖", "A bookmark from an unwritten book", "It’s at a good bit.", "Death", "I didn’t read ahead. It wouldn’t be fair to the others."),

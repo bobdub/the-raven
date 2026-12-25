@@ -257,11 +257,11 @@ export const ADVENTURES: readonly Adventure[] = [
   {
     title: "Halfway up the volcano",
     lines: [
-      bob("I went to Mythtropica. There’s a volcano, and it’s made of imagination. I got halfway and had a think."),
+      bob("I went to Mythtropica. It’s gold all over, and the clouds have got eyes. There’s a volcano, and I got halfway and had a think."),
       line("Robert", "And what did you imagine?"),
       bob("The other half. Then I came home."),
     ],
-    place: { name: "Mythtropica", from: "Mythtropica: The Volcano of Imagination", quest: "q-place-mythtropica", icon: "🌋", keepsake: "A very small volcano", art: picture("mythtropica", "Bob halfway up the path round a volcano. A paper boat, a small house and some clouds float over the top.") },
+    place: { name: "Mythtropica", from: "Mythtropica: The Volcano of Imagination", quest: "q-place-mythtropica", icon: "🌋", keepsake: "A very small volcano", art: picture("mythtropica", "Bob on a bridge of glowing glass that winds round a volcano, in a golden land. The clouds have eyes. A paper boat and a small house float beside them.") },
   },
   {
     title: "A garden with no floor",

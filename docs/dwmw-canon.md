@@ -8,7 +8,7 @@ One place to check a character, a place or an episode before writing a line for 
 
 1. **The show comes first.** Nothing in The Raven may contradict it. If a feature, a joke or a picture disagrees with the lore, the feature, joke or picture changes.
 2. **Nothing new is passed off as the show's.** Where the lore is silent, leave the gap. If the app truly needs something there, keep it small, and list it under [Proposed](#proposed--waiting-for-bobdub) in the same pull request.
-3. **Every fact has a source.** The strongest is what bobdub says, then an episode itself, then its own description and script, then the world guide and brief. A title alone proves nothing about a story.
+3. **Every fact has a source.** The strongest is what bobdub says, then an episode and its script, then its own description, then the world guide and brief. A title alone proves nothing about a story.
 4. **Only bobdub makes lore.** A merged pull request or a published app doesn't turn a Proposed line into canon.
 
 **Three kinds of thing live here, and they stay apart.**
@@ -33,13 +33,13 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | --- | --- | --- |
 | **Bob the Green Cat** | A green cat | She. Speaks. Curious, affectionate, asks the devastatingly obvious question. A member of the crew with her own priorities. The companion who welcomes people aboard |
 | **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
-| **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously |
+| **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously. Drawn to buried treasure, and has an enormous pipe with nothing in it |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
-| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
+| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026). Has a trading bot, on a USB drive in his cufflink |
 | **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
 | **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
-| **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |
-| **Death** | Dark-haired man of about forty. Dark clothes or a suit, and an apron with “World's Best Dad” on it. Not a skeleton | Central to the show, with his own series, *Death's Throne* (bobdub, 25 December 2026). Quiet company and tea, **only when invited**. An absence never summons him. Views on tea tutorials |
+| **Storyella** | Warm golden light, petal dress, amber-glass wings | The fairy of Storyland, and its fading Muse. **Married to Death.** Says only “oooooooooo”; Roger translates. She speaks in words in *Mythtropica* Episode 1, which stays that episode's own |
+| **Death** | Dark-haired man of about forty. Dark clothes or a suit, and an apron with “World's Best Dad” on it. Not a skeleton | Central to the show, with his own series, *Death's Throne* (bobdub, 25 December 2026). Quiet company and tea, **only when invited**. An absence never summons him. **Married to Storyella.** Spent three weeks watching a four-minute tutorial on making tea |
 | **Botty** | Small oblong artificial agent with luminous eyes and a hologram | The trading host. Confident, formal, in capitals, and says “I”. **Not Browkoski**, though Otto_Ex voices both |
 | **Sandwich** | A Sloppy Joe on a plate, red heels | She. Dry |
 | **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
@@ -90,8 +90,13 @@ Agreed with bobdub on 25 December 2026, after the chat had drifted into kind que
 
 - **The Raven:** dark low hull, hooked beak, amber eye and instruments, plating like feathers. Warm inside, deep space outside.
 - **The Green Cat & Red Dragon:** the tavern, with its hearth and four sky charts. Its door on the Swarm Space ship is a teleporter, and it is one here too.
-- **The Dead Internet Dimension:** where Death gets stuck.
-- **The Trading Dimension, Pirate Bay, the Five Pools, Mythtropica:** see the episodes below.
+- **The Dead Internet Dimension:** where Death gets stuck. Abandoned posts pile up for ever, a dog never catches its ball, and the Architect keeps everything.
+- **Storyland:** Storyella's home. It was dying because its people stopped believing in it, and it imploded. The crew got away, and brought her with them.
+- **The Void:** where lost things go. The Raven drifts through it at the start of *Mythtropica*.
+- **Mythtropica:** an enormous golden planet, almost like Earth, with a band of light round its middle. It vanished five eons ago. Its mountains cast their shadows towards the sun, and its clouds form eyes that follow the ship.
+- **The Memory Garden:** where forgotten stories go. A violet world, silver grass, and flowers that each hold a forgotten memory.
+- **Barter Bay:** a pocket dimension where money isn't accepted.
+- **The Trading Dimension, Pirate Bay, the Five Pools:** see the episodes below.
 
 ## Episodes · Episode only
 
@@ -99,7 +104,7 @@ Name the episode and the scene whenever a line or a job uses one.
 
 | Episode | What is known |
 | --- | --- |
-| **Sucked into the Feed** | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast |
+| **Sucked into the Feed** | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast, in the Dead Internet Dimension. Death is there, three weeks into a four-minute tutorial, with his coat trapped under a photograph of a wedding cake |
 | **Botty Learns Trading** (The Swarm, Episode 4) | Browkoski comes through the wall. A vortex turns the tavern inside out. In the Trading Dimension the trees are red and green candlesticks, and Botty's face hangs in the sky with stars circling it. That night the wallet is under a tavern floorboard |
 | **Dude, Where's My Off Switch?** (script) | Lord Edworthy unplugs Botty for a kettle. Botty answers from the spout. That night the wallet peeps from under the teapot |
 | **Roleplay 4, Five Pools** | Five black mirror pools, jellyfish, a chest, five dragon shards |
@@ -109,8 +114,17 @@ Name the episode and the scene whenever a line or a job uses one.
 | **Roleplay 8, Pirate Bay** | An island and a cube door. A key fails, an axe fails, heads collide |
 | **Volcano doors** | The staircase must move to the high doors. 36, 23 and 42. The lava god arrives |
 | **The mansion** | Otto and Bob cross the desert. Cave walls show the future. Q and Lord Edworthy reach Candyland. The promised board game is never found |
-| **Death's Throne** (on Sloppy Jo Videos) | Only the titles are known: *The River of Souls*, *The Weariness*, *Useful Is Not Alive*, *Call Me John*, *The Wedding*, and a wedding song. Take no story from the titles until somebody has watched them or bobdub says |
-| **Mythtropica** | Only the titles are known: Episode 1, *Plato Wings*, *The Volcano of Imagination* |
+| **Death's Throne 5, [The Wedding](https://www.youtube.com/watch?v=lKXOPXhL9Ow)** | Death marries the Fairy. The Raven gets away from Piano Land. Crowned moths, future memories on the trees, Otto crying into his beard, Mike collecting evidence for Memes. Here the search is for *Bob's* wallet |
+| **Death's Throne 1 to 4** (on Sloppy Jo Videos) | Only the titles are known: *The River of Souls*, *The Weariness*, *Useful Is Not Alive*, *Call Me John*. Take no story from the titles until somebody has watched them or bobdub says |
+| **Mythtropica, [Episode 1](https://www.youtube.com/watch?v=PpXRIBRxzaM)** | Storyland has imploded. Death wants a home for Storyella, and bread. An open umbrella drifts past and nobody mentions it. The golden planet appears. Death looks at it and says “Zeus” |
+| **Mythtropica, [Plato Wings](https://www.youtube.com/watch?v=CqZNxCr806c)** | Zeus on his throne. The ship's wings turn to wax. The alarm says the wallet seed probability is 100%. “Mike, is the wallet a myth?” “I guess at this point it must be.” Death and Storyella vanish |
+| **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death. What the gifts and the news are isn't known here |
+| **[The Dragon's Liquidity](https://www.youtube.com/watch?v=T--P1ehLpvA)** | Otto leads Lord Edworthy and Bob into a volcano, past a dragon's bones, to a fortune in golden bobdubloons with **Bob's face on them**. Back at the tavern nobody can afford a drink. They build a jetty, and there is a shanty |
+| **[The Memory Garden, Episode 1](https://www.youtube.com/watch?v=kHmBpECjT7U)** | Death's wedding. Roger picks up a personal-object beacon. “Mine?” says Bob. “Do not pick the flowers. Do not enter a memory in which you appear.” The First Orchard has been sealed for 900,000 rotations |
+| **[Nothing To Trade With](https://www.youtube.com/watch?v=1XctRJN94N0)** (The Swarm, Episode 3) | Barter Bay. Plants have boundaries, drones need permits, receipts have lives. Honey for coolant, a fish called Wallet, a crab with a use for a tiny spoon |
+| **DWMW Underground: [The Tobacconist](https://www.youtube.com/watch?v=JqqnlB-OdNI), [The Tube View Dilemma](https://www.youtube.com/watch?v=w3rBwlS44y8), [The Lost Cat](https://www.youtube.com/watch?v=gejqoT0EyP8)** | A wreck in the Sea of Green, the Island of Despair and moss peddlers. Trapped in the television. Waller the cat, a way station called The Last Stop and a dragon who drinks tea |
+
+**Where the episode facts come from.** Rows with a link are taken from that episode's own description on YouTube, read on 26 December 2026. Three of them carry whole scenes: *Mythtropica* Episode 1, *Plato Wings* and *The Memory Garden*. YouTube wouldn't play the episodes themselves here, so anything only seen or heard on screen is still missing.
 
 ## Approved for The Raven · bobdub
 
@@ -155,7 +169,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Gentle movement added to the approved pictures of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella: a slow drift, breathing lights, sparks, petals and steam. No face or pose is changed | `public/raven/crew/`, made by `scripts/art/move-portraits.py` |
 | The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
 
-**A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character. Those are bobdub's to write.
+**A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character, beyond what the show itself says (Death and Storyella are married). Those are bobdub's to write.
 
 ## Audit, 24 December 2026
 
@@ -170,6 +184,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | `chapters.ts` | Fits. The key and notes are Proposed | Listed above |
 | `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
 | `chatLines.ts`, `pep.ts`, five lines in `questCatalogue.ts` | 25 December 2026: one voice at a time, advice and counselling questions; invented pasts for Edworthy, Robert, Otto and Death | Rewritten to “How the crew talk”. bobdub said to publish, 26 December 2026 |
+| Every line in the app | 26 December 2026, read against the show's own descriptions. Mythtropica was a green country with a path; it is a golden planet with eyes in its clouds and bridges of lava-lit glass. Death and Storyella were only acquaintances; they are married. Death's tutorial was forty minutes; it is four, and took him three weeks. Dubbloons were blank; they have Bob's face on them. Three lines gave Otto old scars, Otto forty years of charts, or Death the umbrella | All put right, with a new picture of Mythtropica. Voyages and journeys now say that they are new stories and not from the show |
 | `screenings.ts` | Eight episodes from one channel | Kept, with six shelves beside it in `creators.ts` |
 
 ## Answered by bobdub, 24 December 2026
@@ -180,8 +195,10 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 
 ## Questions only bobdub can answer
 
-1. **What happens in Mythtropica?** Bob's visit is kept light until there is a real scene to use.
-2. **Should Botty's third note stay?** See Proposed.
+1. **Whose wallet is it?** The world guide and most episodes say Mike's. *The Wedding* and *The Memory Garden* say Bob's. The app says Mike's.
+2. **Should Botty's third note stay?** It says the wallet is with a friend. See Proposed.
+
+bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. The Proposed list above is being checked against them before bobdub is asked about any of it.
 
 ## Artwork still needed
 

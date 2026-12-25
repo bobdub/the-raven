@@ -169,8 +169,8 @@ export const RETURNS: ReadonlyArray<readonly Happening[]> = [
     h("The advert", "Bob: Something kept following me about, saying I’d looked at a towel. || Lord Edworthy: That is advertising. We should do some. || Bob: I had looked at a towel, though."),
   ],
   [
-    h("Three quarters of the way", "Bob: I got a bit higher up the volcano. || Robert: And what did you imagine? || Bob: A handrail. It’s there now."),
-    h("The view", "Bob: You can see the whole of Mythtropica from up there. || Dan: What’s it like? || Bob: Unfinished. They’ve left the pencil lines in. I like those."),
+    h("Three quarters of the way", "Bob: I got a bit further over the glass bridge. There’s lava under it. || Robert: And what did you imagine? || Bob: A handrail. It’s there now."),
+    h("The view", "Bob: You can see the whole of Mythtropica from up there. || Dan: What’s it like? || Bob: Gold. All the shadows go towards the sun. I lay down in one and it was warm."),
     h("The paper boat", "Bob: The paper boat was still going round the top of the volcano. || Captain Otto: Who is steering? || Bob: It was folded that way."),
     h("The house that floats", "Bob: I knocked on the little house over the volcano. || Mike: Anybody in? || Bob: They said come in, and I imagined I did. There was cake."),
   ],
