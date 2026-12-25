@@ -32,7 +32,7 @@ bobdub said yes to “a way for fans to write a crew adventure and send it to yo
 
 - **On Crew**, in a fold of its own: stories to read, a place to write one, and a box to open one somebody sent. Everyone has it, whichever paths they chose.
 - **Writing:** scenes, who speaks and what they say, characters of your own, and a choice for the reader if you like. “How the crew talk” is there to help. Drafts are kept with the voyage.
-- **Sending:** still no server. The app turns the story into plain words, and the writer copies it, shares it or saves it as a file. bobdub is choosing where fans should post them (25 December 2026), and each place will add a button. The writer picks the name to show, and has to tick the permissions first.
+- **Sending:** still no server. The app turns the story into plain words, and the writer copies it, shares it or saves it as a file. The first place to post one is the comments under [the fan stories video](https://www.youtube.com/shorts/XkiHNE_Kkws) (bobdub, 26 December 2026), with a button that copies the story and opens it. The writer picks the name to show, and has to tick the permissions first.
 - **Saying yes:** bobdub tells Claude which one, and it is added as one text file. The steps, credit and permission are in [`fan-stories.md`](fan-stories.md).
 - Writing one earns nothing, on purpose. The example, “The Extra Door”, was written for the app.
 
