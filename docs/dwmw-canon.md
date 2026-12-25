@@ -182,6 +182,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Her 84 further happenings, 29 ways of setting off and 20 return visits | `bobStories.ts` |
 | The supply boat, what it brings and who says what | `supplyBoat.ts` |
 | Who brings a friend's post and what they say, the twelve places friends can go together, their prizes, and the ready words for notes | `friendLines.ts` |
+| What Roger and Bob say when a friend shows you a constellation, and the twelve shapes one can have from a friend’s ship | `friendLines.ts`, `sharedSky.ts` |
 | The six grand things for the cabin, a golden raven and a coloured window of her among them | `doubloons.ts`, `RavenGrandThings.tsx` |
 | Four more things each crew member tells a friend, at 30, 100, 250 and 500 days | `careLines.ts` |
 | 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |

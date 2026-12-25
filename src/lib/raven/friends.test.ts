@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { GRAND, WARES, cabinThings, onShow, owns, purse, stock } from "./doubloons"
 import { ASK_KINDS, NOTE_KINDS, PAIR_VOYAGES, POST } from "./friendLines"
-import { buddies, heardFrom, lettersWith, newId, notesHad, pairPrizes, parcelIs, parcelLink, parcelMessage, readyParcel, sailDays, sails, unwrapParcel, wrapParcel, type FriendChange, type Parcel } from "./friends"
+import { buddies, heardFrom, lettersWith, newId, notesHad, pairPrizes, parcelIs, parcelLink, parcelMessage, readyParcel, sailDays, sails, skiesHad, unwrapParcel, wrapParcel, type FriendChange, type Parcel } from "./friends"
 import { openCopy, makeCopy } from "./backup"
+import { constellations } from "./constellations"
+import { ALL_LEGENDS, LEGENDS } from "./legends"
+import { SHARED_SHAPES, isOttosName } from "./sharedSky"
 import { soundsLikeDanger } from "./chat"
 import { applyAction, startVoyage, type Voyage } from "./voyage"
 
@@ -123,6 +126,50 @@ describe("presents", () => {
     const b = go(ben(), { do: "open", parcel: { ...from("Anna", 1), k: "gift", w: "boat-9" } })
     expect(owns(b, "boat-9")).toBe(true)
     expect(stock(b)).toHaveLength(WARES.length + GRAND.length + 2)
+  })
+})
+
+describe("showing a constellation", () => {
+  const withSky = (v: Voyage, name?: string): Voyage => ({ ...v, stars: [{ source: "milestone:7", colour: "silver", occurrence: null }], sky: [{ until: "milestone:7", day: "2026-12-24", ...(name && { name, legend: "kettle" }) }] }) as Voyage
+  const shown: Parcel = { ...from("Anna", 1), k: "sky", c: "The Night I Rang Mum", s: "whale", x: "For you" }
+
+  it("arrives as a name and a shape, once, and changes nothing else", () => {
+    const [a, b] = post(withSky(anna(), "Soup, finally"), ben(), shown)
+    expect(skiesHad(b).map((s) => s.parcel)).toEqual([shown])
+    expect(go(b, { do: "open", parcel: shown })).toBe(b)
+    expect(b.sky).toBeUndefined()
+    expect(b.stars).toEqual(ben().stars)
+    expect(purse(b)).toBe(purse(ben()))
+    expect(a.sky![0].name).toBe("Soup, finally")
+    expect(skiesHad(go(b, { do: "forget", i: shown.i }))).toEqual([])
+  })
+  it("holds only the name, the shape and the note, whatever is put in", () => {
+    const extra = { ...shown, until: "milestone:7", day: "2026-12-24", legend: "kettle", area: "galley", stars: 35 }
+    expect(readyParcel(extra)).toEqual(shown)
+    const [a, b] = post(withSky(anna(), "Soup, finally"), ben(), extra as Parcel)
+    expect(JSON.stringify([a.friends, b.friends])).not.toMatch(/kettle|galley|milestone|12-24|Soup/)
+    expect(parcelMessage(shown, APP).replace(/https:\S+/, "")).not.toMatch(/Mum|whale|For you/)
+  })
+  it("never sends a name that goes with a part of life", () => {
+    const a = withSky(anna())
+    for (const c of constellations(a)[0].ideas.map((i) => i.name)) expect(go(a, { do: "send", parcel: { ...shown, c } })).toBe(a)
+    for (const { name } of ALL_LEGENDS) for (const c of [name, name.replace("The ", "The Second "), `${name} 11`, `${name.replace("The ", "").toUpperCase()}!`, ` ${name}  `]) expect(isOttosName(c), c).toBe(true)
+    for (const c of ["The Night I Rang Mum", "Kettle and me", "愛してる", "❤️", ""]) expect(isOttosName(c), c).toBe(false)
+  })
+  it("has shapes that are in nobody’s own sky", () => {
+    const drawn = (x: { points: unknown; lines: unknown }) => JSON.stringify(x.points)
+    const real = new Set(Object.values(LEGENDS).flat().map(drawn))
+    expect(SHARED_SHAPES.filter((s) => real.has(drawn(s)) || ALL_LEGENDS.some((l) => l.id === s.id))).toEqual([])
+    expect(new Set(SHARED_SHAPES.map((s) => s.id)).size).toBe(SHARED_SHAPES.length)
+    for (const s of SHARED_SHAPES) {
+      expect(s.points).toHaveLength(7)
+      expect(new Set(s.lines.flat()).size, s.id).toBe(7)
+      expect(Math.max(...s.lines.flat())).toBe(6)
+    }
+    expect(readyParcel({ ...shown, s: "kettle" })).toBeNull()
+  })
+  it("needs a constellation to show", () => {
+    expect(go(anna(), { do: "send", parcel: shown })).toEqual(anna())
   })
 })
 

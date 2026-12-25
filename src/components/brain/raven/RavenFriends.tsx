@@ -18,6 +18,7 @@ import {
   buddies,
   buddyOf,
   cleanName,
+  cleanSkyName,
   cleanText,
   clearParcel,
   heardFrom,
@@ -33,6 +34,7 @@ import {
   sails,
   sailsWith,
   senderName,
+  skiesHad,
   unwrapParcel,
   waitingParcel,
   watchParcel,
@@ -43,10 +45,14 @@ import {
   type TogetherSail,
 } from "../../../lib/raven/friends"
 import { pathOn } from "../../../lib/raven/paths"
+import { constellations } from "../../../lib/raven/constellations"
+import { SHARED_SHAPES, isOttosName, sharedShape } from "../../../lib/raven/sharedSky"
+import { MAX_SKY_NAME } from "../../../lib/raven/sky"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import type { Line } from "../../../lib/raven/crew"
 import { Speaker } from "./CrewLine"
 import { WareRow, doubloonWords } from "./RavenDoubloons"
+import { SkyShape } from "./RavenSky"
 import "./RavenFriends.css"
 
 type Props = RavenPanelProps & { motion: boolean }
@@ -82,7 +88,7 @@ function CardTitle({ id, children }: { id: string; children: ReactNode }) {
   )
 }
 
-type Task = "note" | "ask" | "gift" | "sail"
+type Task = "note" | "ask" | "gift" | "sky" | "sail"
 interface At {
   buddy: string
   task: Task | null
@@ -149,13 +155,17 @@ export function Friends({ voyage, onAction, motion, help }: Props & { /** The re
 
   const mine = buddies(voyage)
   const chosen = at && buddyOf(voyage, at.buddy)
+  const show = (buddy: string) => {
+    setGot(null)
+    setAt({ buddy, task: "sky" })
+  }
   const write = (buddy: string, kind?: string) => {
     setGot(null)
     setAt({ buddy, task: "note", kind })
   }
   return (
     <>
-      {got && <Arrived key={got.i} parcel={got} voyage={voyage} change={change} motion={motion} help={help} onWrite={write} onJoin={(s) => wrap(s.p, { k: "aboard", t: s.t, w: s.w, d: s.d })} onClose={() => setGot(null)} />}
+      {got && <Arrived key={got.i} parcel={got} voyage={voyage} change={change} motion={motion} help={help} onWrite={write} onShow={show} onJoin={(s) => wrap(s.p, { k: "aboard", t: s.t, w: s.w, d: s.d })} onClose={() => setGot(null)} />}
       {ready && <Ready key={ready.i} parcel={ready} voyage={voyage} onClose={() => setReady(null)} />}
 
       <section aria-labelledby="raven-buddies" className="raven-panel__card">
@@ -189,12 +199,14 @@ export function Friends({ voyage, onAction, motion, help }: Props & { /** The re
       </section>
 
       <NoteBox voyage={voyage} onWrite={write} />
+      <TheirSky voyage={voyage} change={change} />
 
       <details className="raven-panel__more">
         <summary>How this works, and who can see it</summary>
         <ul className="raven-panel__clues">
           <li>The Raven sends nothing by itself. It wraps what you write as a link, and you send that to your friend however you normally talk.</li>
-          <li>Your friend sees the name you choose, what you write, and what you send. They never see your goals, stars, check-ins or pages.</li>
+          <li>Your friend sees the name you choose, what you write, and what you send. They never see your goals, check-ins or pages, or what any star was for.</li>
+          <li>If you show somebody a constellation, they get the name and the shape you pick for them. The one in your own window stays with you, because its shape hints at which part of life the stars came from.</li>
           <li>The link isn’t locked. Anyone who has the message can open it, so send it only to the person it’s for.</li>
           <li>Notes you send and get are kept with your voyage, encrypted on this device. You can throw any of them away. Your friend keeps their own copy.</li>
           <li>You won’t see when a friend opens something, and they won’t see when you do. Nobody owes anybody a reply.</li>
@@ -267,6 +279,7 @@ const READY: Record<Parcel["k"], string> = {
   note: "Your note is ready",
   ask: "Your message is ready",
   gift: "Your present is wrapped",
+  sky: "Your constellation is ready to show",
   sail: "Your invitation is ready",
   aboard: "You’re aboard. Let them know",
   home: "Your half is done. Let them know",
@@ -321,13 +334,14 @@ const TASKS: ReadonlyArray<{ task: Task; label: string }> = [
   { task: "note", label: "Write a note" },
   { task: "ask", label: "Ask for something" },
   { task: "gift", label: "Give a present" },
+  { task: "sky", label: "Show a constellation" },
   { task: "sail", label: "Voyage together" },
 ]
 
 function WithBuddy({ buddy, at, onAt, voyage, change, wrap, onAgain, motion }: { buddy: Buddy; at: At; onAt: (at: At) => void; voyage: Voyage; change: Change; wrap: (c: Contents) => void; onAgain: (p: Parcel) => void; motion: boolean }) {
   const me = myName(voyage)
-  // Presents and voyages come out of My voyage, so they go when it's switched off.
-  const tasks = TASKS.filter((t) => pathOn(voyage, "voyage") || (t.task !== "gift" && t.task !== "sail"))
+  // Presents, constellations and voyages come out of My voyage, so they go when it's switched off.
+  const tasks = TASKS.filter((t) => (t.task === "sky" ? canShow(voyage) : pathOn(voyage, "voyage") || (t.task !== "gift" && t.task !== "sail")))
   const send = (c: Contents) => {
     wrap(c)
     onAt({ buddy: buddy.id, task: null })
@@ -351,6 +365,7 @@ function WithBuddy({ buddy, at, onAt, voyage, change, wrap, onAgain, motion }: {
           {at.task === "note" && <WriteNote key={at.kind} first={at.kind} name={buddy.name} onSend={send} />}
           {at.task === "ask" && <Ask name={buddy.name} onSend={send} />}
           {at.task === "gift" && <Give voyage={voyage} name={buddy.name} onSend={send} />}
+          {at.task === "sky" && canShow(voyage) && <ShowSky voyage={voyage} name={buddy.name} onSend={send} />}
           {at.task === "sail" && <Sail voyage={voyage} buddy={buddy} change={change} onSend={send} motion={motion} />}
         </>
       ) : (
@@ -527,6 +542,125 @@ function Give({ voyage, name, onSend }: { voyage: Voyage; name: string; onSend: 
         </>
       )}
     </form>
+  )
+}
+
+// ── Showing a constellation ────────────────────────────────────────────
+
+const canShow = (v: Voyage) => pathOn(v, "voyage") && !!v.sky?.length
+
+/** A constellation as a friend sees it: a name and a shape, and nothing else. */
+function SharedStars({ name, shape }: { name: string; shape: string }) {
+  const kind = sharedShape(shape)
+  if (!kind) return null
+  return (
+    <div className="raven-friends__stars">
+      <SkyShape legend={kind} />
+      <p>
+        <strong>{name}</strong>
+        <span className="raven-panel__giver"> Seven stars in the shape of {kind.name}</span>
+      </p>
+    </div>
+  )
+}
+
+function ShowSky({ voyage, name, onSend }: { voyage: Voyage; name: string; onSend: (c: Contents) => void }) {
+  const id = useId()
+  const sky = [...constellations(voyage)].reverse()
+  /** The player's own name for it. Captain Otto's would say too much, so those start empty. */
+  const own = (until: string) => {
+    const mine = sky.find((c) => c.until === until)?.name ?? ""
+    return isOttosName(mine) ? "" : mine
+  }
+  const [until, setUntil] = useState(sky[0].until)
+  const [title, setTitle] = useState(() => own(sky[0].until))
+  // Any shape to begin with, so that even the first one shown says nothing.
+  const [shape, setShape] = useState(() => SHARED_SHAPES[Math.floor(Math.random() * SHARED_SHAPES.length)].id)
+  const [text, setText] = useState("")
+  const ottos = isOttosName(title)
+  const ok = !!cleanSkyName(title) && !ottos
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (ok) onSend({ k: "sky", c: cleanSkyName(title), s: shape, ...(cleanText(text) && { x: text }) })
+      }}
+    >
+      {sky.length > 1 && (
+        <>
+          <label htmlFor={`${id}-which`}>Which constellation?</label>
+          <select
+            id={`${id}-which`}
+            value={until}
+            onChange={(e) => {
+              setUntil(e.target.value)
+              setTitle(own(e.target.value))
+            }}
+          >
+            {sky.map((c) => (
+              <option key={c.until} value={c.until}>
+                {c.name ?? "Not named yet"}, {longDay(c.day)}
+              </option>
+            ))}
+          </select>
+        </>
+      )}
+      <label htmlFor={`${id}-title`}>What shall {name} know it as?</label>
+      <input id={`${id}-title`} value={title} maxLength={MAX_SKY_NAME} onChange={(e) => setTitle(e.target.value)} autoComplete="off" aria-describedby={`${id}-about`} />
+      <p id={`${id}-about`} className="raven-panel__giver" role="status">
+        {ottos
+          ? "That’s one of Captain Otto’s names. They each go with a part of life, so it would hint at what your stars were for. Pick another for this."
+          : `${name} sees this name exactly as it is here, so leave out anything you’d rather keep. Yours doesn’t change.`}
+      </p>
+      <h5 id={`${id}-shape`}>How does it look from {name}’s ship?</h5>
+      <div className="raven-friends__shapes" role="group" aria-labelledby={`${id}-shape`}>
+        {SHARED_SHAPES.map((s) => (
+          <button key={s.id} type="button" aria-pressed={shape === s.id} onClick={() => setShape(s.id)}>
+            <SkyShape legend={s} />
+            {s.name.replace(/^an? (.)/, (_, c: string) => c.toUpperCase())}
+          </button>
+        ))}
+      </div>
+      <p className="raven-panel__giver">Stars line up differently from somewhere else. The shape in your own window stays with you, because it hints at which part of life they came from.</p>
+      <label htmlFor={id}>A note to go with it (you can leave this empty)</label>
+      <textarea id={id} rows={3} maxLength={MAX_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+      <button type="submit" className="raven-panel__primary" disabled={!ok}>
+        Wrap it up
+      </button>
+    </form>
+  )
+}
+
+/** Every constellation friends have shown the player. */
+function TheirSky({ voyage, change }: { voyage: Voyage; change: Change }) {
+  const all = skiesHad(voyage)
+  const [shown, setShown] = useState(SHOWN)
+  if (!all.length) return null
+  return (
+    <section aria-labelledby="raven-their-sky" className="raven-panel__card raven-panel__card--sky">
+      <h3 id="raven-their-sky">Your friends’ sky</h3>
+      <ul className="raven-friends__letters">
+        {all.slice(0, shown).map(({ day, parcel }) => (
+          <li key={parcel.i}>
+            <SharedStars name={parcel.c} shape={parcel.s} />
+            <div className="raven-panel__row raven-panel__row--split">
+              <span className="raven-panel__giver">
+                From {senderName(voyage, parcel)}, {longDay(day)}
+              </span>
+              <button type="button" aria-label={`Take down ${parcel.c}, from ${senderName(voyage, parcel)}`} onClick={() => change({ do: "forget", i: parcel.i })}>
+                Take down
+              </button>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {all.length > shown && (
+        <button type="button" onClick={() => setShown(shown + SHOWN)}>
+          Show older ones
+        </button>
+      )}
+    </section>
   )
 }
 
@@ -713,6 +847,8 @@ function titleOf(parcel: Parcel, name: string): string {
       return `A message from ${name}`
     case "gift":
       return `A present from ${name}`
+    case "sky":
+      return `${name} has shown you a constellation`
     case "sail":
       return `${name} has asked you on a voyage`
     case "aboard":
@@ -736,11 +872,11 @@ function FriendInDanger({ name, help }: { name: string; help: ReactNode }) {
   )
 }
 
-function Arrived({ parcel, voyage, change, motion, help, onWrite, onJoin, onClose }: { parcel: Parcel; voyage: Voyage; change: Change; motion: boolean; help: ReactNode; onWrite: (buddy: string, kind?: string) => void; onJoin: (s: TogetherSail) => void; onClose: () => void }) {
+function Arrived({ parcel, voyage, change, motion, help, onWrite, onShow, onJoin, onClose }: { parcel: Parcel; voyage: Voyage; change: Change; motion: boolean; help: ReactNode; onWrite: (buddy: string, kind?: string) => void; onShow: (buddy: string) => void; onJoin: (s: TogetherSail) => void; onClose: () => void }) {
   const buddy = buddyOf(voyage, parcel.p)
   const name = buddy?.name ?? parcel.n
   const words = "x" in parcel ? parcel.x : undefined
-  const danger = !!words && soundsLikeDanger(words)
+  const danger = soundsLikeDanger([parcel.k === "sky" ? parcel.c : "", words ?? ""].join("\n"))
   const kind = parcel.k === "note" ? noteKind(parcel.h) : undefined
   const ask = parcel.k === "ask" ? ASK_KINDS.find((a) => a.id === parcel.h) : undefined
   const sail = parcel.k === "sail" || parcel.k === "aboard" || parcel.k === "home" ? sails(voyage).find((s) => s.t === parcel.t) : undefined
@@ -769,6 +905,7 @@ function Arrived({ parcel, voyage, change, motion, help, onWrite, onJoin, onClos
           <WareRow ware={ware}>{buddy && <span className="raven-doubloons__yours">{worth === undefined ? "In your cabin" : `You’ve already got one, so it came as ${doubloonWords(worth)}`}</span>}</WareRow>
         </ul>
       )}
+      {parcel.k === "sky" && <SharedStars name={parcel.c} shape={parcel.s} />}
       {words && <Words>{words}</Words>}
       {danger && <FriendInDanger name={name} help={help} />}
       {(parcel.k === "sail" || parcel.k === "aboard" || parcel.k === "home") && (
@@ -794,9 +931,14 @@ function Arrived({ parcel, voyage, change, motion, help, onWrite, onJoin, onClos
               Say hello back
             </button>
           )}
-          {(parcel.k === "note" || parcel.k === "gift") && !danger && (
+          {(parcel.k === "note" || parcel.k === "gift" || parcel.k === "sky") && !danger && (
             <button type="button" className="raven-panel__primary" onClick={() => onWrite(parcel.p, "thanks")}>
               Say thank you
+            </button>
+          )}
+          {parcel.k === "sky" && !danger && canShow(voyage) && (
+            <button type="button" onClick={() => onShow(parcel.p)}>
+              Show one of yours
             </button>
           )}
           {ask && !danger && (
@@ -833,6 +975,8 @@ function letterName({ parcel, mine }: Letter): string {
       return `Asked for: ${(ASK_KINDS.find((a) => a.id === parcel.h)?.name ?? "something").toLowerCase()}`
     case "gift":
       return `A present: ${wareOf(parcel.w)?.name.toLowerCase() ?? "something for the cabin"}`
+    case "sky":
+      return `A constellation: ${parcel.c}`
     case "sail":
       return `An invitation: ${PAIR_VOYAGES[parcel.w]?.name ?? "a voyage"}`
     case "aboard":
