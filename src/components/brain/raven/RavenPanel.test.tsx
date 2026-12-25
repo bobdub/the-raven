@@ -485,12 +485,14 @@ describe("/raven route", () => {
     await userEvent.click(screen.getByRole("button", { name: "Carry on" }))
     expect(screen.getByRole("button", { name: "Breathe for a minute" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
-    await userEvent.click(screen.getByRole("button", { name: "Stormy" }))
+    await userEvent.click(screen.getByRole("button", { name: "Rough" }))
     expect(screen.getByText(/she’s a made-up cat/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText(/These are the others/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
-    await userEvent.click(screen.getByRole("button", { name: "Start my day" }))
+    // A hard check-in: no “Start my day”, and company before the list.
+    await userEvent.click(screen.getByRole("button", { name: "Come aboard" }))
+    await userEvent.click(screen.getByRole("button", { name: "Show my list" }))
 
     await go("Care")
     await userEvent.type(screen.getByLabelText("Your page"), "It rained")
@@ -506,6 +508,33 @@ describe("/raven route", () => {
     await userEvent.click(screen.getByRole("button", { name: "Get out of bed" }))
     await userEvent.click(screen.getByRole("button", { name: "Off you go, Bob" }))
     expect(screen.getByText(/out on a small adventure/)).toBeInTheDocument()
+  })
+
+  it("offers company before the list after a hard check-in, and gives the list back when asked", async () => {
+    const AppHarness = () => {
+      const [v, setV] = useState<Voyage>(() => ({ ...startVoyage("2026-12-24"), care: { met: true } }))
+      return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
+    }
+    render(<AppHarness />)
+    const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+    const press = (name: string) => userEvent.click(screen.getByRole("button", { name }))
+    await go("Care")
+    expect(document.body).not.toHaveTextContent(/stormy|rainy|cloudy|sunny|weather/i)
+    await press("Low")
+    await go("Today")
+    expect(screen.getByRole("heading", { name: "Company first" })).toBeInTheDocument()
+    expect(screen.queryByRole("button", { name: "Get out of bed" })).toBeNull()
+    await press("Sit with the crew")
+    expect(screen.getByText("This is it.")).toBeInTheDocument()
+    await press("Stay a bit longer")
+    expect(screen.getByText("It’s a warm chart.")).toBeInTheDocument()
+    await press("Show my list")
+    expect(screen.getByRole("button", { name: "Get out of bed" })).toBeInTheDocument()
+    await go("Care")
+    await press("Rough")
+    await press("Good")
+    await go("Today")
+    expect(screen.getByRole("button", { name: "Get out of bed" })).toBeInTheDocument()
   })
 
   it("plays Voyage 2: set off, take on the crew's jobs, find three clues and lift the floorboard", async () => {

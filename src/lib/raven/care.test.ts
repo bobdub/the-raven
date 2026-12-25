@@ -1,5 +1,5 @@
 import { EGG_DAYS, TRIP_MS, bobState, emberState, friendDays, friendLabel, isFriend, pawsToday, type CareChange } from "./care"
-import { ADVENTURES, BREATHS, FRIEND_SECRETS, MOODS, PROMPTS, adventure, breathAt, moodLine } from "./careLines"
+import { ADVENTURES, BREATHS, FRIEND_SECRETS, MOODS, PROMPTS, adventure, breathAt, moodLines, COMPANY } from "./careLines"
 import { CREW_ROSTER } from "./talk"
 import { applyAction, finish, nextDay, rollDay, startVoyage, type Voyage } from "./voyage"
 
@@ -85,7 +85,7 @@ describe("careLines", () => {
   })
 
   it("never cheers, and gives every friend something to say", () => {
-    const all = [...PROMPTS, ...ADVENTURES.flatMap((a) => a.lines), ...Object.values(FRIEND_SECRETS), ...MOODS.flatMap((m) => [moodLine(m.mood, 0), moodLine(m.mood, 1)])]
+    const all = [...PROMPTS, ...ADVENTURES.flatMap((a) => a.lines), ...Object.values(FRIEND_SECRETS), ...MOODS.flatMap((m) => [...moodLines(m.mood, 0), ...moodLines(m.mood, 1)]), ...COMPANY.flat()]
     for (const l of all) expect(l.text).not.toMatch(/great job|well done|amazing|proud of you|keep it up|cheer up/i)
     for (const c of CREW_ROSTER) expect(FRIEND_SECRETS[c.id]).toBeTruthy()
   })

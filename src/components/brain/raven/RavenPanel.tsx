@@ -57,7 +57,7 @@ import { unnamed } from "../../../lib/raven/constellations"
 import { COMPANY_GOAL, COMPANY_LABEL } from "../../../lib/raven/company"
 import type { CompanyControls } from "../../../lib/raven/useCompany"
 import type { Crewmate } from "../../../lib/raven/lights"
-import { friendLabel } from "../../../lib/raven/care"
+import { lowToday, friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { PROGRAMMES, programmeUrl, uploader } from "../../../lib/raven/creators"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
@@ -70,7 +70,7 @@ import { NameSky, SkyCard } from "./RavenSky"
 import { LifeAboard } from "./RavenLife"
 import { CreatorShelves } from "./RavenCreators"
 import { RavenChat, startChats } from "./RavenChat"
-import { BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
+import { CompanyFirst, BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import { BackupCard, type Restore } from "./RavenBackup"
 import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
@@ -177,6 +177,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   // A new page starts at its top, without the last page's scene.
   const home = shipPage(voyage)
   const mine = pathOn(voyage, "voyage")
+  // On a Rough or Low day the list waits until it's asked for.
+  const low = app && mine ? lowToday(voyage) : null
+  const [listFor, setListFor] = useState<string | null>(null)
+  const resting = low !== null && listFor !== low
   const [page, setPage] = useState<Page>(() => {
     const last = lastPath()
     return last !== "voyage" && pathOn(voyage, last) ? (last === "crew" ? "join" : "wallet") : home
@@ -193,7 +197,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     // The opening scene is about the bunk and the first job, so it waits on My voyage.
     if (met && !opened.current) {
       opened.current = true
-      if (app && (!mine || page === "join" || page === "wallet")) scene.clear()
+      if (app && (!mine || page === "join" || page === "wallet" || low)) scene.clear()
     }
     wasMet.current = met
   }) // eslint-disable-line react-hooks/exhaustive-deps
@@ -350,7 +354,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
-        <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
+        {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
@@ -472,7 +476,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <h2 id="raven-log-title" ref={pageTitle} tabIndex={-1}>
           {app ? (pageInfo.title ?? pageInfo.label) : layout === "log" ? "Ship log" : ROOM_HEADINGS[here]}
         </h2>
-        {(!app || page === "today") && <DayGoal voyage={voyage} onAction={onAction} />}
+        {(!app || (page === "today" && !resting)) && <DayGoal voyage={voyage} onAction={onAction} />}
       </header>
 
       <p role="status" aria-live="polite" className="raven-panel__said">
@@ -480,7 +484,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </p>
 
       {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
-      {(!app || page === "today") && nextTask}
+      {(!app || page === "today") &&
+        (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} /> : nextTask)}
       {app && page === home && walk}
       {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} /> : <RealHelp />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}

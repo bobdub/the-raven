@@ -80,6 +80,9 @@ export function RavenArrival({ onAboard, meadow = false, back = false, children 
         <h1 ref={title} tabIndex={-1}>
           The Raven
         </h1>
+        <p className="raven-arrival__about">
+          A free app for getting through the day, one small thing at a time, with the crew of <cite>Dude, Where’s My Wallet?</cite> for company.
+        </p>
         <p>{walk ? "The ship that carries us. Walk to her beam, or step straight aboard." : "The ship that carries us. Your cabin is ready."}</p>
         {adult ? (
           <button type="button" className="raven-arrival__board" onClick={board}>
