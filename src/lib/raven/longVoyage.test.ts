@@ -4,6 +4,7 @@
  * bigger things stay worth having, and nothing runs out.
  */
 import { describe, expect, it } from "vitest"
+import { AFTER_EPISODES } from "./episodeLines"
 import { adventure } from "./careLines"
 import { TRIP_MS, caredDays, tripsHeard } from "./care"
 import { GRAND, WARES, boatNews, boatsCome, doubloonsFound, grandShown, nextBoat, onShow, owns, purse, stock } from "./doubloons"
@@ -56,6 +57,23 @@ describe("two years at twenty goals a day", () => {
     expect(treasures(busy)).toHaveLength(treasures(gentle).length)
     expect(doubloonsFound(busy)).toBe(doubloonsFound(gentle))
     expect(sigils(busy)[0].lights).toBe(sigils(gentle)[0].lights)
+  })
+
+  it("isn't hurried by the quests that go with episodes", () => {
+    const quests = AFTER_EPISODES.map((e) => e.quest.id)
+    const queue = [...quests, ...quests] // each one twice
+    const allAtOnce = quests.reduce((v, id) => finish(applyAction(v, { type: "acceptQuest", id }), id), { ...startVoyage(START), goals: [] } as Voyage)
+    expect(allAtOnce.stars.filter((s) => s.occurrence)).toHaveLength(quests.length)
+    expect(progress(allAtOnce).milestones).toBe(1)
+    expect(treasures(allAtOnce)).toHaveLength(0)
+    expect(doubloonsFound(allAtOnce)).toBe(0)
+
+    const fan = live(3, YEARS, undefined, (v, d) => (d < queue.length ? finish(applyAction(v, { type: "acceptQuest", id: queue[d] }), queue[d]) : v))
+    expect(fan.stars.filter((s) => s.occurrence)).toHaveLength(3 * YEARS + queue.length)
+    expect(treasures(fan)).toHaveLength(treasures(gentle).length)
+    expect(doubloonsFound(fan)).toBe(doubloonsFound(gentle))
+    // A cluster still takes five goals, so 36 more bring seven or eight in two years.
+    expect(progress(fan).milestones - progress(gentle).milestones).toBeLessThanOrEqual(8)
   })
 
   it("spreads the 44 named treasures over about two years", () => {

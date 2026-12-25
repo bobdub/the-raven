@@ -476,7 +476,8 @@ export function acceptQuest(v: Voyage, id: GoalId): Voyage {
   const q = catalogueQuest(id)
   if (!q || !questOpen(v, q)) return v
   if (v.goals.some((g) => g.id === id) || v.goals.length >= MAX_GOALS) return v
-  return { ...v, goals: [...v.goals, { id }] }
+  // A quest from an episode is a one-off, so trying all of them doesn't leave eighteen on every day's list.
+  return { ...v, goals: [...v.goals, q.room === "episode" ? { id, once: true } : { id }] }
 }
 
 /** After the first chapter's finale, take the other heading as well. Set once. */
@@ -503,8 +504,9 @@ export function nextGoal(v: Voyage): GoalId | null {
  */
 export function rollDay(v: Voyage, day: LocalDay): Voyage {
   if (!isDay(day) || day <= v.day) return v
-  // One-offs that are done have nothing left to ask. Their stars and their names stay.
-  const kept = v.goals.filter((g) => g.once && v.completed.some((c) => c.goal === g.id)).reduce((next, g) => removeGoal(next, g.id), v)
+  // One-offs done on the day that's ending have nothing left to ask. Their stars and their names stay.
+  // An earlier day doesn't count, so one taken on again waits until it's done again.
+  const kept = v.goals.filter((g) => g.once && v.completed.some((c) => c.goal === g.id && c.day === v.day)).reduce((next, g) => removeGoal(next, g.id), v)
   // Everything logged so far was lived under the old rule, so asking begins the day after it.
   return { ...kept, day, pace: v.pace ?? { from: nextDay(v.day) } }
 }
