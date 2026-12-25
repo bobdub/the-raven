@@ -5,6 +5,7 @@
  * first, and whatever doesn't fit is on the More page. Everything folded away
  * or not reached yet is in FINDS, so there is one place to look for it all.
  */
+import { skiesHad } from "./friends"
 import { emberState } from "./care"
 import { doubloonsShown } from "./doubloons"
 import { treasures } from "./treasures"
@@ -82,6 +83,7 @@ export const FINDS: readonly Find[] = [
   { label: "A guide for the friend who hosts", page: "join", at: "raven-host" },
   { label: "After your first visit", page: "join", at: "raven-after" },
   { label: "Swarm Space lessons", page: "join", at: "raven-lessons" },
+  { label: "Help somebody new, or ask for a helper", page: "join", at: "raven-helpers" },
   { label: "Your practice wallet", page: "wallet", at: "raven-purse" },
   { label: "Things to do with a wallet", page: "wallet", at: "raven-doing" },
   { label: "Write to the crew", page: "crew", at: "raven-chat" },
@@ -97,6 +99,7 @@ export const FINDS: readonly Find[] = [
   { label: "Your marks", page: "stars", at: "raven-sigils", tuck: "charts" },
   { label: "Your sky", page: "stars", at: "raven-sky", tuck: "charts", ready: (v) => progress(v).milestones > 0 || !!v.lanterns?.length, until: "after your first star cluster" },
   { label: "Buddies, notes and presents", page: "friends", at: "raven-buddies" },
+  { label: "Constellations your friends have shown you", page: "friends", at: "raven-their-sky", ready: (v) => skiesHad(v).length > 0, until: "after a friend shows you one" },
   { label: "Your paths", page: "you", at: "raven-paths" },
   { label: "Settings", page: "you", at: "raven-settings" },
   { label: "A reminder in your calendar", page: "you", at: "raven-calendar" },

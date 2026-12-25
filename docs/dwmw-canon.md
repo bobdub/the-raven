@@ -182,6 +182,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Her 84 further happenings, 29 ways of setting off and 20 return visits | `bobStories.ts` |
 | The supply boat, what it brings and who says what | `supplyBoat.ts` |
 | Who brings a friend's post and what they say, the twelve places friends can go together, their prizes, and the ready words for notes | `friendLines.ts` |
+| What Roger and Bob say when a friend shows you a constellation, and the twelve shapes one can have from a friend’s ship | `friendLines.ts`, `sharedSky.ts` |
 | The six grand things for the cabin, a golden raven and a coloured window of her among them | `doubloons.ts`, `RavenGrandThings.tsx` |
 | Four more things each crew member tells a friend, at 30, 100, 250 and 500 days | `careLines.ts` |
 | 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |
@@ -192,6 +193,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Episode quests and quizzes: 18 quests, 54 questions, every answer, and the ticket stubs. The short story at the top of each comes from the episode’s own description; the scenes, what changes aboard and the jokes are new. Death is talked about and never speaks | `episodeLines.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
+| Helping somebody new: the crew on the three empty seats, Robert pretending to be new without his spectacles, Lord Edworthy pretending to be new as Steve, and the one teabag. Jules and Ash are made up, and aren’t from the show | `helpers.ts` |
 | Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
