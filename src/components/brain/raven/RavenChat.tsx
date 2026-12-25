@@ -117,8 +117,8 @@ export function RavenChat({
       </div>
       <div ref={log} className="raven-chat__log" role="log" aria-label={`Your chat with ${who.name}`} tabIndex={0}>
         <ul className="raven-panel__lines">
-          {openingLines(to, opening).map((l) => (
-            <Speaker key={l.speaker} line={l} clip={FACE[l.speaker]} motion={false} />
+          {openingLines(to, opening).map((l, i) => (
+            <Speaker key={i} line={l} clip={FACE[l.speaker]} motion={false} />
           ))}
           {said.map((s) =>
             s.from === "you" ? (
@@ -151,7 +151,7 @@ export function RavenChat({
           ref={field}
           type="text"
           aria-label={`Write to ${who.name}`}
-          placeholder={`Say something to ${who.short}`}
+          placeholder={`Write to ${who.short}`}
           maxLength={MAX_MESSAGE}
           autoComplete="off"
           enterKeyHint="send"

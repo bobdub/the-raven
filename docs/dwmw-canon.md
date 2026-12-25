@@ -26,7 +26,7 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
 | **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
-| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
+| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
 | **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
 | **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
 | **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |
@@ -43,6 +43,39 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 - **Mike:** grey hoodie and a handheld screen in the clay episodes. His performer also plays the bartender.
 - **Roger:** a mechanical body in some adventures; a masked ninja in Roleplay Adventures.
 - **Bob:** Jarc the archer in Roleplay Adventures. Berry is a separate brown bear.
+
+## How the crew talk · Established
+
+Agreed with bobdub on 25 December 2026, after the chat had drifted into kind questions and advice. Every line in the app is checked against this. The style comes from the [Voyage 1 brief](plan/voyage-1-brief.md), section 3, and the world guide, page 15.
+
+**It should feel like a scene from an episode.** Something ordinary goes wrong. Somebody solves the wrong problem. Somebody notices exactly what they did. Somebody is quite happy with the result. Nobody announces the joke or explains it.
+
+| The line that shows it | Why it works |
+| --- | --- |
+| “Turned the brightness down.” / “You've dimmed the dashboard.” / “Much better, though.” | The wrong problem, solved |
+| “I've located a second towel.” / “Cool. Where?” / “Under the first one.” | Said straight. The last line does the work |
+| “I've got a kitchen to do.” / “You've got a cup.” / “Yeah. I thought I'd start with the kitchen and work my way down.” | About a small job, without any advice |
+| “NOBODY HAS PAID THE AUDIENCE.” / “At last. A financial instrument I understand.” | Two people wanting different things |
+
+**Before a line goes in, ask:**
+
+1. Cover the names. Can you still tell who is speaking?
+2. Are the crew talking to each other? One person being kind at the player is not a scene.
+3. Is it free of advice, praise, pep and “how does that make you feel”? If it could go on a poster, cut it.
+4. Did somebody explain the joke? Cut that line too.
+5. Does it stay inside the canon above? No invented past, no hint about the wallet.
+
+**On a bad day** the joke is on the ship, never on the player or their trouble. Care is something somebody does: a chair, a towel, a cup. A scene never ends by handing the player a question. In grief, and while somebody is still talking, the crew do less.
+
+> “I've had a really hard week.”
+> **Roger:** The week has been reported.
+> **Otto:** Take it off the calendar.
+> **Bob:** That's the calendar off the wall.
+> **Mike:** Nice bit of wall, though.
+
+**Never a joke:** the messages about danger, which the app gives itself. Anything about health names a doctor or pharmacist, somebody in the scene says so plainly, and nobody aboard guesses.
+
+`chatStyle.test.ts` checks what a test can check. The rest needs a person to read it.
 
 ## Places · Established
 
@@ -119,6 +152,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | `portraits.ts` | Mike described as a dragon; Death in a robe | Described as he is drawn. Ember has her own pictures |
 | `chapters.ts` | Fits. The key and notes are Proposed | Listed above |
 | `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
+| `chatLines.ts`, `pep.ts`, five lines in `questCatalogue.ts` | 25 December 2026: one voice at a time, advice and counselling questions; invented pasts for Edworthy, Robert, Otto and Death | Rewritten to “How the crew talk”. bobdub said to publish, 26 December 2026 |
 | `screenings.ts` | Eight episodes from one channel | Kept, with six shelves beside it in `creators.ts` |
 
 ## Answered by bobdub, 24 December 2026

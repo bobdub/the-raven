@@ -16,15 +16,18 @@ const page = (name: string) => userEvent.click(within(screen.getByRole("navigati
 it("answers, keeps the chat between pages, counts as a talk, and never reaches the save", async () => {
   render(<App />)
   await page("Crew")
-  await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "purple marmalade{Enter}")
   const log = screen.getByRole("log", { name: "Your chat with Mike" })
+  const lines = () => within(screen.getByRole("log")).getAllByRole("listitem").length
+  const opened = lines()
+  await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "purple marmalade{Enter}")
   expect(log).toHaveTextContent("purple marmalade")
-  await waitFor(() => expect(within(log).getAllByRole("listitem")).toHaveLength(3), { timeout: 3000 })
+  await waitFor(() => expect(lines()).toBeGreaterThan(opened + 2), { timeout: 3000 })
+  const answered = lines()
   // Leaving before the answer arrives doesn't lose it.
   await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "and a spoon{Enter}")
   await page("Today")
   await page("Crew")
-  expect(within(screen.getByRole("log")).getAllByRole("listitem")).toHaveLength(5)
+  expect(lines()).toBeGreaterThan(answered + 2)
   expect(latest.care?.friends?.mike?.days).toBe(1)
   expect(JSON.stringify(latest)).not.toContain("marmalade")
   expect(JSON.stringify({ ...localStorage })).not.toContain("marmalade")
@@ -50,7 +53,8 @@ it("lets you hand Dan two things, ask Robert's orb, and play Otto's bass, withou
   await userEvent.click(screen.getByRole("button", { name: "a teapot" }))
   const log = screen.getByRole("log")
   expect(log).toHaveTextContent("a moth and a teapot")
-  await waitFor(() => expect(within(log).getAllByRole("listitem").length).toBeGreaterThan(2), { timeout: 3000 })
+  const handed = within(log).getAllByRole("listitem").length
+  await waitFor(() => expect(within(log).getAllByRole("listitem").length).toBeGreaterThan(handed), { timeout: 3000 })
   expect(JSON.stringify(latest)).not.toContain("teapot")
 
   await userEvent.click(screen.getByRole("button", { name: "Robert the Wizard" }))
