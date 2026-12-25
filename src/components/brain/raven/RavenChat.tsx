@@ -151,7 +151,7 @@ export function RavenChat({
           ref={field}
           type="text"
           aria-label={`Write to ${who.name}`}
-          placeholder={`Say something to ${who.short}`}
+          placeholder={`Write to ${who.short}`}
           maxLength={MAX_MESSAGE}
           autoComplete="off"
           enterKeyHint="send"
