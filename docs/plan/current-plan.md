@@ -31,6 +31,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Clusters, constellations, treasures, marks | Different days in My voyage, never the number of goals. At most one cluster a day from 27 December 2026 | Nothing else |
 | Ember growing up | Different days of caring for her, never how much was done | Nothing else. Caring for her earns no star, treasure or dubbloon |
 | Prizes in two halves | Voyages together: both friends' days in My voyage | Nothing else |
+| Ticket stubs | Finishing an episode’s quiz, never watching | Nothing else |
 | Flags | Join the crew lessons | Nothing else |
 | Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks, and never kindness to a friend | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
@@ -98,6 +99,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] Caring for Ember, who grows up over about two years and takes after how you look after yourself (bobdub, 25 December 2026). Her ages, natures, words and pictures are Proposed
 - [x] A Friends page: buddies, notes of support and thanks, asking for support, presents, and voyages together (bobdub, 25 December 2026). The words and prizes are Proposed
 - [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
+- [x] A small quest and a funny quiz after 18 episodes (bobdub, 25 December 2026). See [episode quests](../episode-quests.md)
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)

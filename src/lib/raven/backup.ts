@@ -135,6 +135,7 @@ const voyageShape = shape({
       sails: opt(list(shape({ t: str, p: str, w: (x) => Number.isSafeInteger(x) && (x as number) >= 0, d: (x) => Number.isSafeInteger(x) && (x as number) > 0, day: opt(day), theirs: opt((x) => x === "aboard" || x === "done"), told: opt(bool), home: opt(day) }))),
     }),
   ),
+  episodes: opt(shape({ stubs: opt(list(str)) })),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })), visit: opt(shape({ practised: opt(bool), went: opt(str) })) })),
 })
 
@@ -175,6 +176,8 @@ export function contents(v: Voyage): string {
   const prizes = v.sailings?.filter((s) => s.home).length
   if (prizes) parts.push(count(prizes, "voyage prize"))
   if (v.friends?.buddies?.length) parts.push(count(v.friends.buddies.length, "buddy", "buddies"))
+  const stubs = v.episodes?.stubs?.length
+  if (stubs) parts.push(count(stubs, "ticket stub"))
   const flags = v.paths?.lessons?.filter(isLesson).length
   if (flags) parts.push(count(flags, "signal flag"))
   const trophies = v.paths?.purse?.done.filter(isActivity).length

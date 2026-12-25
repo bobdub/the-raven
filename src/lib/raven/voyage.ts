@@ -22,6 +22,7 @@ import { changeCare, friendDays, tripsHeard, type CareBook, type CareChange } fr
 import { placeKnown } from "./careLines"
 import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeDoubloons, type DoubloonBook, type DoubloonChange } from "./doubloons"
+import { changeEpisodes, type EpisodeBook, type EpisodeChange } from "./episodes"
 import { changeFriends, type FriendBook, type FriendChange } from "./friends"
 import { changeSailings, type Sailing, type SailingChange } from "./sailings"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
@@ -162,6 +163,8 @@ export interface Voyage {
   sailings?: Sailing[]
   /** The self-care app: buddies, notes, presents and voyages together (friends.ts). */
   friends?: FriendBook
+  /** Ticket stubs from the quizzes that go with episodes (episodes.ts). */
+  episodes?: EpisodeBook
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -204,6 +207,7 @@ export type VoyageAction =
   | { type: "doubloons"; change: DoubloonChange }
   | { type: "sailings"; change: SailingChange }
   | { type: "friends"; change: FriendChange }
+  | { type: "episodes"; change: EpisodeChange }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -454,6 +458,7 @@ export const deathInvited = (v: Voyage): boolean => friendDays(v, "death") > 0
 export function questOpen(v: Voyage, q: CatalogueQuest): boolean {
   if (q.room === "trail") return q.giverId !== "death" || deathInvited(v)
   if (q.room === "journey") return friendDays(v, q.giverId) > 0
+  if (q.room === "episode") return true
   if (q.room === "place") return placeKnown(q.id, tripsHeard(v))
   return q.chapter ? chapterOpen(v, q.chapter) : roomOpen(v)
 }
@@ -692,5 +697,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "doubloons": return changeDoubloons(v, a.change)
     case "sailings": return changeSailings(v, a.change)
     case "friends": return changeFriends(v, a.change)
+    case "episodes": return changeEpisodes(v, a.change)
   }
 }

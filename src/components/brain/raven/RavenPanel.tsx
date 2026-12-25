@@ -489,7 +489,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           </Tuck>
         )}
         <Tuck id="watch" title="Something to watch" tucks={tucks} stops>
-          <CreatorShelves reveal={watch} />
+          <CreatorShelves voyage={voyage} onAction={onAction} motion={prefs.motion} reveal={watch} />
         </Tuck>
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (
