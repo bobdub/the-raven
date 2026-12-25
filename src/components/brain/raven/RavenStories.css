@@ -1,0 +1,33 @@
+/* Stories by fans: the shelf, the reader and the writing desk. */
+.raven-stories h3, .raven-stories h4 { scroll-margin-top: 1.25rem; }
+.raven-stories h4 .raven-panel__giver { display: block; font-weight: 400; font-size: 0.875rem; }
+.raven-stories h5 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
+.raven-stories > .raven-panel__more { margin: 0.75rem 0; }
+.raven-stories__shelf { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; gap: 0.5rem; }
+.raven-stories__shelf > li > button { width: 100%; text-align: left; overflow-wrap: anywhere; }
+.raven-stories__shelf strong, .raven-stories__shelf .raven-panel__giver { display: block; }
+.raven-stories__shelf .raven-panel__row { margin-top: 0.375rem; }
+.raven-stories__form { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; }
+.raven-stories__form > * { margin: 0; min-width: 0; }
+.raven-stories__form > button { justify-self: start; }
+.raven-panel .raven-stories__form textarea, .raven-panel .raven-stories__form input, .raven-panel .raven-stories__form select { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; min-height: 44px; }
+.raven-panel .raven-stories__form textarea { padding: 0.625rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; background: #17110c; color: var(--raven-ink); }
+.raven-panel .raven-stories__form input[type="file"] { background: none; color: inherit; border: 0; padding-inline: 0; }
+.raven-stories__scene { min-width: 0; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.75rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; }
+.raven-stories__scene > legend { padding: 0 0.375rem; font-weight: 600; color: var(--raven-amber); }
+.raven-stories__lines { list-style: none; margin: 0; padding: 0; }
+.raven-stories__line { margin: 0 0 0.75rem; padding: 0 0 0.75rem; border-bottom: 1px solid var(--raven-edge); }
+.raven-stories__line .raven-stories__form { margin-bottom: 0.5rem; }
+.raven-stories__guests { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.raven-stories__cast { margin: 0; }
+.raven-stories__cast > div { margin: 0 0 0.5rem; }
+.raven-stories__cast dt { font-weight: 600; color: var(--raven-amber); }
+.raven-stories__cast dd { margin: 0; }
+.raven-stories__happens { margin: 0 0 0.75rem; font-style: italic; overflow-wrap: anywhere; }
+.raven-stories .raven-line p { min-width: 0; overflow-wrap: anywhere; }
+.raven-stories__end { font-style: italic; text-align: center; }
+.raven-stories__tick { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.5rem 0; min-height: 2.75rem; box-sizing: border-box; cursor: pointer; }
+.raven-panel .raven-stories__tick input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; }
+.raven-stories__desk { display: block; box-sizing: border-box; min-height: 2.75rem; margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: var(--raven-accent); color: #0d2516; font-weight: 700; font-size: 1.125rem; text-align: center; text-decoration: none; }
+.raven-stories__words { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; user-select: all; }
+.raven-stories a:not(.raven-stories__desk) { color: var(--raven-amber); }
