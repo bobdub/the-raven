@@ -2,6 +2,15 @@
 
 One place to check a character, a place or an episode before writing a line for The Raven. Written 24 December 2026 at bobdub's request.
 
+## The rule: the lore is gospel
+
+> “I really really want the lore of DWMW to be gospel.” bobdub, 26 December 2026
+
+1. **The show comes first.** Nothing in The Raven may contradict it. If a feature, a joke or a picture disagrees with the lore, the feature, joke or picture changes.
+2. **Nothing new is passed off as the show's.** Where the lore is silent, leave the gap. If the app truly needs something there, keep it small, and list it under [Proposed](#proposed--waiting-for-bobdub) in the same pull request.
+3. **Every fact has a source.** The strongest is what bobdub says, then an episode itself, then its own description and script, then the world guide and brief. A title alone proves nothing about a story.
+4. **Only bobdub makes lore.** A merged pull request or a published app doesn't turn a Proposed line into canon.
+
 **Three kinds of thing live here, and they stay apart.**
 
 | Label | Meaning | Who can change it |
