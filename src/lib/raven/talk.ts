@@ -19,6 +19,8 @@ import type { SceneArt } from "./scenes"
 import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, roomFinds, roomOpen, type Voyage } from "./voyage"
 import { SHIP_ROOMS, chestLook } from "./rooms"
 import { emberState } from "./care"
+import { emberNow } from "./ember"
+import { EMBER_LOOKS } from "./emberLines"
 import { treasures } from "./treasures"
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
@@ -371,7 +373,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "ember": {
       const e = emberState(v)
-      if (e.stage === "hatched") return { text: "Ember has the good cushion. She is keeping it warm, whether or not it asked.", lines: say([{ speaker: "Bob", text: "She breathes on my towel. I allow it. It’s warm." }]) }
+      if (e.stage === "hatched") return { text: EMBER_LOOKS[emberNow(v).stage], lines: say([{ speaker: "Bob", text: "She breathes on my towel. I allow it. It’s warm." }]) }
       return { text: "The warm egg, on a cushion Bob gave up. It glows a little when the room is quiet.", lines: say([{ speaker: "Bob", text: "I sat on it for a bit. Not in a mum way. In a cat way." }]) }
     }
     case "chest":

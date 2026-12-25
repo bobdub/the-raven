@@ -14,6 +14,7 @@
  *   says. None of them earns a star.
  * - No video counts towards anything (see screenings.ts).
  */
+import { careForEmber, type EmberBook, type EmberThing } from "./ember"
 import type { CrewId } from "./talk"
 import type { LocalDay, Voyage } from "./voyage"
 
@@ -56,6 +57,8 @@ export interface CareBook {
   trips?: Trip[]
   /** The player has said hello to Ember. */
   emberMet?: boolean
+  /** Caring for her, and how she has grown (ember.ts). */
+  ember?: EmberBook
 }
 
 export type CareChange =
@@ -69,6 +72,7 @@ export type CareChange =
   | { do: "sendBob"; now: number }
   | { do: "hearBob"; now: number }
   | { do: "meetEmber" }
+  | { do: "ember"; thing: EmberThing }
 
 export const MAX_REFLECTION = 4000
 /** Small things in one day (goals, a check-in, a breath, a page) before Bob fancies an adventure. */
@@ -111,6 +115,12 @@ export function changeCare(v: Voyage, change: CareChange): Voyage {
     }
     case "meetEmber":
       return !c.emberMet && emberState(v).stage === "hatched" ? set({ emberMet: true }) : v
+    case "ember": {
+      const e = emberState(v)
+      if (!c.emberMet || e.stage !== "hatched") return v
+      const ember = careForEmber(v, change.thing, e.day)
+      return ember === c.ember ? v : set({ ember })
+    }
     case "sendBob":
       return bobState(v, change.now) === "ready" ? set({ trips: [...(c.trips ?? []), { day: v.day, back: change.now + TRIP_MS }] }) : v
     case "hearBob":

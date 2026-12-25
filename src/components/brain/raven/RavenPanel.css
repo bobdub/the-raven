@@ -252,6 +252,10 @@
 .raven-care__pet { display: flex; gap: 0.75rem; align-items: center; }
 .raven-care__pet > img { width: 8rem; max-width: 40%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 0.75rem; }
 .raven-care__pet p { margin: 0; }
+.raven-ember__picture { max-width: 26rem; margin: 0 0 0.5rem; }
+.raven-ember__picture > * { display: block; width: 100%; height: auto; border-radius: 0.75rem; }
+.raven-ember__grew { border-top: 1px solid var(--raven-edge); margin: 0.75rem 0 0; padding: 0.75rem 0 0; }
+.raven-ember__grew h4 { margin: 0 0 0.5rem; }
 .raven-care__friend { color: var(--raven-accent); }
 .raven-panel .raven-care__story { margin: 0 0 0.5rem; }
 .raven-panel .raven-care__books { margin: 0.75rem 0 0; }

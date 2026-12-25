@@ -29,6 +29,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | Stars | Every goal, however small | Nothing else. A reminder of effort |
 | Clusters, constellations, treasures, marks | Different days in My voyage, never the number of goals. At most one cluster a day from 27 December 2026 | Nothing else |
+| Ember growing up | Different days of caring for her, never how much was done | Nothing else. Caring for her earns no star, treasure or dubbloon |
 | Prizes in two halves | Voyages together: both friends' days in My voyage | Nothing else |
 | Flags | Join the crew lessons | Nothing else |
 | Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks, and never kindness to a friend | Things for the cabin, or gifts |
@@ -70,6 +71,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] The crew's chat and pep talks rewritten in the DWMW style (PR 81). New lines follow “How the crew talk” in the canon reference
 - [x] Harder versions of all seven voyages, with bigger prizes and more backstory (bobdub, 25 December 2026). The stories, numbers and prizes are Proposed
 - [x] Made to last for years at about twenty goals a day: bigger rewards follow days, a long list is quick to set up and repeat, Look back, the supply boat, grand things for the cabin, and stories that carry on (bobdub, 25 December 2026). The words, numbers and prices are Proposed
+- [x] Caring for Ember, who grows up over about two years and takes after how you look after yourself (bobdub, 25 December 2026). Her ages, natures, words and pictures are Proposed
 - [x] A Friends page: buddies, notes of support and thanks, asking for support, presents, and voyages together (bobdub, 25 December 2026). The words and prizes are Proposed
 - [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
 - [ ] The creators' own logos, if they would like them used

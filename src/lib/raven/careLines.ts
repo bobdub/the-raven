@@ -403,22 +403,13 @@ export const FRIEND_MORE: Record<CrewId, readonly [string, string, string, strin
  * Ember is the little blue dragon people earn, inspired by the Embers stories
  * by MindsGaming. She is her own character: she is not Mike, was never Mike,
  * and is no relation (bobdub, 24 December 2026). Nothing here adds to her story: the books below tell it.
+ * What she does aboard, and her growing up here, are in emberLines.ts.
  */
 export const EMBER_HATCHES: readonly Line[] = [
   bob("The rock’s got a face."),
   line("Ember", "(sneezes one small spark, and looks as surprised as you do)"),
   line("Mike", "Dude. That’s a baby dragon. I’m a whole other thing. Hey, little dude."),
   bob("She’s called Ember. I asked her. She glowed at that one."),
-]
-
-export const EMBER_LINES: readonly string[] = [
-  "(hiccups, and the lamp comes on)",
-  "(is asleep on Bob, who is asleep on the towel)",
-  "(brings you a warm button, puts it down, and waits)",
-  "(tries a roar, which comes out as a kettle)",
-  "(follows you to the door and back, twice)",
-  "(has found the sun on the floor and is holding it down)",
-  "(climbs onto your list and curls up on the part you haven’t done)",
 ]
 
 /**
