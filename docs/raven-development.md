@@ -149,7 +149,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 **Writing to the crew, finished (24 December 2026, waiting for bobdub to try it):** a chat on the Crew page with Otto, Mike, Bob, Roger, Robert, Edworthy, Dan, Storyella, Death and Botty. `src/lib/raven/chat.ts` works out what a message is about (about 30 subjects) and keeps the conversation; `chatLines.ts` has every reply, by character; `RavenChat.tsx` is the screen. The danger check runs before everything else and is tested in `chat.test.ts`. It matches English phrases, so it can miss things said another way. Remaining: bobdub to approve the lines, which are Claude's.
 
 **DWMW continuity pass, finished (24 December 2026, in a pull request, waiting for bobdub):** the reference is [`dwmw-canon.md`](dwmw-canon.md), with the audit of nine files, what is only proposed, and the questions still open for bobdub.
-- Mike is himself again, not a dragon. Ember is her own little blue dragon with her own pictures.
+- Mike is himself again. He is sometimes a dragon, but never Ember (bobdub, 26 December 2026). Ember is her own little blue dragon with her own pictures.
 - Botty is one of ten friends, with talks, and stands beside his chest and on the tavern bar (`RavenBotty.tsx`).
 - Invented histories, wallet hints and lecturing lines are out of `pep.ts`, `careLines.ts` and `chatLines.ts`.
 - Otto's philosophy, Edworthy's advertising, Robert's puzzles (`PUZZLES`) and Dan's third thing (`THIRD_THING`).
@@ -246,7 +246,7 @@ npm run dev
 | Canon answers | “Dan”. Robert has an orb and no wand. “Sucked into the Feed”. Dan's masked picture is his look aboard. MindsGaming is happy for Ember. | bobdub, 24 December 2026 |
 | Dubbloons | “add doubloons - I think pirate treasure is an important part of the raven game - finding them on journeys buying things with them and giving them to others.” | bobdub, 24 December 2026. The amounts, prices, cabin things and friend codes are Claude's design, waiting for review |
 | Spelling: dubbloons | “Dubbloons please - to fit in with bobdubbloons on MintMe.” Only the name changed. They are still treasure in the game, not the bobdubbloon token. The code and the save keep the field name `doubloons`, so older saves, saved copies and friends' codes still work. | bobdub, 25 December 2026 |
-| Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
+| Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid, and sometimes a dragon. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
 | Botty | A full friend like the other crew, distinct from Browkoski. | bobdub, 24 December 2026: “Add him properly” |
 | The tavern | Its door is a teleporter, open independently of the floorboard quest. | bobdub, 24 December 2026: “unlocking clues is a separate matter” |
 | New lore | Small jokes stay. New lore is labelled as proposed and isn't canon until bobdub approves it. Nobody aboard knows where the wallet is. | bobdub, 24 December 2026 |

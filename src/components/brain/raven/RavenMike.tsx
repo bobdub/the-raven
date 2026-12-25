@@ -3,7 +3,7 @@
  *
  * After his pictures (`crew/dragon/`): a grown reptilian man, charcoal scales
  * split by molten orange, spines swept back, gold-orange eyes, a black jacket
- * with lit panels. He is not a dragon and has nothing to do with Ember, so no
+ * with lit panels. He is drawn here on a day when he isn't a dragon, and has nothing to do with Ember, so no
  * wings and no blue.
  */
 import { useRef } from "react"
