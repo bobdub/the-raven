@@ -5,6 +5,7 @@
  * first, and whatever doesn't fit is on the More page. Everything folded away
  * or not reached yet is in FINDS, so there is one place to look for it all.
  */
+import { skiesHad } from "./friends"
 import { emberState } from "./care"
 import { doubloonsShown } from "./doubloons"
 import { treasures } from "./treasures"
@@ -49,7 +50,7 @@ export function barFor(v: Pick<Voyage, "paths">): { bar: PageInfo[]; behind: Pag
 }
 
 /** The parts of a page that stay folded until somebody opens them. */
-export type TuckId = "start" | "harder" | "ship" | "journeys" | "watch" | "jobs" | "charts"
+export type TuckId = "start" | "harder" | "ship" | "journeys" | "watch" | "stories" | "jobs" | "charts"
 
 export interface Find {
   label: string
@@ -82,13 +83,16 @@ export const FINDS: readonly Find[] = [
   { label: "A guide for the friend who hosts", page: "join", at: "raven-host" },
   { label: "After your first visit", page: "join", at: "raven-after" },
   { label: "Swarm Space lessons", page: "join", at: "raven-lessons" },
+  { label: "Help somebody new, or ask for a helper", page: "join", at: "raven-helpers" },
   { label: "Your practice wallet", page: "wallet", at: "raven-purse" },
   { label: "Things to do with a wallet", page: "wallet", at: "raven-doing" },
+  { label: "Practice bounties, token rewards and the donation board", page: "wallet", at: "raven-tavern-board" },
   { label: "Write to the crew", page: "crew", at: "raven-chat" },
   { label: "Talk to the crew", page: "crew", at: "raven-talk" },
   { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },
   { label: "Other timelines", page: "crew", at: "raven-timelines", tuck: "journeys", ready: timelinesOpen, until: "after your first journey home with the crew", path: "voyage" },
   { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch" },
+  { label: "Read or write a crew story", page: "crew", at: "raven-stories", tuck: "stories" },
   { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage" },
   { label: "Look back", page: "stars", at: "raven-lookback", ready: (v) => v.completed.length > 0, until: "after your first star" },
   { label: "Your treasure shelf", page: "stars", at: "raven-treasures", ready: (v) => treasures(v).length > 0, until: "after a couple of days" },
@@ -97,6 +101,7 @@ export const FINDS: readonly Find[] = [
   { label: "Your marks", page: "stars", at: "raven-sigils", tuck: "charts" },
   { label: "Your sky", page: "stars", at: "raven-sky", tuck: "charts", ready: (v) => progress(v).milestones > 0 || !!v.lanterns?.length, until: "after your first star cluster" },
   { label: "Buddies, notes and presents", page: "friends", at: "raven-buddies" },
+  { label: "Constellations your friends have shown you", page: "friends", at: "raven-their-sky", ready: (v) => skiesHad(v).length > 0, until: "after a friend shows you one" },
   { label: "Your paths", page: "you", at: "raven-paths" },
   { label: "Settings", page: "you", at: "raven-settings" },
   { label: "A reminder in your calendar", page: "you", at: "raven-calendar" },

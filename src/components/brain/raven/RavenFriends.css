@@ -24,3 +24,10 @@
 .raven-friends__danger h4 { margin-top: 0; }
 .raven-friends__prize { border-color: #c9a0dc; box-shadow: 0 0 0.75rem #c9a0dc80; }
 .raven-friends__sail + .raven-friends__sail { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--raven-edge); }
+.raven-friends__stars { display: flex; align-items: center; gap: 1rem; margin: 0 0 0.75rem; }
+.raven-friends__stars .raven-sky__shape { width: 6rem; height: 6rem; }
+.raven-friends__stars p { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.raven-friends__stars .raven-panel__giver { display: block; }
+.raven-friends__shapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(6rem, 100%), 1fr)); gap: 0.5rem; }
+.raven-panel .raven-friends__shapes button { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; padding-inline: 0.25rem; background: #1b2138; border-color: #6f8fbd; }
+.raven-panel .raven-friends__shapes button[aria-pressed="true"] { background: #33406a; border-color: #fff3cf; }

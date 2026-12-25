@@ -6,6 +6,27 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+### Other timelines
+
+bobdub said yes to “crew journeys from your unmade scripts, where things went differently”.
+
+- **Six timelines, four journeys each:** Bob and the bees (being good company for yourself), Mike and the prison full of wallets (the jobs that never stay done), Captain Otto and the wooden Raven (getting ready), Roger and the river (taking your time to answer), Botty and the story machine (saying what you'd like), and Dan with Mike's machine that's never wrong (not knowing how it'll turn out). Each has its own job. After the fourth, each journey is a short visit to another timeline, from ten more scripts.
+- **When they open:** once the first ordinary journey with the crew is home, for whoever has been talked to, and Bob. They're under the journeys on Crew.
+- **Same rules** as journeys with the crew, and still one person at a time. Each brings 10 dubbloons, however long, because six more places to begin would otherwise pay faster than staying with one friend. Never stopping for two years brings about 1,800, and the shop still holds more than that and Bob's together (`timelines.test.ts`).
+- **Prizes** stand on a ledge over the cabin desk.
+- **Death isn't in any of them.** The river and the people having tea touch on souls in the scripts, and here they don't.
+- Words in `timelineLines.ts`, jobs in `timelineJobs.ts` (room `timeline`), rules in `sailings.ts`. Saved in `sailings`, with no new fields. Check: `node scripts/timelines-check.cjs [base] [folder] [phone|large|ship]`.
+
+### Stories by fans
+
+bobdub said yes to “a way for fans to write a crew adventure and send it to you. You'd choose which ones go in”.
+
+- **On Crew**, in a fold of its own: stories to read, a place to write one, and a box to open one somebody sent. Everyone has it, whichever paths they chose.
+- **Writing:** scenes, who speaks and what they say, characters of your own, and a choice for the reader if you like. “How the crew talk” is there to help. Drafts are kept with the voyage.
+- **Sending:** still no server. The app turns the story into plain words, and the writer opens GitHub with it, copies it, shares it or saves it as a file. The writer picks the name to show, and has to tick the permissions first.
+- **Saying yes:** bobdub tells Claude which one, and it is added as one text file. The steps, credit and permission are in [`fan-stories.md`](fan-stories.md).
+- Writing one earns nothing, on purpose. The example, “The Extra Door”, was written for the app.
+
 ### Calmer first screens
 
 bobdub picked suggestion 7, “show less at the start”. Things are folded away or shown once they're reached. Nothing was removed.
@@ -37,6 +58,27 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 - **Reminders (8).** The app makes a calendar file on the device, and the calendar does the ringing. It starts with plain words, because a calendar can be shared, and nothing in it names The Raven. The app keeps no note of it, so it can't change or remove one later.
 - **Where they are:** the question about the pace and the way back show on Today only when there is something to answer, and never on a Rough or Low day unless the list is asked for. The rest is in a goal's own menu, under “Off the list” below the list, and under Reminders on You. Check: `node scripts/goals-check.cjs [base] [folder] [phone|large]`.
 - Rules in `longRun.ts`, `pace.ts` and `calendar.ts`, words in `goalLines.ts`, cards in `RavenGoals.tsx` and `RavenCalendar.tsx`. Saved as `pace`, `aside`, `back` and a goal's `after`, all optional.
+
+### Practising a token economy (25 December 2026)
+
+bobdub: token rewards, bounties and the donation board will be real in Swarm Space, “so we need to bring the system onboard so we can start learning what it means to be part of a token economy”. This changes the 24 December decision for practice only.
+
+- **On the wallet page:** take a turn, the bounty board, a bounty of your own, the donation board, and a record of where every token went. Weeks pass only when pressed.
+- **Tavern Tokens work only in the app.** Goals, stars and self-care never earn them, and nothing on the page says a token will be worth anything.
+- Saved as `paths.purse.tavern`, optional. One that doesn't add up starts again, and the rest of the save is kept.
+- What it copies from Swarm Space, and where it is simpler, is in [`wallet-learning.md`](wallet-learning.md). Check: `node scripts/wallet-check.cjs [base] [folder] [phone|desktop|large]`.
+
+### Showing a friend a constellation (25 December 2026)
+
+bobdub said yes to the shared sky: show a friend a constellation by its name and shape, and never the goals behind it.
+
+- **How it goes:** on the Friends page, “Show a constellation” wraps a name, a shape and a note if they like. It travels as the same kind of link as a note. What friends have shown stays under “Your friends’ sky” until it's taken down. It brings no star or dubbloon.
+- **What would have told:** a constellation's legend comes from the part of life most of its stars came from, and everybody's app holds the same legends. So the shape in the window, and every name Captain Otto offers, says which part of life it was. The Kettle is always food and drink.
+- **So the friend gets another shape.** The player picks one of twelve that belong to no part of life and are in nobody's own sky. The first one offered is chosen at random. Captain Otto's names aren't filled in or accepted, in any numbering or spelling with the same letters. A name the player made up is filled in for them to check, because only they know what it gives away.
+- **In the link:** two random ids, the player's name, the constellation's name and the shape, with the note if there is one. Not the day it formed, its number, its legend or its stars. The friend does learn that the player has a constellation, which takes seven different days.
+- Shapes and the check on names in `sharedSky.ts`, the rest in `friends.ts` and `RavenFriends.tsx`. Saved with `friends`; older saves open as before. An older app says that the message is from a newer version.
+- The link code is now in `wrap.ts`, for any part of the app that needs one.
+- Check: `node scripts/shared-sky-check.cjs [base] [folder] [phone|large|desktop]`, 15 checks with two people in two browsers.
 
 ### The lore is gospel (26 December 2026)
 
@@ -194,6 +236,13 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 - `voyage.paths.visit` keeps whether the practice was done and how the first visit went. It is optional, unlocks nothing and earns nothing. Words in `visitLines.ts` and `lessons.ts`.
 - There is still no way in for someone who knows nobody there. bobdub hasn't chosen that one.
 
+**Helping somebody new, built (25 December 2026):** on the **Join** page, after the lessons. “Lieutenants change to Co-Pilot, Navigator, Life Support” (bobdub, 25 December 2026). Claude read that as three kinds of helper, not three ranks. Rules and words in `helpers.ts`, screens in `RavenHelpers.tsx`.
+- **Co-Pilot** sits beside somebody the first time, **Navigator** answers when they're lost, and **Life Support** keeps them company when things are heavy. Anyone can be one, two or all three.
+- **Practice first.** Three messages everybody does once (a password, a message in the night, and somebody in danger), then three for the seat they chose. Every answer says what it leads to, any of them lets the practice carry on, and nothing is scored. The advice on danger follows [the National Institute of Mental Health's five steps](https://www.nimh.nih.gov/health/publications/5-action-steps-to-help-someone-having-thoughts-of-suicide), in the app's plain words.
+- **Then a guide** to keep or copy, a patch to wear, and a message offering to help. **I’d like a helper myself** writes the question for a newcomer. The app sends nothing and has no list of helpers, so it only works between people who already know each other.
+- Helping earns no star, gem or dubbloon, like kindness on the Friends page. This replaces the earlier game's one star a day for helping.
+- `voyage.paths.helper` keeps which practices are done and which patches are on. It is optional, and nothing about it leaves the device.
+
 **Three things players noticed, fixed (24 December 2026, waiting for bobdub's review):**
 - *You couldn't walk in the cabin, but could in the other rooms.* The pad, WASD and arrow keys now work in the cabin too, and the doors can still be pressed.
 - *The chest wouldn't open, and nothing said why.* Pressing it now brings Botty, who says it is locked and that there is no hurry. Under it is the plain next step towards the brass key, whatever stage someone is at (`keyHint` in `rooms.ts`). It is also under **Look around** from the first day. bobdub suggested that a crew member explain; Botty's words are drafts.
@@ -308,7 +357,7 @@ npm run dev
 | The chest | Botty's old sea chest stands in the control room with SAFE stencilled on the lid, which is what his note under the floorboard meant. The brass key from the tavern finale opens it (**Open the chest with the brass key**, or click the chest in 3D). Set once and kept (`chestOpen`). Without the key it stays locked and says where the key is. Inside: the star book and Botty's second note, “WALLET MOVED FOR SAFEKEEPING. LOCATION: SAFER.” The wallet stays missing. | bobdub, 21 December 2026: “there should be a chest for the brass key”. The story is Claude's, for bobdub to approve. |
 | The star book | Kept in the chest, so it comes out when the chest opens. Every star ever earned, newest first, on the design book's charts: First Steps, Shipshape, Galley, Miles Travelled, Promises Kept, Friends Aboard, First Poems, Your own heading and Silver Stars. Search by job, date (a month like `2026-12` works), crew member, chart or colour. Private, on the device only; pages never run out. The cabin door chart stays as it was. | bobdub, 21 December 2026: “there must be a star book”. Which charts and the chart for each life area are Claude's (`CHARTS` in `starBook.ts`). |
 | A game for life | The Raven is something people can do forever. Someone may start out needing support and later become a supporter who guides others. What knocked a person off course is not relevant and the game doesn't ask; everyone takes part at their own level of self-care. | bobdub, 23 December 2026 |
-| Passenger and crew | People take part as a **passenger** (nothing is asked of them) or as **crew**, and can change any day in either direction. A **lieutenant** welcomes newcomers and helps them find their way. **Shipmate** (keeps someone company) is proposed. None of them is a rank. | bobdub, 23 December 2026: “maybe passenger and crew model is better”, replacing “carried”, and “perhaps lieutenant?”, replacing “guide”; shipmate is Claude's proposal |
+| Passenger and crew | People take part as a **passenger** (nothing is asked of them) or as **crew**, and can change any day in either direction. A **lieutenant** welcomes newcomers and helps them find their way (since 25 December 2026: Co-Pilot, Navigator or Life Support). **Shipmate** (keeps someone company) is proposed. None of them is a rank. | bobdub, 23 December 2026: “maybe passenger and crew model is better”, replacing “carried”, and “perhaps lieutenant?”, replacing “guide”; shipmate is Claude's proposal |
 | Keep it gentle | A switch in Settings holds the crew's pace at its easiest for as long as the player likes. On starts today; off starts tomorrow, and the trend then counts afresh. Stars already earned never change. | First piece of the long-run plan; details are Claude's default |
 | Weekly goals | Any goal can be once a week (Monday to Sunday), on any day. It is never shown as the next task, so it can't stand in the way of finishing a day, and an unfinished week leaves nothing owed. One completion a week counts towards stars. | First piece of the long-run plan; details are Claude's default |
 | Real help | **Talk to a real person** sits below the next task in every view, outside the story. It says to call the local emergency number in danger, links [Find a Helpline](https://findahelpline.com) (free helplines by country) and suggests a doctor or someone trusted. It never opens or changes because of anything in the log. | First piece of the long-run plan; wording is Claude's, for bobdub to approve |
@@ -637,7 +686,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 628 tests.
+- `npm test`: 643 tests.
+- `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 21 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.

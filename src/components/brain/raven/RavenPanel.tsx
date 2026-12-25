@@ -76,6 +76,7 @@ import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
 import { LifeAboard } from "./RavenLife"
 import { CreatorShelves } from "./RavenCreators"
+import { FanStories } from "./RavenStories"
 import { RavenChat, startChats } from "./RavenChat"
 import { CompanyFirst, BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import { BackupCard, CopyReminder, type Restore } from "./RavenBackup"
@@ -403,7 +404,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const waitingName = unnamed(voyage)
   const naming = waitingName && <NameSky key={waitingName.until} constellation={waitingName} onAction={onAction} />
   // Worth showing from the first star cluster, or if somebody has sent a light.
-  const sky = (progress(voyage).milestones > 0 || !!voyage.lanterns?.length) && <SkyCard voyage={voyage} onAction={onAction} crewmates={crewmates} standalone={app} />
+  const sky = (progress(voyage).milestones > 0 || !!voyage.lanterns?.length) && <SkyCard voyage={voyage} onAction={onAction} crewmates={crewmates} standalone={app} onFriends={app ? () => turnTo("friends") : undefined} />
 
   // From the first star cluster, so nothing social meets a new player on their first morning.
   const friends = company && friendsShown(voyage) && <CompanyCard voyage={voyage} company={company} onAction={onAction} />
@@ -455,7 +456,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </>
     ),
     friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} />,
-    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
+    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} onFriends={() => turnTo("friends")} />,
     wallet: <PracticeWallet voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
       <>
@@ -490,6 +491,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
         <Tuck id="watch" title="Something to watch" tucks={tucks} stops>
           <CreatorShelves reveal={watch} />
+        </Tuck>
+        <Tuck id="stories" title="Stories by fans, and yours" tucks={tucks}>
+          <FanStories voyage={voyage} onAction={onAction} motion={prefs.motion} />
         </Tuck>
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (

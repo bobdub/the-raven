@@ -21,3 +21,7 @@ ol.raven-wallet__cards { padding-left: 1.75rem; column-gap: 1.75rem; }
 .raven-wallet__money { margin: 0 0 0.75rem; padding-left: 1.25rem; }
 .raven-wallet__money li { margin: 0 0 0.75rem; }
 .raven-panel .raven-wallet__money a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--raven-amber); }
+.raven-tavern__board { margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.raven-tavern__board > li { margin: 0 0 0.75rem; padding: 0.75rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; }
+.raven-tavern__board h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin: 0 0 0.5rem; overflow-wrap: anywhere; }
+.raven-tavern__pay { color: var(--raven-amber); }

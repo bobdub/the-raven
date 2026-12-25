@@ -12,6 +12,8 @@
  *
  * - A parcel holds only what is in `Parcel`: the name the player chose, what
  *   they wrote, and an id the two of them share. No goals, stars or check-ins.
+ *   A constellation goes as a name and one of the shapes in sharedSky.ts, and
+ *   nothing that says what its stars were for.
  * - The part of the link with the parcel in it comes after a “#”, which a
  *   browser never sends to a website. It isn't locked: whoever has the message
  *   can read it, and the app says so.
@@ -25,7 +27,10 @@
 import { owns, purse, stock, wareOf } from "./doubloons"
 import { caredDays } from "./care"
 import { ASK_KINDS, NOTE_KINDS, PAIR_VOYAGES } from "./friendLines"
+import { isOttosName, sharedShape } from "./sharedSky"
+import { MAX_SKY_NAME } from "./sky"
 import type { LocalDay, Voyage } from "./voyage"
+import { unwrapData, wrapData } from "./wrap"
 
 export const MAX_TEXT = 500
 export const MAX_NAME = 30
@@ -56,6 +61,8 @@ export type Parcel = Base &
     | { k: "note"; h: string; x: string }
     | { k: "ask"; h: string; x?: string }
     | { k: "gift"; w: string; x?: string }
+    /** A constellation: its name for this friend, and one of SHARED_SHAPES. */
+    | { k: "sky"; c: string; s: string; x?: string }
     /** Will you come? */
     | ({ k: "sail" } & Together)
     /** I'm coming. */
@@ -115,7 +122,7 @@ export type FriendChange =
   | { do: "send"; parcel: Parcel }
   /** `add` when the sender isn't a buddy yet and the player wants them to be. */
   | { do: "open"; parcel: Parcel; add?: true }
-  /** Throw away the words of something sent or received. */
+  /** Throw away the words of something sent or received, or a constellation. */
   | { do: "forget"; i: string }
   | { do: "leave"; t: string }
 
@@ -127,6 +134,7 @@ const bookOf = (v: Voyage): FriendBook => v.friends ?? {}
 const clean = (s: string, max: number, lines = false) =>
   [...s.replace(/\r\n?/g, "\n").replace(lines ? /[^\P{Cc}\n]|[\u202A-\u202E\u2066-\u2069]/gu : /\p{Cc}|[\u202A-\u202E\u2066-\u2069]/gu, " ").trim()].slice(0, max).join("").trim()
 export const cleanName = (s: string) => clean(s, MAX_NAME)
+export const cleanSkyName = (s: string) => clean(s, MAX_SKY_NAME)
 export const cleanText = (s: string) => clean(s, MAX_TEXT, true)
 
 const ID = /^[a-z0-9]{8,24}$/
@@ -150,6 +158,10 @@ export function readyParcel(x: unknown): Parcel | null {
       return ASK_KINDS.some((a) => a.id === o.h) ? { ...base, k: "ask", h: o.h as string, ...maybe } : null
     case "gift":
       return str(o.w) && wareOf(o.w) ? { ...base, k: "gift", w: o.w, ...maybe } : null
+    case "sky": {
+      const c = str(o.c) ? cleanSkyName(o.c) : ""
+      return c && str(o.s) && sharedShape(o.s) ? { ...base, k: "sky", c, s: o.s, ...maybe } : null
+    }
     case "sail":
     case "aboard":
     case "home":
@@ -167,38 +179,19 @@ const ALPHABET = "abcdefghijkmnpqrstuvwxyz23456789"
 /** For parcels, friendships and shared voyages. */
 export const newId = (random: (n: number) => Uint8Array = (n) => crypto.getRandomValues(new Uint8Array(n))): string => [...random(12)].map((n) => ALPHABET[n % ALPHABET.length]).join("")
 
-const MARK = "RVN1"
+const MARK = "RVN"
 
-/** Catches a message that lost its end on the way. */
-function check(s: string): string {
-  let h = 0x811c9dc5
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 0x01000193) >>> 0
-  return h.toString(36).padStart(7, "0").slice(-5)
-}
-
-export function wrapParcel(parcel: Parcel): string {
-  let bytes = ""
-  for (const b of new TextEncoder().encode(JSON.stringify(parcel))) bytes += String.fromCharCode(b)
-  const body = btoa(bytes).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "")
-  return `${MARK}.${body}.${check(body)}`
-}
+export const wrapParcel = (parcel: Parcel): string => wrapData(MARK, parcel)
 
 export type Unwrapped = { is: "parcel"; parcel: Parcel } | { is: "none" } | { is: "broken" } | { is: "newer" }
 
 /** Finds a parcel in whatever was pasted, a whole message included. */
 export function unwrapParcel(text: string): Unwrapped {
-  const m = /RVN(\d+)\.([A-Za-z0-9_-]+)(?:\.([a-z0-9]{5}))?/.exec(text)
-  if (!m) return { is: "none" }
-  if (m[1] !== "1") return { is: "newer" }
-  if (m[3] !== check(m[2])) return { is: "broken" }
-  try {
-    const bytes = Uint8Array.from(atob(m[2].replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))
-    const parcel = readyParcel(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)))
-    // The words arrived whole, so what can't be read is something this version hasn't met.
-    return parcel ? { is: "parcel", parcel } : { is: "newer" }
-  } catch {
-    return { is: "broken" }
-  }
+  const found = unwrapData(MARK, text)
+  if (found.is !== "data") return found
+  const parcel = readyParcel(found.data)
+  // The words arrived whole, so what can't be read is something this version hasn't met.
+  return parcel ? { is: "parcel", parcel } : { is: "newer" }
 }
 
 export const parcelLink = (parcel: Parcel, app: string): string => `${app.replace(/[?#].*$/, "")}#${wrapParcel(parcel)}`
@@ -217,6 +210,8 @@ export function parcelMessage(parcel: Parcel, app: string): string {
       return `${n} ${ASK_KINDS.find((a) => a.id === parcel.h)!.told} You can answer however you like, or from The Raven:\n${link}\n\n${again}`
     case "gift":
       return `${n} has sent you a present for your cabin in The Raven:\n${link}\n\n${again}`
+    case "sky":
+      return `${n} has shown you one of the constellations in their sky. It’s in The Raven:\n${link}\n\n${again}`
     case "sail":
       return `${n} would like you to come on a voyage in The Raven. You each look after yourselves on ${parcel.d} different days, and there’s a prize in two halves:\n${link}\n\n${again}`
     case "aboard":
@@ -255,6 +250,10 @@ export const heardFrom = (v: Voyage, id: string): boolean => !!bookOf(v).in?.som
 export type Note = Had & { parcel: Extract<Parcel, { k: "note" }> }
 /** Every note friends have written, newest first. */
 export const notesHad = (v: Voyage): Note[] => (bookOf(v).in ?? []).filter((s): s is Note => s.parcel.k === "note").reverse()
+
+export type ShownSky = Had & { parcel: Extract<Parcel, { k: "sky" }> }
+/** Constellations friends have shown the player, newest first. */
+export const skiesHad = (v: Voyage): ShownSky[] => (bookOf(v).in ?? []).filter((s): s is ShownSky => s.parcel.k === "sky" && !!sharedShape(s.parcel.s)).reverse()
 
 /** Dubbloons spent on presents, and had for presents the player already owned. */
 export const presentsPaid = (v: Voyage): number => (bookOf(v).out ?? []).reduce((n, s) => n + (s.paid ?? 0), 0)
@@ -344,6 +343,8 @@ function send(v: Voyage, raw: Parcel): Voyage {
       const ware = wareOf(parcel.w)!
       return stock(v).some((x) => x.id === ware.id && !x.pair) && ware.price <= purse(v) ? wrapped({ paid: ware.price }) : v
     }
+    case "sky":
+      return v.sky?.length && !isOttosName(parcel.c) ? wrapped() : v
     case "sail": {
       if (sailsWith(v, parcel.p).length || sails(v).some((s) => s.t === parcel.t)) return v
       return wrapped({}, { sails: [...sails(v), { t: parcel.t, p: parcel.p, w: parcel.w, d: parcel.d, day: v.day }] })
