@@ -10,7 +10,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | **My voyage** | Looking after yourself, one small thing at a time | Built |
 | **Join the crew** | Learning to use Swarm Space with a friend | Built. The words are drafts |
-| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Twelve activities built |
+| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Twelve activities, and a small token economy to practise in |
 
 ## Rules that hold everywhere
 
@@ -34,6 +34,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Flags | Join the crew lessons | Nothing else |
 | Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks, and never kindness to a friend | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
+| Tavern Tokens | Practice at the tavern: taking a turn with the crew, and the crew’s bounties. Never goals, stars or self-care | Gifts to the tavern’s vault, or a round of drinks. They work only in here |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
 ## Who is doing what
@@ -109,6 +110,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 **Wallet learning**
 - [x] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75)
 - [x] Links to money advice in five countries (PR 75)
+- [x] Token rewards, bounties and the donation board, to practise with (bobdub, 25 December 2026). The words and numbers are Proposed. How it follows Swarm Space is in [`../wallet-learning.md`](../wallet-learning.md#the-tavern-a-token-economy-to-practise-in)
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when
 
@@ -136,7 +138,7 @@ Kept so nobody brings them back by mistake.
 | --- | --- | --- |
 | The Raven is a game to move into Swarm Space | It's bobdub's own app. The Swarm Space ship is separate | 24 December 2026 |
 | No 3D | The 3D ship is home, and never required | 24 December 2026 |
-| Demo tokens with each Silver Star, 5 credits a day, sponsors, bounties | No token rewards in the app | 24 December 2026 |
+| Demo tokens with each Silver Star, 5 credits a day, sponsors, bounties | No real token rewards in the app. Since 25 December 2026 the wallet path has practice ones, with bounties and a donation board, so people can learn them before Swarm Space. Goals and stars still never earn tokens | 24 December 2026, and 25 December 2026 |
 | No mention of Swarm Space in the app | Join the crew teaches it | 24 December 2026 |
 | Self-care leads on to Swarm Space | Separate paths, either or both | 24 December 2026 |
 | The 18+ question at the main address only | Everywhere, the old game too. Asked once in each browser, with no birthday kept | 24 December 2026, in PR 67 |

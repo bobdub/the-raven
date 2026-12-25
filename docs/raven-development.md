@@ -48,6 +48,15 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 - **Where they are:** the question about the pace and the way back show on Today only when there is something to answer, and never on a Rough or Low day unless the list is asked for. The rest is in a goal's own menu, under “Off the list” below the list, and under Reminders on You. Check: `node scripts/goals-check.cjs [base] [folder] [phone|large]`.
 - Rules in `longRun.ts`, `pace.ts` and `calendar.ts`, words in `goalLines.ts`, cards in `RavenGoals.tsx` and `RavenCalendar.tsx`. Saved as `pace`, `aside`, `back` and a goal's `after`, all optional.
 
+### Practising a token economy (25 December 2026)
+
+bobdub: token rewards, bounties and the donation board will be real in Swarm Space, “so we need to bring the system onboard so we can start learning what it means to be part of a token economy”. This changes the 24 December decision for practice only.
+
+- **On the wallet page:** take a turn, the bounty board, a bounty of your own, the donation board, and a record of where every token went. Weeks pass only when pressed.
+- **Tavern Tokens work only in the app.** Goals, stars and self-care never earn them, and nothing on the page says a token will be worth anything.
+- Saved as `paths.purse.tavern`, optional. One that doesn't add up starts again, and the rest of the save is kept.
+- What it copies from Swarm Space, and where it is simpler, is in [`wallet-learning.md`](wallet-learning.md). Check: `node scripts/wallet-check.cjs [base] [folder] [phone|desktop|large]`.
+
 ### Showing a friend a constellation (25 December 2026)
 
 bobdub said yes to the shared sky: show a friend a constellation by its name and shape, and never the goals behind it.

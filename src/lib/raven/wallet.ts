@@ -19,6 +19,7 @@
  */
 import type { Line } from "./crew"
 import { isToken, type OwnToken } from "./walletLessons"
+import { changeTavern, type Tavern, type TavernAct } from "./walletTavern"
 import { THINGS, inWallet, spent, withThing, type ThingId } from "./walletShelf"
 
 const line = (speaker: string, text: string): Line => ({ speaker, text })
@@ -65,6 +66,8 @@ export interface WalletBook {
   token?: OwnToken
   /** Taken from Botty's shelf. */
   things?: ThingId[]
+  /** The practice token economy at the tavern. */
+  tavern?: Tavern
 }
 
 export type WalletChange =
@@ -77,6 +80,7 @@ export type WalletChange =
   | { do: "done"; id: ActivityId }
   | { do: "take"; id: ThingId }
   | { do: "return"; id: ThingId }
+  | { do: "tavern"; act: TavernAct }
   | { do: "clear" }
 
 /** The only place the name is written. */
@@ -112,6 +116,8 @@ export function changeWallet(b: WalletBook | undefined, c: WalletChange): Wallet
     }
     case "done":
       return isActivity(c.id) ? finish(b, c.id) : b
+    case "tavern":
+      return { ...b, tavern: changeTavern(b.tavern, c.act) }
     case "take":
       return canTake(b, c.id) ? { ...b, things: withThing(b, c.id) } : b
     case "return":
