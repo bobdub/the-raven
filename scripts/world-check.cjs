@@ -4,6 +4,7 @@
  * Usage: node scripts/world-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -22,7 +23,7 @@ async function run(browser, size, viewport) {
   await page.route(/youtube/, (r) => r.fulfill({ contentType: "text/html", body: "<p>player</p>" }))
   page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const shot = async (name, at) => {
     if (!SHOTS) return
     await page.evaluate((s) => document.querySelector(s)?.scrollIntoView(), at)
@@ -42,6 +43,7 @@ async function run(browser, size, viewport) {
   await button("Straight to my day").click()
 
   // Free from the first minute.
+  await unfold(page, "Around the ship")
   await page.getByRole("region", { name: "Aboard just now" }).waitFor()
   await shot("1-life", "#raven-life")
   await button("Open the creator shelves").click()
@@ -56,6 +58,7 @@ async function run(browser, size, viewport) {
   say("only YouTube was asked for anything", outside.length > 0 && outside.every((u) => u.startsWith("https://www.youtube-nocookie.com/embed/")))
   const watched = outside.length
   await go("Stars")
+  await unfold(page, "Every star, and your marks")
   say("watching earned nothing", (await page.getByLabel("Stars on the chart").getByRole("listitem").count()) === 0)
   await go("Crew")
   await button("Talk to Botty").click()
@@ -92,6 +95,7 @@ async function run(browser, size, viewport) {
   await page.getByText("Places Bob has been", { exact: true }).click()
   say("the keepsake is there after a reload", await seen(page.getByText("The key that didn’t fit")))
   await page.addStyleTag({ content: "html{font-size:200%}" })
+  await unfold(page, "Around the ship")
   await noScroll("Today with 200% text")
   await go("Crew")
   await noScroll("Crew with 200% text")
@@ -100,6 +104,7 @@ async function run(browser, size, viewport) {
   await page.waitForTimeout(1500)
   await ctx.setOffline(true)
   await page.reload()
+  await unfold(page, "Around the ship")
   say("life aboard and the places open offline", (await seen(page.getByRole("region", { name: "Aboard just now" }))) && (await seen(page.getByText("Places Bob has been", { exact: true }))))
   say("nothing else was asked for", outside.length === watched)
   say("no page errors", errors.length === 0)

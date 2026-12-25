@@ -400,7 +400,7 @@ const whereIs = ({ sailing, progress, needs, level, route }: SailingState): stri
       ? "Ready to head home"
       : `${Math.min(progress!.days, needs.days)} of ${needs.days} days${sailing.resting ? ", left for now" : ""}`
 
-/** On Today: the journey that's under way, or a way to the list of them. */
+/** On Today: the journey that's under way, or before the first one, a way to the list of them. After that the list is on the Crew page. */
 export function JourneyToday({ voyage, onAction, motion, onChoose }: Props & { onChoose: () => void }) {
   // Kept while its last page is being read, when nothing is under way any more.
   const [showing, setShowing] = useState<SailingId | null>(null)
@@ -417,7 +417,7 @@ export function JourneyToday({ voyage, onAction, motion, onChoose }: Props & { o
       </section>
     )
   const met = journeyStates(voyage)
-  if (!met.length) return null
+  if (!met.length || sailingsHome(voyage).some((s) => routeOf(s.voyage).trip)) return null
   return (
     <section aria-labelledby="raven-journey-now" className="raven-panel__card">
       <h3 id="raven-journey-now">Go somewhere with the crew</h3>

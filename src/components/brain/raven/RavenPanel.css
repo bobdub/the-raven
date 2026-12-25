@@ -217,13 +217,22 @@
 .raven-app__bar { position: fixed; inset: auto 0 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem; padding: 0.375rem 0.5rem calc(0.375rem + env(safe-area-inset-bottom)); background: #1a140f; border-top: 1px solid var(--raven-edge); }
 .raven-panel .raven-app__bar button { flex: 1 1 3rem; max-width: 10rem; min-width: min-content; overflow-wrap: normal; min-height: 3.25rem; padding: 0.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; font-size: 0.875rem; background: none; border-color: transparent; color: var(--raven-muted); }
 .raven-app__bar button span { font-size: 1.25rem; }
-.raven-panel .raven-app__bar button[aria-current="page"] { background: #3a2e20; border-color: var(--raven-amber); color: var(--raven-ink); }
+.raven-panel .raven-app__bar button[aria-current] { background: #3a2e20; border-color: var(--raven-amber); color: var(--raven-ink); }
 .raven-app__bar { container-type: inline-size; }
 /* Large text on a small phone: words only, so seven pages still fit on two or three short rows. */
 @container (max-width: 16rem) {
   .raven-app__bar button span { display: none; }
   .raven-panel .raven-app__bar button { min-height: 44px; padding: 0 0.25rem; }
 }
+/* Folds on a page. What's inside sits on the fold's own background, so there is never a box in a box. */
+.raven-tuck > .raven-panel__card { margin: 0; padding: 0.75rem 0; border: 0; border-radius: 0; background: none; }
+.raven-tuck > .raven-panel__card + .raven-panel__card { border-top: 1px solid var(--raven-edge); }
+.raven-more, .raven-finds ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.raven-panel .raven-more button { width: 100%; display: flex; align-items: center; gap: 0.875rem; padding: 0.75rem 1rem; text-align: left; }
+.raven-more button > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.raven-more strong, .raven-more .raven-panel__giver { display: block; }
+.raven-more__icon { flex: none; font-size: 1.5rem; color: var(--raven-amber); }
+.raven-panel .raven-finds ul button { width: 100%; text-align: left; }
 .raven-treasures { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.625rem; }
 .raven-treasures li { display: flex; gap: 0.75rem; align-items: center; }
 .raven-treasures li strong { display: block; }

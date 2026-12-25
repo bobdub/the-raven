@@ -4,6 +4,7 @@
  * Usage: node scripts/hands-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -24,7 +25,7 @@ const check = (name, ok) => {
   page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
   const button = (name) => page.getByRole("button", { name, exact: true })
   const seen = (l) => l.first().waitFor({ timeout: 5000 }).then(() => true, () => false)
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const noScroll = async (name) => check(`${name}: no sideways scroll`, (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
   const shot = async (name, l) => {
     if (!SHOTS) return
@@ -127,6 +128,7 @@ const check = (name, ok) => {
     await shot("3-bass", button("Second string"))
     await noScroll("the chat")
     await go("Today")
+    await unfold(page, "Around the ship")
     await page.getByText("Press something aboard").click()
     await button("The plain button").click()
     check("Roger won't say which button does nothing", await seen(page.getByText(/That may be the one/)))

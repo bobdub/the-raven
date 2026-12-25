@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { MemoryRouter } from "react-router-dom"
 import { RavenPanel } from "./RavenPanel"
+import { turnPage } from "./turnPage.testing"
 import { AppRoutes } from "../../../App"
 import { applyAction, finish, nextDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "../../../lib/raven/voyage"
 import { resetAdult } from "../../../lib/raven/paths"
@@ -486,9 +487,10 @@ describe("/raven route", () => {
     expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("Your stars have drawn together, and a cluster joins the chart.")
     expect(document.getElementById("raven-milestone")).toBeInTheDocument()
     for (const page of ["Today", "Care", "Friends", "Crew", "Stars", "You"]) {
-      const tab = within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page })
-      await userEvent.click(tab)
-      expect(tab).toHaveAttribute("aria-current", "page")
+      await turnPage(page)
+      const nav = within(screen.getByRole("navigation", { name: "Pages" }))
+      if (page === "Friends" || page === "You") expect(nav.getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "true")
+      else expect(nav.getByRole("button", { name: page })).toHaveAttribute("aria-current", "page")
       expect(screen.getByRole("heading", { level: 2, name: page })).toBeInTheDocument()
       expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
       expect(document.body).not.toHaveTextContent(/token|practice reward|simulated/i)
@@ -502,7 +504,7 @@ describe("/raven route", () => {
       return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
     }
     render(<AppHarness />)
-    const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+    const go = turnPage
     await userEvent.click(screen.getByRole("button", { name: "Hello, Bob" }))
     await userEvent.click(screen.getByRole("button", { name: /^My voyage/ }))
     await userEvent.click(screen.getByRole("button", { name: "Carry on" }))
@@ -539,7 +541,7 @@ describe("/raven route", () => {
       return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
     }
     render(<AppHarness />)
-    const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+    const go = turnPage
     const press = (name: string) => userEvent.click(screen.getByRole("button", { name }))
     await go("Care")
     expect(document.body).not.toHaveTextContent(/stormy|rainy|cloudy|sunny|weather/i)
@@ -684,6 +686,7 @@ describe("the creator shelves in the app", () => {
   it("opens from Today with nothing done, credits the creator, and rewards nothing", async () => {
     const spy = vi.fn()
     render(<RavenPanel voyage={{ ...startVoyage("2026-12-19"), care: { met: true } }} onAction={spy} layout="app" />)
+    await userEvent.click(screen.getByText("Around the ship"))
     await userEvent.click(screen.getByRole("button", { name: "Open the creator shelves" }))
     expect(screen.getByRole("heading", { name: "The creator shelves" })).toHaveFocus()
     expect(document.querySelector("iframe")).toBeNull()
@@ -718,6 +721,7 @@ describe("the places Bob has been, and life aboard", () => {
   })
   it("shows what the crew are doing, and looking changes nothing", async () => {
     const spy = app(0)
+    await userEvent.click(screen.getByText("Around the ship"))
     const card = screen.getByRole("region", { name: "Aboard just now" })
     const before = card.textContent
     await userEvent.click(within(card).getByRole("button", { name: "Look somewhere else" }))

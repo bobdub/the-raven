@@ -5,6 +5,7 @@
  * `phone` is the pages alone; `ship` draws the 3D cabin on a desktop.
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -25,7 +26,7 @@ const check = (name, ok) => {
     page.on("pageerror", (e) => errors.push(e.message))
     page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
     const button = (name) => page.getByRole("button", { name, exact: true })
-    const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+    const go = (name) => turnPage(page, name)
     const chest = page.getByRole("region", { name: "Your sea chest" })
     const holds = (n) => chest.getByText(n, { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false)
     const at = (day, hour) => page.clock.setFixedTime(new Date(2026, 11, 24 + day, hour))

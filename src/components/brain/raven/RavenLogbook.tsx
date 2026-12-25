@@ -2,7 +2,7 @@
  * The Raven · looking back: a calendar of days, what was in them, and how
  * often each goal has been done. The rules are in logbook.ts.
  */
-import { useId, useState } from "react"
+import { useState } from "react"
 import { caredDays } from "../../../lib/raven/care"
 import { MOODS } from "../../../lib/raven/careLines"
 import { dayLog, monthLog, monthOf, yearsAboard, yearsAgo, type Month } from "../../../lib/raven/logbook"
@@ -19,7 +19,7 @@ const MOST = 8
 export function Logbook({ voyage }: { voyage: Voyage }) {
   const [month, setMonth] = useState<Month>(() => monthOf(voyage.day))
   const [picked, setPicked] = useState<LocalDay | null>(null)
-  const id = useId()
+  const id = "raven-lookback"
   const days = caredDays(voyage)
   if (!days.length) return null
   const log = monthLog(voyage, month)

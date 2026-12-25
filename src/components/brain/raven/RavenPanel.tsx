@@ -65,7 +65,9 @@ import { lowToday, friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { PROGRAMMES, programmeUrl, uploader } from "../../../lib/raven/creators"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
-import { lastPath, pathOn, rememberPath, shipPage, type Path } from "../../../lib/raven/paths"
+import { MORE, PAGES, barFor, type Find, type Page, type TuckId } from "../../../lib/raven/pages"
+import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/paths"
+import { journeyStates, sailingStates } from "../../../lib/raven/sailings"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
@@ -78,6 +80,7 @@ import { CompanyFirst, BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, 
 import { BackupCard, type Restore } from "./RavenBackup"
 import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
+import { FindAnything, MorePages, Tuck, type TuckState } from "./RavenTuck"
 import { PracticeWallet } from "./RavenWallet"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { HeardDanger, useDangerHeard } from "./RavenDanger"
@@ -122,19 +125,7 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 /** The tavern's screen plays over the whole window straight away. */
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
-/** The self-care app's pages, in the order of the bar at the bottom. */
-export type Page = "today" | "care" | "friends" | "join" | "wallet" | "crew" | "stars" | "you"
-/** Pages with a path show only while that path is on. The others are for everyone. */
-const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string; path?: Path; title?: string }> = [
-  { id: "today", label: "Today", icon: "☀", path: "voyage" },
-  { id: "care", label: "Care", icon: "♥", path: "voyage" },
-  { id: "friends", label: "Friends", icon: "✉" },
-  { id: "join", label: "Join", icon: "⚑", path: "crew", title: "Join the crew" },
-  { id: "wallet", label: "Wallet", icon: "◈", path: "wallet", title: "Dude, Where’s My Wallet?" },
-  { id: "crew", label: "Crew", icon: "☕" },
-  { id: "stars", label: "Stars", icon: "★", path: "voyage" },
-  { id: "you", label: "You", icon: "⚙" },
-]
+export type { Page } from "../../../lib/raven/pages"
 
 const ROOM_HEADINGS: Record<Room, string> = { cabin: "Your cabin", tavern: "The tavern", bridge: "The control room", galley: "The galley" }
 
@@ -192,7 +183,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     const last = lastPath()
     return last !== "voyage" && pathOn(voyage, last) ? (last === "crew" ? "join" : "wallet") : home
   })
-  const tabs = PAGES.filter((p) => !p.path || pathOn(voyage, p.path))
+  const { bar, behind } = barFor(voyage)
+  const tabs = [...bar, ...behind]
   // After Bob's welcome, or if this page's path has gone, start from the first page.
   const met = !!voyage.care?.met
   const wasMet = useRef(met)
@@ -220,8 +212,11 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   // What was said to the crew: only ever here in memory, never in the save.
   const [chats, setChats] = useState(() => startChats())
   const pageTitle = useRef<HTMLHeadingElement>(null)
+  /** The id of a heading that Find is on its way to. */
+  const sought = useRef<string | null>(null)
   const turnTo = (to: Page) => {
     if (to === page) return
+    sought.current = null
     scene.clear()
     setWatch(0)
     setJourneys(0)
@@ -230,6 +225,33 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     pageTitle.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
     pageTitle.current?.focus({ preventScroll: true })
   }
+
+  // What's folded away stays as it was left, on every page, until the app is closed.
+  const [folds, setFolds] = useState<Partial<Record<TuckId, boolean>>>({})
+  const tucks: TuckState = { is: (id) => !!folds[id], set: (id, open) => setFolds((f) => ({ ...f, [id]: open })) }
+  // A voyage under way or a story waiting to be finished opens its fold by itself, once. Closing it is up to the player.
+  const under = app && sailingStates(voyage).some((s) => s.sailing)
+  const storyWaits = app && (canTurnLastPage(voyage) || (hasBrassKey(voyage) && !voyage.chestOpen))
+  useEffect(() => {
+    setFolds((f) => ({ ...(under && { harder: true }), ...(storyWaits && { jobs: true }), ...f }))
+  }, [under, storyWaits])
+  /** Goes to one thing by name: its page, its fold if it has one, and its heading. */
+  const find = (to: Find) => {
+    turnTo(to.page)
+    if (to.page === "today") setListFor(low)
+    if (to.tuck) tucks.set(to.tuck, true)
+    sought.current = to.at
+  }
+  useEffect(() => {
+    // Looked for after every change, because a page can take a moment to have everything on it.
+    const heading = sought.current && document.getElementById(sought.current)
+    if (!heading) return
+    sought.current = null
+    if (heading.parentElement instanceof HTMLDetailsElement) heading.parentElement.open = true
+    if (heading.tabIndex < 0) heading.tabIndex = -1 // a heading can't take the focus without it
+    heading.scrollIntoView?.({ block: "start" })
+    heading.focus({ preventScroll: true })
+  })
 
   // A friend's link opened the app: go to the page that opens it.
   const parcel = useWaitingParcel()
@@ -244,7 +266,10 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const watchNonce = inspect && isScreen(inspect) ? inspect.nonce : 0
   useEffect(() => {
     if (!watchNonce) return
-    if (app) turnTo("crew")
+    if (app) {
+      turnTo("crew")
+      tucks.set("watch", true)
+    }
     setFold("screening")
     setWatch(watchNonce)
   }, [watchNonce]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -279,7 +304,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {view === "next" ? (
         next ? (
           <>
-            <GoalControls key={next.id} voyage={voyage} goal={next} onAction={onAction} />
+            <GoalControls key={next.id} voyage={voyage} goal={next} onAction={onAction} calm={app} />
             <CrewAsk goal={next.id} motion={prefs.motion} />
           </>
         ) : (
@@ -378,7 +403,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
-        {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
         {!resting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
         {!resting && (
           <JourneyToday
@@ -387,26 +411,37 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             motion={prefs.motion}
             onChoose={() => {
               turnTo("crew")
+              tucks.set("journeys", true)
               setJourneys((n) => n + 1)
             }}
           />
         )}
-        {!resting && <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />}
         {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
-        {app && <LifeAboard day={voyage.day} motion={prefs.motion} />}
-        {app && (
+        {!resting && sailingStates(voyage).length > 0 && (
+          <Tuck id="harder" title="Voyages that go further" tucks={tucks}>
+            <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />
+          </Tuck>
+        )}
+        {!resting && (
+          <Tuck id="start" title="Not sure where to start?" tucks={tucks}>
+            <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
+          </Tuck>
+        )}
+        <Tuck id="ship" title="Around the ship" tucks={tucks}>
+          <LifeAboard day={voyage.day} motion={prefs.motion} />
           <LookAround
             voyage={voyage}
             onPick={scene.show}
             onWatch={() => {
               turnTo("crew")
+              tucks.set("watch", true)
               setWatch((n) => n + 1)
             }}
           />
-        )}
+        </Tuck>
       </>
     ),
     friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} />,
@@ -436,19 +471,27 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             if (what.kind === "talk") onAction({ type: "care", change: { do: "talk", crew: what.crew } })
           }}
         />
-        {mine && <JourneysCard voyage={voyage} onAction={onAction} motion={prefs.motion} ask={journeys} />}
-        <CreatorShelves reveal={watch} />
+        {/* Finished chapters fold away with the other jobs, once there is nothing left to choose in them. */}
+        {mine && chapters.filter((c) => !chapterClosed(c, voyage)).map((c) => <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} harder motion={prefs.motion} />)}
+        {mine && journeyStates(voyage).length > 0 && (
+          <Tuck id="journeys" title="Go somewhere with one of them" tucks={tucks}>
+            <JourneysCard voyage={voyage} onAction={onAction} motion={prefs.motion} ask={journeys} />
+          </Tuck>
+        )}
+        <Tuck id="watch" title="Something to watch" tucks={tucks} stops>
+          <CreatorShelves reveal={watch} />
+        </Tuck>
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (
-          <>
-            {chapters.map((c) => (
+          <Tuck id="jobs" title="The crew’s jobs and stories" tucks={tucks}>
+            {chapters.filter((c) => chapterClosed(c, voyage)).map((c) => (
               <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} harder motion={prefs.motion} />
             ))}
             {rooms.map((r) => (
               <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
             ))}
             <Aboard voyage={voyage} />
-          </>
+          </Tuck>
         )}
       </>
     ),
@@ -460,11 +503,19 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <PrizeCard voyage={voyage} motion={prefs.motion} />
         <TreasureShelf voyage={voyage} />
         <Doubloons voyage={voyage} onAction={onAction} motion={prefs.motion} />
-        <StarChart voyage={voyage} />
-        <Sigils voyage={voyage} />
-        {sky}
-        {voyage.chestOpen && <StarBook voyage={voyage} />}
         <Pace voyage={voyage} onAction={onAction} />
+        <Tuck id="charts" title="Every star, and your marks" tucks={tucks}>
+          <StarChart voyage={voyage} />
+          <Sigils voyage={voyage} />
+          {sky}
+          {voyage.chestOpen && <StarBook voyage={voyage} />}
+        </Tuck>
+      </>
+    ),
+    more: (
+      <>
+        <MorePages pages={behind} onTurn={turnTo} />
+        <FindAnything voyage={voyage} onFind={find} />
       </>
     ),
     you: (
@@ -472,6 +523,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <PathsCard voyage={voyage} onAction={onAction} />
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
         <BackupCard voyage={voyage} onRestore={restore} />
+        {!behind.length && <FindAnything voyage={voyage} onFind={find} />}
         {onReset && (
           <Reset
             onReset={async () => {
@@ -509,7 +561,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   )
 
   const { heard, hush, listening } = useDangerHeard(page)
-  const pageInfo = PAGES.find((p) => p.id === page)!
+  const pageInfo = PAGES.find((p) => p.id === page) ?? MORE
   if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} onRestore={restore} />
 
   return (
@@ -537,10 +589,14 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {app ? (
         <>
           {pages[page]}
-          {!mine && page === home && <LookAround voyage={voyage} onPick={scene.show} />}
+          {!mine && page === home && (
+            <Tuck id="ship" title="Around the ship" tucks={tucks}>
+              <LookAround voyage={voyage} onPick={scene.show} />
+            </Tuck>
+          )}
           <nav className="raven-app__bar" aria-label="Pages">
-            {tabs.map((p) => (
-              <button key={p.id} type="button" aria-current={p.id === page ? "page" : undefined} onClick={() => turnTo(p.id)}>
+            {bar.map((p) => (
+              <button key={p.id} type="button" aria-current={p.id === page ? "page" : p.id === "more" && behind.some((b) => b.id === page) ? "true" : undefined} onClick={() => turnTo(p.id)}>
                 <span aria-hidden="true">{p.icon}&#xFE0E;</span>
                 {p.label}
               </button>
@@ -618,6 +674,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     </section>
   )
 }
+
+/** A finished chapter with its choice made. */
+const chapterClosed = (c: ChapterState, v: Voyage) => !c.waiting && c.finale && !!v.laterCourse
 
 interface ShownScene {
   scene: Scene
@@ -1877,9 +1936,11 @@ interface GoalControlsProps extends RavenPanelProps {
   above?: Goal
   below?: Goal
   full?: boolean
+  /** One task on its own: the easier ways stay beside it, and the rest wait behind one button. */
+  calm?: boolean
 }
 
-function GoalControls({ voyage, goal, above, below, full, onAction }: GoalControlsProps) {
+function GoalControls({ voyage, goal, above, below, full, calm, onAction }: GoalControlsProps) {
   const [mode, setMode] = useState<"idle" | "edit" | "split">("idle")
   // On a long list, everything but the tick waits behind one button.
   const [more, setMore] = useState(false)
@@ -1944,7 +2005,7 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
       )}
 
       {(!full || more) && <div className="raven-panel__row" role="group" aria-label={`Change ${label}`}>
-        {ROUTES.filter((r) => r.route !== goal.route).map((r) => (
+        {ROUTES.filter((r) => r.route !== goal.route && (!calm || more || r.route === "smaller")).map((r) => (
           <button key={r.route} type="button" onClick={() => onAction({ type: "replace", id: goal.id, route: r.route })}>
             {r.label}
           </button>
@@ -1957,8 +2018,13 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
         <button type="button" onClick={() => onAction({ type: "defer", id: goal.id })}>
           Later
         </button>
-        <StarPicker goal={goal} onAction={onAction} />
-        {!full && !steps.length && toggle("split")}
+        {(!calm || more) && <StarPicker goal={goal} onAction={onAction} />}
+        {!full && (!calm || more) && !steps.length && toggle("split")}
+        {calm && (
+          <button type="button" aria-expanded={more} onClick={() => setMore(!more)}>
+            {more ? "Fewer choices" : "More choices"}
+          </button>
+        )}
       </div>}
 
       {full && more && (

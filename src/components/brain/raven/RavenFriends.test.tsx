@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { catchParcel, clearParcel, parcelMessage, wrapParcel, type Parcel } from "../../../lib/raven/friends"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 import { RavenPanel } from "./RavenPanel"
+import { turnPage } from "./turnPage.testing"
 
 let saved: Voyage
 const App = ({ from }: { from: Voyage }) => {
@@ -17,7 +18,7 @@ const base = { p: PAIR, n: "Anna" }
 const met = (friends?: Voyage["friends"]): Voyage => ({ ...startVoyage("2026-12-25"), care: { met: true }, ...(friends && { friends }) }) as Voyage
 const withAnna = () => met({ me: "Ben", buddies: [{ id: PAIR, name: "Anna", day: "2026-12-25" }] })
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }))
-const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+const go = turnPage
 const paste = async (p: Parcel) => {
   const fold = screen.getByText("Open something a friend sent")
   if (!fold.closest("details")!.open) await userEvent.click(fold)

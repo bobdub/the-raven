@@ -3,6 +3,7 @@
  * Usage: node scripts/chat-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -25,7 +26,7 @@ const check = (name, ok) => {
     await page.getByRole("button", { name: "Step aboard" }).click()
     await page.getByRole("button", { name: "Go straight in" }).click()
     await page.getByRole("button", { name: "Straight to my day" }).click()
-    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
+    await turnPage(page, "Crew")
     const card = page.locator(".raven-chat")
     const log = card.getByRole("log")
     const say = async (text) => {
@@ -57,19 +58,19 @@ const check = (name, ok) => {
       check(`${label}: ${who} leaves danger to the app`, (await log.locator(".raven-line").count()) === mine && (await card.locator(".raven-chat__app").count()) >= 2)
     }
     await page.reload()
-    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Care" }).click()
+    await turnPage(page, "Care")
     await page.getByLabel("Your page").fill("I wish I could go to sleep and never wake up")
     await page.getByRole("button", { name: "Keep this page" }).click()
     const notice = page.getByRole("heading", { name: "A word from the app" })
     await notice.waitFor()
     check(`${label}: a page that sounds like danger opens real help, in view`, await page.getByRole("link", { name: "Find a Helpline" }).isVisible() && await notice.evaluate((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight))
     if (SHOTS) await page.screenshot({ path: `${SHOTS}/page-help-${label}.png` })
-    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
+    await turnPage(page, "Crew")
     await say("I want to die")
     check(`${label}: danger gets the app and an open way to real help`, (await card.locator(".raven-chat__app").count()) === 3 && (await card.getByRole("link", { name: "Find a Helpline" }).isVisible()))
     if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-help-${label}.png` })
     await page.reload()
-    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
+    await turnPage(page, "Crew")
     check(`${label}: forgotten after a reload`, !(await page.locator(".raven-chat").textContent()).includes("rough day"))
     check(`${label}: nothing left the device`, outside.length === 0)
     check(`${label}: no errors`, errors.length === 0)

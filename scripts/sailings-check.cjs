@@ -6,6 +6,7 @@
  * `phone` is the pages alone, `large` a narrow phone at 200% text, `ship` draws the 3D cabin with every prize.
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const { webcrypto: crypto } = require("node:crypto")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
@@ -50,7 +51,7 @@ async function copy() {
   const errors = []
   page.on("pageerror", (e) => errors.push(e.message))
   const button = (name) => page.getByRole("button", { name, exact: typeof name === "string" })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const card = page.getByRole("region", { name: "Harder voyages" })
   const shot = async (name, at) => {
     if (!SHOTS) return

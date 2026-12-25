@@ -4,6 +4,7 @@
  * Usage: node scripts/own-stars-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -22,7 +23,7 @@ const check = (name, ok) => {
   page.on("pageerror", (e) => errors.push(e.message))
   const button = (name) => page.getByRole("button", { name, exact: true })
   const seen = (l) => l.first().waitFor({ timeout: 5000 }).then(() => true, () => false)
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const shot = async (name) => SHOTS && page.screenshot({ path: `${SHOTS}/${SHIP ? "ship" : "phone"}-${name}.png` })
   await page.goto(`${BASE}/`)
   await button("Step aboard").click()
@@ -37,6 +38,7 @@ const check = (name, ok) => {
   } else await page.waitForTimeout(2500)
   await button("Straight to my day").click()
 
+  await button("More choices").click()
   await button("Star: green").first().click()
   const popup = page.getByRole("dialog", { name: "Which star is this one?" })
   check("the choice is private and has no right answer", await seen(popup.getByText(/Nobody sees your reasons/)))

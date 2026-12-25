@@ -6,6 +6,7 @@
  * Usage: node scripts/reliability-check.cjs [base] [screenshot folder] [phone|desktop]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
@@ -73,7 +74,7 @@ const records = () =>
   await button("Step aboard").click()
   await button("Straight to my day").click()
   await button("Get out of bed").click()
-  await nav.getByRole("button", { name: "You" }).click()
+  await turnPage(page, "You")
   await page.getByText("Save a copy now").click()
   await page.getByLabel("Choose a phrase").fill(PHRASE)
   await page.getByLabel("The same phrase again").fill(PHRASE)
@@ -104,7 +105,7 @@ const records = () =>
   check("the copy opens offline", await shown(nav))
   await page.reload()
   await nav.waitFor()
-  await nav.getByRole("button", { name: "Stars" }).click()
+  await turnPage(page, "Stars")
   check("and is still there after a reload", (await button("Get out of bed").count()) === 0 && (await page.getByText("Your saved voyage is damaged").count()) === 0)
   check("the damaged save is kept aside", (await page.evaluate(records)).filter((k) => /:damaged-1$/.test(k)).length === 1)
 
@@ -135,7 +136,7 @@ const records = () =>
   await button("Carry on").click()
   await button("Straight to my day").click()
   await lands("the first page after the welcome", "Today")
-  await nav.getByRole("button", { name: "You" }).click()
+  await turnPage(page, "You")
   await page.getByText("Open a copy", { exact: true }).click()
   await open("not the phrase")
   await lands("a wrong phrase goes back to its box", "Its phrase")
@@ -146,7 +147,7 @@ const records = () =>
   await lands("and then that it is in place", "That copy is your voyage now")
   await button("Put back what was here before").click()
   await lands("and that it was undone", "Everything is back as it was")
-  await nav.getByRole("button", { name: "Today" }).click()
+  await turnPage(page, "Today")
 
   // ── The earlier game's addresses open the same save ──
   await button("Get out of bed").click()

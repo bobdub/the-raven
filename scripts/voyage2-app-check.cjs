@@ -4,6 +4,7 @@
  * Usage: node scripts/voyage2-app-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const fs = require("fs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
@@ -24,7 +25,7 @@ const check = (name, ok) => {
   page.on("pageerror", (e) => errors.push(e.message))
   page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const shot = async (name, at) => {
     if (!SHOTS) return
     if (at) await page.evaluate((s) => document.querySelector(s).scrollIntoView(), at)
@@ -53,6 +54,7 @@ const check = (name, ok) => {
   await page.clock.runFor(2500)
   await button("Straight to my day").click()
 
+  await unfold(page, "Not sure where to start?")
   await button("Some company").click()
   check("company comes two ways", (await page.getByText("The quiet way").count()) === 1 && (await page.getByText("The livelier way").count()) === 1)
   await shot("1-two-ways", "#raven-where")
@@ -73,6 +75,7 @@ const check = (name, ok) => {
   await tick("Make something small", "Brush your teeth before bed", "Get out of bed", "Shower and put on clean clothes", "Clean the kitchen")
 
   await go("Stars")
+  await unfold(page, "Every star, and your marks")
   check("marks begin with one line each", (await page.locator(".raven-sigils li[data-lines='1']").count()) >= 4)
   check("Dan's star is amber pollen", (await page.locator(".raven-star--pollen").count()) === 1)
   await shot("3-marks", "#raven-chart")

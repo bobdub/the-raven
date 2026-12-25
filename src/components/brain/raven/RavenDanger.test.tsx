@@ -1,16 +1,17 @@
-import { render, screen, within } from "@testing-library/react"
+import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { beforeEach, describe, expect, it } from "vitest"
 import { applyAction, startVoyage } from "../../../lib/raven/voyage"
 import { RavenPanel } from "./RavenPanel"
+import { turnPage } from "./turnPage.testing"
 
 const App = () => {
   const [v, setV] = useState(startVoyage("2026-12-24"))
   return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
 }
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }))
-const go = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+const go = turnPage
 const notice = () => screen.queryByRole("heading", { name: "A word from the app" })
 
 describe("danger written outside the chat", () => {

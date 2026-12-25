@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event"
 import { expect, it } from "vitest"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 import { RavenPanel } from "./RavenPanel"
+import { turnPage } from "./turnPage.testing"
 
 let latest: Voyage
 function App() {
@@ -11,7 +12,7 @@ function App() {
   latest = v
   return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
 }
-const page = (name: string) => userEvent.click(within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name }))
+const page = turnPage
 
 it("answers, keeps the chat between pages, counts as a talk, and never reaches the save", async () => {
   render(<App />)

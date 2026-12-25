@@ -41,7 +41,7 @@ export function SickBay({ voyage, onAction, motion }: RavenPanelProps & { motion
   const send: Send = (change) => onAction({ type: "sickBay", change })
   return (
     <details className="raven-panel__more raven-sick">
-      <summary>The Sick Bay</summary>
+      <summary id="raven-sick">The Sick Bay</summary>
       {book ? (
         <>
           <p className="raven-panel__giver">
