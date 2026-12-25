@@ -6,6 +6,8 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
+
 ### Other timelines
 
 bobdub said yes to “crew journeys from your unmade scripts, where things went differently”.

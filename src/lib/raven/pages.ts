@@ -92,6 +92,7 @@ export const FINDS: readonly Find[] = [
   { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },
   { label: "Other timelines", page: "crew", at: "raven-timelines", tuck: "journeys", ready: timelinesOpen, until: "after your first journey home with the crew", path: "voyage" },
   { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch" },
+  { label: "Episode quests and quizzes", page: "crew", at: "raven-after-episodes", tuck: "watch" },
   { label: "Read or write a crew story", page: "crew", at: "raven-stories", tuck: "stories" },
   { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage" },
   { label: "Look back", page: "stars", at: "raven-lookback", ready: (v) => v.completed.length > 0, until: "after your first star" },

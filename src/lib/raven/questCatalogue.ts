@@ -14,6 +14,7 @@
  */
 import type { Line } from "./crew"
 import { TIMELINE_JOBS } from "./timelineJobs"
+import { EPISODE_QUESTS } from "./episodeLines"
 import type { Course, GoalId } from "./voyage"
 
 /**
@@ -33,8 +34,8 @@ export const LIFE_AREAS: Readonly<Record<LifeArea, string>> = {
   creative: "Creative life",
 }
 
-/** Where the quest is offered. The control room (bridge), galley, trail, place, journey and timeline quests belong to no chapter. */
-export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail" | "place" | "journey" | "timeline"
+/** Where the quest is offered. The control room (bridge), galley, trail, place, journey, timeline and episode quests belong to no chapter. */
+export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail" | "place" | "journey" | "timeline" | "episode"
 
 /** The crew ids from talk.ts that give catalogue quests. Kept as a string union so this file imports no values. */
 export type QuestGiverId = "otto" | "mike" | "bob" | "robert" | "edworthy" | "dan" | "roger" | "botty" | "death" | "storyella"
@@ -1295,7 +1296,7 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
 ]
 
 /** The catalogue entry for a goal id, if it is a catalogue quest. */
-export const catalogueQuest = (id: GoalId): CatalogueQuest | undefined => QUEST_CATALOGUE.find((q) => q.id === id)
+export const catalogueQuest = (id: GoalId): CatalogueQuest | undefined => [...QUEST_CATALOGUE, ...EPISODE_QUESTS].find((q) => q.id === id)
 
 export const questsFor = (chapter: Course): CatalogueQuest[] => QUEST_CATALOGUE.filter((q) => q.chapter === chapter)
 
