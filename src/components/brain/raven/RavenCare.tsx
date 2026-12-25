@@ -37,6 +37,7 @@ import {
 import type { Line } from "../../../lib/raven/crew"
 import { journeyFind } from "../../../lib/raven/doubloons"
 import { placesKnown } from "../../../lib/raven/places"
+import { routeFor } from "../../../lib/raven/sailings"
 import { CHOOSE_LINES } from "../../../lib/raven/lessons"
 import { pathOn, type Path } from "../../../lib/raven/paths"
 import { SCENE_ART } from "../../../lib/raven/scenes"
@@ -45,6 +46,7 @@ import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
+import { SailingPanel } from "./RavenSailings"
 import { QuestOffers } from "./RavenTrails"
 import { OpenCopy, type Restore } from "./RavenBackup"
 import { PathChoice } from "./RavenPaths"
@@ -341,8 +343,9 @@ function BobsPlaces({ voyage, onAction, motion }: CareProps) {
           </button>
         ))}
       </div>
+      {chosen?.found && <SailingPanel key={chosen.quest.id} id={routeFor(chosen.quest.id)!.id} voyage={voyage} onAction={onAction} motion={motion} />}
       {chosen && (
-        <div>
+        <PlaceStory folded={chosen.found}>
           <h4>{chosen.trip.title}</h4>
           <img className="raven-panel__art" src={chosen.place.art.src} alt={chosen.place.art.alt} decoding="async" />
           <Lines lines={chosen.trip.lines} motion={motion} label={`Bob’s story from ${chosen.place.name}`} />
@@ -352,11 +355,22 @@ function BobsPlaces({ voyage, onAction, motion }: CareProps) {
           ) : (
             <QuestOffers offers={[chosen]} unit="keepsake" voyage={voyage} onAction={onAction} />
           )}
-        </div>
+        </PlaceStory>
       )}
     </details>
   )
 }
+
+/** Bob's story, folded away once a harder voyage has taken its place. */
+const PlaceStory = ({ folded, children }: { folded: boolean; children: ReactNode }) =>
+  folded ? (
+    <details className="raven-panel__more">
+      <summary>The first time</summary>
+      {children}
+    </details>
+  ) : (
+    <div>{children}</div>
+  )
 
 const EMBER = portraitFor("Ember")!
 

@@ -21,6 +21,7 @@ import { changeCare, friendDays, tripsHeard, type CareBook, type CareChange } fr
 import { placeKnown } from "./careLines"
 import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeDoubloons, type DoubloonBook, type DoubloonChange } from "./doubloons"
+import { changeSailings, type Sailing, type SailingChange } from "./sailings"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
@@ -133,6 +134,8 @@ export interface Voyage {
   paths?: PathBook
   /** The self-care app: dubbloons spent and given (doubloons.ts). What was found is worked out, not kept. */
   doubloons?: DoubloonBook
+  /** The self-care app: harder versions of the voyages, set out on and come home (sailings.ts). */
+  sailings?: Sailing[]
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -167,6 +170,7 @@ export type VoyageAction =
   | { type: "sickBay"; change: SickBayChange }
   | { type: "paths"; change: PathChange }
   | { type: "doubloons"; change: DoubloonChange }
+  | { type: "sailings"; change: SailingChange }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -613,5 +617,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "sickBay": return changeSickBay(v, a.change)
     case "paths": return changePaths(v, a.change)
     case "doubloons": return changeDoubloons(v, a.change)
+    case "sailings": return changeSailings(v, a.change)
   }
 }
