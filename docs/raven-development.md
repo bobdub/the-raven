@@ -105,12 +105,12 @@ What remains is in [the current plan](plan/current-plan.md#remaining-work).
 - **Remaining:** in [the current plan](plan/current-plan.md#remaining-work).
 - **Waiting for bobdub:** the real launch price of a Creator Token, before the checklist teaches it. The path's name and the crew's parts are proposals.
 
-**Doubloons, built (24 December 2026, waiting for bobdub's review):** pirate treasure for the self-care app, in **Your sea chest** on the Stars page and as a chest in the 3D cabin.
+**Dubbloons, built (24 December 2026, waiting for bobdub's review):** pirate treasure for the self-care app, in **Your sea chest** on the Stars page and as a chest in the 3D cabin.
 
-- **Found on journeys.** Each of Bob's adventures brings 5 once its story is heard, and one to a place from the show brings 10. The first time a place's job is done there are 10 more under its keepsake. Goals, moods and check-ins bring none, so self-care is never paid. Found doubloons are worked out from the save, so journeys made earlier count, and they can't be lost.
-- **Spent** on ten things for the cabin, 10 to 40 doubloons each, 210 for all of them. Each is bought once. No timers, sales, limited stock or luck.
+- **Found on journeys.** Each of Bob's adventures brings 5 once its story is heard, and one to a place from the show brings 10. The first time a place's job is done there are 10 more under its keepsake. Goals, moods and check-ins bring none, so self-care is never paid. Found dubbloons are worked out from the save, so journeys made earlier count, and they can't be lost.
+- **Spent** on ten things for the cabin, 10 to 40 dubbloons each, 210 for all of them. Each is bought once. No timers, sales, limited stock or luck.
 - **Given** to the crew, 1 or 5 at a time. They say something and it changes no friendship. Or to a real friend: the app makes a code for 5, 10 or 20, and the player sends it themselves. It holds no name, works once in each save, and can't be opened by whoever made it.
-- **Known limit:** nothing checks a code against a server. One code could be opened by several friends, and somebody who read the source could make one up. That is acceptable only because doubloons are worth nothing outside the game. They must never turn into Raven Gems, SWARM or any token.
+- **Known limit:** nothing checks a code against a server. One code could be opened by several friends, and somebody who read the source could make one up. That is acceptable only because dubbloons are worth nothing outside the game. They must never turn into Raven Gems, SWARM or any token.
 - **Remaining:** bobdub to approve the names, prices and lines.
 
 Files: `src/pages/RavenApp.tsx`, the `app` layout in `RavenPanel.tsx`, `src/lib/raven/treasures.ts`, `ShipLogNotices.tsx`, `public/manifest.webmanifest`, `public/icons/`.
@@ -145,7 +145,8 @@ npm run dev
 | Raven Gems | What the wallet path pays. They “stay inside the game and can't be turned into SWARM - maybe use gems instead of coins”. | bobdub, 24 December 2026. “Raven Gems” in full, because Swarm Space's Trading Stand sells a good called Gem. The full name is Claude's suggestion |
 | Swarm Space papers read | The plan now follows the white paper, token guides and neural network paper. New SWARM only comes from mining, which needs other people connected. The papers and code disagree on what a Creator Token costs to launch (white paper 1,000 Credits; guides 25 Credits plus 5 SWARM; code 100 SWARM or at least 10,000 Credits) and how fast it unlocks. | Asked for by bobdub, 24 December 2026. Nothing was changed in Swarm Space |
 | Canon answers | “Dan”. Robert has an orb and no wand. “Sucked into the Feed”. Dan's masked picture is his look aboard. MindsGaming is happy for Ember. | bobdub, 24 December 2026 |
-| Doubloons | “add doubloons - I think pirate treasure is an important part of the raven game - finding them on journeys buying things with them and giving them to others.” | bobdub, 24 December 2026. The amounts, prices, cabin things and friend codes are Claude's design, waiting for review |
+| Dubbloons | “add doubloons - I think pirate treasure is an important part of the raven game - finding them on journeys buying things with them and giving them to others.” | bobdub, 24 December 2026. The amounts, prices, cabin things and friend codes are Claude's design, waiting for review |
+| Spelling: dubbloons | “Dubbloons please - to fit in with bobdubbloons on MintMe.” Only the name changed. They are still treasure in the game, not the bobdubbloon token. The code and the save keep the field name `doubloons`, so older saves, saved copies and friends' codes still work. | bobdub, 25 December 2026 |
 | Mike and Ember | Entirely separate. Mike is an adult, mellow, lava-cracked reptilian humanoid. Ember is the little blue dragon who arrives after Bob's welcome. | bobdub, 24 December 2026: “Mike was never Ember” |
 | Botty | A full friend like the other crew, distinct from Browkoski. | bobdub, 24 December 2026: “Add him properly” |
 | The tavern | Its door is a teleporter, open independently of the floorboard quest. | bobdub, 24 December 2026: “unlocking clues is a separate matter” |
@@ -502,7 +503,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 | `src/lib/raven/creators.ts`, `src/components/brain/raven/RavenCreators.tsx` | The six creator shelves, their credits and videos. |
 | `src/lib/raven/places.ts` | The DWMW places Bob has been to and her keepsakes, worked out from the save. |
 | `src/lib/raven/shipLife.ts`, `RavenLife.tsx` | What the crew are doing at this time of day. |
-| `src/lib/raven/doubloons.ts`, `RavenDoubloons.tsx` | Doubloons: what is found, the things for the cabin, gifts, friend codes and thank-you lines. |
+| `src/lib/raven/doubloons.ts`, `RavenDoubloons.tsx` | Dubbloons: what is found, the things for the cabin, gifts, friend codes and thank-you lines. |
 | `src/lib/raven/prefs.ts` | Dialogue and motion switches. |
 | `src/lib/raven/feature.ts` | Reversible feature switch. |
 | `src/lib/raven/useVoyage.ts`, `save.ts`, `useShipLog.ts` | Private saves, reset, new-day refresh, status messages. |
@@ -532,7 +533,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ## Checks
 
 - `npm test`: 388 tests.
-- `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for doubloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
+- `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
