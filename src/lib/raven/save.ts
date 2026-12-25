@@ -69,7 +69,40 @@ let dbPromise: Promise<IDBDatabase> | null = null
 export function configureSaves(overrides: Partial<SaveConfig> = {}): void {
   dbPromise?.then((db) => db.close(), () => undefined)
   dbPromise = null
+  asked = false
   config = { ...defaults(), ...overrides }
+}
+
+/** Asked once in each visit. */
+let asked = false
+
+/** Whether the browser has promised not to clear this site by itself. Null when it can't say. */
+export async function keptForGood(): Promise<boolean | null> {
+  try {
+    return (await navigator.storage?.persisted?.()) ?? null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Ask the browser not to clear this site by itself when space runs low. It may
+ * say no, and someone can always clear it themselves, so a copy is still the
+ * safe way. Firefox shows its own question, so ask there only after a press.
+ */
+export async function askToKeep(): Promise<boolean> {
+  try {
+    return (await navigator.storage?.persisted?.()) || (await navigator.storage?.persist?.()) || false
+  } catch {
+    return false
+  }
+}
+
+/** Ask once there is something to lose, only where the browser answers without interrupting. */
+export function askToKeepQuietly(): void {
+  if (asked || typeof navigator === "undefined" || /Firefox\//.test(navigator.userAgent)) return
+  asked = true
+  void askToKeep()
 }
 
 /** True when this browser can keep an encrypted private save at all. */

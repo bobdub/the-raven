@@ -119,6 +119,33 @@ const records = () =>
   check("and both damaged saves are kept", (await page.evaluate(records)).filter((k) => /:damaged-/.test(k)).length === 2)
   await ctx.setOffline(false)
 
+  // ── Asking the browser to keep it ──
+  {
+    const { ctx: asking, page, button, nav } = await visit(flat)
+    await asking.addInitScript(() => {
+      window.asks = 0
+      window.agreed = false
+      StorageManager.prototype.persisted = async () => window.agreed
+      StorageManager.prototype.persist = async () => (window.asks++, window.agreed)
+    })
+    await page.goto(`${BASE}/`)
+    await button("Step aboard").click()
+    await button("Straight to my day").click()
+    const before = await page.evaluate(() => window.asks)
+    await button("Get out of bed").click()
+    await page.waitForFunction(() => window.asks > 0).catch(() => undefined)
+    check("the first star asks the browser to keep the voyage, once", before === 0 && (await page.evaluate(() => window.asks)) === 1)
+    await nav.getByRole("button", { name: "You" }).click()
+    await button("Ask this browser to keep my voyage").click()
+    check("a browser that says no is reported plainly", await shown(page.getByText("This browser said no for now")))
+    await page.locator("#raven-backup").scrollIntoViewIfNeeded()
+    await shot(page, "browser-said-no")
+    await page.evaluate(() => (window.agreed = true))
+    await button("Ask this browser to keep my voyage").click()
+    check("and one that agrees, too", await shown(page.getByText("This browser has agreed not to clear your voyage")))
+    await asking.close()
+  }
+
   // ── Finding your place without seeing the page ──
   const at = () => page.evaluate(() => document.activeElement?.textContent || document.activeElement?.labels?.[0]?.textContent || document.activeElement?.tagName)
   const lands = async (name, text) => {
