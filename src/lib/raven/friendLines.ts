@@ -215,10 +215,11 @@ export const ASK_KINDS: readonly AskKind[] = [
 ]
 
 /** Who brings everything that isn’t a note. */
-export const POST: Record<"hello" | "ask" | "gift" | "sail" | "aboard" | "home", readonly Line[]> = {
+export const POST: Record<"hello" | "ask" | "gift" | "sky" | "sail" | "aboard" | "home", readonly Line[]> = {
   hello: [say("Captain Otto", "Somebody wants to come alongside."), say("Bob", "Have they got a chair?"), say("Captain Otto", "They’ve got a name. We’ll find the chair.")],
   ask: [say("Roger", "A signal. From a friend, by name."), say("Dan", "(moves the lamp nearer to the letter)")],
   gift: [say("Mike", "There’s a parcel. I shook it."), say("Roger", "It has stopped rattling."), say("Mike", "Yeah, it did that.")],
+  sky: [say("Roger", "There is a shape in the window. It is not one of ours."), say("Bob", "It’s got a name on it."), say("Roger", "It also has a nose print on it."), say("Bob", "That one’s ours.")],
   sail: [say("Captain Otto", "Two ships, one heading."), say("Lord Edworthy", "Who is following whom?"), say("Captain Otto", "Exactly.")],
   aboard: [say("Roger", "There is a second ship on the chart."), say("Bob", "It’s waving."), say("Roger", "It is a ship."), say("Bob", "I waved back.")],
   home: [say("Botty", "OTHER SHIP REPORTS: DONE."), say("Mike", "Already? I’m still looking for the map."), say("Botty", "YOU ARE WEARING IT.")],

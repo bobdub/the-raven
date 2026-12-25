@@ -16,7 +16,7 @@ import { Speaker } from "./CrewLine"
 type OnAction = RavenPanelProps["onAction"]
 
 /** A constellation's seven stars, joined up. Decoration: its name is always beside it. */
-function SkyShape({ legend }: { legend: Legend }) {
+export function SkyShape({ legend }: { legend: Pick<Legend, "points" | "lines"> }) {
   const at = ([x, y]: readonly [number, number]) => `${x},${10 - y}`
   return (
     <svg className="raven-sky__shape" viewBox="-1 -1 12 12" aria-hidden="true">
@@ -70,7 +70,7 @@ export function NameSky({ constellation: c, onAction }: { constellation: Constel
         ))}
       </div>
       <NameForm label="Or a name of your own" button="Call it that" onName={(text) => name(text, c.ideas[0].legend)} />
-      <p className="raven-panel__giver">No hurry. You can change the name later, and only you ever see it.</p>
+      <p className="raven-panel__giver">No hurry. You can change the name later, and nobody else sees it unless you show them.</p>
     </section>
   )
 }
@@ -196,7 +196,9 @@ function gathering(v: Voyage): string {
   return `${silvers} star ${silvers === 1 ? "cluster" : "clusters"} from ${days} different ${days === 1 ? "day" : "days"} so far. ${rule}`
 }
 
-export function SkyCard({ voyage, onAction, crewmates, standalone }: {
+export function SkyCard({ voyage, onAction, crewmates, standalone, onFriends }: {
+  /** Goes to the Friends page, where a constellation can be shown to somebody. */
+  onFriends?: () => void
   /** The self-care app: no hints for the star hunt in Swarm Space. */
   standalone?: boolean
   voyage: Voyage; onAction: OnAction; crewmates?: readonly Crewmate[] }) {
@@ -213,6 +215,11 @@ export function SkyCard({ voyage, onAction, crewmates, standalone }: {
         </ul>
       )}
       <p className="raven-panel__giver">{gathering(voyage)}</p>
+      {onFriends && sky.length > 0 && (
+        <button type="button" onClick={onFriends}>
+          Show one to a friend
+        </button>
+      )}
       {lanterns.length > 0 && (
         <>
           <h4>Lanterns in your cabin</h4>
