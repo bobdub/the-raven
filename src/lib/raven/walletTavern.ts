@@ -13,8 +13,9 @@
  * gifts and never count as one.
  *
  * Rules it keeps:
- * - Tavern Tokens work only in here. Stars, goals and self-care never earn them.
- * - Every one is always somewhere: with you, with the crew, in the vault or locked.
+ * - The token is SW🐝RM (walletNetworks.ts). The bee is there so nobody takes it for SWARM. It works only
+ *   in here, and stars, goals and self-care never earn it.
+ * - All of it is always somewhere: with you, with the crew, in the vault or locked.
  *   None is ever made. `total` proves it.
  * - A new week comes only when somebody presses for it.
  * - What somebody writes for a bounty is checked here and then forgotten.
@@ -23,9 +24,8 @@ import type { Line } from "./crew"
 
 const line = (speaker: string, text: string): Line => ({ speaker, text })
 
-export const TAVERN = "Tavern Tokens"
 /** All there will ever be. */
-export const TAVERN_SUPPLY = 1000
+export const PRACTICE_SUPPLY = 1000
 /** The player's own Creator Token: what they start with, as in Swarm Space. */
 export const OWN_START = 100
 export const TURN_PAY = 5
@@ -236,7 +236,7 @@ function putUp(t: Tavern): Tavern {
   return { ...t, vault, crew, open, closed: [], turned: undefined }
 }
 
-export const openTavern = (): Tavern => putUp({ week: 1, have: 0, vault: VAULT_START, crew: TAVERN_SUPPLY - VAULT_START, given: 0, spent: 0, open: [], closed: [], own: OWN_START, log: [] })
+export const openTavern = (): Tavern => putUp({ week: 1, have: 0, vault: VAULT_START, crew: PRACTICE_SUPPLY - VAULT_START, given: 0, spent: 0, open: [], closed: [], own: OWN_START, log: [] })
 
 /** Pay still waiting on the board, for places nobody has taken. */
 const waiting = (t: Tavern): Offer[] => t.open.filter((id) => !t.closed.includes(id)).flatMap((id) => offer(id) ?? [])
@@ -267,7 +267,7 @@ export function isTavern(x: unknown): x is Tavern {
   if (![t.open, t.closed, t.log].every(Array.isArray)) return false
   if (!t.log.every((e) => !!e && whole(e.week) && whole(e.n) && KINDS.includes(e.what))) return false
   if (t.post !== undefined && !isPost(t.post)) return false
-  return total(t) === TAVERN_SUPPLY && ownOut(t) >= 0
+  return total(t) === PRACTICE_SUPPLY && ownOut(t) >= 0
 }
 
 export function changeTavern(was: Tavern | undefined, a: TavernAct): Tavern | undefined {

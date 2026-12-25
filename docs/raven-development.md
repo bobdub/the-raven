@@ -55,7 +55,7 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 bobdub: token rewards, bounties and the donation board will be real in Swarm Space, “so we need to bring the system onboard so we can start learning what it means to be part of a token economy”. This changes the 24 December decision for practice only.
 
 - **On the wallet page:** take a turn, the bounty board, a bounty of your own, the donation board, and a record of where every token went. Weeks pass only when pressed.
-- **Tavern Tokens work only in the app.** Goals, stars and self-care never earn them, and nothing on the page says a token will be worth anything.
+- **The token is written SW🐝RM**, and read out as “practice SWARM”. bobdub: “for the practice tokens you can replace a letter with a emoji or picture” (26 December 2026). Players can put a picture in their own token too. **Every other token uses its real name with a picture in it,** by network, from “use all the correct names for tokens we will encounter in the ecosystem … but indicate that they are practice ones by using an image” (26 December 2026). There is a new activity, Which network?, and a list of the names. See [the wallet page](wallet-learning.md#names-and-networks). It works only in the app and can’t become SWARM. Goals, stars and self-care never earn it, and nothing on the page says a token will be worth anything.
 - Saved as `paths.purse.tavern`, optional. One that doesn't add up starts again, and the rest of the save is kept.
 - What it copies from Swarm Space, and where it is simpler, is in [`wallet-learning.md`](wallet-learning.md). Check: `node scripts/wallet-check.cjs [base] [folder] [phone|desktop|large]`.
 

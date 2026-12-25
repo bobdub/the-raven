@@ -1,6 +1,6 @@
 /** The Raven · Dude, Where's My Wallet?: a Creator Token of your own. Nothing is minted; the name is kept in the save and the rest is forgotten. */
 import { useId, useState, type FormEvent } from "react"
-import { HOW_MANY, NAME_MAX, PAIRS, PROMISES, SUPPLY, isToken, tidySymbol } from "../../../lib/raven/walletLessons"
+import { HOW_MANY, NAME_MAX, PAIRS, PICTURES, PROMISES, SUPPLY, isToken, ticker, tidySymbol, type PictureId } from "../../../lib/raven/walletLessons"
 import { Says } from "./RavenPaths"
 import { Named, useFinish, type DoProps } from "./RavenWalletParts"
 
@@ -12,9 +12,10 @@ export function NameIt(props: DoProps) {
   const token = props.book.token
   const [name, setName] = useState("")
   const [symbol, setSymbol] = useState("")
+  const [picture, setPicture] = useState<PictureId | null>(null)
   const [naming, setNaming] = useState(!token)
   const done = useFinish(props, "name")
-  const next = { name: name.trim(), symbol }
+  const next = { name: name.trim(), symbol, ...(picture && { picture }) }
   const make = (e: FormEvent) => {
     e.preventDefault()
     if (!isToken(next)) return
@@ -28,6 +29,15 @@ export function NameIt(props: DoProps) {
         <input id={`${id}-name`} type="text" maxLength={NAME_MAX} value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         <label htmlFor={`${id}-symbol`}>Three to five letters for short</label>
         <input id={`${id}-symbol`} type="text" value={symbol} onChange={(e) => setSymbol(tidySymbol(e.target.value))} autoComplete="off" autoCapitalize="characters" spellCheck={false} />
+        <p>Swap a letter for a picture, if you like.</p>
+        <div className="raven-panel__row" role="group" aria-label="A picture for one letter">
+          {PICTURES.map((p) => (
+            <button key={p.id} type="button" aria-label={p.name} aria-pressed={picture === p.id} onClick={() => setPicture(picture === p.id ? null : p.id)}>
+              {p.picture}
+            </button>
+          ))}
+        </div>
+        {picture && symbol.length > 1 && <p role="status">It will look like this: {ticker(next)}</p>}
         <button type="submit" disabled={!isToken(next)}>
           Make it
         </button>
@@ -38,7 +48,7 @@ export function NameIt(props: DoProps) {
       <div role="status">
         <div className="raven-lesson__wallet">
           <strong>
-            {token.name} ({token.symbol})
+            {token.name} ({ticker(token)})
           </strong>
           <span>There can ever be {n(SUPPLY.most)}</span>
           <span>Out so far {n(SUPPLY.open)}</span>
@@ -53,6 +63,7 @@ export function NameIt(props: DoProps) {
           onClick={() => {
             setName("")
             setSymbol("")
+            setPicture(null)
             done.settle()
             setNaming(true)
           }}
@@ -60,7 +71,7 @@ export function NameIt(props: DoProps) {
           Give it another name
         </button>
       </Named>
-      <p className="raven-panel__giver">It’s only in here. Nothing has been launched anywhere.</p>
+      <p className="raven-panel__giver">It’s only in here. Nothing has been launched anywhere. Swarm Space takes letters only, so a picture in the name means practice.</p>
     </>
   )
 }
@@ -74,7 +85,7 @@ export function Effort(props: DoProps) {
   const [hung, setHung] = useState(false)
   const done = useFinish(props, "effort")
   const [one, two] = PAIRS[at % PAIRS.length]
-  const token = props.book.token?.symbol ?? "Your token"
+  const token = props.book.token ? ticker(props.book.token) : "Your token"
   const hang = (e: FormEvent) => {
     e.preventDefault()
     if (!text.trim()) return

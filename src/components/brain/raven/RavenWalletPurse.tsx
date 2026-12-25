@@ -2,7 +2,7 @@
 import { useId, useState, type FormEvent } from "react"
 import { ASKS, JARS, JAR_TOTAL, JAR_WEEKS, PURSE, VOTERS, YOUR_TOKENS, awkward, proposalText, runWeek, tally, type AskId, type Jars as JarsOf, type Proposal } from "../../../lib/raven/walletLessons"
 import { Says } from "./RavenPaths"
-import { Named, useFinish, type DoProps } from "./RavenWalletParts"
+import { Coin, Named, useFinish, type DoProps } from "./RavenWalletParts"
 
 const EMPTY: JarsOf = { spend: 0, keep: 0, share: 0 }
 const STEP = 1
@@ -30,7 +30,13 @@ export function Jars(props: DoProps) {
             </button>
           </div>
         ))}
-        <p role="status">{spare ? `${spare} left on the table.` : "All in."}</p>
+        <p role="status">{spare ? (
+            <>
+              {spare} <Coin id="swarm" /> left on the table.
+            </>
+          ) : (
+            "All in."
+          )}</p>
         <button
           type="button"
           disabled={!!spare}
@@ -56,7 +62,7 @@ export function Jars(props: DoProps) {
         <ul className="raven-join__steps" aria-label="The week">
           {paid.map((p) => (
             <li key={p.day}>
-              <strong>Day {p.day}.</strong> {p.what}, {p.amount} tokens. {weekLine(p)}
+              <strong>Day {p.day}.</strong> {p.what}, {p.amount} <Coin id="swarm" />. {weekLine(p)}
             </li>
           ))}
         </ul>
@@ -91,7 +97,7 @@ export function Vote(props: DoProps) {
         <ul className="raven-join__steps" aria-label="Who is asking">
           {ASKS.map((a) => (
             <li key={a.id}>
-              <strong>{a.who}</strong> asks for {a.amount}. {a.what}.
+              <strong>{a.who}</strong> asks for {a.amount} <Coin id="swarm" />. {a.what}.
             </li>
           ))}
         </ul>

@@ -19,6 +19,25 @@ const line = (speaker: string, text: string): Line => ({ speaker, text })
 export interface OwnToken {
   name: string
   symbol: string
+  /** Stands in for one letter, so nobody takes it for a real one. */
+  picture?: PictureId
+}
+
+/** bobdub, 26 December 2026: "for the practice tokens you can replace a letter with a emoji or picture". */
+export const PICTURES = [
+  { id: "moon", name: "Moon", picture: "🌙" },
+  { id: "star", name: "Star", picture: "⭐" },
+  { id: "mushroom", name: "Mushroom", picture: "🍄" },
+  { id: "fish", name: "Fish", picture: "🐟" },
+  { id: "bell", name: "Bell", picture: "🔔" },
+] as const
+export type PictureId = (typeof PICTURES)[number]["id"]
+/** How a token is written: its first vowel after the first letter gives way to the picture, or else its second letter. */
+export function ticker(t: Pick<OwnToken, "symbol" | "picture">): string {
+  const p = PICTURES.find((x) => x.id === t.picture)
+  if (!p || t.symbol.length < 2) return t.symbol
+  const at = Math.max(t.symbol.slice(1).search(/[AEIOU]/), 0) + 1
+  return t.symbol.slice(0, at) + p.picture + t.symbol.slice(at + 1)
 }
 
 export const NAME_MAX = 30
@@ -26,7 +45,7 @@ export const NAME_MAX = 30
 export const tidySymbol = (s: string): string => s.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 5)
 export const isToken = (t: unknown): t is OwnToken => {
   const x = t as OwnToken | null
-  return !!x && typeof x.name === "string" && !!x.name.trim() && x.name.length <= NAME_MAX && typeof x.symbol === "string" && /^[A-Z]{3,5}$/.test(x.symbol)
+  return !!x && typeof x.name === "string" && !!x.name.trim() && x.name.length <= NAME_MAX && typeof x.symbol === "string" && /^[A-Z]{3,5}$/.test(x.symbol) && (x.picture === undefined || PICTURES.some((p) => p.id === x.picture))
 }
 /** The papers and the source agree on these three. */
 export const SUPPLY = { most: 10_000, open: 4_000, yours: 100 } as const

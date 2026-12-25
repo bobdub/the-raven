@@ -1,5 +1,5 @@
 /**
- * The Raven · Dude, Where's My Wallet?: a practice wallet, and twelve things to
+ * The Raven · Dude, Where's My Wallet?: a practice wallet, and thirteen things to
  * do with it (RavenWallet.tsx). The sums are in walletLessons.ts.
  *
  * bobdub, 24 December 2026: "a Dude Where's My Wallet familiarizing technique
@@ -37,6 +37,7 @@ export const ACTIVITIES = [
   { id: "pockets", skill: "wallet", title: "Pockets", who: "Bob", about: "Get something sent to you.", trophy: "A Pocket, Previously Empty", lines: [line("Bob", "I found you a wallet. It isn’t Mike’s. Botty wants to put something in it.")] },
   { id: "lose", skill: "wallet", title: "Lose it on purpose", who: "Mike", about: "Then get it back. You’ll want a pen.", trophy: "The Bit of Paper", lines: [line("Mike", "Everybody loses one, dude. Might as well be on purpose. Write these down first.")] },
   { id: "asking", skill: "wallet", title: "Who’s asking?", who: "Roger", about: "Some messages have come for you.", trophy: "A Letter, Unanswered", lines: [line("Roger", "Messages have arrived. I have not opened them. I have only read them.")] },
+  { id: "network", skill: "wallet", title: "Which network?", who: "Roger", about: "Three things to deliver.", trophy: "A Slightly Bent Stamp", lines: [line("Roger", "Three deliveries, three networks. Bob has posted one through the cat flap."), line("Bob", "It fitted.")] },
   { id: "name", skill: "token", title: "Name it", who: "Storyella", about: "Make a token of your own.", trophy: "A Name Tag", lines: [line("Storyella", "oooooooooo"), line("Roger", "She likes the name. I have pointed out that you have not chosen one.")] },
   { id: "effort", skill: "token", title: "Put some effort in", who: "Dan", about: "Dan has two things. He needs a third.", trophy: "The Third Thing", lines: [line("Dan", "Here’s two of them, love. Put them next to each other and tell me what turns up.")] },
   { id: "promise", skill: "token", title: "Keep your promise", who: "Lord Edworthy", about: "Say what one of your tokens is good for.", trophy: "A Promise, Kept", lines: [line("Lord Edworthy", "One must advertise. What shall I tell them a single token obtains?")] },
@@ -281,6 +282,7 @@ export const NAMES: Record<ActivityId, { was: string; word: string; says: string
   pockets: { was: "That was an", word: "address", says: "It’s the one thing about a wallet you can hand out. Copy it, never retype it, and check it before you press. There’s no undo." },
   lose: { was: "That was a", word: "recovery phrase", says: "Real ones are usually 12 or 24 words. Whoever has them has the wallet, so they live on paper, and never in a photo, a message or a web page. Swarm Space uses a recovery link and a password instead. Look after those the same way." },
   asking: { was: "That was a", word: "scam", says: "It hurries you, borrows a name you trust, or promises more than you put in. Take your time and ask somebody you know. You can always answer tomorrow." },
+  network: { was: "What a network takes for carrying something is called", word: "gas", says: "It’s paid in that network’s own coin, and having plenty of something else doesn’t help. Ask which network somebody is on, as well as their address. The same name can turn up on two." },
   name: { was: "Those numbers are its", word: "supply", says: "It’s how many there can be, and how many are out so far. A bigger number doesn’t make anybody want one." },
   effort: { was: "That was", word: "earning", says: "In Swarm Space, more of a Creator Token opens up as its creator contributes. That’s why they’re called that." },
   promise: { was: "That was", word: "backing", says: "A token is only as good as what its maker will really do for it. Hand out as many as you can keep up with." },

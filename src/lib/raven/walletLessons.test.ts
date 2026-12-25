@@ -2,15 +2,15 @@ import { ACTIVITIES, NAMES, changeWallet, dealCards, gems, type WalletBook } fro
 import { makeCopy, openCopy } from "./backup"
 import { startVoyage } from "./voyage"
 import { THINGS, inWallet, type ThingId } from "./walletShelf"
-import { ASKS, JAR_TOTAL, JAR_WEEKS, PURSE, STALLS, START, WEEKS, awkward, isToken, move, playWeek, proposalText, runWeek, show, tally, thereAndBack, tidySymbol, worth, type AskId, type Jars } from "./walletLessons"
+import { ASKS, JAR_TOTAL, JAR_WEEKS, PURSE, STALLS, START, WEEKS, awkward, isToken, move, playWeek, proposalText, runWeek, show, tally, thereAndBack, ticker, tidySymbol, worth, type AskId, type Jars } from "./walletLessons"
 
 const book = (over: Partial<WalletBook> = {}): WalletBook => ({ address: "RAVEN-AAAA-BBBB", done: [], ...over })
 
 describe("the shape of every activity", () => {
-  it("has twelve, each with its own trophy and word", () => {
-    expect(ACTIVITIES).toHaveLength(12)
-    expect(new Set(ACTIVITIES.map((a) => a.trophy)).size).toBe(12)
-    expect(new Set(ACTIVITIES.map((a) => NAMES[a.id].word)).size).toBe(12)
+  it("has thirteen, each with its own trophy and word", () => {
+    expect(ACTIVITIES).toHaveLength(13)
+    expect(new Set(ACTIVITIES.map((a) => a.trophy)).size).toBe(13)
+    expect(new Set(ACTIVITIES.map((a) => NAMES[a.id].word)).size).toBe(13)
   })
 
   it("starts within 25 words, and never says the word first", () => {
@@ -41,6 +41,15 @@ describe("your token", () => {
   })
 })
 
+describe("a picture in a token's name", () => {
+  it("takes the place of one letter, never the first, and only one from the list", () => {
+    expect(["MOTH", "OAK", "BRR", "SWARM"].map((symbol) => ticker({ symbol, picture: "moon" }))).toEqual(["M🌙TH", "O🌙K", "B🌙R", "SW🌙RM"])
+    expect(ticker({ symbol: "MOTH" })).toBe("MOTH")
+    expect(isToken({ name: "Moth", symbol: "MOTH", picture: "moon" })).toBe(true)
+    expect(isToken({ name: "Moth", symbol: "MOTH", picture: "yacht" })).toBe(false)
+  })
+})
+
 describe("Botty's shelf", () => {
   const all = book({ done: ACTIVITIES.map((a) => a.id) })
   const take = (b: WalletBook, id: ThingId) => changeWallet(b, { do: "take", id })!
@@ -51,13 +60,13 @@ describe("Botty's shelf", () => {
     for (const t of THINGS) b = take(b, t.id)
     expect(gems(b)).toBeGreaterThanOrEqual(0)
     for (const t of inWallet(b)) b = changeWallet(b, { do: "return", id: t.id })!
-    expect(gems(b)).toBe(120)
+    expect(gems(b)).toBe(130)
   })
 
   it("fits one cover, and gives the old one's gems back", () => {
     const b = take(take(all, "moss"), "brass")
     expect(b.things).toEqual(["brass"])
-    expect(gems(b)).toBe(70)
+    expect(gems(b)).toBe(80)
   })
 
   it("gives nothing away, and shrugs at a saved copy with nonsense in it", () => {

@@ -71,6 +71,22 @@ describe("the wallet page", () => {
     const net = vi.spyOn(globalThis, "fetch")
     const type = (label: string, text: string) => userEvent.type(screen.getByLabelText(label), text)
     const run: [string, () => Promise<void>][] = [
+      ["Which network?", async () => {
+        const send = (on: string, token: string) => press(on).then(() => userEvent.click(within(screen.getByRole("group", { name: `What you have on ${on}` })).getByRole("button", { name: new RegExp(token) })))
+        await send("Swarm Space", "practice SWARM")
+        await press("Next delivery")
+        await send("MintMe", "practice Ottoken")
+        expect(screen.getByText(/Nothing has left/)).toBeInTheDocument()
+        await send("MintMe", "practice bobdubbloon")
+        await press("Next delivery")
+        await send("MintMe", "practice MTCG")
+        expect(screen.getByText(/It went to MintMe/)).toBeInTheDocument()
+        await send("Ethereum", "practice MTCG")
+        expect(screen.getByText(/It won’t go/)).toBeInTheDocument()
+        await press("Look down the side of the seat")
+        await send("Ethereum", "practice MTCG")
+        await press("That’s the last one")
+      }],
       ["Name it", async () => {
         await type("Its name", "Moth Money")
         await type("Three to five letters for short", "moth")
@@ -144,7 +160,7 @@ describe("the wallet page", () => {
       expect(screen.getAllByText(/is yours, and there are 10 Raven Gems/), title).toHaveLength(1)
       await activity(title)
     }
-    expect(now.paths?.purse?.done).toHaveLength(9)
+    expect(now.paths?.purse?.done).toHaveLength(10)
     expect(now.paths?.purse?.token).toEqual({ name: "Moth Money", symbol: "MOTH" })
     expect(JSON.stringify(now)).not.toMatch(/secret/)
     expect(now.stars).toHaveLength(0)

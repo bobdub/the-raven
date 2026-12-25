@@ -6,7 +6,7 @@ import {
   OFFERS,
   OWN_START,
   ROUND,
-  TAVERN_SUPPLY,
+  PRACTICE_SUPPLY,
   TRAP,
   TURN_PAY,
   changeTavern,
@@ -90,7 +90,7 @@ describe("where the tokens are", () => {
         { act: "give", n: t.have },
       ]
       t = go(t, acts[random(acts.length)])
-      expect(total(t)).toBe(TAVERN_SUPPLY)
+      expect(total(t)).toBe(PRACTICE_SUPPLY)
       expect(Math.min(t.have, t.vault, t.crew, t.own, ownOut(t))).toBeGreaterThanOrEqual(0)
       expect(isTavern(t)).toBe(true)
     }
