@@ -119,22 +119,44 @@ const records = () =>
   check("and both damaged saves are kept", (await page.evaluate(records)).filter((k) => /:damaged-/.test(k)).length === 2)
   await ctx.setOffline(false)
 
-  // ── Asking the browser to keep it ──
+  // ── Asking the browser to keep it, and suggesting a copy after a week ──
   {
-    const { ctx: asking, page, button, nav } = await visit(flat)
+    const { ctx: asking, page, button } = await visit(flat)
     await asking.addInitScript(() => {
       window.asks = 0
       window.agreed = false
       StorageManager.prototype.persisted = async () => window.agreed
       StorageManager.prototype.persist = async () => (window.asks++, window.agreed)
     })
-    await page.goto(`${BASE}/`)
+    const card = page.getByRole("heading", { name: "Keep your stars safe" })
+    const morning = async (d) => {
+      await page.clock.setFixedTime(new Date(2027, 0, d, 9))
+      await page.goto(`${BASE}/`)
+    }
+    await morning(4)
     await button("Step aboard").click()
     await button("Straight to my day").click()
     const before = await page.evaluate(() => window.asks)
     await button("Get out of bed").click()
     await page.waitForFunction(() => window.asks > 0).catch(() => undefined)
     check("the first star asks the browser to keep the voyage, once", before === 0 && (await page.evaluate(() => window.asks)) === 1)
+    check("no copy is suggested on the first day", (await card.count()) === 0)
+    for (const d of [6, 8]) {
+      await morning(d)
+      await button("Get out of bed").click()
+    }
+    await page.waitForTimeout(500)
+    check("nor before a week is up", (await card.count()) === 0)
+    await morning(11)
+    check("a copy is suggested after a week", await shown(card))
+    check("no sideways scroll with the suggestion", (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
+    await card.scrollIntoViewIfNeeded()
+    await shot(page, "suggest-copy")
+    await button("Not now").click()
+    check("“Not now” is a full answer", await shown(page.getByText("That’s fine. It’s on the You page")))
+    await morning(12)
+    await button("Get out of bed").waitFor()
+    check("and it doesn't ask again the next day", (await card.count()) === 0)
     await turnPage(page, "You")
     await button("Ask this browser to keep my voyage").click()
     check("a browser that says no is reported plainly", await shown(page.getByText("This browser said no for now")))
