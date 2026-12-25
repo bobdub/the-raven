@@ -100,6 +100,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] A Friends page: buddies, notes of support and thanks, asking for support, presents, and voyages together (bobdub, 25 December 2026). The words and prizes are Proposed
 - [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
 - [x] A small quest and a funny quiz after 18 episodes (bobdub, 25 December 2026). See [episode quests](../episode-quests.md)
+- [x] A way for fans to write crew stories and send them to bobdub, who chooses ([how it works](../fan-stories.md))
 - [x] Co-Pilot, Navigator and Life Support, three ways to help somebody new, on the Join page (bobdub, 25 December 2026). The words are new for The Raven
 - [x] Showing a friend a constellation by a name and shape, and never the goals behind it (bobdub, 25 December 2026). The words and shapes are Proposed
 - [ ] The creators' own logos, if they would like them used

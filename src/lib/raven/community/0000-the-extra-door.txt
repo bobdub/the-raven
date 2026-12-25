@@ -1,0 +1,33 @@
+A story for The Raven (format 1)
+Title: The Extra Door
+About: There is one more door than there was yesterday.
+Credit: The Raven, as an example
+With: Bob, Mike, Captain Otto, Roger, Lord Edworthy
+Permission: my own work, may be edited, shared under CC BY 4.0
+
+Scene 1: The corridor outside the galley
+What happens: There is a new door in the corridor. It isn’t in the wall. It’s standing in the middle, on its own.
+Roger: An additional door has been logged.
+Mike: Where does it go?
+Roger: Through itself.
+Bob: I’ve been through it four times. It’s good.
+Choice A: Knock on it
+Choice A, Lord Edworthy: One moment! I am composing myself.
+Choice B: Walk round it
+Choice B, Mike: That’s how I do most doors.
+
+Scene 2: The other side of the door, which is the same corridor
+Captain Otto: We have arrived.
+Roger: We are eleven centimetres from where we were.
+Captain Otto: And how different it all looks.
+Lord Edworthy: I have written to the door, asking it to state its business.
+Bob: What did it say?
+Lord Edworthy: It opened. I regard that as evasive.
+What happens: Mike pats his pockets, in case his wallet came through with him. It didn’t.
+
+Scene 3: The corridor, after tea
+Roger: The door has gone.
+Mike: Who shut it?
+Bob: Nobody. I left it open so it could get out.
+
+The end.

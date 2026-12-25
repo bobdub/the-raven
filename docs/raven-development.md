@@ -8,6 +8,16 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 - **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
 
+### Stories by fans
+
+bobdub said yes to “a way for fans to write a crew adventure and send it to you. You'd choose which ones go in”.
+
+- **On Crew**, in a fold of its own: stories to read, a place to write one, and a box to open one somebody sent. Everyone has it, whichever paths they chose.
+- **Writing:** scenes, who speaks and what they say, characters of your own, and a choice for the reader if you like. “How the crew talk” is there to help. Drafts are kept with the voyage.
+- **Sending:** still no server. The app turns the story into plain words, and the writer opens GitHub with it, copies it, shares it or saves it as a file. The writer picks the name to show, and has to tick the permissions first.
+- **Saying yes:** bobdub tells Claude which one, and it is added as one text file. The steps, credit and permission are in [`fan-stories.md`](fan-stories.md).
+- Writing one earns nothing, on purpose. The example, “The Extra Door”, was written for the app.
+
 ### Calmer first screens
 
 bobdub picked suggestion 7, “show less at the start”. Things are folded away or shown once they're reached. Nothing was removed.

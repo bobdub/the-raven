@@ -73,6 +73,8 @@ const price = (x: unknown) => num(x) && (x as number) >= 0
 const parcel = shape({ i: str, p: str, n: str, k: str, x: opt(str) })
 const letter = { day, s: num, parcel }
 
+const said = shape({ speaker: str, text: str })
+
 const goal = shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week"), on: opt(list((x) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 6)), once: opt(bool), when: opt((x) => x === "morning" || x === "afternoon" || x === "evening"), after: opt(str) })
 
 const voyageShape = shape({
@@ -136,6 +138,7 @@ const voyageShape = shape({
     }),
   ),
   episodes: opt(shape({ stubs: opt(list(str)) })),
+  stories: opt(list(shape({ id: str, day, title: str, about: opt(str), guests: opt(list(str)), scenes: list(shape({ place: str, lines: list(said), choices: opt(list(shape({ label: str, line: said }))) })) }))),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })), visit: opt(shape({ practised: opt(bool), went: opt(str) })), helper: opt(shape({ done: opt(list(str)), up: opt(list(str)) })) })),
 })
 
@@ -178,6 +181,7 @@ export function contents(v: Voyage): string {
   if (v.friends?.buddies?.length) parts.push(count(v.friends.buddies.length, "buddy", "buddies"))
   const stubs = v.episodes?.stubs?.length
   if (stubs) parts.push(count(stubs, "ticket stub"))
+  if (v.stories?.length) parts.push(count(v.stories.length, "story you’re writing", "stories you’re writing"))
   const flags = v.paths?.lessons?.filter(isLesson).length
   if (flags) parts.push(count(flags, "signal flag"))
   const trophies = v.paths?.purse?.done.filter(isActivity).length

@@ -24,6 +24,7 @@ import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeDoubloons, type DoubloonBook, type DoubloonChange } from "./doubloons"
 import { changeEpisodes, type EpisodeBook, type EpisodeChange } from "./episodes"
 import { changeFriends, type FriendBook, type FriendChange } from "./friends"
+import { changeStories, type Draft, type StoryChange } from "./stories"
 import { changeSailings, type Sailing, type SailingChange } from "./sailings"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
@@ -165,6 +166,8 @@ export interface Voyage {
   friends?: FriendBook
   /** Ticket stubs from the quizzes that go with episodes (episodes.ts). */
   episodes?: EpisodeBook
+  /** The self-care app: stories the player is writing (stories.ts). */
+  stories?: Draft[]
 }
 
 /** Ship rooms you can walk to once Voyage 2 begins. Their quests belong to no chapter. */
@@ -208,6 +211,7 @@ export type VoyageAction =
   | { type: "sailings"; change: SailingChange }
   | { type: "friends"; change: FriendChange }
   | { type: "episodes"; change: EpisodeChange }
+  | { type: "stories"; change: StoryChange }
 
 /** Shared props for the HTML ship log (task 5). */
 export interface RavenPanelProps {
@@ -698,5 +702,6 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "sailings": return changeSailings(v, a.change)
     case "friends": return changeFriends(v, a.change)
     case "episodes": return changeEpisodes(v, a.change)
+    case "stories": return changeStories(v, a.change)
   }
 }

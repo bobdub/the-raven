@@ -76,6 +76,7 @@ import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
 import { NameSky, SkyCard } from "./RavenSky"
 import { LifeAboard } from "./RavenLife"
 import { CreatorShelves } from "./RavenCreators"
+import { FanStories } from "./RavenStories"
 import { RavenChat, startChats } from "./RavenChat"
 import { CompanyFirst, BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
 import { BackupCard, CopyReminder, type Restore } from "./RavenBackup"
@@ -490,6 +491,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
         <Tuck id="watch" title="Something to watch" tucks={tucks} stops>
           <CreatorShelves voyage={voyage} onAction={onAction} motion={prefs.motion} reveal={watch} />
+        </Tuck>
+        <Tuck id="stories" title="Stories by fans, and yours" tucks={tucks}>
+          <FanStories voyage={voyage} onAction={onAction} motion={prefs.motion} />
         </Tuck>
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (
