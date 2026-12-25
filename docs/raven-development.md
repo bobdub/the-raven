@@ -6,6 +6,18 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Friends.** bobdub said yes to presents and voyages together, and asked for “a way to buddy up and give support - not seeing each other live - but being able to get notes and send encouragement or love or strength - a whole range of emotional support actually - and lots of gratitude - so it should be third party but contact”.
+
+- **How it travels.** There is still no server and no account. The app wraps things as a link that the player sends however they normally talk, and the friend's app opens it, from the link or by pasting the message. The contents come after the `#`, which browsers don't send to a website. The link isn't locked, so whoever has the message can read it, and the page says so. Each friendship has its own random id.
+- **Notes:** twelve kinds, with thanks first and with the most ready words. Ready words are only a start, and never replace what somebody has written. Every note had goes in a box to read again, and Today offers one on a Rough or Low day.
+- **Asking:** seven things to ask for. The message says it plainly, so the friend needn't open the app to help.
+- **Presents:** anything in the shop, paid for in full by the sender. If the friend already has one it becomes its dubbloons, so no treasure is made or lost. A thing from a later supply boat brings only itself.
+- **Voyages together:** 5, 10 or 20 different days each, any size of job. The friend only hears that the days are done. Both get half of a prize, whoever finishes first. Twelve places, and they can be made again.
+- **Nothing is counted.** Notes bring no star or dubbloon, and nobody is shown who hasn't written back.
+- **Danger.** The player's own notes are checked as everywhere else, with a line asking them to ring their friend too. When a friend's words sound serious, the crew stay out of it and the app says how to help.
+- **What it can't do:** tell somebody that a note has come, or show that one was opened. That needs a server or Swarm Space, and is bobdub's decision. On an iPhone, a link opens in the browser and not in the home screen copy, so the message says to paste it there.
+- Rules in `friends.ts`, words in `friendLines.ts`, page in `RavenFriends.tsx`. Saved as `friends`; older saves open as before. Check: `node scripts/friends-check.cjs [base] [folder] [phone|large|desktop|ship]`, with two people in two browsers.
+
 **Made to last for years.** bobdub: “people could be using the app for 2 or more years - so they need an ongoing involvement”, and “a person could have 20 small self care goals a day … I don't want rewards to become so plentiful that they are not worth getting … it should be long term not a superficial fad”.
 
 - **Before:** at the starting pace, twenty goals a day brought 4 clusters and 4 treasures a day, so all 14 treasures were gone in under four days. Bob's 15 stories and the 10 cabin things ran out within months.

@@ -43,6 +43,7 @@ import {
 import { clusterInToday, practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { Logbook } from "./RavenLogbook"
 import { Doubloons, SupplyBoat } from "./RavenDoubloons"
+import { Friends, ReadOne, TogetherNow, useWaitingParcel } from "./RavenFriends"
 import { PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
 import { IDEAS } from "../../../lib/raven/goalIdeas"
 import { SHELF_PLACES, treasures, type Treasure } from "../../../lib/raven/treasures"
@@ -122,11 +123,12 @@ const isScreen = (what: Inspect) => what.kind === "look" && what.target === "scr
 const isTavernScreen = (what: Inspect) => what.kind === "look" && what.target === "tavernScreen"
 
 /** The self-care app's pages, in the order of the bar at the bottom. */
-export type Page = "today" | "care" | "join" | "wallet" | "crew" | "stars" | "you"
+export type Page = "today" | "care" | "friends" | "join" | "wallet" | "crew" | "stars" | "you"
 /** Pages with a path show only while that path is on. The others are for everyone. */
 const PAGES: ReadonlyArray<{ id: Page; label: string; icon: string; path?: Path; title?: string }> = [
   { id: "today", label: "Today", icon: "☀", path: "voyage" },
   { id: "care", label: "Care", icon: "♥", path: "voyage" },
+  { id: "friends", label: "Friends", icon: "✉" },
   { id: "join", label: "Join", icon: "⚑", path: "crew", title: "Join the crew" },
   { id: "wallet", label: "Wallet", icon: "◈", path: "wallet", title: "Dude, Where’s My Wallet?" },
   { id: "crew", label: "Crew", icon: "☕" },
@@ -227,6 +229,12 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     pageTitle.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
     pageTitle.current?.focus({ preventScroll: true })
   }
+
+  // A friend's link opened the app: go to the page that opens it.
+  const parcel = useWaitingParcel()
+  useEffect(() => {
+    if (app && met && parcel) turnTo("friends")
+  }, [app, met, parcel]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // The screen in the cabin was clicked: open the screening wall and bring it into view.
   const [watch, setWatch] = useState(0)
@@ -370,6 +378,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
         {!resting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
         {!resting && <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />}
+        {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
@@ -386,6 +395,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
       </>
     ),
+    friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} />,
     join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     wallet: <PracticeWallet voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
@@ -502,9 +512,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
       {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") &&
-        (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} /> : nextTask)}
+        (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} friend={<ReadOne voyage={voyage} label="Read something a friend wrote" />} /> : nextTask)}
       {app && page === home && walk}
-      {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} /> : <RealHelp />}
+      {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} toFriend={page === "friends"} /> : <RealHelp />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} voyage={voyage} onAction={onAction} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
       {cinema && <Cinema onClose={() => setCinema(false)} />}

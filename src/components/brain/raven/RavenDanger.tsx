@@ -45,7 +45,7 @@ export function useDangerHeard(place: string) {
   }
 }
 
-export function HeardDanger({ help, onClose }: { help: ReactNode; onClose: () => void }) {
+export function HeardDanger({ help, onClose, toFriend = false }: { help: ReactNode; onClose: () => void; /** It was written to a friend. */ toFriend?: boolean }) {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => {
     title.current?.focus({ preventScroll: true })
@@ -59,6 +59,7 @@ export function HeardDanger({ help, onClose }: { help: ReactNode; onClose: () =>
       {CRISIS_LINES.map((l) => (
         <p key={l}>{l}</p>
       ))}
+      {toFriend && <p>If you wrote this for a friend to read, please ring them as well. A note can wait hours before anyone sees it.</p>}
       {help}
       <p className="raven-panel__giver">Your words were checked on this device only, and no note was made of this.</p>
       <button type="button" onClick={onClose}>

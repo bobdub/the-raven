@@ -120,7 +120,7 @@ const check = (name, ok) => {
   await page.getByText("Your pages (1)").click()
   check("pages are kept", await page.getByText("The kettle was kind today.").isVisible())
   await page.setViewportSize({ width: 360, height: 740 })
-  for (const p of ["Today", "Care", "Crew", "Stars", "You"]) {
+  for (const p of ["Today", "Care", "Friends", "Crew", "Stars", "You"]) {
     await go(p)
     await noScroll(`${p} at 360 px`)
   }

@@ -137,7 +137,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.button("Next").click()
     await c.button("Come aboard").click()
     say("opens on Join the crew", await seen(c.page.getByRole("heading", { name: "Join the crew", exact: true })))
-    say("with only its own pages", (await c.tabs()) === "Join Crew You")
+    say("with only its own pages", (await c.tabs()) === "Friends Join Crew You")
     if (ship) {
       await c.button("Take the teleporter to the tavern").click()
       say("the teleporter opens", await seen(c.page.getByRole("region", { name: "Aboard The Raven" }).locator("strong", { hasText: "The Green Cat & Red Dragon" })))
@@ -157,7 +157,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.shot("4-join-crew", "#raven-creators")
     await c.page.waitForTimeout(600)
     await c.page.reload()
-    say("and it is the same after a reload", (await seen(c.nav, 40000)) && (await c.tabs()) === "Join Crew You")
+    say("and it is the same after a reload", (await seen(c.nav, 40000)) && (await c.tabs()) === "Friends Join Crew You")
   }
 
   const flat = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
