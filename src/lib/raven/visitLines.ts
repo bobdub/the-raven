@@ -133,7 +133,7 @@ export const NEXT: Readonly<Record<NextStep, { title: string; says: readonly str
   },
   welcome: {
     title: "Welcome the next person",
-    says: ["For later, once you know your way around. Somebody will be as new as you were, and it helps when a person they know answers the first hello.", "Use the guide called “For the friend who hosts”."],
+    says: ["For later, once you know your way around. Somebody will be as new as you were, and it helps when a person they know answers the first hello.", "Use the guide called “For the friend who hosts”. “Helping somebody new”, further down this page, has a short practice."],
   },
 }
 

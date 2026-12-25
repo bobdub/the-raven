@@ -456,7 +456,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       </>
     ),
     friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} />,
-    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} />,
+    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} onFriends={() => turnTo("friends")} />,
     wallet: <PracticeWallet voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
       <>

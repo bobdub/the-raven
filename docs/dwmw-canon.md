@@ -193,6 +193,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Stories by fans that bobdub has said yes to, each with its writer’s name. So far there is only the app’s own example, “The Extra Door” | `community/` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
+| Helping somebody new: the crew on the three empty seats, Robert pretending to be new without his spectacles, Lord Edworthy pretending to be new as Steve, and the one teabag. Jules and Ash are made up, and aren’t from the show | `helpers.ts` |
 | Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
