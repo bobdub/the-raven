@@ -586,7 +586,7 @@ describe("/raven route", () => {
   })
 
   it("shows the crew's pace, today's suggestion and a stretch to try once the pace rises", async () => {
-    let v = startVoyage("2026-12-01")
+    let v: Voyage = { ...startVoyage("2026-12-01"), pace: { from: "2027-01-01" } }
     for (let i = 0; i < 16; i++) {
       if (i) v = rollDay(v, nextDay(v.day))
       if (i < 15) for (const id of ["bed", "wash", "galley", "work", "greeting"]) v = finish(v, id)

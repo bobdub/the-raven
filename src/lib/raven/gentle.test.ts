@@ -4,6 +4,8 @@ import { progress, silverTarget } from "./rewards"
 import { addGoal, applyAction, finish, gentleOn, isComplete, keepGentle, nextDay, nextGoal, repeatGoal, rollDay, splitGoal, startVoyage, weekStart, type Voyage } from "./voyage"
 
 const MORNING = ["bed", "wash", "galley", "work", "greeting"]
+/** Days from before the crew asked first, when the pace rose by itself. */
+const byItself = (day: string): Voyage => ({ ...startVoyage(day), pace: { from: "9999-01-01" } })
 const day = (v: Voyage) => rollDay(v, nextDay(v.day))
 const morning = (v: Voyage) => MORNING.reduce(finish, v)
 const play = (v: Voyage, days: number) => {
@@ -14,7 +16,7 @@ const silver = (v: Voyage) => v.stars.filter((s) => s.colour === "silver").lengt
 
 describe("keep it gentle", () => {
   it("never lets the pace rise, however steady the log", () => {
-    const v = play(keepGentle(startVoyage("2026-12-01"), true), 60)
+    const v = play(keepGentle(byItself("2026-12-01"), true), 60)
     expect(paceOn(v).tier).toBe(1)
     expect(paceSuggestion(v).target).toBeNull()
     expect(silverTarget(v)).toBe(5)
@@ -22,7 +24,7 @@ describe("keep it gentle", () => {
   })
 
   it("brings back the easiest pace the same day and keeps every star", () => {
-    const risen = play(startVoyage("2026-12-01"), 31)
+    const risen = play(byItself("2026-12-01"), 31)
     expect(paceOn(risen).tier).toBeGreaterThan(1)
     const v = keepGentle(risen, true)
     expect(paceOn(v).tier).toBe(1)
@@ -32,7 +34,7 @@ describe("keep it gentle", () => {
   })
 
   it("turns off from tomorrow, then needs a fresh two weeks to rise", () => {
-    let v = keepGentle(play(keepGentle(startVoyage("2026-12-01"), true), 40), false)
+    let v = keepGentle(play(keepGentle(byItself("2026-12-01"), true), 40), false)
     expect(gentleOn(v)).toBe(false)
     const off = v.day
     v = play(v, 13)
@@ -43,7 +45,7 @@ describe("keep it gentle", () => {
   })
 
   it("ignores repeats and undoes a same-day change", () => {
-    const v = startVoyage("2026-12-01")
+    const v = byItself("2026-12-01")
     expect(keepGentle(v, false)).toBe(v)
     const on = applyAction(v, { type: "keepGentle", on: true })
     expect(keepGentle(on, true)).toBe(on)
@@ -51,7 +53,7 @@ describe("keep it gentle", () => {
   })
 
   it("never takes back a Silver Star when switched on and off mid-count", () => {
-    let v = play(startVoyage("2026-12-01"), 40)
+    let v = play(byItself("2026-12-01"), 40)
     v = finish(keepGentle(v, true), "bed")
     const before = silver(v)
     v = keepGentle(v, false)

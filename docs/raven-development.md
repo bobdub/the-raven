@@ -6,6 +6,16 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Goals that last.** bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr) on 25 December 2026.
+
+- **Asking before the pace rises (11).** This replaces the pace that rose by itself, from 21 December. Two steady weeks now only make Captain Otto ask, and the card says what would change. A yes starts the next morning. “Not now” is left alone for 30 days, and “Keep it gentle” means he never asks. Easing is still automatic.
+- **Nothing earned changes.** Each save notes the day after its last one under the old rule (`pace.from`), and every day before that keeps the rises it had. `longRun.test.ts` checks tiers, stars and clusters on both sides.
+- **A way back (9).** After 7 days with nothing logged: carry on, just three things, or a fresh list. Goals taken off this way rest, whole, under “Off the list”, and come back one at a time or together.
+- **Second nature (9).** A goal done 10 times or more can be retired, with a small send-off. It isn't suggested, only offered in the goal's own menu.
+- **After something you already do (10).** “After I put the kettle on” shows above the goal. The app says new habits often take months, from [a review that found about two months at the middle of the range](https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/).
+- **Reminders (8).** The app makes a calendar file on the device, and the calendar does the ringing. It starts with plain words, because a calendar can be shared, and nothing in it names The Raven. The app keeps no note of it, so it can't change or remove one later.
+- Rules in `longRun.ts`, `pace.ts` and `calendar.ts`, words in `goalLines.ts`, cards in `RavenGoals.tsx` and `RavenCalendar.tsx`. Saved as `pace`, `aside`, `back` and a goal's `after`, all optional.
+
 ### The lore is gospel (26 December 2026)
 
 bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at the top of [`dwmw-canon.md`](dwmw-canon.md) and in `CLAUDE.md`. Every line in the app was read against the show's own episode descriptions, and what disagreed was changed: Mythtropica is a golden planet with glass bridges and eyes in its clouds, Death and Storyella are married, his tutorial is four minutes long, and dubbloons have Bob's face on them. Harder voyages and crew journeys now say that they are new stories and not from the show. No saved name or id changed. What was invented and still needs bobdub's yes is listed on the canon page.

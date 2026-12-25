@@ -15,7 +15,8 @@
  */
 import { awardMilestones, progress } from "./rewards"
 import { catalogueQuest, questsFor, questsIn, type CatalogueQuest } from "./questCatalogue"
-import { earnsStar, type GentleSpan } from "./pace"
+import { answerPace, earnsStar, type GentleSpan, type PaceBook } from "./pace"
+import { answerBack, bringBack, setAside, tieGoal, type BackChoice, type SetAside } from "./longRun"
 import { COMPANY_GOAL, changeCompany, countsForStar, type CompanyBook, type CompanyChange } from "./company"
 import { changeCare, friendDays, tripsHeard, type CareBook, type CareChange } from "./care"
 import { placeKnown } from "./careLines"
@@ -64,6 +65,8 @@ export interface Goal {
   once?: true
   /** The part of the day the player likes to do it in. Only sorts the list: nothing is ever late. */
   when?: DayPart
+  /** Something the player already does, which this goal comes after: "I put the kettle on". */
+  after?: string
 }
 
 export type DayPart = "morning" | "afternoon" | "evening"
@@ -133,6 +136,12 @@ export interface Voyage {
   lastPage?: LocalDay
   /** When the player has kept the pace gentle, oldest first. The last span has no `to` while it is on. */
   gentle?: GentleSpan[]
+  /** From when the crew ask before the pace rises, and what the player said (pace.ts). Added the first morning after the rule arrived. */
+  pace?: PaceBook
+  /** Goals off the list but kept: resting, or second nature by now (longRun.ts). Oldest first. */
+  aside?: SetAside[]
+  /** The last day the player chose how to come back after a break (longRun.ts). */
+  back?: LocalDay
   /** What the player called their own goals that have left the list, so the log can still name them. */
   past?: Record<string, string>
   /** The player's own constellations, oldest first (sky.ts). */
@@ -173,6 +182,11 @@ export type VoyageAction =
   | { type: "repeat"; id: GoalId; every: Repeat }
   | { type: "when"; id: GoalId; when: DayPart | null }
   | { type: "keepGentle"; on: boolean }
+  | { type: "pace"; yes: boolean }
+  | { type: "after"; id: GoalId; after: string | null }
+  | { type: "aside"; id: GoalId; why: SetAside["why"] }
+  | { type: "bringBack"; /** One goal, or every resting one. */ id: GoalId | "resting" }
+  | { type: "back"; choice: BackChoice }
   | { type: "remove"; id: GoalId }
   | { type: "setOff" }
   | { type: "acceptQuest"; id: GoalId }
@@ -480,7 +494,9 @@ export function nextGoal(v: Voyage): GoalId | null {
 export function rollDay(v: Voyage, day: LocalDay): Voyage {
   if (!isDay(day) || day <= v.day) return v
   // One-offs that are done have nothing left to ask. Their stars and their names stay.
-  return { ...v.goals.filter((g) => g.once && v.completed.some((c) => c.goal === g.id)).reduce((next, g) => removeGoal(next, g.id), v), day }
+  const kept = v.goals.filter((g) => g.once && v.completed.some((c) => c.goal === g.id)).reduce((next, g) => removeGoal(next, g.id), v)
+  // Everything logged so far was lived under the old rule, so asking begins the day after it.
+  return { ...kept, day, pace: v.pace ?? { from: nextDay(v.day) } }
 }
 
 /** Monday 0 to Sunday 6. */
@@ -562,7 +578,7 @@ const repeats = (every: Repeat | undefined): Pick<Goal, "every" | "on" | "once">
 export function addGoal(v: Voyage, label: string, every?: Repeat, when?: DayPart): Voyage {
   const texts = label.split("\n").map((t) => t.trim().slice(0, 80)).filter(Boolean).slice(0, Math.max(0, MAX_GOALS - v.goals.length))
   if (!texts.length) return v
-  const used = [...v.goals.map((g) => g.id), ...v.completed.map((c) => c.goal)]
+  const used = [...v.goals.map((g) => g.id), ...(v.aside ?? []).map((a) => a.goal.id), ...v.completed.map((c) => c.goal)]
   const n = used.reduce((max, id) => {
     const m = /^own-(\d+)$/.exec(String(id))
     return m ? Math.max(max, Number(m[1])) : max
@@ -600,6 +616,8 @@ export function keepGentle(v: Voyage, on: boolean): Voyage {
   const last = spans[spans.length - 1]
   if (on === gentleOn(v)) return v
   if (!on) return { ...v, gentle: [...spans.slice(0, -1), { ...last, to: v.day }] }
+  // Asking for gentle takes back a yes given earlier the same day.
+  if (v.pace?.said?.some((a) => a.yes && a.day === v.day)) return keepGentle({ ...v, pace: { ...v.pace, said: v.pace.said.filter((a) => a.day !== v.day) } }, on)
   if (last?.to === v.day) return { ...v, gentle: [...spans.slice(0, -1), { from: last.from }] }
   return { ...v, gentle: [...spans, { from: v.day }] }
 }
@@ -652,6 +670,11 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "repeat": return repeatGoal(v, a.id, a.every)
     case "when": return placeGoal(v, a.id, a.when)
     case "keepGentle": return keepGentle(v, a.on)
+    case "pace": return answerPace(v, a.yes)
+    case "after": return tieGoal(v, a.id, a.after)
+    case "aside": return setAside(v, a.id, a.why)
+    case "bringBack": return bringBack(v, a.id)
+    case "back": return answerBack(v, a.choice)
     case "remove": return removeGoal(v, a.id)
     case "setOff": return setOff(v)
     case "acceptQuest": return acceptQuest(v, a.id)
