@@ -4,7 +4,7 @@ import { catalogueQuest, QUEST_CATALOGUE } from "./questCatalogue"
 import { doneLines } from "./crew"
 import { AFTER_EPISODES } from "./episodeLines"
 import { changeEpisodes, questStanding, stubsOf, whereOnShelf } from "./episodes"
-import { applyAction, finish, labelFor, startVoyage, type Voyage } from "./voyage"
+import { applyAction, finish, labelFor, rollDay, startVoyage, type Voyage } from "./voyage"
 
 const v = startVoyage("2026-12-25")
 const first = AFTER_EPISODES[0]
@@ -66,6 +66,18 @@ describe("episode quests and quizzes", () => {
     expect(done.stars).toHaveLength(1)
     expect(questStanding(applyAction(done, { type: "remove", id: first.quest.id }), first)).toBe("done")
     expect(questStanding({ ...v, paths: { voyage: false } }, first)).toBe("no-list")
+  })
+
+  it("leaves the list the day after it's done, and can be taken on again", () => {
+    const { id } = first.quest
+    const take = (x: Voyage) => applyAction(x, { type: "acceptQuest", id })
+    const waiting = rollDay(take(v), "2026-12-28")
+    expect(questStanding(waiting, first)).toBe("on-list")
+    const after = rollDay(finish(waiting, id), "2026-12-29")
+    expect(questStanding(after, first)).toBe("done")
+    const again = rollDay(take(after), "2026-12-30")
+    expect(questStanding(again, first)).toBe("on-list")
+    expect(finish(again, id).stars).toHaveLength(2)
   })
 
   it("keeps one stub for each quiz, and nothing else changes", () => {

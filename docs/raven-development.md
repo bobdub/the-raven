@@ -8,6 +8,12 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 - **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
 
+**Everything together again (25 December 2026).** The helpers, shared sky, episode quests, timelines, fan stories and practice token economy were checked as one app, with a save made by the version before.
+
+- A quest from an episode leaves the list the day after it's done. Before, trying all 18 would have left 18 more goals on every day's list. It can be taken on again.
+- A one-off goal somebody had done on an earlier day stays until it's done again. It used to vanish overnight.
+- Two years with every quest done twice bring the same treasures and dubbloons as two years without (`longVoyage.test.ts`).
+
 ### Other timelines
 
 bobdub said yes to “crew journeys from your unmade scripts, where things went differently”.
@@ -691,7 +697,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `npm test`: 643 tests.
 - `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
-- `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 21 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
+- `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 31 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.

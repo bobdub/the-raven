@@ -61,7 +61,7 @@ function save() {
     doubloons: { bought: [{ id: "flag", paid: 1, day: day(10) }] },
     sailings: [{ voyage: "with-dan", level: 1, day: day(8), from: 0, home: day(14) }, { voyage: "pirate-bay", level: 2, day: day(18), from: 40 }],
     friends: { me: "Ash", buddies: [{ id: "buddy-1", name: "Rowan", day: day(5) }] },
-    paths: { voyage: true, crew: true, wallet: true, lessons: ["log"] },
+    paths: { voyage: true, crew: true, wallet: true, lessons: ["log"], purse: { address: "raven1madeupaddress", done: ["pockets", "name"], token: { name: "Made up", symbol: "MADE" }, things: [] } },
   }
 }
 async function copy() {
@@ -157,13 +157,18 @@ async function copy() {
     check("older save: a harder voyage under way is open on Today", await page.locator("#raven-sailings").isVisible())
     await shot("older-save-today", true)
     const { names, later } = await findAll("older save", seat)
-    check("older save: friends, Ember, journeys and harder voyages are on the list", ["Buddies, notes and presents", "Ember", "Journeys with the crew", "Harder voyages"].every((n) => names.includes(n)))
+    check("older save: friends, Ember, journeys, voyages and everything newer are on the list", ["Buddies, notes and presents", "Ember", "Journeys with the crew", "Harder voyages", "Other timelines", "Episode quests and quizzes", "Read or write a crew story", "Help somebody new, or ask for a helper", "Practice bounties, token rewards and the donation board"].every((n) => names.includes(n)))
     check("older save: nothing reached before is locked away", later.every((l) => /Goals off the list|Constellations your friends/.test(l)), later.join(" / "))
     await turnPage(page, "Friends")
     check("older save: the buddy is still there", (await page.getByText("Rowan").count()) > 0)
     await turnPage(page, "Join")
     check("older save: the lesson's flag is still up", (await page.locator("#raven-lesson-log").innerText()).includes("⚑"))
     await shot("join", true)
+    await turnPage(page, "Wallet")
+    check("older save: the practice wallet still holds its token", (await page.locator("body").innerText()).includes("MADE"))
+    check("older save: the tavern's practice tokens start at week one", /Week 1/.test(await page.getByRole("status", { name: "Your practice SWARM" }).innerText()))
+    check("practice tokens are read out by name, not as a bee", (await page.getByRole("img", { name: "practice SWARM" }).count()) > 0)
+    await shot("wallet", true)
     await turnPage(page, "Today")
     await button("Get out of bed").click()
 
@@ -213,6 +218,13 @@ async function copy() {
     const size = await page.evaluate(() => ({ screens: document.documentElement.scrollHeight / innerHeight, press: [...document.querySelectorAll("button, summary, a[href]")].filter((e) => e.checkVisibility()).length }))
     check("first day: Today is under three phone screens, with fewer than 30 things to press", size.screens < 3 && size.press < 30, JSON.stringify(size))
     await shot("first-day-today", true)
+    for (const name of ["Care", "Join", "Wallet", "Crew", "Stars", "Friends", "You"]) {
+      await turnPage(page, name)
+      await page.waitForTimeout(200)
+      const long = await page.evaluate(() => document.documentElement.scrollHeight / innerHeight)
+      check(`first day: ${name} is ${long.toFixed(1)} phone screens long, under five`, long < 5)
+      await shot(`first-day-${name.toLowerCase()}`, true)
+    }
     await findAll("first day", seat)
     await button("More").click()
     await shot("more", true)

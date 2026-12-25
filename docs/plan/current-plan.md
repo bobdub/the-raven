@@ -105,6 +105,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] A way for fans to write crew stories and send them to bobdub, who chooses ([how it works](../fan-stories.md))
 - [x] Co-Pilot, Navigator and Life Support, three ways to help somebody new, on the Join page (bobdub, 25 December 2026). The words are new for The Raven
 - [x] Showing a friend a constellation by a name and shape, and never the goals behind it (bobdub, 25 December 2026). The words and shapes are Proposed
+- [x] Check the six new parts together, with a save from the version before, then publish
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)
