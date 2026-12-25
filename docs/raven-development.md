@@ -13,6 +13,7 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 - A quest from an episode leaves the list the day after it's done. Before, trying all 18 would have left 18 more goals on every day's list. It can be taken on again.
 - A one-off goal somebody had done on an earlier day stays until it's done again. It used to vanish overnight.
 - Two years with every quest done twice bring the same treasures and dubbloons as two years without (`longVoyage.test.ts`).
+- **Published:** `6b2c39b` (up to pull request 114) on 25 December 2026. On the live page, the goals, paths, small screens, reliability, wallet, together, episodes, helpers, shared sky, stories, timelines and friends checks pass.
 
 ### Other timelines
 
