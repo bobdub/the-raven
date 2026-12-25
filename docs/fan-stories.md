@@ -4,7 +4,7 @@ Fans write a crew adventure in the app, on **Crew**, under “Stories by fans, a
 
 ## For bobdub
 
-**1. A story arrives** in the comments under [The Raven Fan Stories](https://www.youtube.com/shorts/XkiHNE_Kkws) on YouTube. Look in “Held for review” in YouTube Studio too, because YouTube may hold some long comments there. Somebody may also send you one directly, as words or a file.
+**1. A story arrives** in the comments under [the fan stories video](https://www.youtube.com/watch?v=zoVeuwdDSG4) on YouTube. Some may land under [the Short](https://www.youtube.com/shorts/XkiHNE_Kkws) instead, so look there too. Look in “Held for review” in YouTube Studio too, because YouTube may hold some long comments there. Somebody may also send you one directly, as words or a file.
 
 **2. Read it** right there, or as a reader would: copy the whole story, open The Raven, and go to Crew → Stories by fans, and yours → Read a story somebody sent you. A long one may come in parts. Paste them in one after another.
 

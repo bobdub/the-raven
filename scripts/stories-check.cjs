@@ -83,7 +83,7 @@ const check = (name, ok) => {
   for (const box of await page.getByRole("checkbox").all()) await box.check()
   await look("sending")
   const place = page.getByRole("link", { name: "Copy it and open YouTube" })
-  check("the button leads to the fan stories video", (await place.getAttribute("href")) === "https://www.youtube.com/shorts/XkiHNE_Kkws")
+  check("the button leads to the fan stories video", (await place.getAttribute("href")) === "https://www.youtube.com/watch?v=zoVeuwdDSG4")
   await place.scrollIntoViewIfNeeded()
   await look("where to send it")
   const [file] = await Promise.all([page.waitForEvent("download"), button("Save it as a file").click()])
