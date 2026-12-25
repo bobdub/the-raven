@@ -107,6 +107,9 @@ const voyageShape = shape({
       opened: opt(list(shape({ code: str, day }))),
     }),
   ),
+  sailings: opt(
+    list(shape({ voyage: str, level: (x) => Number.isSafeInteger(x) && (x as number) >= 2, day, from: (x) => Number.isSafeInteger(x) && (x as number) >= 0, plan: opt(shape({ snag: str, move: str })), home: opt(day) })),
+  ),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
 
@@ -144,6 +147,8 @@ export function contents(v: Voyage): string {
   if (v.sky?.length) parts.push(count(v.sky.length, "constellation"))
   if (v.care?.reflections?.length) parts.push(count(v.care.reflections.length, "written page"))
   if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
+  const prizes = v.sailings?.filter((s) => s.home).length
+  if (prizes) parts.push(count(prizes, "voyage prize"))
   const flags = v.paths?.lessons?.filter(isLesson).length
   if (flags) parts.push(count(flags, "signal flag"))
   const trophies = v.paths?.purse?.done.filter(isActivity).length

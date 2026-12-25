@@ -42,6 +42,7 @@ import {
 } from "../../../lib/raven/crew"
 import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { Doubloons } from "./RavenDoubloons"
+import { PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
 import { TREASURES, treasures } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
 import { PORTRAITS } from "../../../lib/raven/portraits"
@@ -355,6 +356,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     today: (
       <>
         {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
+        {!resting && <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
@@ -402,7 +404,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {mine && (
           <>
             {chapters.map((c) => (
-              <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
+              <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} harder motion={prefs.motion} />
             ))}
             {rooms.map((r) => (
               <RoomCard key={r.info.room} state={r} voyage={voyage} onAction={onAction} />
@@ -416,6 +418,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <>
         {naming}
         <Milestone voyage={voyage} onAction={onAction} tokens={false} />
+        <PrizeCard voyage={voyage} motion={prefs.motion} />
         <TreasureShelf voyage={voyage} />
         <Doubloons voyage={voyage} onAction={onAction} motion={prefs.motion} />
         <StarChart voyage={voyage} />
@@ -983,7 +986,7 @@ function Aboard({ voyage }: { voyage: Voyage }) {
  * "Set off now"); once open, the crew's quests can be added to the list one by
  * one, and the clues or blooms they turned up are kept here for good.
  */
-function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & RavenPanelProps) {
+function ChapterCard({ state, voyage, onAction, harder = false, motion = false }: { state: ChapterState; /** The self-care app: once finished, a harder version takes its place. */ harder?: boolean; motion?: boolean } & RavenPanelProps) {
   const { chapter, found, finale, offers } = state
   const id = `raven-chapter-${chapter.course}`
   const other = chapter.course === "tavern" ? "flower" : "tavern"
@@ -1001,27 +1004,43 @@ function ChapterCard({ state, voyage, onAction }: { state: ChapterState } & Rave
   }
   const n = found.length
   const left = offers.filter((o) => !o.accepted)
+  const clues = n > 0 && (
+    <ul className="raven-panel__clues" aria-label={chapter.unit === "clue" ? "Clues found" : "Blooms in the porthole"}>
+      {found.map((q) => (
+        <li key={q.id}>{q.clue}</li>
+      ))}
+    </ul>
+  )
+  const kept = (
+    <p>
+      <strong>{chapter.unit === "clue" ? "The floorboard is up." : "The porthole is a garden."}</strong> You keep: {chapter.keepsake}
+    </p>
+  )
+  const replaced = harder && finale
   return (
     <section aria-labelledby={id} className="raven-panel__card raven-panel__card--chapter">
       <h3 id={id}>{chapter.title}</h3>
-      <p>{chapter.intro}</p>
-      {finale ? (
-        <p>
-          <strong>{chapter.unit === "clue" ? "The floorboard is up." : "The porthole is a garden."}</strong> You keep: {chapter.keepsake}
-        </p>
+      {replaced ? (
+        <>
+          <SailingPanel id={chapter.course} voyage={voyage} onAction={onAction} motion={motion} />
+          <details className="raven-panel__more">
+            <summary>The first time</summary>
+            {kept}
+            {clues}
+          </details>
+        </>
+      ) : (
+        <p>{chapter.intro}</p>
+      )}
+      {replaced ? null : finale ? (
+        kept
       ) : (
         <>
           <p>{n ? progressText(chapter, n) : `No ${chapter.unit}s yet. Any ${CLUES_TO_FINALE} of the crew’s jobs will do, on any days you like.`}</p>
           <Meter value={n} max={CLUES_TO_FINALE} label={`${n} of ${CLUES_TO_FINALE} ${chapter.unit}s ${chapter.goal}`} />
         </>
       )}
-      {n > 0 && (
-        <ul className="raven-panel__clues" aria-label={chapter.unit === "clue" ? "Clues found" : "Blooms in the porthole"}>
-          {found.map((q) => (
-            <li key={q.id}>{q.clue}</li>
-          ))}
-        </ul>
-      )}
+      {!replaced && clues}
       {left.length > 0 && <QuestOffers offers={left} unit={chapter.unit} voyage={voyage} onAction={onAction} />}
       {finale && !voyage.laterCourse && voyage.course === chapter.course && (
         <button type="button" className="raven-panel__choice" onClick={() => onAction({ type: "chooseLaterCourse", course: other })}>

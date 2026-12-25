@@ -20,9 +20,9 @@ const ROW_HEIGHT = 0.36
 const WIDTH = 1.35
 
 /** Three rows with a place for every treasure. An empty place is only a faint mark, never a gap to feel bad about. */
-export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasure[]; /** Bob’s keepsakes, along the top. */ brought?: readonly string[] }) {
+export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasure[]; /** Bob’s keepsakes, along the top. */ brought?: readonly Brought[] }) {
   return (
-    <group name="keepsake-shelf" userData={{ found: found.length, brought: brought.length }}>
+    <group name="keepsake-shelf" userData={{ found: found.length, brought: brought.filter((b) => b.icon).length }}>
       {/* Something to press between the treasures, and the back of the shelf */}
       <mesh position={[0, (ROWS * ROW_HEIGHT) / 2 + 0.06, -0.14]}>
         <boxGeometry args={[WIDTH, ROWS * ROW_HEIGHT + 0.12, 0.03]} />
@@ -53,34 +53,73 @@ export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasur
           </mesh>
         )
       })}
-      {brought.map((icon, i) => (
-        <Keepsake key={icon} icon={icon} position={[(i - (PER_ROW - 1) / 2) * 0.25, 0.08 + ROWS * ROW_HEIGHT, 0.03]} />
-      ))}
+      {brought.map(({ icon, prize }, i) => {
+        // The first five stand along the top. The two chapters’ prizes hang above them.
+        const above = i >= PER_ROW
+        const at: [number, number, number] = [above ? (i - PER_ROW - 0.5) * 0.6 : (i - (PER_ROW - 1) / 2) * 0.27, (above ? 0.52 : 0.08) + ROWS * ROW_HEIGHT, above ? -0.12 : 0.03 + (i % 2) * 0.05]
+        return icon && <Keepsake key={i} icon={icon} position={at} prize={prize} />
+      })}
       {found.length + brought.length > 0 && <pointLight position={[0, ROWS * ROW_HEIGHT + 0.4, 0.7]} intensity={1.6} distance={2.4} color="#ffcf8a" />}
     </group>
   )
 }
 
+/** Something for the top of the shelf. `icon` is null until it's found. A harder voyage's prize has its colours, and a grade from 1 to 3. */
+export interface Brought {
+  icon: string | null
+  prize?: { colours: readonly string[]; grade: number }
+}
+
+/** The prize's rings and rays, as RavenSailings.tsx draws them on the page. */
+function drawPrize(g: CanvasRenderingContext2D, { colours, grade }: NonNullable<Brought["prize"]>) {
+  const rays = [0, 12, 24][grade - 1]
+  g.save()
+  g.translate(128, 128)
+  for (let i = 0; i < rays; i++) {
+    g.rotate((2 * Math.PI) / rays)
+    g.fillStyle = colours[i % grade]
+    g.beginPath()
+    g.moveTo(-9, -80)
+    g.lineTo(0, i % 2 ? -112 : -126)
+    g.lineTo(9, -80)
+    g.fill()
+  }
+  g.beginPath()
+  g.arc(0, 0, 82, 0, 2 * Math.PI)
+  g.fillStyle = "#1a130d"
+  g.fill()
+  for (let i = 0; i < grade; i++) {
+    g.beginPath()
+    g.arc(0, 0, 80 - i * 9, 0, 2 * Math.PI)
+    g.lineWidth = 8
+    g.strokeStyle = colours[i]
+    g.stroke()
+  }
+  g.restore()
+}
+
 /** One treasure, standing on the shelf as a small picture. */
-function Keepsake({ icon, position }: { icon: string; position: [number, number, number] }) {
+function Keepsake({ icon, position, prize }: { icon: string; position: [number, number, number]; prize?: Brought["prize"] }) {
   const map = useMemo(() => {
     const c = document.createElement("canvas")
-    c.width = c.height = 128
+    c.width = c.height = prize ? 256 : 128
     const g = c.getContext("2d")!
     g.font = "96px sans-serif"
     g.textAlign = "center"
     g.textBaseline = "middle"
     // Icons with no colours of their own are drawn in cream, so they show on dark wood.
+    if (prize) drawPrize(g, prize)
     g.fillStyle = "#f6ecd9"
-    g.fillText(icon, 64, 70)
+    g.fillText(icon, c.width / 2, c.width / 2 + 6)
     const t = new CanvasTexture(c)
     t.colorSpace = SRGBColorSpace
     return t
-  }, [icon])
+  }, [icon, prize?.grade, prize?.colours]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => map.dispose(), [map])
+  const size = prize ? 0.26 + prize.grade * 0.05 : 0.25
   return (
-    <mesh position={[position[0], position[1] + 0.13, position[2]]}>
-      <planeGeometry args={[0.25, 0.25]} />
+    <mesh position={[position[0], position[1] + size / 2 + 0.005, position[2]]}>
+      <planeGeometry args={[size, size]} />
       <meshBasicMaterial map={map} transparent toneMapped={false} />
     </mesh>
   )

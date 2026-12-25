@@ -6,6 +6,15 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Harder voyages.** bobdub: “after each journey is done another more difficult journey version must replace the journey - or voyage - so they are repeatable and each one gives better rewards - bigger and more colourful with more backstory and more difficult to earn - all aimed at strengthening willpower and resilience while receiving encouragement and motivation”.
+
+- **Which voyages:** the seven with something for the player to do: the two story chapters and the five places Bob goes. Her ten other adventures have no job, so they stay as they were.
+- **How hard:** 3 different days at any size, then 5 at the usual size, then 7 with 2 at the bigger size. After the fourth they go on for good, a day longer each time up to 12. The chapters ask for different jobs too. “Keep it gentle” lets every size count.
+- **Willpower and resilience:** from the third, the player picks an “if this gets in the way, I’ll do that” plan before setting out. Days needn't be in a row, nothing runs out, and coming back after a gap is noticed.
+- **Rewards:** a prize that gets bigger and gains colours, 15, 25, 40 and then 10 more dubbloons each time, and another page of the story. Prizes stand on the cabin shelf and on Stars.
+- **Encouragement** is the app's own voice and only says what the player really did. The crew keep to their scenes.
+- Rules in `sailings.ts`, words in `sailingLines.ts`, pages in `RavenSailings.tsx`. Saved as `sailings`; older saves open as before, with a harder version waiting for whatever is already finished. Check: `node scripts/sailings-check.cjs [base] [folder] [phone|large|ship]`.
+
 **The crew talk like the show again.** A visit as somebody having a hard week found the chat asking counsellor's questions and giving advice. Of 700 chat replies, 7 had a second crew member in them. bobdub said it was off course and agreed the style from three samples. Now:
 
 - All ten characters' chat replies are small scenes between the crew, in `chatLines.ts`. There are fewer of them, and each is a scene.

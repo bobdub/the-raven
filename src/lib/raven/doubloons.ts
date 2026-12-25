@@ -11,7 +11,7 @@
  *
  * - Found: Bob brings some home from every journey, the same for everybody.
  *   Worked out from the save, so journeys made before dubbloons count too, and
- *   nothing found can be lost or farmed.
+ *   nothing found can be lost or farmed. Harder voyages bring more (sailings.ts).
  * - Spent: on things for the cabin. Each is bought once and kept. Nothing sells
  *   out, goes up in price or is only here today.
  * - Given: to the crew, or to a real person as a code the player sends
@@ -23,6 +23,7 @@
 import { deathInvited, type LocalDay, type Voyage } from "./voyage"
 import { PLACE_TRIPS, adventure } from "./careLines"
 import type { Line } from "./crew"
+import { sailingsFind } from "./sailings"
 import type { CrewId } from "./talk"
 
 /** What Bob brings back from a journey, and from one to a place in the show. */
@@ -83,11 +84,11 @@ const total = (ns: number[]) => ns.reduce((a, b) => a + b, 0)
 /** What the n-th journey (from 0) brings home. */
 export const journeyFind = (n: number): number => (adventure(n).place ? PLACE_FIND : JOURNEY_FIND)
 
-/** Everything found so far: each story heard, and each keepsake from a place. */
+/** Everything found so far: each story heard, each keepsake from a place, and each harder voyage brought home. */
 export function doubloonsFound(v: Voyage): number {
   const journeys = (v.care?.trips ?? []).filter((t) => t.heard).map((_, n) => journeyFind(n))
   const keepsakes = PLACE_TRIPS.filter((t) => v.completed.some((c) => c.goal === t.place.quest)).length
-  return total(journeys) + keepsakes * KEEPSAKE_FIND
+  return total(journeys) + keepsakes * KEEPSAKE_FIND + sailingsFind(v)
 }
 
 export function purse(v: Voyage): number {

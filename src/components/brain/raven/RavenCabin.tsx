@@ -35,7 +35,7 @@ import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
 import { CREW_ROSTER } from "../../../lib/raven/talk"
-import { keepsakes } from "../../../lib/raven/places"
+import { shelfTop } from "../../../lib/raven/places"
 import { cabinThings, doubloonsShown, purse } from "../../../lib/raven/doubloons"
 import { EmberCushion, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
@@ -428,7 +428,7 @@ function Speaker() {
 function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"]; animate: boolean; pick: (p: CabinPick) => void }) {
   const ember = emberState(voyage).stage
   const found = treasures(voyage)
-  const brought = keepsakes(voyage).filter((k) => k.found).map((k) => k.place.icon)
+  const brought = shelfTop(voyage)
   return (
     <>
       <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>

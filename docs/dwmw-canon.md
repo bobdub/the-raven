@@ -127,6 +127,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | 24 constellation legends and 14 treasures | `legends.ts`, `treasures.ts` |
 | Dubbloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
+| The harder voyages: 25 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past | `sailingLines.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |

@@ -8,6 +8,7 @@
 import { tripsHeard } from "./care"
 import { PLACE_TRIPS, placeKnown, type Adventure, type Place } from "./careLines"
 import { catalogueQuest, type CatalogueQuest } from "./questCatalogue"
+import { LAST_CHARTED, prizes, routeFor, routeOf, storyOf, type SailingId } from "./sailings"
 import type { Voyage } from "./voyage"
 
 export interface PlaceState {
@@ -33,3 +34,17 @@ export const keepsakeFound = (v: Voyage, place: Place): boolean => v.completed.s
 
 /** Every place's keepsake, and whether it's been found, for the top of the cabin shelf. */
 export const keepsakes = (v: Voyage): Array<{ place: Place; found: boolean }> => PLACE_TRIPS.map(({ place }) => ({ place, found: keepsakeFound(v, place) }))
+
+/**
+ * What stands along the top of the cabin shelf: each place's keepsake in its
+ * own spot, then the two chapters. A prize from a harder voyage takes the
+ * keepsake's place, bigger and in more colours.
+ */
+export function shelfTop(v: Voyage): Array<{ icon: string | null; prize?: { colours: readonly string[]; grade: number } }> {
+  const won = prizes(v)
+  const spot = (id: SailingId, icon: string | null) => {
+    const best = won.find((s) => s.voyage === id)
+    return best ? { icon: storyOf(id, best.level).prize.icon, prize: { colours: routeOf(id).colours, grade: Math.min(best.level, LAST_CHARTED) - 1 } } : { icon }
+  }
+  return [...keepsakes(v).map(({ place, found }) => spot(routeFor(place.quest)!.id, found ? place.icon : null)), spot("tavern", null), spot("flower", null)]
+}
