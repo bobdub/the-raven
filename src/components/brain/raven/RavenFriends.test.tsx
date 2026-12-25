@@ -114,6 +114,40 @@ describe("the Friends page", () => {
     expect(sessionStorage.getItem("raven.parcel")).toBeNull()
   })
 
+  it("shows a friend a constellation by a name and shape picked for them", async () => {
+    const v = withAnna()
+    const sky = [{ until: "milestone:7", day: v.day, name: "The Kettle", legend: "kettle" }]
+    render(<App from={{ ...v, stars: [{ source: "milestone:7", colour: "silver", occurrence: null }], sky } as Voyage} />)
+    await go("Friends")
+    await press(/^Anna/)
+    await press("Show a constellation")
+    const title = screen.getByLabelText("What shall Anna know it as?")
+    // Captain Otto's name for it says it was about food, so it isn't offered, or accepted.
+    expect(title).toHaveValue("")
+    await userEvent.type(title, "The Second Kettle")
+    expect(screen.getByRole("button", { name: "Wrap it up" })).toBeDisabled()
+    expect(screen.getByText(/one of Captain Otto’s names/)).toBeInTheDocument()
+    await userEvent.clear(title)
+    await userEvent.type(title, "Ours")
+    await press("Whale")
+    await press("Wrap it up")
+    expect(screen.getByRole("heading", { name: "Your constellation is ready to show" })).toHaveFocus()
+    expect(saved.friends?.out?.[0].parcel).toEqual({ i: expect.any(String), p: PAIR, n: "Ben", k: "sky", c: "Ours", s: "whale" })
+    expect(saved.sky).toEqual(sky)
+  })
+
+  it("keeps a friend’s constellation until it’s taken down, and offers showing one only to somebody who has one", async () => {
+    render(<App from={withAnna()} />)
+    await go("Friends")
+    await paste({ ...base, i: "parcelnumber1", k: "sky", c: "The Long Tuesday", s: "moth" })
+    expect(screen.getByRole("heading", { name: "Anna has shown you a constellation" })).toHaveFocus()
+    expect(screen.queryByRole("button", { name: "Show one of yours" })).toBeNull()
+    const theirs = screen.getByRole("region", { name: "Your friends’ sky" })
+    expect(within(theirs).getByText(/shape of a moth/)).toBeInTheDocument()
+    await press("Take down The Long Tuesday, from Anna")
+    expect(screen.queryByRole("region", { name: "Your friends’ sky" })).toBeNull()
+  })
+
   it("offers a friend’s own words on a hard day", async () => {
     const v = withAnna()
     v.friends!.in = [{ day: v.day, s: 1, parcel: { ...base, i: "parcelnumber1", k: "note", h: "love", x: "I’m so glad you exist." } }]

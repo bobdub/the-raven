@@ -30,3 +30,4 @@
 .raven-panel .raven-stories__tick input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; }
 .raven-stories__desk { display: block; box-sizing: border-box; min-height: 2.75rem; margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: var(--raven-accent); color: #0d2516; font-weight: 700; font-size: 1.125rem; text-align: center; text-decoration: none; }
 .raven-stories__words { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; user-select: all; }
+.raven-stories a:not(.raven-stories__desk) { color: var(--raven-amber); }
