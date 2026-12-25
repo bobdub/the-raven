@@ -26,7 +26,7 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
 | **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
-| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
+| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026) |
 | **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
 | **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
 | **Storyella** | Warm golden light, petal dress, amber-glass wings | Says only “oooooooooo”. Movement and light do the rest; Roger translates in the log |

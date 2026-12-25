@@ -262,7 +262,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       if (story.found === 0) return { text: "No slippers in sight. Something tells you to look under the bunk once you’re up.", lines: [] }
       if (story.found === 1)
         return {
-          text: everDone(v, "bed") ? "One slipper is under the bunk. The other one is somewhere aboard." : "One slipper is on Edworthy’s desk. Its partner is somewhere aboard.",
+          text: everDone(v, "bed") ? "One slipper is under the bunk. The other one is somewhere aboard." : "One slipper is on Lord Edworthy’s desk. Its partner is somewhere aboard.",
           lines: say([{ speaker: "Bob", text: "Slippers come in twos." }]),
         }
       return {
@@ -271,7 +271,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       }
     case "desk":
       if (isComplete(v, "work"))
-        return { text: "Edworthy’s list is rolled up. The other slipper sits where his flask used to rest.", lines: say([{ speaker: "Lord Edworthy", text: "Mind the flask." }]) }
+        return { text: "Lord Edworthy’s list is rolled up. The other slipper sits where his flask used to rest.", lines: say([{ speaker: "Lord Edworthy", text: "Mind the flask." }]) }
       return everDone(v, "work")
         ? { text: "Lord Edworthy has started a fresh list. The other slipper is still on the desk.", lines: say([{ speaker: "Lord Edworthy", text: "A new day deserves a new list. This one is barely three pages." }]) }
         : { text: "Lord Edworthy’s list unrolls off the desk and across the floor. It is on its fourth page.", lines: say([{ speaker: "Lord Edworthy", text: "Do pick the first actual job. I’m terribly curious which it will be." }]) }

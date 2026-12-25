@@ -226,8 +226,8 @@ export const CREW: Readonly<Record<"bed" | "wash" | "galley" | "work" | "greetin
       ],
     ],
     step: { speaker: "Lord Edworthy", text: "One item crossed off. I shall add it back so we may cross it off again later." },
-    result: "Edworthy’s endless list rolls up. The other slipper was on the desk all along.",
-    cues: [{ id: "listRolledUp", text: "Edworthy’s list is rolled up.", animated: true }],
+    result: "Lord Edworthy’s endless list rolls up. The other slipper was on the desk all along.",
+    cues: [{ id: "listRolledUp", text: "Lord Edworthy’s list is rolled up.", animated: true }],
   },
   greeting: {
     giver: "Dan",

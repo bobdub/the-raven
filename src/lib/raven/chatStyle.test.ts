@@ -47,6 +47,15 @@ describe("how the crew talk", () => {
     expect(bad(({ id, scene }) => id !== "death" && speakers(scene).includes("Death"))).toEqual([])
   })
 
+  it("always gives Lord Edworthy his title", () => {
+    const sources = import.meta.glob<string>("./*.ts", { query: "?raw", import: "default", eager: true })
+    const code = Object.entries(sources).filter(([file]) => !/test|portraits/.test(file))
+    expect(code.length).toBeGreaterThan(20)
+    const said = code.flatMap(([, text]) => text.split("\n").filter((l) => !/^\s*(\*|\/)/.test(l)))
+    expect(said.filter((l) => /(?<!Lord )Edworthy|(?<!LORD )EDWORTHY/.test(l))).toEqual([])
+    expect(CHAT_CREW.find((c) => c.id === "edworthy")?.short).toBe("Lord Edworthy")
+  })
+
   it("never uses the same scene twice", () => {
     expect(new Set(all.map((s) => s.scene)).size).toBe(all.length)
   })
