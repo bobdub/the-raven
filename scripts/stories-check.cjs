@@ -1,6 +1,6 @@
 /**
  * Browser check for stories by fans, against `npx vite preview --port 4173`: read the example, write one,
- * send it as far as GitHub's address without going there, and open it as somebody else would.
+ * wrap it up, copy it and save it as a file, and open it as somebody else would.
  * Usage: node scripts/stories-check.cjs [base] [screenshot folder] [phone|large|desktop]
  */
 const { chromium } = require("playwright")
@@ -82,10 +82,6 @@ const check = (name, ok) => {
   await page.getByLabel(/^The name to show with it/).fill("Anna")
   for (const box of await page.getByRole("checkbox").all()) await box.check()
   await look("sending")
-  const link = page.getByRole("link", { name: "Open GitHub with my story" })
-  const href = new URL(await link.getAttribute("href"))
-  check("GitHub's page is the one for stories, with the story in it", href.origin === "https://github.com" && href.searchParams.get("template") === "crew-story.yml" && href.searchParams.get("story").includes("The Kettle’s Day Off"))
-  check("the address holds no email", !/@/.test(decodeURIComponent(href.href)))
   const [file] = await Promise.all([page.waitForEvent("download"), button("Save it as a file").click()])
   check("it saves as a file with its own name", file.suggestedFilename() === "raven-story-the-kettle-s-day-off.txt")
   await button("Copy it").click()

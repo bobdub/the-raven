@@ -81,7 +81,7 @@ export interface Signed {
 
 // ── Tidying ────────────────────────────────────────────────────────────
 
-/** One line, without control characters or the ones that turn text backwards. Backticks would end the box a story sits in on GitHub. */
+/** One line, without control characters or the ones that turn text backwards. Backticks turn into something else in many places people write. */
 const tidy = (s: string, max: number) => [...s.replace(/[\p{Cc}\u2028\u2029\u202A-\u202E\u2066-\u2069]/gu, " ").replace(/`/g, "’").replace(/\s+/g, " ").trim()].slice(0, max).join("").trim()
 
 const TAKEN = /^(scene|choice)\b|^(title|about|credit|with|permission|the end|what happens)$/i
@@ -149,18 +149,6 @@ const START = /^(.*?)A story for The Raven \(format (\d+)\)\s*$/
 const PERMISSION = "my own work, may be edited, shared under CC BY 4.0"
 const NO_NAME = "(no name, please)"
 const LETTERS = ["A", "B"] as const
-const WIDTH = 76
-
-/** Breaks a long line, with the rest of it set in so that it can be put back together. */
-function fold(line: string): string {
-  const rows = [""]
-  for (const word of line.split(" ")) {
-    const row = rows[rows.length - 1]
-    if (row.trim() && row.length + word.length + 1 > WIDTH) rows.push(`  ${word}`)
-    else rows[rows.length - 1] = row ? `${row} ${word}` : word
-  }
-  return rows.join("\n")
-}
 
 export function writeOut(story: Story, by: string | null): string {
   const s = finished(story)
@@ -181,7 +169,7 @@ export function writeOut(story: Story, by: string | null): string {
     "",
     "The end.",
   ]
-  return rows.map(fold).join("\n")
+  return rows.join("\n")
 }
 
 export type ReadIn = ({ is: "story" } & Signed) | { is: "none" } | { is: "newer" } | { is: "broken" }
@@ -199,7 +187,7 @@ export function readIn(text: string): ReadIn {
   let by: string | null = null
   let agreed = false
   let names: string[] = [NARRATOR, ...CREW]
-  /** Where the rest of a folded line goes. */
+  /** Where the rest of a line goes, if something on the way broke it in two. */
   let more: ((t: string) => void) | null = null
   let ended = false
   const field = (row: string, name: string) => (row.startsWith(`${name}: `) ? row.slice(name.length + 2) : null)
@@ -267,20 +255,35 @@ export function readIn(text: string): ReadIn {
 
 // ── Sending ────────────────────────────────────────────────────────────
 
-/**
- * Where stories go: bobdub's repository, which is already public. An address
- * of anybody's own must never be put here, because this app and its code are
- * public too.
- */
-const DESK = "https://github.com/bobdub/the-raven/issues/new?template=crew-story.yml"
-/** Longer addresses than this are refused, so a long story is pasted in by hand. */
-const MAX_ADDRESS = 7000
+export interface Place {
+  /** As it reads after “on”: “YouTube”, “Swarm Space”. */
+  name: string
+  url: string
+  /** What somebody needs to know first, such as whether they need an account. */
+  about: string
+  /** The most that fits in one post, if there is a limit. */
+  max?: number
+}
 
-/** A page on GitHub with the story already in it, if it fits. */
-export function deskAddress(title: string, words: string): { url: string; filled: boolean } {
-  const start = `${DESK}&title=${encodeURIComponent(`Story: ${tidy(title, MAX_TITLE)}`)}`
-  const full = `${start}&story=${encodeURIComponent(words)}`
-  return full.length <= MAX_ADDRESS ? { url: full, filled: true } : { url: start, filled: false }
+/**
+ * Where stories can be sent, best first. Each one adds a button, and with none
+ * the writer copies, shares or saves the story. bobdub chooses the places. An
+ * address of anybody's own must never be put here, because this app and its
+ * code are public.
+ *
+ * A YouTube comment holds 10,000 characters, so give YouTube `max: 9500`.
+ */
+export const PLACES: readonly Place[] = []
+
+/** The words in as few posts as will hold them, parted between scenes. Pasted one after another they are whole again. */
+export function inParts(words: string, max = Infinity): string[] {
+  const parts: string[] = []
+  for (const block of words.split("\n\n")) {
+    const joined = parts.length ? `${parts[parts.length - 1]}\n\n${block}` : block
+    if (parts.length && joined.length <= max) parts[parts.length - 1] = joined
+    else parts.push(block)
+  }
+  return parts
 }
 
 export const storyFile = (title: string): string => `raven-story-${tidy(title, MAX_TITLE).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "untitled"}.txt`

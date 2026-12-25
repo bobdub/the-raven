@@ -2,9 +2,10 @@ import { render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { useState } from "react"
 import { afterEach, describe, expect, it, vi } from "vitest"
-import { readIn } from "../../../lib/raven/stories"
+import { newDraft, readIn } from "../../../lib/raven/stories"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 import { RavenPanel } from "./RavenPanel"
+import { Send } from "./RavenStories"
 import { turnPage } from "./turnPage.testing"
 
 let saved: Voyage
@@ -68,14 +69,31 @@ describe("stories by fans", () => {
 
     vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText: copied } }))
     await userEvent.type(screen.getByLabelText(/^The name to show with it/), "Anna")
-    expect(screen.queryByRole("link", { name: "Open GitHub with my story" })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Copy it" })).toBeNull()
     for (const box of screen.getAllByRole("checkbox")) await userEvent.click(box)
     expect(screen.getByText("It hasn’t gone yet")).toBeInTheDocument()
     await press("Copy it")
     const words = (copied.mock.calls as unknown as string[][])[0][0]
     expect(readIn(words)).toMatchObject({ is: "story", by: "Anna", agreed: true, story: { title: "The Tea Incident", guests: ["Gary the crab"] } })
-    const link = screen.getByRole("link", { name: "Open GitHub with my story" }) as HTMLAnchorElement
-    expect(new URL(link.href).searchParams.get("story")).toBe(words)
+  })
+
+  it("leads to a place bobdub chose, a part at a time when it’s too long", async () => {
+    const copied = vi.fn(() => Promise.resolve())
+    const line = { speaker: "Bob", text: "Is it Tuesday?" }
+    const draft = { ...newDraft("a", "2026-12-25"), title: "Tea", scenes: [1, 2].map((n) => ({ place: `Deck ${n}`, lines: [line] })) }
+    const place = { name: "YouTube", url: "https://example.test/", about: "You need an account." }
+    const { rerender } = render(<Send draft={draft} onBack={() => {}} places={[place]} />)
+    for (const box of screen.getAllByRole("checkbox")) await userEvent.click(box)
+    vi.stubGlobal("navigator", Object.assign(Object.create(navigator), { clipboard: { writeText: copied } }))
+    const texts = () => (copied.mock.calls as unknown as string[][]).map((c) => c[0])
+    await userEvent.click(screen.getByRole("link", { name: "Copy it and open YouTube" }))
+    expect(readIn(texts()[0]).is).toBe("story")
+    rerender(<Send draft={draft} onBack={() => {}} places={[{ ...place, max: 200 }]} />)
+    await press("Copy part 1")
+    await press("Copy part 2")
+    expect(screen.queryByRole("button", { name: "Copy part 4" })).toBeNull()
+    expect(texts()[1]).toContain("Title: Tea")
+    expect(texts()[2]).toContain("Scene")
   })
 
   it("keeps what was written when the page is turned straight away", async () => {
