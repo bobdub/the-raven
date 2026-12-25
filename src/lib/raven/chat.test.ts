@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CHAT_CREW, newChat, openingLines, replyTo, soundsLikeDanger, thingIn, topicOf, twoThings, type ChatId } from "./chat"
-import { CRISIS_SPEAKER, VOICES } from "./chatLines"
+import { APP, CRISIS_SPEAKER, VOICES } from "./chatLines"
 
 const everyone = CHAT_CREW.map((c) => c.id)
 const say = (to: ChatId, texts: string[], seed = 0) => {
@@ -148,8 +148,8 @@ describe("answers", () => {
 
   it("keeps listening while somebody is telling them something heavy", () => {
     const [, b, c] = say("bob", ["I feel awful", "it's been like this since tuesday", "yes"])
-    expect(VOICES.bob.listen).toContain(b.lines[0].text)
-    expect(VOICES.bob.listen).toContain(c.lines[0].text)
+    expect(VOICES.bob.listen).toContain(b.lines.map((l) => `${l.speaker}: ${l.text}`).join(" || "))
+    expect(VOICES.bob.listen).toContain(c.lines.map((l) => `${l.speaker}: ${l.text}`).join(" || "))
     expect(c.state.help).toBe(1)
   })
 
@@ -224,5 +224,21 @@ describe("Dan's two things", () => {
   })
   it("still hears sadness first", () => {
     expect(replyTo("dan", "sad and lonely", newChat(0)).topic).toBe("lonely")
+  })
+})
+
+describe("what a new arrival asks", () => {
+  it("says plainly what the app is, whoever is asked", () => {
+    for (const q of ["what is this app?", "what is this place about?", "who are you and what do I do here", "How does this work?", "what's this for"])
+      for (const { id } of CHAT_CREW) expect(APP, `${id}: ${q}`).toContain(say(id, [q])[0].lines.filter((l) => l.speaker !== "Storyella").map((l) => `${l.speaker}: ${l.text}`).join(" || "))
+    expect(topicOf("what is this bee doing", "mike")).not.toBe("app")
+  })
+
+  it("notices a lost job, and then listens", () => {
+    for (const q of ["I lost my job this week", "I got fired", "I've been made redundant"]) expect(topicOf(q, "mike"), q).toBe("job")
+    for (const q of ["I got my job done", "I lost my wallet", "I fired up the oven"]) expect(topicOf(q, "mike"), q).not.toBe("job")
+    const [a, b] = say("mike", ["I lost my job this week", "it was on tuesday"])
+    expect(a.lines.map((l) => l.speaker)).toEqual(["Lord Edworthy", "Bob", "Mike"])
+    expect(VOICES.mike.listen).toContain(b.lines.map((l) => `${l.speaker}: ${l.text}`).join(" || "))
   })
 })

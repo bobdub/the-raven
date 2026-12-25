@@ -2,9 +2,23 @@
 
 Living record of decisions, finished features and remaining work. Update it with every change to the game.
 
-Last updated 24 December 2026 · Save and restore, the two paths and Join the crew · branch `claude/project-thread-jxlljs`
+Last updated 25 December 2026 · Save and restore, the two paths and Join the crew · branch `claude/project-thread-jxlljs`
 
-## Newest entries (24 December 2026)
+## Newest entries (25 December 2026)
+
+**The crew talk like the show again.** A visit as somebody having a hard week found the chat asking counsellor's questions and giving advice. Of 700 chat replies, 7 had a second crew member in them. bobdub said it was off course and agreed the style from three samples. Now:
+
+- All ten characters' chat replies are small scenes between the crew, in `chatLines.ts`. There are fewer of them, and each is a scene.
+- “What is this app?” and “I lost my job” have answers of their own.
+- Every nudge in the pep talks is rewritten, with the stories that gave somebody an invented past and the lines that read like a poster (`pep.ts`).
+- Five crew job lines that were mottoes are rewritten (`questCatalogue.ts`). The other scenes were checked and kept.
+- The style and bobdub's examples are in [`dwmw-canon.md`](dwmw-canon.md), “How the crew talk”. `chatStyle.test.ts` checks the parts a test can.
+- The app's own words about danger are unchanged.
+- **bobdub reads the lines before this is merged or published.**
+
+**Danger in other words (PR 79).** The app notices more ways of saying it, in every box people write in. Published as `36d7158` on 25 December 2026.
+
+## Entries from 24 December 2026
 
 - **Three workstreams.** bobdub asked for one short current plan, archived decisions, one remaining-work list, and three workstreams on separate branches. The plan is [`plan/current-plan.md`](plan/current-plan.md). Nothing merges or publishes without bobdub's approval.
 - **Published:** `2889983` (pull request 57, the first three wallet activities) went live when bobdub asked for it. The paths check passes on the live page.

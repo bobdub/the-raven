@@ -14,7 +14,7 @@
  *   don't understand is met with listening, not with a joke.
  * - No medical answers, and never a word for eating less.
  */
-import { CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, PUZZLES, PUZZLE_NOT, PUZZLE_RIGHT, PUZZLE_TOLD, SOFT_WINGS, THIRD_THING, TWO_THINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
+import { APP, CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, JOB, PUZZLES, PUZZLE_NOT, PUZZLE_RIGHT, PUZZLE_TOLD, SOFT_WINGS, THIRD_THING, TWO_THINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
 import type { Line } from "./crew"
 import { PEP } from "./pep"
 import { CREW_ROSTER } from "./talk"
@@ -43,10 +43,10 @@ const SPEAKER: Record<ChatId, string> = {
 }
 
 type Lists = Exclude<keyof ChatVoice, "typing" | "about" | "aboutAnyone">
-export type Topic = Lists | "crisis" | "story" | "advice" | "crewmate" | "puzzle" | "twoThings" | "thirdThing"
+export type Topic = Lists | "crisis" | "app" | "job" | "story" | "advice" | "crewmate" | "puzzle" | "twoThings" | "thirdThing"
 
 /** Heavy topics: the character listens, and real help is shown beside the chat. */
-const HEAVY: ReadonlySet<Topic> = new Set<Topic>(["sad", "anxious", "lonely", "angry", "grief", "listen", "body"])
+const HEAVY: ReadonlySet<Topic> = new Set<Topic>(["sad", "anxious", "lonely", "angry", "grief", "job", "listen", "body"])
 
 export interface ChatState {
   /** Where each list starts, so two visits don't open the same way. */
@@ -123,11 +123,13 @@ const RULES: ReadonlyArray<[Topic, RegExp]> = [
   ["body", /\b(calorie|calories|diet|dieting|los(e|ing) weight|weight loss|too fat|(im|i am|feel|look|so) (so |too |really )?(fat|disgusting)|skipping meals|skip(ped)? (a meal|meals)|(shouldnt|not allowed to|dont deserve to|afraid to|scared to) eat|havent eaten (in|for) (days|\w+ days)|binge|binged|bingeing|purg(e|ed|ing)|anorexi\w*|bulimi\w*)\b/],
   ["medical", /\b(diagnos\w*|(do i|might i|could i) have (adhd|autism|depression|anxiety|bipolar|ptsd|ocd|cancer|covid|diabetes))\b|\b(stop|stopped|skip|skipped|come off|coming off|double|mix|take|taking|how (much|many)|should i|can i|safe)\b.*\b(meds|medication|medicine|tablets?|pills?|dose|antidepressants?|sertraline|fluoxetine|painkillers?|ibuprofen|paracetamol|insulin|inhaler|antibiotics?)\b/],
   ["grief", /\b(died|passed away|passed on|funeral|grief|griev\w*|bereave\w*|put (him|her|them) (down|to sleep)|lost my (mum|mom|dad|nan|gran|grandad|grandma|grandpa|brother|sister|son|daughter|husband|wife|partner|friend|best friend|baby|dog|cat|father|mother|uncle|aunt)|(i )?miss (my|him|her|them)\b)/],
+  ["job", /\b(lost|losing) (my|the) job\b|\b(got|getting|been|was|am|im|just) (just )?(fired|sacked|laid off|let go|made redundant)\b|\b(fired|sacked) me\b|\bredundancy\b/],
+  ["app", /\bwhat(s| is) (this|the raven)( (app|place|ship|game|site|thing|all))*( (about|for))?$|\bwhat (is|does) this (app|place|ship|game|site) (about|for|do)\b|\bwhat (do|can|am|should) i (even )?(meant to |supposed to )?do here\b|\bhow does (this|this app|it) work$|\bwhats? going on here$/],
   ["insult", /\b(you|youre|your|u)( are| r|re)? (so |a |an |really |just |such |all )*(stupid|dumb|idiot|useless|rubbish|boring|annoying|ugly|awful|pathetic|loser|crap|shit)\b|\b(shut up|hate you|fuck (off|you)|go away|piss off)\b/],
   ["angry", /\b(angry|furious|livid|fuming|raging|rage|pissed off|fed up|mad at|so mad|annoyed|frustrat\w*|unfair|hate (him|her|them|this|my(?! ?(life|self))|it|everything|everyone))\b/],
   ["lonely", /\b(lonely|loneliness|alone|isolated|left out|no ?one (cares|likes|talks|to talk|understands|loves)|nobody (cares|likes|talks|to talk|understands|loves)|no friends|dont have (any )?(friends|anyone|anybody))\b/],
   ["anxious", /\b(anxious|anxiety|panic\w*|worried|worry\w*|worries|scared|afraid|frighten\w*|terrified|nervous|stress\w*|on edge|overthink\w*|dread\w*|freaking out)\b/],
-  ["sad", /\b(sad|sadness|unhappy|depress\w*|miserable|upset|crying|cried|cry|tears|heartbroken|broke up|dumped|hopeless|worthless|numb|empty|feel(ing)? (so |really |very |a bit |quite |pretty )*(low|down|bad|awful|terrible|rubbish|crap|shit|rough|like (crap|shit|rubbish))|bad day|(awful|terrible|horrible|rough|hard|shit|crap) (day|week|time|night|morning)|hate (myself|my life)|(whats|what is) the point( any ?more)?$|nothing matters|tired of (everything|it all)|had enough of (everything|it all)|(im|i am) (so |such |just |a |an )*(useless|failure|stupid|burden|loser|idiot|not enough)|struggling|not coping|cant cope)\b/],
+  ["sad", /\b(sad|sadness|unhappy|depress\w*|miserable|upset|crying|cried|cry|tears|heartbroken|broke up|dumped|hopeless|worthless|numb|empty|feel(ing)? (so |really |very |a bit |quite |pretty )*(low|down|bad|awful|terrible|rubbish|crap|shit|rough|like (crap|shit|rubbish))|bad day|(awful|terrible|horrible|rough|hard|shit|crap) (day|week|time|night|morning)|hate (myself|my life)|(whats|what is) the point( any ?more)?$|nothing matters|tired of (everything|it all)|had enough of (everything|it all)|(im|i am|feel like) (so |such |just |a |an |i am )*(useless|failure|stupid|burden|loser|idiot|not enough)|struggling|not coping|(everything|its|it is|this is|life is|lifes) (is |just |all )*too much|cant cope)\b/],
   ["sick", /\b(sick|ill|poorly|unwell|fever|flu|a cold|covid|headache|migraine|nausea|nauseous|vomit\w*|in pain|hurts|aching|sore|injured|hospital)\b/],
   ["stuck", /\b(stuck|overwhelm\w*|procrastinat\w*|cant (start|get started|focus|concentrate|get up|get out of bed|do (it|anything))|too much to do|dont know where to (start|begin)|putting (it )?off|no motivation|unmotivated|cant be (bothered|arsed)|dont want to (do|get up|start|go)|behind on)\b/],
   ["tired", /\b(tired|exhausted|knackered|shattered|sleepy|worn out|burn(t|ed) out|burnout|cant sleep|couldnt sleep|didnt sleep|insomnia|no energy|drained)\b/],
@@ -278,6 +280,8 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   if (topic === "crewmate") {
     const mate = mateIn(tidy(text).replace(/[?!.,;:]+/g, " ").trim(), to)!
     said = voice.about[mate] ?? voice.aboutAnyone.replace("{who}", to === "botty" ? SPEAKER[mate].toUpperCase() : SPEAKER[mate])
+  } else if (topic === "app" || topic === "job") {
+    said = next(topic, topic === "app" ? APP : JOB)
   } else if (topic === "story") {
     said = next("story", PEP[to].story)
   } else if (topic === "advice") {
@@ -331,17 +335,19 @@ export function twoThings(text: string): [string, string] | null {
   return [clean(m[1]), clean(m[2])]
 }
 
-/** "text || Bob: text" is two lines. */
+const SPEAKERS = new Set<string>(Object.values(SPEAKER))
+
+/** "Mike: text || Bob: text" is two lines. A part with no name belongs to `speaker`. */
 function split(speaker: string, text: string): Line[] {
-  return text.split(" || ").map((part, i) => {
-    if (i === 0) return { speaker, text: part }
+  return text.split(" || ").map((part) => {
     const at = part.indexOf(": ")
-    return { speaker: part.slice(0, at), text: part.slice(at + 2) }
+    const who = part.slice(0, Math.max(at, 0))
+    return SPEAKERS.has(who) ? { speaker: who, text: part.slice(at + 2) } : { speaker, text: part }
   })
 }
 
 /** What a character says when the player opens a chat with them. */
 export function openingLines(to: ChatId, seed: number): Line[] {
   const said = VOICES[to].hello[seed % VOICES[to].hello.length]
-  return to === "storyella" ? [{ speaker: "Storyella", text: `oooooooooo ${WINGS[seed % WINGS.length]}` }, { speaker: "Roger", text: said }] : split(SPEAKER[to], said)
+  return to === "storyella" ? [{ speaker: "Storyella", text: `oooooooooo ${WINGS[seed % WINGS.length]}` }, ...split("Roger", said)] : split(SPEAKER[to], said)
 }

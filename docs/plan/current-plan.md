@@ -65,6 +65,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] 3D figures for Roger, Robert, Edworthy and Death (PR 69)
 - [x] Videos on the shelves for Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada (PR 70)
 - [x] Death's own videos on the shelves (PR 71)
+- [ ] Merge and publish the crew's rewritten lines, once bobdub has read them. They follow “How the crew talk” in the canon reference
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)
