@@ -1,0 +1,24 @@
+name: A story for The Raven
+description: Send bobdub a crew adventure you wrote in the app.
+title: "Story: "
+labels: ["fan-story"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for writing one. **Everybody can read this page**, and it shows your GitHub name, so leave out anything private.
+        bobdub reads the stories and chooses which ones go in. That can take a while, and not every story will fit.
+  - type: textarea
+    id: story
+    attributes:
+      label: Your story
+      description: If it isn't here already, paste the whole story from the app, from “A story for The Raven” to “The end.”
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: more
+    attributes:
+      label: Anything you'd like bobdub to know (you can leave this empty)
+    validations:
+      required: false
