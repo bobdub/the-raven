@@ -97,7 +97,7 @@ function drawPrize(g: CanvasRenderingContext2D, { colours, grade }: NonNullable<
 }
 
 /** One treasure, standing on the shelf as a small picture. */
-function Keepsake({ icon, position, prize }: { icon: string; position: [number, number, number]; prize?: Brought["prize"] }) {
+export function Keepsake({ icon, position, prize }: { icon: string; position: [number, number, number]; prize?: Brought["prize"] }) {
   const map = useMemo(() => {
     const c = document.createElement("canvas")
     c.width = c.height = prize ? 256 : 128
@@ -120,6 +120,21 @@ function Keepsake({ icon, position, prize }: { icon: string; position: [number, 
       <planeGeometry args={[size, size]} />
       <meshBasicMaterial map={map} transparent toneMapped={false} />
     </mesh>
+  )
+}
+
+/** Over the bunk: what came back from the journeys with the crew, each always in its own place. It isn't there until the first one is. */
+export function CrewLedge({ prizes }: { prizes: ReadonlyArray<Brought | null> }) {
+  const step = 0.17
+  return (
+    <group name="crew-ledge" userData={{ prizes: prizes.filter(Boolean).length }}>
+      <mesh>
+        <boxGeometry args={[prizes.length * step + 0.06, 0.04, 0.16]} />
+        <meshStandardMaterial color={WOOD} roughness={0.75} />
+      </mesh>
+      {prizes.map((p, i) => p?.icon && <Keepsake key={i} icon={p.icon} prize={p.prize} position={[(i - (prizes.length - 1) / 2) * step, 0.02, 0.02 + (i % 2) * 0.04]} />)}
+      <pointLight position={[0, 0.25, 0.5]} intensity={0.8} distance={1.6} color="#ffcf8a" />
+    </group>
   )
 }
 

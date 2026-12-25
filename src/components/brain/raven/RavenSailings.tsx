@@ -1,16 +1,21 @@
-/** The Raven · harder voyages: setting out, how it's going, coming home, and the prizes. The rules are in sailings.ts and the stories in sailingLines.ts. */
-import { useId, useRef, useState } from "react"
+/** The Raven · harder voyages and journeys with the crew: setting out, how it's going, coming home, and the prizes. The rules are in sailings.ts and the stories in sailingLines.ts and tripLines.ts. */
+import { useEffect, useId, useRef, useState } from "react"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import {
+  CREW_JOURNEYS,
   LAST_CHARTED,
   MOVES,
+  ROUTES,
   SNAGS,
-  VOYAGES,
   heartening,
+  journeyNow,
+  journeyStates,
   levelName,
+  prizeGrade,
   needsOf,
   planWords,
   prizes,
+  roadScene,
   routeOf,
   sailingState,
   sailingStates,
@@ -25,8 +30,9 @@ import {
 } from "../../../lib/raven/sailings"
 import { MAX_GOALS, gentleOn, labelFor, type RavenPanelProps, type Voyage } from "../../../lib/raven/voyage"
 import type { Line } from "../../../lib/raven/crew"
+import type { Trip } from "../../../lib/raven/tripLines"
 import { Speaker } from "./CrewLine"
-import { usePrefersReducedMotion } from "./CrewPortrait"
+import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 
 type Props = RavenPanelProps & { motion: boolean }
 
@@ -45,7 +51,7 @@ const around = (n: number, r: number) => Array.from({ length: n }, (_, i) => ({ 
 /** A prize, bigger and in more colours the harder it was. Past the chart it gains a star each time. */
 export function Prize({ id, level, motion, waiting = false }: { id: SailingId; level: number; motion: boolean; /** Not home yet: only its outline. */ waiting?: boolean }) {
   const still = usePrefersReducedMotion()
-  const grade = Math.min(level, LAST_CHARTED) - 1
+  const grade = prizeGrade(level)
   const { colours } = routeOf(id)
   const { prize } = storyOf(id, level)
   const used = colours.slice(0, grade)
@@ -151,6 +157,10 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
   const at = sailingState(voyage, id)
   if (!at) return null
   const { route, level, needs, story, sailing, progress } = at
+  const { trip } = route
+  const elsewhere = trip ? journeyNow(voyage) : null
+  const busy = elsewhere && elsewhere.route.id !== id ? elsewhere.route.trip! : null
+  const resting = !!sailing?.resting
   const send = (change: Extract<Parameters<typeof onAction>[0], { type: "sailings" }>["change"]) => {
     onAction({ type: "sailings", change })
     // The button that was pressed has gone, so take the reader to what replaced it.
@@ -158,6 +168,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
   }
 
   if (told) {
+    const job = trip && voyage.goals.find((g) => g.id === route.quests[0])
     const { log, prize, home, title: name } = storyOf(id, told.level)
     return (
       <div className="raven-sailing">
@@ -173,6 +184,13 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
         <p>{whatItTook(voyage, told)}</p>
         <h5>From the ship’s log</h5>
         <p className="raven-sailing__log">{log}</p>
+        {job && (
+          <p>
+            <button type="button" onClick={() => onAction({ type: "remove", id: job.id })}>
+              Take “{labelFor(job)}” off my list
+            </button>
+          </p>
+        )}
         <button
           type="button"
           onClick={() => {
@@ -180,7 +198,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
             setTimeout(() => title.current?.focus({ preventScroll: true }))
           }}
         >
-          See where she could go next
+          {trip ? `See where ${trip.who} would go next` : "See where she could go next"}
         </button>
       </div>
     )
@@ -188,6 +206,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
 
   const hint = sailing && !progress!.ready ? sizeHint(voyage, at) : null
   const hinted = hint && voyage.goals.find((g) => g.id === hint.id)
+  const scene = roadScene(at)
   const today = progress?.legs.at(-1)?.day === voyage.day
   const full = at.offList && voyage.goals.length >= MAX_GOALS
   const place = route.quests.length === 1
@@ -197,9 +216,16 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
         {story.title}
       </h4>
       <p className="raven-panel__giver">
-        {route.name} · {levelName(level)}
+        {route.name} · {trip ? `Journey ${level}` : levelName(level)}
       </p>
+      {trip && <p className="raven-panel__giver">Good for {trip.strength}.</p>}
       <Lines lines={story.out} motion={motion} label="What the crew say" />
+      {scene && !progress!.ready && (
+        <>
+          <h5>On the way</h5>
+          <Lines lines={scene} motion={motion} label="On the way" />
+        </>
+      )}
       <h5>{sailing ? "How it’s going" : "What it takes"}</h5>
       {progress && (
         <div className="raven-meter" role="img" aria-label={`${Math.min(progress.days, needs.days)} of ${needs.days} days`}>
@@ -209,7 +235,18 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
         </div>
       )}
       <Needs at={at} voyage={voyage} />
-      {sailing ? (
+      {resting ? (
+        <>
+          <p>
+            You left this one for now{progress!.days ? ", and what you’ve done on it is kept" : ""}. {trip!.who} is happy to pick it up from the same place.
+          </p>
+          <BusyWith busy={busy} />
+          {full && <p>Your list is full. Take something off it first.</p>}
+          <button type="button" className="raven-panel__primary" disabled={!!busy || full} onClick={() => send({ do: "resume", voyage: id })}>
+            Carry on with {trip!.who}
+          </button>
+        </>
+      ) : sailing ? (
         <>
           <p role="status">
             {today && !progress!.ready ? "Today’s is in. " : ""}
@@ -255,7 +292,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
                 send({ do: "home", voyage: id })
               }}
             >
-              Bring her home
+              {trip ? "Head home" : "Bring her home"}
             </button>
           )}
           {!progress!.ready && at.offList && place && (
@@ -268,6 +305,13 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
             <button type="button" onClick={() => onAction({ type: "replace", id: hint.id, route: hint.to })}>
               {hint.to === "stretch" ? "Try the bigger size" : "Use the usual size"} of “{labelFor({ ...hinted, route: null })}”
             </button>
+          )}
+          {trip && !progress!.ready && (
+            <p>
+              <button type="button" onClick={() => send({ do: "rest", voyage: id })}>
+                Leave this one for now
+              </button>
+            </p>
           )}
         </>
       ) : (
@@ -282,17 +326,102 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
           <div className="raven-sailing__hold">
             <Prize id={id} level={level} motion={motion} waiting />
             <p>
-              <strong>Waiting out there:</strong> {level > LAST_CHARTED ? "another star for your prize" : level === 2 ? "a prize for your cabin" : "a bigger prize, in more colours"}, {prizeLine(needs.find)} and another page of the story.
+              <strong>Waiting out there:</strong> {level > LAST_CHARTED ? "another star for your prize" : level === (trip ? 1 : 2) ? "a prize for your cabin" : "a bigger prize, in more colours"}, {prizeLine(needs.find)} and {level === 1 ? "the first" : "another"} page of the story.
             </p>
           </div>
-          {full && place && <p>Your list is full. Take something off it first, and she can set out.</p>}
-          <button type="button" className="raven-panel__primary" disabled={full && place} onClick={() => send({ do: "start", voyage: id, ...(needs.plan && { plan }) })}>
-            Set out
+          <BusyWith busy={busy} />
+          {full && place && <p>Your list is full. Take something off it first, and {trip ? "you" : "she"} can set out.</p>}
+          <button type="button" className="raven-panel__primary" disabled={(full && place) || !!busy} onClick={() => send({ do: "start", voyage: id, ...(needs.plan && { plan }) })}>
+            {trip ? `Set out with ${trip.who}` : "Set out"}
           </button>
+          {trip && !busy && <p className="raven-panel__giver">This puts “{catalogueQuest(route.quests[0])!.label}” on your list. You can say what that means for you by changing its words.</p>}
         </>
       )}
       {!progress?.ready && <p className="raven-panel__giver">The days don’t need to be in a row, and there’s no last day. Nothing is lost by stopping.</p>}
     </div>
+  )
+}
+
+/** The player goes with one person at a time. */
+const BusyWith = ({ busy }: { busy: Trip | null }) =>
+  busy && (
+    <p>
+      You’re out with {busy.who} at the moment. You go with one person at a time, so head home first, or leave that one for now.
+    </p>
+  )
+
+/** On the Crew page: somewhere to go with each of them. `ask` counts the presses of the button on Today that leads here. */
+export function JourneysCard({ voyage, onAction, motion, ask = 0 }: Props & { ask?: number }) {
+  const states = journeyStates(voyage)
+  const now = journeyNow(voyage)
+  const [open, setOpen] = useState<SailingId | null>(now?.route.id ?? null)
+  const heading = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (!ask) return
+    heading.current?.scrollIntoView?.({ block: "start" })
+    heading.current?.focus({ preventScroll: true })
+  }, [ask])
+  return (
+    <section aria-labelledby="raven-journeys" className="raven-panel__card raven-panel__card--sailings">
+      <h3 id="raven-journeys" ref={heading} tabIndex={-1}>
+        Journeys with the crew
+      </h3>
+      <p className="raven-panel__giver">Everybody has somewhere they’d like to take you. Each journey is one small job on a few different days, and is good for one thing in particular. They go further every time.</p>
+      <ul className="raven-journeys" aria-label="Who to go with">
+        {CREW_JOURNEYS.map(({ id, trip, name }) => {
+          const at = states.find((s) => s.route.id === id)
+          return (
+            <li key={id}>
+              <button type="button" disabled={!at} aria-pressed={open === id} onClick={() => setOpen(open === id ? null : id)}>
+                <CrewPortrait who={trip!.who} size={2.75} motion={false} />
+                <span>
+                  <strong>{trip!.who}</strong>
+                  <span className="raven-journeys__for">{name}</span>
+                  <span className="raven-panel__giver">{at ? whereIs(at) : trip!.crew === "death" ? "Invite Death for tea first" : `Talk to ${trip!.who} first`}</span>
+                </span>
+              </button>
+              {open === id && at && <SailingPanel id={id} voyage={voyage} onAction={onAction} motion={motion} />}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}
+
+const whereIs = ({ sailing, progress, needs, level, route }: SailingState): string =>
+  !sailing
+    ? `${level === 1 ? "Good" : `Journey ${level}, good`} for ${route.trip!.strength}`
+    : progress!.ready
+      ? "Ready to head home"
+      : `${Math.min(progress!.days, needs.days)} of ${needs.days} days${sailing.resting ? ", left for now" : ""}`
+
+/** On Today: the journey that's under way, or a way to the list of them. */
+export function JourneyToday({ voyage, onAction, motion, onChoose }: Props & { onChoose: () => void }) {
+  // Kept while its last page is being read, when nothing is under way any more.
+  const [showing, setShowing] = useState<SailingId | null>(null)
+  const now = journeyNow(voyage)?.route.id ?? null
+  useEffect(() => {
+    if (now) setShowing(now)
+  }, [now])
+  const id = now ?? showing
+  if (id)
+    return (
+      <section aria-labelledby="raven-journey-now" className="raven-panel__card raven-panel__card--sailings">
+        <h3 id="raven-journey-now">Out with {routeOf(id).trip!.who}</h3>
+        <SailingPanel key={id} id={id} voyage={voyage} onAction={onAction} motion={motion} />
+      </section>
+    )
+  const met = journeyStates(voyage)
+  if (!met.length) return null
+  return (
+    <section aria-labelledby="raven-journey-now" className="raven-panel__card">
+      <h3 id="raven-journey-now">Go somewhere with the crew</h3>
+      <p className="raven-panel__giver">{met.length === 1 ? `${met[0].route.trip!.who} has` : `${met.length} of them have`} somewhere they’d like to take you.</p>
+      <button type="button" onClick={onChoose}>
+        See the journeys
+      </button>
+    </section>
   )
 }
 
@@ -331,14 +460,14 @@ export function PrizeCard({ voyage, motion }: { voyage: Voyage; motion: boolean 
             <Prize id={b.voyage} level={b.level} motion={motion} />
             <strong>{storyOf(b.voyage, b.level).prize.name}</strong>
             <span className="raven-panel__giver">
-              {routeOf(b.voyage).name} · {levelName(b.level)}
+              {routeOf(b.voyage).name} · {routeOf(b.voyage).trip ? `Journey ${b.level}` : levelName(b.level)}
             </span>
           </li>
         ))}
       </ul>
       <details className="raven-panel__more">
         <summary>The story so far</summary>
-        {VOYAGES.filter((r) => best.some((b) => b.voyage === r.id)).map((r) => (
+        {ROUTES.filter((r) => best.some((b) => b.voyage === r.id)).map((r) => (
           <div key={r.id}>
             <h4>{r.name}</h4>
             {sailingsHome(voyage)

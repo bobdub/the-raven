@@ -99,7 +99,7 @@ Stars, treasures and dubbloons only, for looking after yourself. The optional **
 - **Treasure:** follows the number of different days somebody has looked after themselves, not how much they did. The first comes on the second day, then a day longer each time up to every three weeks. They never stop. The cabin shelf shows the newest 14.
 - **Constellation:** seven star clusters from seven different days, named by the person with Captain Otto.
 
-- **Dubbloons:** pirate treasure Bob brings home from her adventures. They buy things for the cabin, from a pirate flag at 10 to a golden raven at 1,500, and a supply boat brings something new every 30 days. They can be given to the crew or to a friend.
+- **Dubbloons:** pirate treasure Bob brings home from her adventures, and that comes back from harder voyages and journeys with the crew. They buy things for the cabin, from a pirate flag at 10 to a golden raven at 1,500, and a supply boat brings something new every 30 days. They can be given to the crew or to a friend.
 
 Only the things for the cabin have a price, in dubbloons. Nothing can be missed, and ticking faster gains nothing extra. The treasure idea is a “maybe” from bobdub, so it is kept in one file and stores nothing.
 

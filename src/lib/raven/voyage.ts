@@ -149,7 +149,7 @@ export interface Voyage {
   paths?: PathBook
   /** The self-care app: dubbloons spent and given (doubloons.ts). What was found is worked out, not kept. */
   doubloons?: DoubloonBook
-  /** The self-care app: harder versions of the voyages, set out on and come home (sailings.ts). */
+  /** The self-care app: harder versions of the voyages, and journeys with the crew (sailings.ts). */
   sailings?: Sailing[]
   /** The self-care app: buddies, notes, presents and voyages together (friends.ts). */
   friends?: FriendBook
@@ -439,6 +439,7 @@ export const deathInvited = (v: Voyage): boolean => friendDays(v, "death") > 0
 /** Whether a crew job can be taken on now. The trails are open from the first day, and a place’s job once Bob has told her story. */
 export function questOpen(v: Voyage, q: CatalogueQuest): boolean {
   if (q.room === "trail") return q.giverId !== "death" || deathInvited(v)
+  if (q.room === "journey") return friendDays(v, q.giverId) > 0
   if (q.room === "place") return placeKnown(q.id, tripsHeard(v))
   return q.chapter ? chapterOpen(v, q.chapter) : roomOpen(v)
 }

@@ -36,10 +36,10 @@ import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
 import { CREW_ROSTER } from "../../../lib/raven/talk"
-import { shelfTop } from "../../../lib/raven/places"
+import { crewLedge, shelfTop } from "../../../lib/raven/places"
 import { doubloonsShown, grandShown, onShow, purse } from "../../../lib/raven/doubloons"
 import { EmberCushion } from "./RavenEmberFigure"
-import { KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
+import { CrewLedge, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { GrandThings } from "./RavenGrandThings"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
@@ -433,6 +433,7 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
   const grown = emberNow(voyage)
   const found = treasures(voyage)
   const brought = shelfTop(voyage)
+  const ledge = crewLedge(voyage)
   return (
     <>
       <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
@@ -444,6 +445,13 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
         <Pickable onPick={() => pick({ kind: "look", target: "doubloons" })}>
           <group position={[0.55, 0, 1.75]} rotation-y={-0.2}>
             <SeaChest doubloons={purse(voyage)} things={onShow(voyage)} />
+          </group>
+        </Pickable>
+      )}
+      {ledge.some(Boolean) && (
+        <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
+          <group position={[-1.6, 0.92, -1.88]}>
+            <CrewLedge prizes={ledge} />
           </group>
         </Pickable>
       )}
