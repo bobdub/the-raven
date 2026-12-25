@@ -110,7 +110,7 @@ describe("the last page", () => {
     expect(act(done, { type: "turnLastPage" })).toBe(done)
     const scene = responseFor(both, done)!
     expect(scene.title).toBe(LAST_PAGE.title)
-    expect(scene.result).toContain("with a friend")
+    expect(scene.result).toContain("nobody aboard knows where it is")
     expect(scene.stars).toEqual([])
     // Jobs and stars carry on afterwards.
     expect(take(done, "q-trail-home").stars.length).toBeGreaterThan(done.stars.length)

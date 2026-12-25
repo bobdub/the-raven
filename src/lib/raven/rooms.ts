@@ -83,7 +83,7 @@ export const CHEST = {
   },
   finished: {
     text: "Botty’s chest stands open. The star book lies on top with its last page turned, and three of Botty’s notes are pinned inside the lid.",
-    lines: [{ speaker: "Roger", text: "Safe, safer, friend. As directions go, they are improving." }] as Line[],
+    lines: [{ speaker: "Roger", text: "Safe, safer, unknown. They become more accurate as they go on." }] as Line[],
   },
   open: {
     text: "Botty’s chest stands open. The star book lives here now, next to Botty’s second note. The wallet is still missing.",
@@ -113,16 +113,16 @@ export const LAST_PAGE = {
   lines: [
     { speaker: "Roger", text: "The last page is stuck down. With honey. I make no accusations." },
     { speaker: "Dan", text: "(slides the pressed petal under the edge, and the page lets go)" },
-    { speaker: "Botty", text: "WALLET MOVED FOR SAFEKEEPING. LOCATION: WITH A FRIEND." },
-    { speaker: "Mike", text: "Dude. Which friend?" },
-    { speaker: "Botty", text: "FIELD LEFT BLANK. TOO MANY RESULTS." },
-    { speaker: "Lord Edworthy", text: "That is either appalling bookkeeping or the kindest thing I have ever read." },
-    { speaker: "Bob", text: "Is it me? Would I know?" },
-    { speaker: "Captain Otto", text: "Then we don’t search. We ask. That’s a different sort of voyage." },
+    { speaker: "Botty", text: "CORRECTION TO NOTES ONE AND TWO. WALLET LOCATION: UNKNOWN. BRING A FRIEND." },
+    { speaker: "Mike", text: "Dude. So what was safe?" },
+    { speaker: "Botty", text: "THE NOTES. I MOVED THEM TWICE." },
+    { speaker: "Lord Edworthy", text: "That is either appalling bookkeeping or the most honest thing I have ever read." },
+    { speaker: "Bob", text: "Am I a friend? I’ve been brought." },
+    { speaker: "Captain Otto", text: "Then we look together. That’s a different sort of voyage." },
   ] as Line[],
   result:
-    "Dan’s petal lifts the star book’s last page. Botty’s third note reads: “Wallet moved for safekeeping. Location: with a friend.” That’s the end of Voyage 2. The wallet is still missing, but somebody is looking after it.",
-  done: "Voyage 2 is complete. Botty’s third note says the wallet is with a friend. Your list, the crew’s jobs and every star carry on as they are.",
+    "Dan’s petal lifts the star book’s last page. Botty’s third note reads: “Correction to notes one and two. Wallet location: unknown. Bring a friend.” That’s the end of Voyage 2. The wallet is still missing, and nobody aboard knows where it is. This story was written for The Raven. It isn’t from the show.",
+  done: "Voyage 2 is complete. Botty’s third note says nobody knows where the wallet is, and to bring a friend. Your list, the crew’s jobs and every star carry on as they are.",
 }
 
 export interface ShipRoomState {
