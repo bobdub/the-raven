@@ -1100,7 +1100,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       roger: "Roger: She says I am her favourite voice. I did not alter that translation. || Mike: You went a bit pink, dude. || Roger: That is a warning light.",
       bob: "Roger: She says Bob lets her sit on her nose. || Bob: I was asleep.",
       dan: "Roger: She says he hears all the different oooooooooos. || Dan: There’s one for rain.",
-      death: "Roger: She says he always holds the door for her. || Mike: She doesn’t use doors. || Roger: He holds it anyway.",
+      death: "Roger: She says that is her husband. || Mike: She got all that into one word? || Roger: It was a very long “oooooooooo”.",
     },
     aboutAnyone: "Roger: She has drawn a heart, then {who}, then another heart. || Mike: Pretty clear, dude.",
   },
@@ -1121,7 +1121,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
     ],
     bye: [
       "Death: I’ll wash the cups before I go. || Bob: I’m in the sink. || Death: I’ll wash round you.",
-      "Death: Thanks for having me. || Roger: You have left your umbrella. || Death: Keep it. I’ve got the tea towel.",
+      "Death: Thanks for having me. || Roger: You have left your scarf. || Death: Only that end. The rest’s with me.",
     ],
     sad: [
       "Death: I’ve put the kettle on. || Roger: It is already on. || Death: I’ve put the other kettle on.",
@@ -1229,7 +1229,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       bob: "Death: She sits on my lap as if I were anybody. || Bob: You’ve got a lap.",
       mike: "Death: He offered to pay for the tea. || Mike: I meant it, dude. || Death: I know you did.",
       otto: "Death: He nods to me like a neighbour. || Captain Otto: (nods)",
-      storyella: "Death: I hold the door for her. || Roger: She does not use doors. || Death: It’s only manners.",
+      storyella: "Death: That’s my wife. I hold the door for her. || Roger: She does not use doors. || Death: I hold it anyway.",
     },
     aboutAnyone: "Death: {who}? Always pleased to see me. || Roger: That is rarer than you would think.",
   },

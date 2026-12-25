@@ -283,7 +283,7 @@ export const LEGENDS: Readonly<Record<SkyArea, readonly Legend[]>> = {
       points: [[5, 10], [10, 5], [5, 0], [0, 5], [5, 5], [8, 8], [2, 2]],
       lines: [[0, 4, 2], [1, 4, 3], [5, 4, 6]],
       story: [
-        say("Captain Otto", "Forty years with these charts and I’ve never seen that one."),
+        say("Captain Otto", "I have been over these charts twice today and never seen that one."),
         say("Roger", "It is not on any of them. I have drawn it in pencil."),
         say("Captain Otto", "Use the pen, Roger."),
       ],

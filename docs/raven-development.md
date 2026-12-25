@@ -6,6 +6,10 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+### The lore is gospel (26 December 2026)
+
+bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at the top of [`dwmw-canon.md`](dwmw-canon.md) and in `CLAUDE.md`. Every line in the app was read against the show's own episode descriptions, and what disagreed was changed: Mythtropica is a golden planet with glass bridges and eyes in its clouds, Death and Storyella are married, his tutorial is four minutes long, and dubbloons have Bob's face on them. Harder voyages and crew journeys now say that they are new stories and not from the show. No saved name or id changed. What was invented and still needs bobdub's yes is listed on the canon page.
+
 **Journeys with every crew member.** bobdub: “are there journeys with any of the other crew members?”, then “yes, build both” (the other is caring for Ember).
 
 - **Who and where:** nine journeys, each good for one strength. Otto's desert (carrying on when you can't see the end), Mike round the hull (dealing with things while they're small), Roger's missing deck (noticing), Robert's castle (having a go), Lord Edworthy's east wing (facing what you dread), Dan's meadow (patience), Storyella and the light (enjoying something unearned), Botty's help desk (asking for help), and Death fetching milk (being there for somebody). Bob keeps the five places she already goes.

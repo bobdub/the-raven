@@ -32,7 +32,7 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
         <span aria-hidden="true">🪙 </span>
         <strong>{doubloonWords(have)}</strong>
       </p>
-      <p className="raven-panel__giver">Bob brings some home from every journey, and harder voyages bring more. They’re treasure in this game, not money or a token, and they never run out of time.</p>
+      <p className="raven-panel__giver">Every one has Bob’s face on it. Bob brings some home from every journey, and harder voyages bring more. They’re treasure in this game, not money or a token, and they never run out of time.</p>
 
       <details className="raven-panel__more">
         <summary>Things for your cabin</summary>
