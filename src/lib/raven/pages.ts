@@ -50,7 +50,7 @@ export function barFor(v: Pick<Voyage, "paths">): { bar: PageInfo[]; behind: Pag
 }
 
 /** The parts of a page that stay folded until somebody opens them. */
-export type TuckId = "start" | "harder" | "ship" | "journeys" | "watch" | "jobs" | "charts"
+export type TuckId = "start" | "harder" | "ship" | "journeys" | "watch" | "stories" | "jobs" | "charts"
 
 export interface Find {
   label: string
@@ -90,6 +90,7 @@ export const FINDS: readonly Find[] = [
   { label: "Talk to the crew", page: "crew", at: "raven-talk" },
   { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },
   { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch" },
+  { label: "Read or write a crew story", page: "crew", at: "raven-stories", tuck: "stories" },
   { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage" },
   { label: "Look back", page: "stars", at: "raven-lookback", ready: (v) => v.completed.length > 0, until: "after your first star" },
   { label: "Your treasure shelf", page: "stars", at: "raven-treasures", ready: (v) => treasures(v).length > 0, until: "after a couple of days" },
