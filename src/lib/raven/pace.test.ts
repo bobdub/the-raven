@@ -4,6 +4,9 @@ import { progress, silverTarget } from "./rewards"
 import { responseFor, welcomeScene } from "./scenes"
 import { finish, nextDay, replaceRoute, rollDay, splitGoal, startVoyage, type Route, type Voyage } from "./voyage"
 
+/** A save from before the crew asked first, when the pace rose by itself. Those days must keep every rise they had. */
+const byItself = (day: string): Voyage => ({ ...startVoyage(day), pace: { from: "9999-01-01" } })
+
 const MORNING = ["bed", "wash", "galley", "work", "greeting"]
 
 /** Play `days` days in a row, logging `ids` each day, optionally on a route. */
@@ -18,9 +21,9 @@ function play(v: Voyage, days: number, ids: string[] = MORNING, route: Route | n
   return v
 }
 
-describe("the crew's pace", () => {
+describe("the crew's pace, as it rose by itself before they asked", () => {
   it("starts at the easiest pace, where every job earns a star", () => {
-    const v = play(startVoyage("2026-12-01"), 1)
+    const v = play(byItself("2026-12-01"), 1)
     expect(paceOn(v).tier).toBe(1)
     expect(v.stars.filter((s) => s.colour === "green")).toHaveLength(5)
   })
@@ -32,18 +35,18 @@ describe("the crew's pace", () => {
   })
 
   it("never rises inside the first two weeks, however busy", () => {
-    const v = play(startVoyage("2026-12-01"), 14)
+    const v = play(byItself("2026-12-01"), 14)
     for (let d = "2026-12-01"; d <= "2026-12-14"; d = nextDay(d)) expect(paceOn(v, d).tier).toBe(1)
   })
 
   it("rises after a genuine two-week trend", () => {
-    const v = play(startVoyage("2026-12-01"), 15)
+    const v = play(byItself("2026-12-01"), 15)
     expect(paceOn(v, "2026-12-15").tier).toBe(2)
     expect(paceOn(v, "2026-12-15")).toMatchObject({ changedOn: "2026-12-15", direction: "up" })
   })
 
   it("does not rise for a burst with idle days between", () => {
-    let v = startVoyage("2026-12-01")
+    let v = byItself("2026-12-01")
     for (let i = 0; i < 30; i++) {
       if (i) v = rollDay(v, nextDay(v.day))
       if (i % 2 === 0) for (const id of MORNING) v = finish(v, id) // every other day
@@ -52,12 +55,12 @@ describe("the crew's pace", () => {
   })
 
   it("does not rise when only the smaller version is logged", () => {
-    const v = play(startVoyage("2026-12-01"), 30, MORNING, "smaller")
+    const v = play(byItself("2026-12-01"), 30, MORNING, "smaller")
     expect(paceOn(v).tier).toBe(1)
   })
 
   it("climbs slowly, at most one step a fortnight", () => {
-    const v = play(startVoyage("2026-12-01"), 60, MORNING, "stretch")
+    const v = play(byItself("2026-12-01"), 60, MORNING, "stretch")
     const tiers: number[] = []
     for (let d = "2026-12-01"; d <= v.day; d = nextDay(d)) tiers.push(paceOn(v, d).tier)
     for (let i = 1; i < tiers.length; i++) expect(tiers[i] - tiers[i - 1]).toBeLessThanOrEqual(1)
@@ -67,7 +70,7 @@ describe("the crew's pace", () => {
   })
 
   it("eases quietly after an absence and never takes a star away", () => {
-    let v = play(startVoyage("2026-12-01"), 30, MORNING, "stretch")
+    let v = play(byItself("2026-12-01"), 30, MORNING, "stretch")
     const high = paceOn(v).tier
     const stars = v.stars.length
     expect(high).toBeGreaterThan(1)
@@ -79,7 +82,7 @@ describe("the crew's pace", () => {
   })
 
   it("stops giving each step its own star at the able crew pace", () => {
-    let v = play(startVoyage("2026-12-01"), 40, MORNING, "stretch")
+    let v = play(byItself("2026-12-01"), 40, MORNING, "stretch")
     while (paceOn(v).tier < 3) v = play(v, 1, MORNING, "stretch")
     v = rollDay(v, nextDay(v.day))
     expect(PACE[paceOn(v).tier].stepStars).toBe(false)
@@ -93,7 +96,7 @@ describe("the crew's pace", () => {
   })
 
   it("gives the smaller version its star, even at the bosun pace", () => {
-    let v = play(startVoyage("2026-12-01"), 30, MORNING, "stretch")
+    let v = play(byItself("2026-12-01"), 30, MORNING, "stretch")
     while (paceOn(v).tier < 4) v = play(v, 1, [...MORNING], "stretch")
     v = rollDay(v, nextDay(v.day))
     expect(paceOn(v).tier).toBeGreaterThanOrEqual(4)
@@ -123,7 +126,7 @@ describe("the crew's pace", () => {
   })
 
   it("adds a pace line to the crew's response once the pace has risen", () => {
-    let v = play(startVoyage("2026-12-01"), 15)
+    let v = play(byItself("2026-12-01"), 15)
     expect(paceOn(v).tier).toBe(2)
     v = rollDay(v, nextDay(v.day))
     const scene = responseFor(v, finish(v, "bed"))!
@@ -132,7 +135,7 @@ describe("the crew's pace", () => {
   })
 
   it("announces a rise once, on the first visit after it", () => {
-    const v = play(startVoyage("2026-12-01"), 14)
+    const v = play(byItself("2026-12-01"), 14)
     expect(paceRoseSinceLastJob(v, "2026-12-15")).toBe(2)
     expect(welcomeScene(v, "2026-12-15")!.title).toBe("New pace: Steady hand")
     const after = finish(rollDay(v, "2026-12-15"), "bed")
@@ -141,7 +144,7 @@ describe("the crew's pace", () => {
   })
 
   it("raises the Silver count only from the next Silver Star", () => {
-    const v = play(startVoyage("2026-12-01"), 15)
+    const v = play(byItself("2026-12-01"), 15)
     // 75 goals: 14 days at 5 per Silver (70, 14 Silver), then day 15 at the new pace of 6
     expect(progress(v)).toEqual({ goals: 75, milestones: 14, remainder: 5 })
     const tomorrow = rollDay(v, nextDay(v.day))
@@ -150,7 +153,7 @@ describe("the crew's pace", () => {
   })
 
   it("suggests stretches for goals logged most days", () => {
-    let v = play(startVoyage("2026-12-01"), 15)
+    let v = play(byItself("2026-12-01"), 15)
     v = rollDay(v, nextDay(v.day))
     const s = paceSuggestion(v)
     expect(s.target).toBe(4)
