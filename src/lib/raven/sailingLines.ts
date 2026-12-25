@@ -35,10 +35,10 @@ const botty = (t: string) => l("Botty", t)
 const death = (t: string) => l("Death", t)
 const storyella = l("Storyella", "oooooooooo")
 
-export type SailingId = "tavern" | "flower" | "pirate-bay" | "five-pools" | "trading" | "dead-internet" | "mythtropica"
+export type VoyageId = "tavern" | "flower" | "pirate-bay" | "five-pools" | "trading" | "dead-internet" | "mythtropica"
 
 /** The second, third and fourth time to each place. */
-export const STORIES: Readonly<Record<SailingId, readonly [SailingStory, SailingStory, SailingStory]>> = {
+export const STORIES: Readonly<Record<VoyageId, readonly [SailingStory, SailingStory, SailingStory]>> = {
   tavern: [
     {
       title: "The fourth board",

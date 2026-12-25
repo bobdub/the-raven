@@ -44,7 +44,7 @@ import { clusterInToday, practiceRewards, progress, rewardFor, silverTarget } fr
 import { Logbook } from "./RavenLogbook"
 import { Doubloons, SupplyBoat } from "./RavenDoubloons"
 import { Friends, ReadOne, TogetherNow, useWaitingParcel } from "./RavenFriends"
-import { PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
+import { JourneyToday, JourneysCard, PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
 import { IDEAS } from "../../../lib/raven/goalIdeas"
 import { SHELF_PLACES, treasures, type Treasure } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
@@ -224,6 +224,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     if (to === page) return
     scene.clear()
     setWatch(0)
+    setJourneys(0)
     setPage(to)
     window.scrollTo(0, 0)
     pageTitle.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
@@ -238,6 +239,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   // The screen in the cabin was clicked: open the screening wall and bring it into view.
   const [watch, setWatch] = useState(0)
+  /** Presses of “See the journeys” on Today, to land on them on the Crew page. */
+  const [journeys, setJourneys] = useState(0)
   const watchNonce = inspect && isScreen(inspect) ? inspect.nonce : 0
   useEffect(() => {
     if (!watchNonce) return
@@ -377,6 +380,17 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <>
         {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
         {!resting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
+        {!resting && (
+          <JourneyToday
+            voyage={voyage}
+            onAction={onAction}
+            motion={prefs.motion}
+            onChoose={() => {
+              turnTo("crew")
+              setJourneys((n) => n + 1)
+            }}
+          />
+        )}
         {!resting && <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />}
         {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
@@ -422,6 +436,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             if (what.kind === "talk") onAction({ type: "care", change: { do: "talk", crew: what.crew } })
           }}
         />
+        {mine && <JourneysCard voyage={voyage} onAction={onAction} motion={prefs.motion} ask={journeys} />}
         <CreatorShelves reveal={watch} />
         {/* Jobs and their stories belong to My voyage, where the list is. */}
         {mine && (

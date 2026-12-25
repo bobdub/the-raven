@@ -6,6 +6,15 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Journeys with every crew member.** bobdub: “are there journeys with any of the other crew members?”, then “yes, build both” (the other is caring for Ember).
+
+- **Who and where:** nine journeys, each good for one strength. Otto's desert (carrying on when you can't see the end), Mike round the hull (dealing with things while they're small), Roger's missing deck (noticing), Robert's castle (having a go), Lord Edworthy's east wing (facing what you dread), Dan's meadow (patience), Storyella and the light (enjoying something unearned), Botty's help desk (asking for help), and Death fetching milk (being there for somebody). Bob keeps the five places she already goes.
+- **How they go:** one small job on 3 different days, then 4, 5 and 7, then a day longer each time up to 12. The same rules, sizes, plans and “Keep it gentle” as harder voyages, from the first one. Each day that counts brings a small scene from the road.
+- **When they open:** once the person has talked to that crew member, and Death's only once he's been invited. His never leaves an ordinary road with people living on it, on purpose: a self-care app shouldn't invite anybody to travel somewhere far off with Death.
+- **One person at a time.** Another can be left for now and picked up later with its days kept.
+- **Rewards:** 10, 15, 20 and then 25 dubbloons, a page of the story, and a prize for a new ledge over the bunk. Never stopping for two years brings about 2,000, less than half of what Bob brings home, and the shop still holds more than both together (`trips.test.ts`).
+- Words in `tripLines.ts`, jobs in `questCatalogue.ts` (room `journey`), rules in `sailings.ts`, pages in `RavenSailings.tsx`. Saved with `sailings`; older saves open as before. Check: `node scripts/trips-check.cjs [base] [folder] [phone|large|ship]`.
+
 **Friends.** bobdub said yes to presents and voyages together, and asked for “a way to buddy up and give support - not seeing each other live - but being able to get notes and send encouragement or love or strength - a whole range of emotional support actually - and lots of gratitude - so it should be third party but contact”.
 
 - **How it travels.** There is still no server and no account. The app wraps things as a link that the player sends however they normally talk, and the friend's app opens it, from the link or by pasting the message. The contents come after the `#`, which browsers don't send to a website. The link isn't locked, so whoever has the message can read it, and the page says so. Each friendship has its own random id.
