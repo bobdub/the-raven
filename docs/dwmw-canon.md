@@ -2,16 +2,23 @@
 
 One place to check a character, a place or an episode before writing a line for The Raven. Written 24 December 2026 at bobdub's request.
 
-## The rule: the lore is gospel
+## The rule: the lore is gospel, and it has room for everyone
 
-> “I really really want the lore of DWMW to be gospel.” bobdub, 26 December 2026
+> “I really really want the lore of DWMW to be gospel.”
 >
-> “its ok for us to add to the story and make new stories” bobdub, later the same day
+> “its ok for us to add to the story and make new stories”
+>
+> “its ok for there to be contradictions and alternative timelines - everything can be accommodated - treat it as an open source project”
+>
+> bobdub, 26 December 2026, in that order
 
-1. **The show comes first.** Nothing in The Raven may contradict it. If a feature, a joke or a picture disagrees with the lore, the feature, joke or picture changes.
-2. **New stories are welcome.** Where the lore is silent, The Raven can add to it, and doesn't need to ask first. A new story grows from the show, never contradicts it, and never says that it came from an episode. List it under [New for The Raven](#new-for-the-raven) in the same pull request.
-3. **Every fact has a source.** The strongest is what bobdub says, then an episode and its script, then its own description, then the world guide and brief. A title alone proves nothing about a story.
-4. **The show can always overrule it.** If a later episode or bobdub says something different, the new story changes. The wallet, and a crew member's past, are still bobdub's to write.
+1. **Start from the show.** Know what it says before you add to it. Characters should sound like themselves in every timeline.
+2. **New stories are welcome.** They don't need to ask first. List each one under [New for The Raven](#new-for-the-raven) in the same pull request, and never say that it came from an episode.
+3. **Versions may disagree.** Episodes, scripts and the app can each tell it differently, as alternative timelines. Nothing has to be deleted, and nobody has to pick the true one. Within one story, stay consistent.
+4. **Every fact names its source,** so anyone can see which telling it belongs to: bobdub, an episode, a script, the world guide or the app.
+5. **bobdub's own rulings hold in every timeline aboard.** They are below.
+
+**The rulings.** Bob is she. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike and Ember are separate. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
 
 **Three kinds of thing live here, and they stay apart.**
 
@@ -26,7 +33,7 @@ If something isn't here, the show hasn't said. Add to it with care, and list wha
 ## The world · Established
 
 - **Dude, Where's My Wallet?** is collaborative surreal science-fiction comedy. Something ordinary goes wrong, the consequences grow, and nobody announces the joke.
-- **Mike's wallet has not been found.** Nobody aboard knows where it is, and nobody is hiding it. A line may joke about looking. It may not say, or hint, that a character knows.
+- **Mike's wallet has not been found.** Nobody aboard knows where it is, and nobody is hiding it. A line may joke about looking. Aboard The Raven, a story ends with it still missing.
 - **bobdub** is the creator and a performer. In the app they are not a character.
 
 ## Characters · Established
@@ -74,7 +81,7 @@ Agreed with bobdub on 25 December 2026, after the chat had drifted into kind que
 2. Are the crew talking to each other? One person being kind at the player is not a scene.
 3. Is it free of advice, praise, pep and “how does that make you feel”? If it could go on a poster, cut it.
 4. Did somebody explain the joke? Cut that line too.
-5. Does it stay inside the canon above? No invented past, no hint about the wallet.
+5. Does it start from the lore above, and stay consistent within its own story?
 
 **On a bad day** the joke is on the ship, never on the player or their trouble. Care is something somebody does: a chair, a towel, a cup. A scene never ends by handing the player a question. In grief, and while somebody is still talking, the crew do less.
 
@@ -130,7 +137,7 @@ Name the episode and the scene whenever a line or a job uses one.
 
 ## From the scripts · Episode only
 
-Read from bobdub's own scripts, 26 December 2026. Each fact names its script. These are all fine to use in a story. A script can differ from the episode that aired, and several were never made, so where two disagree, trust the current crew's episodes first and ask bobdub about the rest.
+Read from bobdub's own scripts, 26 December 2026. Each fact names its script. These are all fine to use in a story. A script can differ from the episode that aired, and several were never made. Where two disagree, both can stand.
 
 | What | Script |
 | --- | --- |
@@ -149,7 +156,7 @@ Read from bobdub's own scripts, 26 December 2026. Each fact names its script. Th
 | Planet Recurra is teal, and thinking about the wallet sends you back to where you landed | *The Kid* |
 | Every landing is a crash, and Otto calls it a landing. If he finds a button, he presses it | Several |
 
-**The wallet in the scripts.** Mike holds it for a moment in *Sucked into the Ded*, and leaves it under the teapot in *Off Switch*. Bob posts it home in *Return to Sender*, and gets it back at the end of *The Memory Garden*. In the app it is still missing, and nobody aboard knows where it is, until bobdub says otherwise.
+**The wallet in the scripts.** Mike holds it for a moment in *Sucked into the Ded*, and leaves it under the teapot in *Off Switch*. Bob posts it home in *Return to Sender*, and gets it back at the end of *The Memory Garden*. Every one of those can be true somewhere. Aboard The Raven it is still missing.
 
 ## Approved for The Raven · bobdub
 
@@ -196,7 +203,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Gentle movement added to the approved pictures of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella: a slow drift, breathing lights, sparks, petals and steam. No face or pose is changed | `public/raven/crew/`, made by `scripts/art/move-portraits.py` |
 | The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
 
-**A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character, beyond what the show itself says (Death and Storyella are married). Those are bobdub's to write.
+**A crew member's past.** The app used to rule these out. A story may now give somebody a past, as one telling among others, and says so in its row above. Keep it kind, and keep it theirs: the show's own version comes first.
 
 ## Audit, 24 December 2026
 
@@ -220,16 +227,20 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 
 **What the wallet is for.** “Dude, where is my wallet” is a device to get people setting up a wallet and minting their own token, as a way to practise financial responsibility and freedom.
 
-## Questions only bobdub can answer
+## Where the tellings differ
 
-The app keeps its answer until bobdub gives another.
+Nobody needs to choose. This is what the app usually does, and a story may follow another version if it stays consistent.
 
-1. **Whose wallet is it?** Most scripts say Mike's. *The Wedding* (in its description) and *The Memory Garden* say Bob's. The app says Mike's.
-2. **Is Mike part dragon?** *The Macaroni Test* says so. The app says he isn't a dragon.
-3. **Is Death ever a skeleton?** *The River of Souls* says not. Two later parts of *Death's Throne* give him a skull and bony fingers. The app says not.
-4. **Are Botty and Browkoski ever the same?** Two scripts that weren't made turn one into the other. The app keeps them apart.
+| | The app usually says | Also told |
+| --- | --- | --- |
+| Whose wallet | Mike's | Bob's, in *The Wedding* and *The Memory Garden* |
+| Mike | Reptilian, not a dragon | Part dragon, in *The Macaroni Test* |
+| Death's looks | A man in an apron | A skull and bony fingers, in two later parts of *Death's Throne* |
+| Botty and Browkoski | Two characters | One turns into the other, in two scripts that weren't made |
+| Storyella | Says only “oooooooooo” | Speaks in words, in *The Wedding* and *Mythtropica* Episode 1 |
+| The Trading Dimension | Candlestick trees | Candlesticks “like skyscrapers”, in the script |
 
-bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. bobdub said the app may use story from all of them, released or not (26 December 2026). The scripts themselves stay out of this repository, and so do long quotes from them. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
+bobdub supplied the show's scripts on 26 December 2026. bobdub said the app may use story from all of them, released or not (26 December 2026). The scripts themselves stay out of this repository, and so do long quotes from them. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
 
 ## Artwork still needed
 

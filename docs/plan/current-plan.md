@@ -20,7 +20,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 4. **No punishment.** No streaks, overdue lists, lost stars or disappointed crew.
 5. **Saves are never lost.** Older saves and copies must always open.
 6. **3D is never required.** Everything also works without it, offline, at 200% text and with motion off.
-7. **Canon comes from [`../dwmw-canon.md`](../dwmw-canon.md).** New stories are welcome if they never contradict the show. No invented pasts for the crew. Mike and blue Ember are separate. Nobody knows where the wallet is.
+7. **Canon comes from [`../dwmw-canon.md`](../dwmw-canon.md).** New stories are welcome, and versions may disagree, as alternative timelines. Mike and blue Ember are separate. The wallet is never found for good.
 8. **Real help is always one press away**, and the crew are clearly made up.
 
 ## What earns what
