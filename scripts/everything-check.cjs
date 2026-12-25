@@ -158,7 +158,7 @@ async function copy() {
     await shot("older-save-today", true)
     const { names, later } = await findAll("older save", seat)
     check("older save: friends, Ember, journeys and harder voyages are on the list", ["Buddies, notes and presents", "Ember", "Journeys with the crew", "Harder voyages"].every((n) => names.includes(n)))
-    check("older save: nothing reached before is locked away", later.every((l) => /Goals off the list/.test(l)), later.join(" / "))
+    check("older save: nothing reached before is locked away", later.every((l) => /Goals off the list|Constellations your friends/.test(l)), later.join(" / "))
     await turnPage(page, "Friends")
     check("older save: the buddy is still there", (await page.getByText("Rowan").count()) > 0)
     await turnPage(page, "Join")

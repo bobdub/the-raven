@@ -15,7 +15,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 ## Rules that hold everywhere
 
 1. **bobdub decides** the direction and any change to Swarm Space. Since 25 December 2026, tested pull requests are merged when they are ready, and the app is published when it needs it, without waiting for bobdub. Nothing here changes `bobdub/swarm-space`.
-2. **Private.** Everything stays encrypted on the person's device. No accounts or tracking, and the app sends nothing by itself. What somebody chooses to give a friend is wrapped as a link they send themselves, with nothing in it about their goals, stars or check-ins. Videos load from YouTube only when someone presses play.
+2. **Private.** Everything stays encrypted on the person's device. No accounts or tracking, and the app sends nothing by itself. What somebody chooses to give a friend is wrapped as a link they send themselves, with nothing in it about their goals or check-ins, or what any star was for. Videos load from YouTube only when someone presses play.
 3. **Nothing real is bought, sold, sent or minted.** Practice wallets use sample balances. SWARM is earned only in Swarm Space.
 4. **No punishment.** No streaks, overdue lists, lost stars or disappointed crew.
 5. **Saves are never lost.** Older saves and copies must always open.
@@ -98,6 +98,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] Caring for Ember, who grows up over about two years and takes after how you look after yourself (bobdub, 25 December 2026). Her ages, natures, words and pictures are Proposed
 - [x] A Friends page: buddies, notes of support and thanks, asking for support, presents, and voyages together (bobdub, 25 December 2026). The words and prizes are Proposed
 - [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
+- [x] Showing a friend a constellation by a name and shape, and never the goals behind it (bobdub, 25 December 2026). The words and shapes are Proposed
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)
