@@ -26,6 +26,7 @@ import { Hud, PerspectiveCamera } from "@react-three/drei"
 import { CanvasTexture, SRGBColorSpace, Shape, TextureLoader, VideoTexture, type Group, type Quaternion, type Texture, type Vector3 } from "three"
 import { CHART_SLOTS, cabinScene, type CabinScene } from "../../../lib/raven/boarding"
 import { emberState } from "../../../lib/raven/care"
+import { emberNow } from "../../../lib/raven/ember"
 import { giverFor } from "../../../lib/raven/crew"
 import { treasures } from "../../../lib/raven/treasures"
 import { SHIP_VIEW, clipFor, portraitFor, type PortraitClip } from "../../../lib/raven/portraits"
@@ -37,7 +38,8 @@ import { CabinBob } from "./RavenBob"
 import { CREW_ROSTER } from "../../../lib/raven/talk"
 import { shelfTop } from "../../../lib/raven/places"
 import { doubloonsShown, grandShown, onShow, purse } from "../../../lib/raven/doubloons"
-import { EmberCushion, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
+import { EmberCushion } from "./RavenEmberFigure"
+import { KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { GrandThings } from "./RavenGrandThings"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
@@ -428,6 +430,7 @@ function Speaker() {
 /** What the player has earned: the treasure shelf by the galley door, and Ember's cushion. */
 function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"]; animate: boolean; pick: (p: CabinPick) => void }) {
   const ember = emberState(voyage).stage
+  const grown = emberNow(voyage)
   const found = treasures(voyage)
   const brought = shelfTop(voyage)
   return (
@@ -448,7 +451,7 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
       {ember !== "none" && (
         <Pickable onPick={() => pick({ kind: "look", target: "ember" })}>
           <group position={[-0.95, 0, 2.1]}>
-            <EmberCushion stage={ember} animate={animate} />
+            <EmberCushion stage={ember} age={grown.stage} nature={grown.nature} animate={animate} />
           </group>
         </Pickable>
       )}

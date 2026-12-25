@@ -65,6 +65,7 @@ const route = (x: unknown) => x === undefined || x === null || x === "smaller" |
 const course = (x: unknown) => x === "tavern" || x === "flower"
 const bool = (x: unknown) => typeof x === "boolean"
 const num = (x: unknown) => typeof x === "number" && Number.isFinite(x)
+const count0 = (x: unknown) => Number.isSafeInteger(x) && (x as number) >= 0
 
 const voyageShape = shape({
   version: (x) => x === VOYAGE_VERSION,
@@ -92,6 +93,7 @@ const voyageShape = shape({
       days: opt(list(day)),
       friends: opt((x) => obj(x) && Object.values(x).every(shape({ days: num, last: day }))),
       trips: opt(list(shape({ day, back: num }))),
+      ember: opt(shape({ days: count0, last: day, did: list(str), counts: (x) => obj(x) && Object.values(x).every(count0), grown: opt(list(shape({ day, nature: opt(str) }))) })),
     }),
   ),
   sickBay: opt(

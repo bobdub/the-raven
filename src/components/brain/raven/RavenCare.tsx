@@ -1,15 +1,13 @@
 /**
  * The Raven · Bob and looking after yourself, in the self-care app: Bob's
- * welcome, Bob's card (adventures and Ember), the mood check-in, breathing and
+ * welcome, Bob's card (adventures, with Ember from RavenEmber.tsx), the mood check-in, breathing and
  * reflections. The rules are in care.ts and the words in careLines.ts.
  */
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import {
-  EGG_DAYS,
   MAX_REFLECTION,
   PAWS_FOR_TRIP,
   bobState,
-  emberState,
   isFriend,
   moreTold,
   lowToday,
@@ -25,9 +23,6 @@ import {
   BREATH_DONE,
   BREATH_WORDS,
   COMPANY,
-  EMBER_BOOKS,
-  EMBER_HATCHES,
-  EMBER_LINES,
   FRIEND_MORE,
   FRIEND_SECRETS,
   LOW_MOOD_HELP,
@@ -45,11 +40,11 @@ import { routeFor } from "../../../lib/raven/sailings"
 import { CHOOSE_LINES } from "../../../lib/raven/lessons"
 import { pathOn, type Path } from "../../../lib/raven/paths"
 import { SCENE_ART } from "../../../lib/raven/scenes"
-import { EGG_ART, portraitFor } from "../../../lib/raven/portraits"
 import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
+import { EmberCard } from "./RavenEmber"
 import { SailingPanel } from "./RavenSailings"
 import { QuestOffers } from "./RavenTrails"
 import { OpenCopy, type Restore } from "./RavenBackup"
@@ -375,56 +370,6 @@ const PlaceStory = ({ folded, children }: { folded: boolean; children: ReactNode
   ) : (
     <div>{children}</div>
   )
-
-const EMBER = portraitFor("Ember")!
-
-function EmberCard({ voyage, onAction, motion }: CareProps) {
-  const ember = emberState(voyage)
-  if (ember.stage === "none") return null
-  const hatching = ember.stage === "hatched" && !voyage.care?.emberMet
-  return (
-    <section aria-labelledby="raven-ember" className="raven-panel__card raven-care__ember">
-      <h3 id="raven-ember">{ember.stage === "egg" ? "The warm egg" : hatching ? "The egg is hatching" : "Ember"}</h3>
-      {ember.stage === "egg" ? (
-        <div className="raven-care__pet">
-          <img src={EGG_ART.src} alt={EGG_ART.alt} decoding="async" />
-          <p>
-            It glows a little on days you look after yourself. {ember.days} of {EGG_DAYS} days so far. They don’t need to be in a row, and it never goes cold.
-          </p>
-        </div>
-      ) : hatching ? (
-        <>
-          <Lines lines={EMBER_HATCHES} motion={motion} label="What happens" />
-          <button type="button" onClick={() => onAction({ type: "care", change: { do: "meetEmber" } })}>
-            Hello, Ember
-          </button>
-        </>
-      ) : (
-        <>
-          <div className="raven-care__pet">
-            <img src={EMBER.clips[0].still} alt={EMBER.alt} decoding="async" />
-            <p className="raven-line__action">Ember {ofTheDay(EMBER_LINES, voyage.day).slice(1, -1)}.</p>
-          </div>
-          <details className="raven-panel__more raven-care__books">
-            <summary>Ember’s stories</summary>
-            <p>Ember is inspired by the Embers saga, by {EMBER_BOOKS.author}. This picture of her was drawn for this app.</p>
-            <ul className="raven-panel__clues">
-              {EMBER_BOOKS.books.map((b) => (
-                <li key={b.url}>
-                  <a className="raven-panel__link" href={b.url} target="_blank" rel="noopener noreferrer">
-                    {b.title}
-                  </a>
-                  : {b.about}
-                </li>
-              ))}
-            </ul>
-            <p className="raven-panel__giver">These open on Wattpad, a separate website. Nothing from here goes with you.</p>
-          </details>
-        </>
-      )}
-    </section>
-  )
-}
 
 /** What a friend tells you that they don't tell everyone. */
 export function FriendNote({ voyage, crew }: { voyage: Voyage; crew: CrewId }) {

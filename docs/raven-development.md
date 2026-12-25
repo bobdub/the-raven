@@ -83,6 +83,8 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Bob, care and Ember, finished:** Bob's welcome and adventures, the mood check-in, breathing, reflections, friendships, and Ember from egg to hatching. Rules in `src/lib/raven/care.ts` (saved as `voyage.care`), words in `careLines.ts`, screens in `RavenCare.tsx`. Ember links to four of MindsGaming's Embers books on Wattpad.
 
+**Caring for Ember, finished (25 December 2026):** bobdub: “can you care for Ember and evolve her by caring for her?” Rules in `src/lib/raven/ember.ts`, saved as the optional `voyage.care.ember`; words in `emberLines.ts`; the card in `RavenEmber.tsx`; her pictures drawn from numbers in `RavenEmberPicture.tsx`; the cabin figure in `RavenEmberFigure.tsx`. Her nature is worked out on the device from the goals' life areas and a few English words in the player's own goals, and only the result is kept, so later changes to the list don't change who she was. The numbers, natures, words and pictures are Claude's, for bobdub to approve. Check: `scripts/ember-check.cjs [base] [folder] [phone|large|ship]`.
+
 **The ship is back, finished:** arriving in the meadow (`RavenMeadow.tsx`, `RavenArrival.tsx`), the portal, and the 3D cabin, control room and galley (`RavenShip.tsx`, using the earlier `RavenCabin.tsx` with its new `home` option). Treasures and Ember have places in the cabin (`RavenKeepsakes.tsx`). The Crew page shows everyone in their own picture, with six more from bobdub's art pack. The 3D loads separately, so the pages still open without it. Browser checks: `scripts/ship-check.cjs [base] [folder] [desktop|phone]` for the ship and `scripts/app-check.cjs` for the pages alone.
 
 **Voyage 2, finished (published 24 December 2026 from af569b8):** crew jobs (`trails.ts`, catalogue room `trail`), what would you like (`intentions.ts`), marks (`sigils.ts`), star editions and sheets (`starBook.ts`), the last page (`LAST_PAGE` in `rooms.ts`, saved as `voyage.lastPage`) and the Sick Bay (`sickBay.ts`, saved as `voyage.sickBay`). Screens are in `RavenTrails.tsx` and `RavenSickBay.tsx`. Both save fields are optional: a save made by the published version `831ffc6` opened unchanged. What it does is in [`self-care-app.md`](self-care-app.md), and the review is in [`sick-bay-privacy.md`](sick-bay-privacy.md).
@@ -559,7 +561,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 388 tests.
+- `npm test`: 541 tests.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.

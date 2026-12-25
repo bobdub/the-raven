@@ -3,13 +3,11 @@
  *
  * bobdub, 24 December 2026: “with the 3D room we had a place to put all the
  * rewards we earned from looking after ourselves”. Stars already hang on the
- * cabin door. This adds a shelf for the treasures and a cushion by the shelf
- * for the warm egg, then Ember.
+ * cabin door. This adds a shelf for the treasures. Ember's cushion, beside it,
+ * is in RavenEmberFigure.tsx.
  */
-import { useEffect, useMemo, useRef } from "react"
-import { useFrame } from "@react-three/fiber"
-import { CanvasTexture, SRGBColorSpace, type Group, type MeshStandardMaterial } from "three"
-import type { EmberState } from "../../../lib/raven/care"
+import { useEffect, useMemo } from "react"
+import { CanvasTexture, SRGBColorSpace } from "three"
 import { SHELF_PLACES, onShelf, type Treasure } from "../../../lib/raven/treasures"
 
 const WOOD = "#5a3d28"
@@ -177,93 +175,6 @@ export function SeaChest({ doubloons, things }: { doubloons: number; things: rea
           })}
         </group>
       )}
-    </group>
-  )
-}
-
-/** The cushion: a warm blue egg that glows, then Ember, the little blue dragon. Matches `crew/ember/1.webp`. */
-export function EmberCushion({ stage, animate }: { stage: Exclude<EmberState["stage"], "none">; animate: boolean }) {
-  const body = useRef<Group>(null)
-  const shell = useRef<MeshStandardMaterial>(null)
-  useFrame(({ clock }) => {
-    if (!animate) return
-    const t = clock.getElapsedTime()
-    if (shell.current) shell.current.emissiveIntensity = 0.45 + Math.sin(t * 1.4) * 0.2
-    if (body.current && stage === "hatched") {
-      body.current.position.y = 0.17 + Math.abs(Math.sin(t * 1.2)) * 0.02
-      body.current.rotation.y = -0.35 + Math.sin(t * 0.5) * 0.2
-    }
-  })
-  return (
-    <group name="ember" userData={{ stage }}>
-      <mesh position={[0, 0.07, 0]} scale={[1, 0.3, 1]}>
-        <sphereGeometry args={[0.3, 24, 14]} />
-        <meshStandardMaterial color="#7a2f3a" roughness={0.95} />
-      </mesh>
-      <pointLight position={[0, 0.5, 0.4]} intensity={0.9} distance={1.6} color="#ff9a4a" />
-      <group ref={body} position={[0, 0.17, 0]}>{stage === "egg" ? (
-        <mesh position={[0, 0.14, 0]} scale={[0.8, 1.05, 0.8]}>
-          <sphereGeometry args={[0.18, 24, 18]} />
-          <meshStandardMaterial ref={shell} color="#4a94e0" emissive="#2f7fe0" emissiveIntensity={0.5} roughness={0.5} />
-        </mesh>
-      ) : (
-        <Dragon />
-      )}</group>
-    </group>
-  )
-}
-
-function Dragon() {
-  const scale = "#3f8fe0"
-  const belly = "#ffe3ad"
-  return (
-    <group rotation-y={-0.35}>
-      <mesh position={[0, 0.12, 0]} scale={[0.85, 1, 0.85]}>
-        <sphereGeometry args={[0.14, 20, 16]} />
-        <meshStandardMaterial color={scale} roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.11, 0.05]} scale={[0.65, 0.85, 0.65]}>
-        <sphereGeometry args={[0.13, 18, 14]} />
-        <meshStandardMaterial color={belly} roughness={0.8} />
-      </mesh>
-      {/* Head and snout */}
-      <mesh position={[0, 0.32, 0.03]}>
-        <sphereGeometry args={[0.13, 20, 16]} />
-        <meshStandardMaterial color={scale} roughness={0.7} />
-      </mesh>
-      <mesh position={[0, 0.28, 0.14]} scale={[1, 0.7, 0.9]}>
-        <sphereGeometry args={[0.07, 16, 12]} />
-        <meshStandardMaterial color="#a9dcff" roughness={0.7} />
-      </mesh>
-      {[-1, 1].map((s) => (
-        <group key={s}>
-          <mesh position={[s * 0.06, 0.35, 0.125]}>
-            <sphereGeometry args={[0.035, 14, 12]} />
-            <meshStandardMaterial color="#c9822a" roughness={0.2} />
-          </mesh>
-          <mesh position={[s * 0.05, 0.365, 0.157]}>
-            <sphereGeometry args={[0.01, 8, 6]} />
-            <meshBasicMaterial color="#ffffff" />
-          </mesh>
-          <mesh position={[s * 0.07, 0.46, -0.02]} rotation-z={-s * 0.35}>
-            <coneGeometry args={[0.025, 0.11, 8]} />
-            <meshStandardMaterial color={belly} />
-          </mesh>
-          {/* Wings, too small for anything yet */}
-          <mesh position={[s * 0.17, 0.2, -0.05]} rotation={[0, s * 0.5, -s * 0.9]} scale={[1, 1, 0.25]}>
-            <coneGeometry args={[0.075, 0.2, 3]} />
-            <meshStandardMaterial color="#2a5fb5" roughness={0.8} />
-          </mesh>
-          <mesh position={[s * 0.08, 0.01, 0.09]} scale={[0.8, 0.5, 1.2]}>
-            <sphereGeometry args={[0.05, 12, 10]} />
-            <meshStandardMaterial color={scale} roughness={0.7} />
-          </mesh>
-        </group>
-      ))}
-      <mesh position={[0.13, 0.04, -0.06]} rotation={[Math.PI / 2, 0, -1.9]}>
-        <coneGeometry args={[0.05, 0.28, 10]} />
-        <meshStandardMaterial color={scale} roughness={0.7} />
-      </mesh>
     </group>
   )
 }

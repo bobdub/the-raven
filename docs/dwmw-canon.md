@@ -36,7 +36,7 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
 | **Quantous / Q** | Male magic user, dark armour, purple | Seen in Roleplay Adventures |
 | **Mason** | Turquoise-blue, finely scaled scholar with horns and fins | Dungeon master. Keep him apart from Mike |
-| **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). MindsGaming is happy for her to be here. She has no history here beyond hatching; the books tell her story |
+| **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). MindsGaming is happy for her to be here. She has no history here beyond hatching and growing up aboard; the books tell her story |
 
 ### Variants · Episode only
 
@@ -135,6 +135,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
+| Ember growing up aboard: her six ages, the five natures she can take on, her habits and scales, her pictures and what the crew say about her. It is only about life on The Raven, and takes nothing from the Embers saga and adds nothing to it | `ember.ts`, `emberLines.ts`, `RavenEmberPicture.tsx`, `RavenEmberFigure.tsx` |
 | Pictures of Bob in the five places, drawn for this app | `public/raven/places/`, made by `scripts/art/draw-places.cjs` |
 | The things to hand Dan, and Otto's line once all four strings are played | `hands.ts` |
 | How the four sky charts, flying Storyella, Otto with his bass and Dan look in the tavern, and Mike in the control room. bobdub loves Otto, Dan and Mike (24 December 2026) | `RavenTavernDressing.tsx`, `RavenStoryella.tsx`, `RavenOtto.tsx`, `RavenDan.tsx`, `RavenMike.tsx` |
