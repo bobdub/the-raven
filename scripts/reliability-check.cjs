@@ -144,8 +144,8 @@ const records = () =>
     for (const d of [6, 8]) {
       await morning(d)
       await button("Get out of bed").click()
+      await page.waitForTimeout(500) // leaving before the star is saved would lose the day
     }
-    await page.waitForTimeout(500)
     check("nor before a week is up", (await card.count()) === 0)
     await morning(11)
     check("a copy is suggested after a week", await shown(card))

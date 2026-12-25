@@ -5,7 +5,7 @@
  * `phone` is the pages alone; `ship` draws the 3D cabin on a desktop.
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -88,6 +88,7 @@ const check = (name, ok) => {
 
   if (SHIP) {
     await a.go("Today")
+    await unfold(a.page, "Around the ship")
     await a.page.getByRole("button", { name: "Look in the sea chest" }).click()
     check("the sea chest in the cabin holds the same", (await a.page.getByText(/Your sea chest\. There are 10 dubbloons in it\. Beside it: a pirate flag/).count()) > 0)
     await a.page.evaluate(() => document.activeElement?.blur())

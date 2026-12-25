@@ -42,6 +42,11 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 
 bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at the top of [`dwmw-canon.md`](dwmw-canon.md) and in `CLAUDE.md`. Every line in the app was read against the show's own episode descriptions, and what disagreed was changed: Mythtropica is a golden planet with glass bridges and eyes in its clouds, Death and Storyella are married, his tutorial is four minutes long, and dubbloons have Bob's face on them. Harder voyages and crew journeys now say that they are new stories and not from the show. No saved name or id changed. Histories the show doesn't have, such as the tavern's fire and The Raven's builders, came out of the stories for a morning, and went back in when bobdub asked for the old versions. Botty's last note used to say the wallet was with a friend. bobdub chose to change it, and it now says that nobody knows, and to bring a friend. bobdub then said “its ok for us to add to the story and make new stories”, so new stories no longer wait for a yes. They are listed on the canon page under New for The Raven. Later the same day bobdub said “its ok for there to be contradictions and alternative timelines - everything can be accommodated - treat it as an open source project”, so the rule no longer bans contradicting the show, and nobody needs to pick the true version. bobdub also said the app may use story from all their scripts, released or not, and the canon page now has what those say.
 
+**Everything together (25 December 2026).** Suggestions 1 and 3 to 12 were built side by side, then checked as one app. A save made by the version before opens whole. Two things needed changing:
+
+- Ember is in “Find anything in the app”.
+- Coming back after a break asks one question first. The supply boat, a constellation to name and the suggestion to save a copy wait until it's answered.
+
 **Journeys with every crew member.** bobdub: “are there journeys with any of the other crew members?”, then “yes, build both” (the other is caring for Ember).
 
 - **Who and where:** nine journeys, each good for one strength. Otto's desert (carrying on when you can't see the end), Mike round the hull (dealing with things while they're small), Roger's missing deck (noticing), Robert's castle (having a go), Lord Edworthy's east wing (facing what you dread), Dan's meadow (patience), Storyella and the light (enjoying something unearned), Botty's help desk (asking for help), and Death fetching milk (being there for somebody). Bob keeps the five places she already goes.
@@ -633,6 +638,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 - `npm test`: 628 tests.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
+- `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 21 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
