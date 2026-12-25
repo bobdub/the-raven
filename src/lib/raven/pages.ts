@@ -5,6 +5,7 @@
  * first, and whatever doesn't fit is on the More page. Everything folded away
  * or not reached yet is in FINDS, so there is one place to look for it all.
  */
+import { emberState } from "./care"
 import { doubloonsShown } from "./doubloons"
 import { treasures } from "./treasures"
 import { pathOn, type Path } from "./paths"
@@ -69,6 +70,7 @@ export const FINDS: readonly Find[] = [
   { label: "Goals off the list", page: "today", at: "raven-aside", ready: (v) => !!v.aside?.length, until: "after you’ve let a goal rest" },
   { label: "Two easy ways to start", page: "today", at: "raven-where", tuck: "start" },
   { label: "Bob", page: "today", at: "raven-bob" },
+  { label: "Ember", page: "today", at: "raven-ember", ready: (v) => emberState(v).stage !== "none", until: "after a few of Bob’s adventures" },
   { label: "Look around the ship", page: "today", at: "raven-look", tuck: "ship" },
   { label: "Harder voyages", page: "today", at: "raven-sailings", tuck: "harder", ready: (v) => sailingStates(v).length > 0, until: "after you’ve finished a voyage once" },
   { label: "Say how you are", page: "care", at: "raven-mood" },

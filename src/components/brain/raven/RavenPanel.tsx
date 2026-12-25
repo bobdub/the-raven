@@ -68,6 +68,7 @@ import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/r
 import { MORE, PAGES, barFor, type Find, type Page, type TuckId } from "../../../lib/raven/pages"
 import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/paths"
 import { journeyStates, sailingStates } from "../../../lib/raven/sailings"
+import { wayBack } from "../../../lib/raven/longRun"
 import { usePrefs } from "../../../lib/raven/prefs"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
@@ -181,6 +182,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const low = app && mine ? lowToday(voyage) : null
   const [listFor, setListFor] = useState<string | null>(null)
   const resting = low !== null && listFor !== low
+  // Back after a break: whatever else has news waits until they've said how they'd like to start.
+  const starting = app && mine && wayBack(voyage)
   const [page, setPage] = useState<Page>(() => {
     const last = lastPath()
     return last !== "voyage" && pathOn(voyage, last) ? (last === "crew" ? "join" : "wallet") : home
@@ -408,7 +411,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
-        {!resting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
+        {!resting && !starting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
         {!resting && (
           <JourneyToday
             voyage={voyage}
@@ -423,9 +426,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
         {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
-        {!resting && <PaceAsk voyage={voyage} onAction={onAction} motion={prefs.motion} />}
-        {app && !resting && <CopyReminder voyage={voyage} />}
-        {naming}
+        {!resting && !starting && <PaceAsk voyage={voyage} onAction={onAction} motion={prefs.motion} />}
+        {app && !resting && !starting && <CopyReminder voyage={voyage} />}
+        {!starting && naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
         {!resting && sailingStates(voyage).length > 0 && (
           <Tuck id="harder" title="Voyages that go further" tucks={tucks}>
