@@ -122,7 +122,7 @@ async function copy() {
     await work(12, 1)
     check("coming back is noticed", (await card.getByText("Ready to come home", { exact: true }).count()) === 1)
     await card.getByRole("button", { name: "Bring her home" }).click()
-    check("the prize and its story come home", (await card.getByText("The door behind the door").isVisible()) && (await card.getByText("and you came back. That’s what resilience is.", { exact: false }).isVisible()))
+    check("the prize and its story come home", (await card.getByText("The door on the island, seen from the back").isVisible()) && (await card.getByText("and you came back. That’s what resilience is.", { exact: false }).isVisible()))
     await shot("3-home", card.locator(".raven-sailing"))
     await fits("coming home")
     await card.getByRole("button", { name: "See where she could go next" }).click()

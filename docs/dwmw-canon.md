@@ -33,16 +33,16 @@ If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
 | --- | --- | --- |
 | **Bob the Green Cat** | A green cat | She. Speaks. Curious, affectionate, asks the devastatingly obvious question. A member of the crew with her own priorities. The companion who welcomes people aboard |
 | **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
-| **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously. Drawn to buried treasure, and has an enormous pipe with nothing in it |
+| **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously. Drawn to buried treasure, and has an enormous pipe with nothing in it. In *Death's Throne* he is also the old ferryman of the River of Souls |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
-| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026). Has a trading bot, on a USB drive in his cufflink |
+| **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026). Has a trading bot, on a USB drive in his cufflink. His flask is a family heirloom (*Roleplay 7*) |
 | **Robert** | Curls, spectacles, blue and gold, a scrying orb. No wand (bobdub, 24 December 2026) | Wizard and alchemist. Puzzles, scrying, spells that fix the wrong thing |
 | **Dan / SatoriD** | His masked picture, with bees, flowers and monarch wings. The app writes “Dan” (bobdub, 24 December 2026) | Lil bee shaman and poet. His **Flower-Song** puts two images together until a third thing appears |
-| **Storyella** | Warm golden light, petal dress, amber-glass wings | The fairy of Storyland, and its fading Muse. **Married to Death.** Says only “oooooooooo”; Roger translates. She speaks in words in *Mythtropica* Episode 1, which stays that episode's own |
+| **Storyella** | Warm golden light, petal dress, amber-glass wings | The fairy of Storyland, and its fading Muse. **Married to Death.** Says only “oooooooooo”; Roger translates. She speaks in words in *The Wedding* and *Mythtropica* Episode 1, which stays those episodes' own |
 | **Death** | Dark-haired man of about forty. Dark clothes or a suit, and an apron with “World's Best Dad” on it. Not a skeleton | Central to the show, with his own series, *Death's Throne* (bobdub, 25 December 2026). Quiet company and tea, **only when invited**. An absence never summons him. **Married to Storyella.** Spent three weeks watching a four-minute tutorial on making tea |
 | **Botty** | Small oblong artificial agent with luminous eyes and a hologram | The trading host. Confident, formal, in capitals, and says “I”. **Not Browkoski**, though Otto_Ex voices both |
 | **Sandwich** | A Sloppy Joe on a plate, red heels | She. Dry |
-| **Browkoski** | Wild-eyed, eyepatch | Arrives through walls |
+| **Browkoski** | Wild-eyed, eyepatch | Arrives through walls. Gets numbers wrong |
 | **Quantous / Q** | Male magic user, dark armour, purple | Seen in Roleplay Adventures |
 | **Mason** | Turquoise-blue, finely scaled scholar with horns and fins | Dungeon master. Keep him apart from Mike |
 | **Ember** | A little blue dragon | The companion who arrives after Bob's welcome, inspired by MindsGaming's Embers stories (bobdub, 24 December 2026). MindsGaming is happy for her to be here. She has no history here beyond hatching and growing up aboard; the books tell her story |
@@ -105,7 +105,7 @@ Name the episode and the scene whenever a line or a job uses one.
 | Episode | What is known |
 | --- | --- |
 | **Sucked into the Feed** | A bright planet turns out to be a star. Otto dims the dashboard. A cursor selects the ship. They crash into a photograph of breakfast, in the Dead Internet Dimension. Death is there, three weeks into a four-minute tutorial, with his coat trapped under a photograph of a wedding cake |
-| **Botty Learns Trading** (The Swarm, Episode 4) | Browkoski comes through the wall. A vortex turns the tavern inside out. In the Trading Dimension the trees are red and green candlesticks, and Botty's face hangs in the sky with stars circling it. That night the wallet is under a tavern floorboard |
+| **Botty Learns Trading** (The Swarm, Episode 4) | Browkoski comes through the wall. A vortex turns the tavern inside out. In the Trading Dimension the trees are red and green candlesticks (“like skyscrapers”, in the script), and Botty's face hangs in the sky with stars circling it. That night the wallet is under a tavern floorboard |
 | **Dude, Where's My Off Switch?** (script) | Lord Edworthy unplugs Botty for a kettle. Botty answers from the spout. That night the wallet peeps from under the teapot |
 | **Roleplay 4, Five Pools** | Five black mirror pools, jellyfish, a chest, five dragon shards |
 | **Roleplay 5, Village and wall** | The Rusty Dragon, the rickety wall, traders, a castle, scrying |
@@ -115,7 +115,7 @@ Name the episode and the scene whenever a line or a job uses one.
 | **Volcano doors** | The staircase must move to the high doors. 36, 23 and 42. The lava god arrives |
 | **The mansion** | Otto and Bob cross the desert. Cave walls show the future. Q and Lord Edworthy reach Candyland. The promised board game is never found |
 | **Death's Throne 5, [The Wedding](https://www.youtube.com/watch?v=lKXOPXhL9Ow)** | Death marries the Fairy. The Raven gets away from Piano Land. Crowned moths, future memories on the trees, Otto crying into his beard, Mike collecting evidence for Memes. Here the search is for *Bob's* wallet |
-| **Death's Throne 1 to 4** (on Sloppy Jo Videos) | Only the titles are known: *The River of Souls*, *The Weariness*, *Useful Is Not Alive*, *Call Me John*. Take no story from the titles until somebody has watched them or bobdub says |
+| **Death's Throne 1 to 4** (on Sloppy Jo Videos) | Death keeps the River of Souls, and weighs each soul in a black iron kettle, in his apron. He grows weary and leaves, and Otto rows him away. He climbs the Nine Layers, and tells a man to call him John. From bobdub's own scripts |
 | **Mythtropica, [Episode 1](https://www.youtube.com/watch?v=PpXRIBRxzaM)** | Storyland has imploded. Death wants a home for Storyella, and bread. An open umbrella drifts past and nobody mentions it. The golden planet appears. Death looks at it and says “Zeus” |
 | **Mythtropica, [Plato Wings](https://www.youtube.com/watch?v=CqZNxCr806c)** | Zeus on his throne. The ship's wings turn to wax. The alarm says the wallet seed probability is 100%. “Mike, is the wallet a myth?” “I guess at this point it must be.” Death and Storyella vanish |
 | **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death. What the gifts and the news are isn't known here |
@@ -155,8 +155,8 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |
 | Dubbloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
-| The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past | `sailingLines.ts` |
-| The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. The backstory is about places and things, never a crew member’s past. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |
+| The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. They tell what happens on the day. They give no place in the show a history, and no crew member a past | `sailingLines.ts` |
+| The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. They give The Raven no history and no crew member a past. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
 | Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
@@ -200,7 +200,7 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 1. **Whose wallet is it?** The world guide and most episodes say Mike's. *The Wedding* and *The Memory Garden* say Bob's. The app says Mike's.
 2. **Should Botty's third note stay?** It says the wallet is with a friend. See Proposed.
 
-bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. The Proposed list above is being checked against them before bobdub is asked about any of it.
+bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. Only what has been released is written on this page. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so the app says nothing about the first five as fact, and the notes are Proposed.
 
 ## Artwork still needed
 
