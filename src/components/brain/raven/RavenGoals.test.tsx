@@ -3,6 +3,7 @@ import { render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { CalendarReminder } from "./RavenCalendar"
 import { AfterNote, GoalLongRun, OffTheList, PaceAsk, WayBack, paceNote } from "./RavenGoals"
+import { RavenPanel } from "./RavenPanel"
 import { resetPrefs } from "../../../lib/raven/prefs"
 import { applyAction, finish, nextDay, rollDay, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 
@@ -102,5 +103,48 @@ describe("keeping goals going", () => {
     await userEvent.click(screen.getByRole("button", { name: "Use “Take my tablets”" }))
     await userEvent.click(screen.getByRole("button", { name: "Make the reminder" }))
     expect(await read(made[1])).toContain("SUMMARY:Take my tablets")
+  })
+
+  describe("in the app", () => {
+    function App({ from }: { from: Voyage }) {
+      const [v, setV] = useState<Voyage>({ ...from, care: { met: true } })
+      latest = v
+      return <RavenPanel layout="app" voyage={v} onAction={(a) => setV((cur) => applyAction(cur, a))} />
+    }
+
+    it("keeps everything new behind More choices on an ordinary day", async () => {
+      render(<App from={live(startVoyage("2027-01-01"), 3)} />)
+      for (const name of ["Let it rest for now", "Do it after something else", "Not now", "Carry on"]) expect(screen.queryByRole("button", { name: new RegExp(`^${name}`) })).toBeNull()
+      await userEvent.click(screen.getByRole("button", { name: "More choices" }))
+      await userEvent.click(screen.getByRole("button", { name: "Let it rest for now" }))
+      expect(screen.getByRole("button", { name: "Shower and put on clean clothes" })).toBeInTheDocument()
+      expect(screen.getByText("Off the list (1)")).toBeInTheDocument()
+    })
+
+    it("asks about the pace on Today, and not on a low day", async () => {
+      const v = live(startVoyage("2027-01-01"), 14)
+      const { unmount } = render(<App from={v} />)
+      const card = screen.getByRole("region", { name: "Would you like a bigger pace?" })
+      await userEvent.click(within(card).getByRole("button", { name: "Not now" }))
+      expect(screen.getByRole("heading", { name: "Not now" })).toBeInTheDocument()
+      unmount()
+      function Low() {
+        return <RavenPanel layout="app" voyage={{ ...v, care: { met: true, moods: [{ id: "m", day: v.day, mood: 1 }] } }} onAction={vi.fn()} />
+      }
+      render(<Low />)
+      expect(screen.queryByRole("region", { name: "Would you like a bigger pace?" })).toBeNull()
+    })
+
+    it("lets somebody start again with an empty list, and says nothing is owed or done", async () => {
+      render(<App from={rollDay(live(startVoyage("2027-01-01"), 1), "2027-02-01")} />)
+      await userEvent.click(screen.getByRole("button", { name: /^Start a fresh list/ }))
+      expect(screen.getByText(/^Nothing on the list yet/)).toBeInTheDocument()
+      expect(screen.queryByText(/That’s today logged/)).toBeNull()
+      await userEvent.click(screen.getByRole("button", { name: "Add my own goals" }))
+      await userEvent.type(screen.getByLabelText("New goals, one on each line"), "Open a window")
+      await userEvent.click(screen.getByRole("button", { name: "Add to the list" }))
+      expect(screen.getByRole("button", { name: "Open a window" })).toBeInTheDocument()
+      expect(latest.aside).toHaveLength(5)
+    })
   })
 })

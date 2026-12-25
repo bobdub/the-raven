@@ -13,6 +13,7 @@ const everyPath = { voyage: true, crew: true, wallet: true }
 const fresh = (): Voyage => ({ ...startVoyage(DAY), care: { met: true }, paths: everyPath })
 const settled = (): Voyage => ({
   ...["bed", "shower", "kitchen"].reduce((v, id) => finish(v, id), fresh()),
+  aside: [{ goal: { id: "own-1", label: "Water the plant" }, day: DAY, why: "rest" }],
   care: { met: true, friends: { mike: { days: 3, last: DAY } }, trips: Array.from({ length: 4 }, () => ({ day: "2026-12-18", back: 0, heard: true as const })) },
 })
 function App({ from }: { from: Voyage }) {

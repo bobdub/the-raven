@@ -35,6 +35,7 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 - **Second nature (9).** A goal done 10 times or more can be retired, with a small send-off. It isn't suggested, only offered in the goal's own menu.
 - **After something you already do (10).** “After I put the kettle on” shows above the goal. The app says new habits often take months, from [a review that found about two months at the middle of the range](https://pmc.ncbi.nlm.nih.gov/articles/PMC11641623/).
 - **Reminders (8).** The app makes a calendar file on the device, and the calendar does the ringing. It starts with plain words, because a calendar can be shared, and nothing in it names The Raven. The app keeps no note of it, so it can't change or remove one later.
+- **Where they are:** the question about the pace and the way back show on Today only when there is something to answer, and never on a Rough or Low day unless the list is asked for. The rest is in a goal's own menu, under “Off the list” below the list, and under Reminders on You. Check: `node scripts/goals-check.cjs [base] [folder] [phone|large]`.
 - Rules in `longRun.ts`, `pace.ts` and `calendar.ts`, words in `goalLines.ts`, cards in `RavenGoals.tsx` and `RavenCalendar.tsx`. Saved as `pace`, `aside`, `back` and a goal's `after`, all optional.
 
 ### The lore is gospel (26 December 2026)

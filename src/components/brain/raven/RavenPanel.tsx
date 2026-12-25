@@ -81,6 +81,8 @@ import { BackupCard, CopyReminder, type Restore } from "./RavenBackup"
 import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
 import { FindAnything, MorePages, Tuck, type TuckState } from "./RavenTuck"
+import { AfterNote, GoalLongRun, OffTheList, PaceAsk, WayBack, paceNote } from "./RavenGoals"
+import { CalendarCard } from "./RavenCalendar"
 import { PracticeWallet } from "./RavenWallet"
 import { RemindersNow, SickBay } from "./RavenSickBay"
 import { HeardDanger, useDangerHeard } from "./RavenDanger"
@@ -298,6 +300,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const weekly = open.filter((g) => g.every === "week")
   const next = open.find((g) => g.every !== "week")
 
+  const listDone = <p>{voyage.goals.length ? "That’s today logged. Nothing is owed tomorrow." : "Nothing on the list yet. Add whatever you’d like on it, whenever you like."}</p>
   const nextTask = (
     <section aria-labelledby="raven-next" className="raven-panel__card raven-panel__card--next">
       <h3 id="raven-next">{view === "next" ? "Next" : "Today’s list"}</h3>
@@ -309,7 +312,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           </>
         ) : (
           <>
-            <p>That’s today logged. Nothing is owed tomorrow.</p>
+            {listDone}
+            {!voyage.goals.length && <AddGoal voyage={voyage} onAction={onAction} />}
             {weekly.length > 0 && (
               <>
                 <h4>This week, if a day suits</h4>
@@ -325,7 +329,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           {open.length ? (
             <GoalList voyage={voyage} goals={open} onAction={onAction} />
           ) : (
-            <p>That’s today logged. Nothing is owed tomorrow.</p>
+            listDone
           )}
           {otherDays.length > 0 && (
             <details className="raven-panel__more">
@@ -351,6 +355,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           Whole list
         </button>
       </div>
+      <OffTheList voyage={voyage} onAction={onAction} />
       {view === "all" && <DoneToday voyage={voyage} onAction={onAction} tokens={!app} />}
     </section>
   )
@@ -418,6 +423,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
         {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
+        {!resting && <PaceAsk voyage={voyage} onAction={onAction} motion={prefs.motion} />}
         {app && !resting && <CopyReminder voyage={voyage} />}
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
@@ -523,6 +529,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <>
         <PathsCard voyage={voyage} onAction={onAction} />
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
+        <CalendarCard />
         <BackupCard voyage={voyage} onRestore={restore} />
         {!behind.length && <FindAnything voyage={voyage} onFind={find} />}
         {onReset && (
@@ -541,6 +548,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     <>
       {naming}
       <Milestone voyage={voyage} onAction={onAction} />
+      <PaceAsk voyage={voyage} onAction={onAction} motion={prefs.motion} />
       <Pace voyage={voyage} onAction={onAction} />
       {chapters.map((c) => (
         <ChapterCard key={c.chapter.course} state={c} voyage={voyage} onAction={onAction} />
@@ -580,7 +588,12 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
       {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") &&
-        (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} friend={<ReadOne voyage={voyage} label="Read something a friend wrote" />} /> : nextTask)}
+        (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} friend={<ReadOne voyage={voyage} label="Read something a friend wrote" />} /> : (
+          <>
+            <WayBack voyage={voyage} onAction={onAction} />
+            {nextTask}
+          </>
+        ))}
       {app && page === home && walk}
       {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} toFriend={page === "friends"} /> : <RealHelp />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
@@ -615,6 +628,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           </p>
           {walk}
           {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} />}
+          <PaceAsk voyage={voyage} onAction={onAction} motion={prefs.motion} />
           {naming}
           <div className="raven-panel__folds">
             {chapters.map((c) => (
@@ -948,13 +962,9 @@ function Pace({ voyage, onAction }: RavenPanelProps) {
         <p className="raven-panel__giver">
           You’ve asked the crew to keep it gentle, so this pace stays for as long as you like. You can change it in Settings.
         </p>
-      ) : p.rules.tier === 1 ? (
-        <p className="raven-panel__giver">
-          When your log shows a steady rise over a couple of weeks, the crew will raise the pace: more suggestions, more asked of you, and more goals to each star cluster. If things get harder, it eases by itself. To stay at this pace, choose Keep it gentle in Settings.
-        </p>
       ) : (
         <p className="raven-panel__giver">
-          {p.eased ? "The crew have eased the pace for now. " : ""}Stars already earned never change. If a week gets harder, the pace eases by itself. Keep it gentle in Settings brings back the easiest pace today.
+          {p.eased ? "The crew have eased the pace for now. " : ""}Stars already earned never change. {paceNote(voyage)}
         </p>
       )}
       {p.target !== null && (
@@ -1974,6 +1984,7 @@ function GoalControls({ voyage, goal, above, below, full, calm, onAction }: Goal
     <div className={`raven-panel__goal${full ? " raven-panel__goal--row" : ""}`}>
       {goal.every === "week" && <p className="raven-panel__giver">Once this week, any day you like</p>}
       {full && !!goal.on && <p className="raven-panel__giver">{goal.on.map((n) => WEEKDAYS[n]).join(", ")}</p>}
+      <AfterNote goal={goal} />
       {steps.length ? (
         <fieldset className="raven-panel__steps">
           <legend>{label}</legend>
@@ -2050,6 +2061,8 @@ function GoalControls({ voyage, goal, above, below, full, calm, onAction }: Goal
           </button>
         </div>
       )}
+
+      {(full || calm) && more && <GoalLongRun voyage={voyage} goal={goal} onAction={onAction} />}
 
       {mode === "edit" && (
         <form onSubmit={submitEdit} className="raven-panel__row">
