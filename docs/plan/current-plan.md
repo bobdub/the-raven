@@ -30,7 +30,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Stars | Every goal, however small | Nothing else. A reminder of effort |
 | Clusters, constellations, treasures, marks | Different days in My voyage, never the number of goals. At most one cluster a day from 27 December 2026 | Nothing else |
 | Flags | Join the crew lessons | Nothing else |
-| Dubbloons (PR 58) | Bob's journeys and harder voyages brought home, never single self-care tasks | Things for the cabin, or gifts |
+| Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
@@ -69,6 +69,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] The crew's chat and pep talks rewritten in the DWMW style (PR 81). New lines follow “How the crew talk” in the canon reference
 - [x] Harder versions of all seven voyages, with bigger prizes and more backstory (bobdub, 25 December 2026). The stories, numbers and prizes are Proposed
 - [x] Made to last for years at about twenty goals a day: bigger rewards follow days, a long list is quick to set up and repeat, Look back, the supply boat, grand things for the cabin, and stories that carry on (bobdub, 25 December 2026). The words, numbers and prices are Proposed
+- [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)

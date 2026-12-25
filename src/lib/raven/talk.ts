@@ -10,6 +10,7 @@
 import { lastPressed, thingsIn, type ThingRoom } from "./roomThings"
 import { doubloonsShown, onShow, purse } from "./doubloons"
 import { asset } from "./asset"
+import { crewLedge } from "./places"
 import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
 import { pepTalk } from "./pep"
@@ -350,10 +351,12 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "shelf": {
       const found = treasures(v)
-      if (!found.length) return { text: "Your treasure shelf, with a place for each thing the crew turn up. They come on days you’ve looked after yourself, whatever you did.", lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
+      const trips = crewLedge(v).filter((p) => p !== null)
+      const ledge = trips.length ? ` Over your bunk, from your journeys with the crew: ${trips.map((p) => p.name.charAt(0).toLowerCase() + p.name.slice(1)).join("; ")}.` : ""
+      if (!found.length) return { text: `Your treasure shelf, with a place for each thing the crew turn up. They come on days you’ve looked after yourself, whatever you did.${ledge}`, lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
       const last = found[found.length - 1]
       return {
-        text: `Your treasure shelf: ${found.length} so far. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}`,
+        text: `Your treasure shelf: ${found.length} so far. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}${ledge}`,
         lines: say([last.found]),
       }
     }

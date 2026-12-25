@@ -385,6 +385,11 @@
 .raven-sailing__hold p { flex: 1 1 12rem; margin: 0; }
 .raven-panel .raven-sailing__won { text-align: center; }
 .raven-sailing__won strong, .raven-sailing__won span { display: block; }
+.raven-journeys { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.raven-panel .raven-journeys button[aria-pressed] { width: 100%; display: flex; align-items: center; gap: 0.75rem; text-align: left; }
+.raven-journeys button[aria-pressed] > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.raven-journeys button strong, .raven-journeys button .raven-panel__giver, .raven-journeys__for { display: block; }
+.raven-journeys .raven-sailing { padding: 0 0 1rem; }
 .raven-prize { position: relative; display: block; flex: none; width: 5.5rem; max-width: 100%; aspect-ratio: 1; }
 .raven-prize--2 { width: 8rem; }
 .raven-prize--3 { width: 11rem; }

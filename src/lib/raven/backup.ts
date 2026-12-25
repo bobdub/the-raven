@@ -111,7 +111,7 @@ const voyageShape = shape({
     }),
   ),
   sailings: opt(
-    list(shape({ voyage: str, level: (x) => Number.isSafeInteger(x) && (x as number) >= 2, day, from: (x) => Number.isSafeInteger(x) && (x as number) >= 0, plan: opt(shape({ snag: str, move: str })), home: opt(day) })),
+    list(shape({ voyage: str, level: (x) => Number.isSafeInteger(x) && (x as number) >= 1, day, from: (x) => Number.isSafeInteger(x) && (x as number) >= 0, plan: opt(shape({ snag: str, move: str })), home: opt(day), resting: opt(bool), kept: opt(list(shape({ day, bigger: bool }))) })),
   ),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
