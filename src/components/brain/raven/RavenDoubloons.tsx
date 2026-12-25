@@ -1,6 +1,7 @@
 /** The Raven · the sea chest: dubbloons Bob brings home, things to buy and people to give them to. The rules are in doubloons.ts. */
 import { useId, useState, type ReactNode } from "react"
 import { CREW_GIFTS, FRIEND_GIFTS, ON_SHOW, boatNews, cabinThings, codeIs, nextBoat, onShow, stock, crewThanks, doubloonsShown, giftMessage, givenTo, newCode, owns, purse, readCode, type DoubloonChange, type Ware } from "../../../lib/raven/doubloons"
+import { presents } from "../../../lib/raven/friends"
 import type { Line } from "../../../lib/raven/crew"
 import { CREW_ROSTER, type CrewId } from "../../../lib/raven/talk"
 import { deathInvited, type RavenPanelProps } from "../../../lib/raven/voyage"
@@ -14,6 +15,8 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
   const [bought, setBought] = useState<Ware | null>(null)
   if (!doubloonsShown(voyage)) return null
   const have = purse(voyage)
+  const due = nextBoat(voyage)
+  const from = (id: string) => presents(voyage).filter((p) => p.id === id).map((p) => p.from)[0]
   const change = (c: DoubloonChange) => onAction({ type: "doubloons", change: c })
   const forSale = stock(voyage).filter((x) => !owns(voyage, x.id))
   const mine = [...cabinThings(voyage)].reverse()
@@ -51,7 +54,7 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
             <Wares wares={forSale.filter((x) => x.grand)} have={have} buy={buy} />
           </>
         )}
-        <p className="raven-panel__giver">The supply boat brings something new every month. The next is due on {longDay(nextBoat(voyage)!)}, and everything it has brought stays here.</p>
+        <p className="raven-panel__giver">The supply boat brings something new every month. {due ? `The next is due on ${longDay(due)}, and everything it has brought stays here.` : "The first comes after Bob’s first journey."}</p>
         <p className="raven-panel__giver">Nothing here sells out or changes price.</p>
       </details>
 
@@ -64,12 +67,13 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
               const away = !!voyage.doubloons?.away?.includes(x.id)
               const shown = x.grand ? !away : show.includes(x.id)
               return (
-                <Row key={x.id} ware={x}>
+                <WareRow key={x.id} ware={x}>
+                  {from(x.id) && <span className="raven-doubloons__yours">A present from {from(x.id)}</span>}
                   <span className="raven-doubloons__yours">{shown ? "In your cabin" : away ? "Put away" : "Waiting for room"}</span>
                   <button type="button" aria-label={`${away ? "Put out" : "Put away"} ${lower(x.name)}`} onClick={() => change({ do: "putAway", id: x.id, away: !away })}>
                     {away ? "Put it out" : "Put it away"}
                   </button>
-                </Row>
+                </WareRow>
               )
             })}
           </ul>
@@ -85,7 +89,7 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
   )
 }
 
-function Row({ ware, children }: { ware: Ware; children: ReactNode }) {
+export function WareRow({ ware, children }: { ware: Ware; children: ReactNode }) {
   return (
     <li>
       <span className="raven-treasures__icon" aria-hidden="true" style={ware.edition ? { borderColor: ware.edition, boxShadow: `0 0 0.75rem ${ware.edition}80` } : undefined}>
@@ -103,7 +107,7 @@ function Row({ ware, children }: { ware: Ware; children: ReactNode }) {
 const Wares = ({ wares, have, buy }: { wares: readonly Ware[]; have: number; buy: (x: Ware) => void }) => (
   <ul className="raven-treasures">
     {wares.map((x) => (
-      <Row key={x.id} ware={x}>
+      <WareRow key={x.id} ware={x}>
         {have >= x.price ? (
           <button type="button" aria-label={`Buy ${lower(x.name)} for ${doubloonWords(x.price)}`} onClick={() => buy(x)}>
             Buy for {x.price}
@@ -111,7 +115,7 @@ const Wares = ({ wares, have, buy }: { wares: readonly Ware[]; have: number; buy
         ) : (
           <span className="raven-doubloons__yours">{doubloonWords(x.price)}</span>
         )}
-      </Row>
+      </WareRow>
     ))}
   </ul>
 )
@@ -134,9 +138,9 @@ export function SupplyBoat({ voyage, onAction, motion, onChest }: Props & { onCh
         ))}
       </ul>
       <ul className="raven-treasures">
-        <Row ware={ware}>
-          <span className="raven-doubloons__yours">{doubloonWords(ware.price)}</span>
-        </Row>
+        <WareRow ware={ware}>
+          <span className="raven-doubloons__yours">{owns(voyage, ware.id) ? "You’ve already got this one" : doubloonWords(ware.price)}</span>
+        </WareRow>
       </ul>
       {since && (
         <p>
@@ -239,7 +243,7 @@ function GiveFriend({ voyage, have, change }: Part) {
   return (
     <>
       <h4>To a friend who has The Raven</h4>
-      <p>Dubbloons leave your chest as a code. You send it to your friend yourself, and it works once in their app. The code says how many, and nothing about you.</p>
+      <p>To send something from the shop, go to the Friends page. Dubbloons leave your chest as a code. You send it to your friend yourself, and it works once in their app. The code says how many, and nothing about you.</p>
       {have >= FRIEND_GIFTS[0] ? (
         <div className="raven-panel__row">
           {FRIEND_GIFTS.filter((n) => n <= have).map((n) => (

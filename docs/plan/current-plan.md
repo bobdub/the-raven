@@ -15,7 +15,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 ## Rules that hold everywhere
 
 1. **bobdub decides** the direction and any change to Swarm Space. Since 25 December 2026, tested pull requests are merged when they are ready, and the app is published when it needs it, without waiting for bobdub. Nothing here changes `bobdub/swarm-space`.
-2. **Private.** Everything stays encrypted on the person's device. No accounts, tracking or messages sent. Videos load from YouTube only when someone presses play.
+2. **Private.** Everything stays encrypted on the person's device. No accounts or tracking, and the app sends nothing by itself. What somebody chooses to give a friend is wrapped as a link they send themselves, with nothing in it about their goals, stars or check-ins. Videos load from YouTube only when someone presses play.
 3. **Nothing real is bought, sold, sent or minted.** Practice wallets use sample balances. SWARM is earned only in Swarm Space.
 4. **No punishment.** No streaks, overdue lists, lost stars or disappointed crew.
 5. **Saves are never lost.** Older saves and copies must always open.
@@ -29,8 +29,9 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | Stars | Every goal, however small | Nothing else. A reminder of effort |
 | Clusters, constellations, treasures, marks | Different days in My voyage, never the number of goals. At most one cluster a day from 27 December 2026 | Nothing else |
+| Prizes in two halves | Voyages together: both friends' days in My voyage | Nothing else |
 | Flags | Join the crew lessons | Nothing else |
-| Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks | Things for the cabin, or gifts |
+| Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks, and never kindness to a friend | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
@@ -69,6 +70,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] The crew's chat and pep talks rewritten in the DWMW style (PR 81). New lines follow “How the crew talk” in the canon reference
 - [x] Harder versions of all seven voyages, with bigger prizes and more backstory (bobdub, 25 December 2026). The stories, numbers and prizes are Proposed
 - [x] Made to last for years at about twenty goals a day: bigger rewards follow days, a long list is quick to set up and repeat, Look back, the supply boat, grand things for the cabin, and stories that carry on (bobdub, 25 December 2026). The words, numbers and prices are Proposed
+- [x] A Friends page: buddies, notes of support and thanks, asking for support, presents, and voyages together (bobdub, 25 December 2026). The words and prizes are Proposed
 - [x] A journey with each of the other nine crew members, each good for one strength (bobdub, 25 December 2026). The places, jobs, stories and prizes are Proposed
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
@@ -82,6 +84,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [ ] The small pilot, once bobdub has chosen who and when
 
 **Needs a person**
+- [ ] Buddy up from two real phones, one of them an iPhone with the app on its home screen. Only Chromium has been tested
 - [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
 - [ ] Play the twelve wallet activities on a real phone and with a screen reader. Only Chromium has been tested
 - [ ] bobdub and Otto make a first visit to Swarm Space together
@@ -111,7 +114,7 @@ Kept so nobody brings them back by mistake.
 | Ember is Mike when he was little | Two separate characters | 24 December 2026 |
 | The tavern opens with the floorboard story | Its door is a teleporter, open from the first visit | 24 December 2026 |
 | “Pretend tokens” | Creator Tokens. “Practice” goes on the wallet | 24 December 2026 |
-| Company and lights between players, with pretend crewmates | Left out of the app. Still in the earlier game | 24 December 2026 |
+| Company and lights between players, with pretend crewmates | Left out of the app. Still in the earlier game. Real friends have the Friends page instead | 24 December 2026, and 25 December 2026 |
 
 ## Archived pages
 

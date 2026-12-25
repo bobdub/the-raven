@@ -1,0 +1,26 @@
+/* The Friends page: buddies, notes, presents and voyages together. */
+.raven-panel__card--post { border-color: #c9a0dc; background: linear-gradient(180deg, #2f2136, var(--raven-card) 9rem); }
+.raven-friends__buddy { margin: 0 0 0.75rem; padding-top: 0.75rem; border-top: 1px solid var(--raven-edge); }
+.raven-friends__buddy h4 { margin-top: 0; }
+.raven-panel__card--post h3 { scroll-margin-top: 1.25rem; }
+.raven-panel__card--post .raven-treasures { margin: 0 0 0.75rem; }
+.raven-friends__form .raven-where button { padding-inline: 0.5rem; overflow-wrap: normal; }
+.raven-friends__buddy h4 .raven-panel__giver { display: block; font-weight: 400; font-size: 0.875rem; }
+.raven-friends__form { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; }
+.raven-friends__form > * { margin: 0; min-width: 0; }
+.raven-friends__form > button { justify-self: start; }
+.raven-panel .raven-friends__form textarea, .raven-panel .raven-friends__form input, .raven-panel .raven-friends__form select { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; min-height: 44px; }
+.raven-panel .raven-friends__form textarea { padding: 0.625rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; background: #17110c; color: var(--raven-ink); }
+.raven-friends__form h5, .raven-friends__sail h5 { margin: 0.25rem 0 0; font-size: 1rem; }
+.raven-friends__words { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.raven-panel .raven-friends__words button { width: 100%; text-align: left; font-weight: 400; }
+.raven-friends__letter { margin: 0 0 0.75rem; padding: 0.75rem 1rem; border-left: 4px solid #c9a0dc; border-radius: 0.375rem; background: #2d241a; font-size: 1.125rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.raven-friends__letters { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+.raven-friends__letters > li > p { margin: 0 0 0.375rem; overflow-wrap: anywhere; }
+.raven-friends__letters .raven-friends__letter { font-size: 1rem; margin-bottom: 0.5rem; }
+.raven-friends__message { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; user-select: all; }
+.raven-friends__kind { margin: 0 0 0.375rem; color: var(--raven-amber, #ffc56a); font-weight: 600; }
+.raven-friends__danger { margin: 0 0 0.75rem; padding: 0.75rem; border: 2px solid #ff9d80; border-radius: 0.5rem; }
+.raven-friends__danger h4 { margin-top: 0; }
+.raven-friends__prize { border-color: #c9a0dc; box-shadow: 0 0 0.75rem #c9a0dc80; }
+.raven-friends__sail + .raven-friends__sail { margin-top: 1rem; padding-top: 0.75rem; border-top: 1px solid var(--raven-edge); }

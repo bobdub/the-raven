@@ -2,8 +2,8 @@
  * The Raven · the self-care app, at "/".
  *
  * bobdub's own version: you arrive at the ship, step through the portal into
- * your own cabin, and look after yourself from there. No tokens and no other
- * players. It uses the same private save and rules as the ship log at /raven,
+ * your own cabin, and look after yourself from there. No tokens, and no other
+ * players in it: friends' parcels come in by link (friends.ts). It uses the same private save and rules as the ship log at /raven,
  * so stars carry over.
  *
  * The ship is 3D where the device can draw it. Where it can't, fails, or the
@@ -12,8 +12,10 @@
 import { lazy, Suspense, useEffect, useState } from "react"
 import { RavenArrival } from "../components/brain/raven/RavenArrival"
 import { RavenPanel, RealHelp } from "../components/brain/raven/RavenPanel"
+import { useWaitingParcel } from "../components/brain/raven/RavenFriends"
 import { SceneBoundary } from "../components/brain/raven/RavenWalk"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
+import { catchParcel } from "../lib/raven/friends"
 import { isAdult } from "../lib/raven/paths"
 import { usePrefs } from "../lib/raven/prefs"
 import { useBoardingFocus } from "../components/brain/raven/useBoardingFocus"
@@ -42,6 +44,14 @@ export default function RavenApp() {
   const [boarded, setBoarded] = useState(aboard)
   const ship = gl && !crashed && prefs.ship !== false
 
+  // A friend's link can open the app, or arrive in a tab where it's already open.
+  useState(catchParcel)
+  const parcel = useWaitingParcel()
+  useEffect(() => {
+    window.addEventListener("hashchange", catchParcel)
+    return () => window.removeEventListener("hashchange", catchParcel)
+  }, [])
+
   // Fetch the ship while the player looks at the outside of it.
   useEffect(() => {
     if (ship) loadShip().catch(() => {})
@@ -65,6 +75,7 @@ export default function RavenApp() {
     <>
       {!aboard && (
         <RavenArrival onAboard={() => go(true)} meadow={ship} back={boarded}>
+          {parcel && <p role="status">Something from a friend is waiting for you aboard.</p>}
           <div className="raven-panel raven-arrival__help">
             <RealHelp />
           </div>

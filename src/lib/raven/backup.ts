@@ -66,6 +66,11 @@ const course = (x: unknown) => x === "tavern" || x === "flower"
 const bool = (x: unknown) => typeof x === "boolean"
 const num = (x: unknown) => typeof x === "number" && Number.isFinite(x)
 
+const price = (x: unknown) => num(x) && (x as number) >= 0
+/** Loose, so a kind of parcel from a newer version is kept. */
+const parcel = shape({ i: str, p: str, n: str, k: str, x: opt(str) })
+const letter = { day, s: num, parcel }
+
 const voyageShape = shape({
   version: (x) => x === VOYAGE_VERSION,
   day,
@@ -113,6 +118,15 @@ const voyageShape = shape({
   sailings: opt(
     list(shape({ voyage: str, level: (x) => Number.isSafeInteger(x) && (x as number) >= 1, day, from: (x) => Number.isSafeInteger(x) && (x as number) >= 0, plan: opt(shape({ snag: str, move: str })), home: opt(day), resting: opt(bool), kept: opt(list(shape({ day, bigger: bool }))) })),
   ),
+  friends: opt(
+    shape({
+      me: opt(str),
+      buddies: opt(list(shape({ id: str, name: str, day }))),
+      out: opt(list(shape({ ...letter, paid: opt(price) }))),
+      in: opt(list(shape({ ...letter, worth: opt(price) }))),
+      sails: opt(list(shape({ t: str, p: str, w: (x) => Number.isSafeInteger(x) && (x as number) >= 0, d: (x) => Number.isSafeInteger(x) && (x as number) > 0, day: opt(day), theirs: opt((x) => x === "aboard" || x === "done"), told: opt(bool), home: opt(day) }))),
+    }),
+  ),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })) })),
 })
 
@@ -152,6 +166,7 @@ export function contents(v: Voyage): string {
   if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
   const prizes = v.sailings?.filter((s) => s.home).length
   if (prizes) parts.push(count(prizes, "voyage prize"))
+  if (v.friends?.buddies?.length) parts.push(count(v.friends.buddies.length, "buddy", "buddies"))
   const flags = v.paths?.lessons?.filter(isLesson).length
   if (flags) parts.push(count(flags, "signal flag"))
   const trophies = v.paths?.purse?.done.filter(isActivity).length
