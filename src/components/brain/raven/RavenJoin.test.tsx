@@ -2,7 +2,8 @@ import { useState } from "react"
 import { render, screen, within, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { JoinCrew } from "./RavenJoin"
-import { LESSONS, LETTERS, NOES } from "../../../lib/raven/lessons"
+import { HOST_GUIDE, LESSONS, LETTERS, NOES, hostGuideText } from "../../../lib/raven/lessons"
+import { GROUP, NEXT, STOPS, WENT } from "../../../lib/raven/visitLines"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 
 let now: Voyage
@@ -26,7 +27,7 @@ describe("Join the crew", () => {
       await press("Done. Raise my flag")
       expect(screen.getByText("Your flag is up.", { selector: "strong" })).toBeInTheDocument()
     }
-    expect(now.paths?.lessons).toHaveLength(7)
+    expect(now.paths?.lessons).toHaveLength(8)
     expect(now.stars).toHaveLength(0)
     expect(applyAction(now, { type: "paths", change: { do: "lesson", id: "log" } })).toBe(now)
     expect(net).not.toHaveBeenCalled()
@@ -82,5 +83,79 @@ describe("Join the crew", () => {
     for (let i = 0; i < 3; i++) await press("Still not working")
     expect(screen.getByText("Phone them")).toBeInTheDocument()
     expect(screen.queryByRole("button", { name: "Still not working" })).toBeNull()
+  })
+
+  it("practises the whole visit, explains every other button, and keeps nothing typed", async () => {
+    const net = vi.spyOn(globalThis, "fetch")
+    render(<Join />)
+    const aside = async (stop: "in" | "menu" | "chat" | "peers") => {
+      for (const a of STOPS[stop].asides!) {
+        await press(a.label)
+        expect(screen.getByText(a.happens)).toBeInTheDocument()
+      }
+    }
+    await press("Open the practice link")
+    expect(screen.getByRole("heading", { name: "Connecting…" })).toHaveFocus()
+    await press("Wait for him")
+    await userEvent.type(screen.getByLabelText("Your display name"), "Zigzag")
+    await press("Save")
+    expect(screen.getByText("Saved. Captain Otto sees you as Zigzag.")).toBeInTheDocument()
+    await aside("in")
+    await press("Open the menu")
+    await aside("menu")
+    await press("Chat")
+    await aside("chat")
+    await press("Peers")
+    await aside("peers")
+    await press("Captain Otto")
+    await press("Send")
+    expect(screen.getByText(/The box is empty/)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText("Message Captain Otto"), "purple hello")
+    await press("Send")
+    expect(screen.getByText("purple hello")).toBeInTheDocument()
+    await press("Close the page")
+    expect(screen.getByRole("heading", { name: "That’s the whole visit" })).toHaveFocus()
+    expect(now.paths?.visit).toEqual({ practised: true })
+    expect(now.stars).toHaveLength(0)
+    expect(JSON.stringify(now)).not.toMatch(/Zigzag|purple/)
+    expect(net).not.toHaveBeenCalled()
+  })
+
+  it("asks how the visit went, and every answer has a next step and a way to stop", async () => {
+    render(<Join />)
+    for (const w of WENT) {
+      await press(w.label)
+      expect(now.paths?.visit?.went).toBe(w.id)
+      expect(w.next).toContain("leave")
+      for (const n of w.next) {
+        await press(NEXT[n].title)
+        expect(screen.getByText(NEXT[n].says[0])).toBeInTheDocument()
+      }
+    }
+    await press("It was good")
+    await press("Go again")
+    await userEvent.type(screen.getByLabelText("When you’d both be free"), "on Sunday")
+    expect(screen.getByTestId("again")).toHaveTextContent("Shall we go again on Sunday?")
+    expect(JSON.stringify(now)).not.toMatch(/Sunday/)
+    expect(applyAction(now, { type: "paths", change: { do: "went", went: "nonsense" as never } })).toBe(now)
+  })
+
+  it("copies the host's guide in plain words", async () => {
+    render(<Join />)
+    const copied = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: copied } })
+    await press("Copy the guide")
+    expect(copied).toHaveBeenCalledWith(hostGuideText())
+    expect(hostGuideText()).not.toContain("*")
+    expect(hostGuideText().split("\n")).toHaveLength(HOST_GUIDE.length + 1)
+  })
+
+  it("gives the reason for everything in the group, whatever was guessed", async () => {
+    render(<Join />)
+    await lesson("A very friendly group")
+    for (const b of screen.getAllByRole("button", { name: "Seems fine" })) await userEvent.click(b)
+    for (const g of GROUP) expect(screen.getByText(g.because)).toBeInTheDocument()
+    expect(document.body).not.toHaveTextContent(/score|\d of 5 right|wrong/i)
+    for (const a of screen.getAllByRole("link")) expect(a).toHaveAttribute("rel", "noopener noreferrer")
   })
 })

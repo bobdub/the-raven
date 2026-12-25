@@ -155,7 +155,16 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 
 **Adults only and the two paths, built (waiting for review):** the first press on a device says the player is 18 or over (kept as `raven.adult` in the browser, with no date of birth). Bob then asks which path or paths they want, **You** has a switch for each, and switching one off hides its pages and deletes nothing. Older saves stay on **My voyage**. Rules in `paths.ts` (saved as `voyage.paths`), screens in `RavenPaths.tsx`.
 
-**Join the crew, built (words are drafts for bobdub):** the first-visit steps and seven optional lessons, from Roger's copy to Bob's pretend wallet. A finished lesson raises a flag and earns no star. Nothing opens an account, connects or sends. The lessons follow [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md); words in `lessons.ts`, screens in `RavenJoin.tsx`. Its facts about Swarm Space are from release 0.258. Tokens made by creators are called **Creator Tokens**, never pretend tokens, “because the creator earns them by putting effort into the community” (bobdub, 24 December 2026). In a simulated example the word **practice** goes on the wallet or the maker, not on the token, and a line says it isn't connected to a real wallet.
+**Join the crew, built (words are drafts for bobdub):** the first-visit steps and eight optional lessons, from Roger's copy to Bob's pretend wallet. A finished lesson raises a flag and earns no star. Nothing opens an account, connects or sends. The lessons follow [`plan/onboarding-to-swarm-space.md`](plan/onboarding-to-swarm-space.md); words in `lessons.ts`, screens in `RavenJoin.tsx`. Its facts about Swarm Space are from release 0.302 ([what was tried](plan/swarm-space-steps.md)). Tokens made by creators are called **Creator Tokens**, never pretend tokens, “because the creator earns them by putting effort into the community” (bobdub, 24 December 2026). In a simulated example the word **practice** goes on the wallet or the maker, not on the token, and a line says it isn't connected to a real wallet.
+
+**Getting ready for a community, built (25 December 2026, suggestions 1 and 3 to 6; the words are Proposed):** all of it on the **Join** page.
+- **The steps** were tried again, because Swarm Space had moved from 0.258 to 0.302. They now warn about **Start exploring** and **Join live chat**, which come before the private chat.
+- **Practise it here first** (`RavenPractice.tsx`): the same five steps with Captain Otto. Every other button says what the real one does. The name and message are never saved.
+- **For the friend who hosts** (`RavenHost.tsx`): seven short points to copy and send along with the message.
+- **I’ve been. What now?** (`RavenAfter.tsx`): Mike asks how it went, then there is one small next step. Leaving it there is always one of them.
+- **A very friendly group** (`RavenGroups.tsx`): the eighth lesson. The advice is in the app's own plain words, with official places to report a scam in five countries.
+- `voyage.paths.visit` keeps whether the practice was done and how the first visit went. It is optional, unlocks nothing and earns nothing. Words in `visitLines.ts` and `lessons.ts`.
+- There is still no way in for someone who knows nobody there. bobdub hasn't chosen that one.
 
 **Three things players noticed, fixed (24 December 2026, waiting for bobdub's review):**
 - *You couldn't walk in the cabin, but could in the other rooms.* The pad, WASD and arrow keys now work in the cabin too, and the doors can still be pressed.
@@ -606,7 +615,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
 - `node scripts/voyage2-app-check.cjs`: 28 browser checks for Voyage 2 in the self-care app, including the Sick Bay and what its save leaves readable.
 - `node scripts/app-check.cjs`: 27 browser checks for the self-care app: Bob's welcome, breathing, a low mood, pages, Bob's adventures, friendship, Ember hatching over several days, 360 px, 200% text and reduced motion.
-- `node scripts/paths-check.cjs [base] [folder] [phone|desktop] [3d]`: up to 32 browser checks for the adults-only question, each path alone and both, all seven lessons, saving a copy offline, a damaged file, a wrong phrase, and opening the copy on a new phone.
+- `node scripts/paths-check.cjs [base] [folder] [phone|desktop] [3d]`: up to 32 browser checks for the adults-only question, each path alone and both, all eight lessons, the practice visit, saving a copy offline, a damaged file, a wrong phrase, and opening the copy on a new phone.
 - `node scripts/chat-check.cjs`: 24 browser checks for writing to the crew, on a phone and a desktop.
 - `npm run build`: passes. The ship log chunk has no three.js.
 - `node scripts/voyage2-check.cjs`: 20 browser checks for the first Voyage 2 slice: the chapter waiting, Set off now, three jobs, walking in the tavern, clues, the floorboard and Botty's note, back to the cabin, the flower chapter and garden, persistence after reload, the phone pad placement and no sideways scroll.

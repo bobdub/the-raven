@@ -78,7 +78,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
 
 **Improvements from the research** (numbers from the suggestions above)
-- [ ] A. Community: 1, 3, 4, 5, 6
+- [x] A. Community: 1, 3, 4, 5, 6. The steps were tried on Swarm Space 0.302, on one computer ([what was tried](swarm-space-steps.md))
 - [ ] B. Calmer pages: 7
 - [ ] C. Goals: 8, 9, 10, 11
 - [ ] D. Protect stars from being lost: 12

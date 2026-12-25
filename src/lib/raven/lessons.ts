@@ -1,9 +1,9 @@
 /**
- * The Raven · Join the crew: words for the seven lessons and the first visit
+ * The Raven · Join the crew: words for the eight lessons and the first visit
  * to Swarm Space (RavenJoin.tsx).
  *
- * The facts about Swarm Space were read and tried at release 0.258 on
- * 24 December 2026 (docs/plan/onboarding-to-swarm-space.md). Check them again
+ * The facts about Swarm Space were tried with two browsers at release
+ * 0.302 on 25 December 2026 (docs/plan/swarm-space-steps.md). Check them again
  * when its screens change.
  *
  * Same writing rules as crew.ts. No lesson is a test: nothing is scored, every
@@ -70,6 +70,14 @@ export const LESSONS = [
     lines: [line("Bob", "There’s a practice wallet in there. It isn’t Mike’s. I sat on it. Nothing happened.")],
     why: "In Swarm Space people earn SWARM by taking part, and creators earn Creator Tokens by putting effort into the community. You can visit, talk and make friends without touching either.",
   },
+  {
+    id: "groups",
+    title: "A very friendly group",
+    who: "Dan",
+    about: "Spot a group that isn’t what it seems, and what to do if you’ve been caught.",
+    lines: [line("Dan", "A door left open. Behind it, two hundred smiles."), line("Roger", "I have looked at the floor. There is one pair of shoes.")],
+    why: "Most groups are only people. You can ask, you can wait, and you can leave any of them without saying why.",
+  },
 ] as const satisfies ReadonlyArray<{ id: string; title: string; who: string; about: string; lines: readonly Line[]; why: string }>
 
 export type LessonId = (typeof LESSONS)[number]["id"]
@@ -118,9 +126,9 @@ export const hailMessage = (name: string, when: string): string =>
 // ── Robert's four things ───────────────────────────────────────────────
 
 export const FIXES: ReadonlyArray<{ try: string; how: string }> = [
-  { try: "Are you both online?", how: "Your friend needs Swarm Space open on their screen, not just installed or in another tab. Ask them." },
+  { try: "Are you both online?", how: "Your friend needs Swarm Space open on their screen, not just installed or in another tab. Ask them. Until they are, your page says it’s connecting and keeps trying." },
   { try: "Reload the page", how: "Both of you. Then wait about half a minute." },
-  { try: "Ask for a fresh link", how: "Your friend copies the connect link again and sends you the new one. Open that." },
+  { try: "Ask for a fresh link", how: "Your friend copies the connect link again and sends it to you. Each of their devices has a different one, so it must come from the device they’re using now." },
   { try: "Phone them", how: "Have the chat you wanted to have. Try the computer another day." },
 ]
 
@@ -128,20 +136,33 @@ export const FIXES: ReadonlyArray<{ try: string; how: string }> = [
 
 /** A step's bold words are the ones on Swarm Space's own buttons, between asterisks. */
 export const FIRST_VISIT: readonly string[] = [
-  "Be online at the same time. Your friend opens Swarm Space, presses the connection symbol at the top and copies the *connect link*.",
+  "Be online at the same time. Your friend opens Swarm Space, presses the connection symbol at the top and copies the *connect link*. They keep the page open on their screen.",
   "They send it to you the way they normally message. Open it, and wait for *You’re in!*",
   "Type the name you’d like to be seen by, and press *Save*. It doesn’t have to be your real name.",
-  "Open the menu, then *Chat*, then *Peers*, and choose your friend. The first chat you see is the public one, so go past it.",
+  "Leave *Start exploring* and *Join live chat* for another day. Open the menu at the top, then *Chat*, then *Peers*, and choose your friend by name. The first chat you see is the public one, so go past it.",
   "Say hello. That’s the whole visit. Close the page when you’re done.",
 ]
 
 export const MAKE_IT_YOURS: readonly string[] = [
-  "Create an account, with a long password you don’t use anywhere else. Nobody can reset it.",
-  "While your friend is online, open *Settings*, then *Security*. Check that your friend is listed as holding your recovery copy.",
-  "Download the identity file and keep it somewhere other than this device.",
-  "Test it: open your recovery link in a different browser and get back in.",
-  "Ask your friend to make a project, switch *Public Project* off, and add you from *Members*.",
+  "Open your friend’s connect link. In the menu, press *Click to create an account*. Use a long password you don’t use anywhere else, because nobody can reset it. Both network choices connected to other people when we tried them, *Offline Mode* too.",
+  "While your friend is online, open *Settings*, then *Security*. Your friend’s name should be there, holding a locked copy of your account. If it isn’t, open their connect link again.",
+  "On the same page, copy your *Recovery Link* and press *Download identity .md*. Keep them somewhere other than this device, and don’t send them to anyone.",
+  "Test it while your friend is online: open your recovery link in a different browser. The *Recovery Passphrase* it asks for is your account password, unless you’ve set a separate one.",
+  "Ask your friend to make a project, switch *Public Project* off, and invite you from *Members*. You’ll find it under *Explore*, then *Projects*.",
 ]
+
+/** For the friend who is already there. The newcomer can copy it and send it along. */
+export const HOST_GUIDE: readonly string[] = [
+  "Be there first. Open Swarm Space a few minutes early and keep it on your screen, not in another tab.",
+  "Press the connection symbol at the top, copy the *connect link* and send it only to them. Anyone who opens it connects to you.",
+  "They don’t need an account. Look under *Chat*, then *Peers*. They may show up as Guest until they save a name. If you locked your wallet, unlock it first, because private messages wait for it.",
+  "Say hello first, and answer quickly. A new person can’t tell a slow reply from no reply.",
+  "Stay in the private chat this time. The 3D world, voices and other people can wait for another day.",
+  "Don’t bring up tokens, wallets or prices. Never ask for a password, a recovery link or a phrase, and tell them that nobody else should.",
+  "Twenty minutes is plenty. Let them leave when they like, ask once if they’d like to go again, and leave it with them.",
+]
+
+export const hostGuideText = (): string => ["Showing somebody Swarm Space for the first time:", ...HOST_GUIDE.map((s, i) => `${i + 1}. ${s.replaceAll("*", "")}`)].join("\n")
 
 export const SHARED_SHIP: readonly string[] = [
   "It’s in a public village, with voice chat. You don’t have to switch your microphone on.",
