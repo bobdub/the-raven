@@ -176,6 +176,8 @@ describe("the star book", () => {
     v = finish(v, "own-1")
     v = applyAction(v, { type: "remove", id: "own-1" })
     const page = starBook(v).find((p) => p.chart.id === "own")!
-    expect(page.entries[0].label).toContain("since taken off the list")
+    expect(page.entries[0].label).toBe("Water the plant")
+    // One taken off before names were kept.
+    expect(starBook({ ...v, past: undefined }).find((p) => p.chart.id === "own")!.entries[0].label).toContain("since taken off the list")
   })
 })

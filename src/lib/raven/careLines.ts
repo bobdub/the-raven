@@ -7,6 +7,7 @@
  * low mood away or says "great job".
  */
 import { asset } from "./asset"
+import { HAPPENINGS, RETURNS, SETTING_OFF, lines } from "./bobStories"
 import type { Line } from "./crew"
 import type { Mood } from "./care"
 import type { CrewId } from "./talk"
@@ -143,6 +144,21 @@ export const PROMPTS: readonly Line[] = [
   bob("What do you wish somebody had asked you today?"),
   line("Botty", "PLEASE LABEL TODAY. ONE LABEL ONLY. THEN EXPLAIN THE LABEL."),
   line("Mike", "What felt heavy today? You don’t have to fix it. Just point at it."),
+  line("Captain Otto", "What did you steer round today? It belongs in the log as much as what you hit."),
+  line("Robert", "What did you expect to go wrong that then didn’t? I keep a list. It’s my longest."),
+  line("Lord Edworthy", "What would you put in an advertisement for today? Two lines. Be honest about the plumbing."),
+  bob("What did you want to say to somebody, and then you didn’t?"),
+  line("Roger", "Please record a sound from today. I collect them. Describe it badly if necessary."),
+  line("Dan", "What’s growing that you didn’t plant?"),
+  line("Death", "What would you keep from this week, if you could only keep one thing? It can be small. They usually are."),
+  line("Mike", "What’s held together with tape right now? Is the tape fine?"),
+  line("Botty", "LIST TODAY’S ASSETS. A WARM DRINK QUALIFIES. SO DOES A CHAIR."),
+  bob("Where would you go if you didn’t have to tell anybody?"),
+  line("Captain Otto", "What do you know now that you didn’t a year ago? Write it to the person who didn’t."),
+  line("Robert", "What’s a question you’ve stopped asking? Has it stopped asking you?"),
+  line("Lord Edworthy", "Who was courteous to you lately? Set down exactly what they did."),
+  line("Roger", "Something has changed since this time last month. What is the evidence?"),
+  line("Death", "What are you putting off because it matters? You needn’t do it here. You can just say its name."),
 ]
 
 // ── Bob's adventures ───────────────────────────────────────────────────
@@ -265,15 +281,28 @@ export const ADVENTURES: readonly Adventure[] = [
   },
 ]
 
-/** The n-th adventure (from 0). After the last, they come round again, without the egg. */
-export function adventure(n: number): Adventure {
-  if (n < ADVENTURES.length) return ADVENTURES[n]
-  const again = ADVENTURES.filter((a) => a.title !== "Something warm")
-  return again[(n - ADVENTURES.length) % again.length]
-}
-
 /** The adventures that went somewhere from the show, in the order Bob goes. */
 export const PLACE_TRIPS = ADVENTURES.filter((a): a is Adventure & { place: Place } => !!a.place)
+
+/** After the first fifteen, every fifth trip goes back to one of the places above. */
+const RETURN_EVERY = 5
+
+/** The n-th adventure (from 0). After the ones above, a new one every time she goes out, without end. */
+export function adventure(n: number): Adventure {
+  if (n < ADVENTURES.length) return ADVENTURES[n]
+  const m = n - ADVENTURES.length
+  const back = Math.floor(m / RETURN_EVERY)
+  if (m % RETURN_EVERY === RETURN_EVERY - 1) {
+    const at = back % PLACE_TRIPS.length
+    const again = RETURNS[at][Math.floor(back / PLACE_TRIPS.length) % RETURNS[at].length]
+    return { title: again.title, lines: lines(again.scene), place: PLACE_TRIPS[at].place }
+  }
+  const k = m - back
+  const { title, scene } = HAPPENINGS[k % HAPPENINGS.length]
+  // Twenty return visits, so those come round after a hundred.
+  // Both lists are walked in order, 29 and 84 long. They share no factor, so a pair only meets again after years.
+  return { title, lines: [bob(SETTING_OFF[k % SETTING_OFF.length]), ...lines(scene)] }
+}
 
 /** Whether Bob has told the story that opens a place's job, after `heard` stories. */
 export const placeKnown = (quest: string, heard: number): boolean => {
@@ -302,6 +331,70 @@ export const FRIEND_SECRETS: Record<CrewId, Line> = {
   storyella: line("Storyella", "oooooooooo (Roger’s log: “She says she has been watching you being kind when nobody was looking. She was looking.”)"),
   botty: line("Botty", "(eyes on their lowest setting) i write safe on things because i would like them to be. it works more often than you would think."),
   death: line("Death", "I still play that tea tutorial sometimes. I know how to make tea. I just like the company."),
+}
+
+/** What they tell you as the friendship goes on, at 30, 100, 250 and 500 different days. */
+export const FRIEND_MORE: Record<CrewId, readonly [string, string, string, string]> = {
+  otto: [
+    "I practise my speeches on the anchor. It has never once been moved.",
+    "When you’re late aboard I walk the deck. For the exercise. The deck is very clean near your door.",
+    "I don’t always know the way. I know which way looks like us, and I go there.",
+    "I’ve stopped writing “passenger” beside your name. I stopped some time ago. I only thought you’d like to know.",
+  ],
+  mike: [
+    "I fixed your door hinge. You didn’t say it squeaked. It squeaked.",
+    "I check your porthole when I do mine. It’s, like, on the way. It isn’t on the way.",
+    "I’m not that mellow, dude. I just do the panicking first, on my own, so it’s out of the road.",
+    "If the ship went down, I’ve worked out what I’d grab. It’s all people. I’d need more arms.",
+  ],
+  bob: [
+    "I tried everybody’s lap. I made a list. I can’t write, but I know who’s on it.",
+    "Sometimes I wake you up by looking at you. I just wanted to see if you were in.",
+    "When you’re sad I don’t know what to do, so I get heavier. Does it work?",
+    "You were new once. I can’t remember it. I think you’ve always been here and we just hadn’t noticed.",
+  ],
+  roger: [
+    "I have a file called “miscellaneous”. It is all you, saying good morning.",
+    "I leave the corridor light on at forty per cent when you are aboard. The manual says zero.",
+    "I once rounded up. It was on your behalf. I have not told the instruments.",
+    "I was asked what the ship runs on. I gave the technical answer. Then I looked at the breakfast table, and logged a second one.",
+  ],
+  robert: [
+    "I named a spell after you. It doesn’t do much. It makes the room feel as if somebody’s just put the kettle on.",
+    "Half of what I do is an accident. I just stand next to it afterwards looking responsible.",
+    "I asked the orb to show me something reliable. It showed me you, looking for your shoes.",
+    "I had a go at the spell for keeping things exactly as they are. I stopped halfway. You’d all have missed what comes next.",
+  ],
+  edworthy: [
+    "I have moved you from the guest list to the other list. There is no other list. I made one.",
+    "I rehearse conversations. In the one with you I am extremely witty. You are, I may say, very generous about it.",
+    "This coat is mostly for courage. Underneath it I am a man wondering whether he left the gas on.",
+    "I have finished a list. One. It was of people I should be sorry to sail without. I’d be obliged if you didn’t make a fuss.",
+  ],
+  dan: [
+    "I put your name and the word “window” together to see what they’d make. It was a morning.",
+    "Some days no third thing comes. I sit with the two. They don’t seem to mind.",
+    "There’s a poem with you in it. You’re not the flower. You’re what it leans on.",
+    "I used to wait for the song to be finished. Now I think the waiting was the low part, and we’ve been singing it for ages.",
+  ],
+  storyella: [
+    "oooooooooo (Roger’s log: “She says your footsteps have a tune. She has been doing the harmony.”)",
+    "oooooooooo (Roger’s log: “She goes round the ship at night and touches each door. Yours twice.”)",
+    "oooooooooo (Roger’s log: “I asked what she is made of. She pointed at the breakfast table. I do not think she understood the question.”)",
+    "oooooooooo (Roger’s log: “I did not translate this one. She asked me not to. She says you already heard it.”)",
+  ],
+  botty: [
+    "I HAVE CALCULATED YOUR VALUE. THE CALCULATOR IS NOW WARM AND WILL NOT SAY WHY.",
+    "I TURN MY VOLUME DOWN OUTSIDE YOUR DOOR. THIS IS NOT IN MY PROGRAMMING. I CHECKED TWICE. LOUDLY. ELSEWHERE.",
+    "I WAS OFFERED A TRADE FOR YOUR SEAT AT THE TABLE. I DID NOT ASK HOW MUCH. THIS HAS NEVER HAPPENED BEFORE.",
+    "(eyes on their lowest setting) i made a chart of the time you have been here. it only goes along. i find i like it best of all of them.",
+  ],
+  death: [
+    "I bought a third cup. It’s only for when the others are in the wash. That’s what I’ve told the others.",
+    "People think I’d like the quiet. I like the sound of someone else finding the biscuits.",
+    "I watched the end of the tutorial. She says “and that’s it”, and it isn’t. She hasn’t let it brew.",
+    "Everybody asks me about the end. You asked me how my day was. I still think about that.",
+  ],
 }
 
 // ── Ember ──────────────────────────────────────────────────────────────

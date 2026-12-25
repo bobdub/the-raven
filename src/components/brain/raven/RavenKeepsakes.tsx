@@ -10,16 +10,16 @@ import { useEffect, useMemo, useRef } from "react"
 import { useFrame } from "@react-three/fiber"
 import { CanvasTexture, SRGBColorSpace, type Group, type MeshStandardMaterial } from "three"
 import type { EmberState } from "../../../lib/raven/care"
-import { TREASURES, type Treasure } from "../../../lib/raven/treasures"
+import { SHELF_PLACES, onShelf, type Treasure } from "../../../lib/raven/treasures"
 
 const WOOD = "#5a3d28"
 const DARK = "#2e2017"
 const PER_ROW = 5
-const ROWS = Math.ceil(TREASURES.length / PER_ROW)
+const ROWS = Math.ceil(SHELF_PLACES / PER_ROW)
 const ROW_HEIGHT = 0.36
 const WIDTH = 1.35
 
-/** Three rows with a place for every treasure. An empty place is only a faint mark, never a gap to feel bad about. */
+/** Three rows of places. Once they are full, the newest treasures take over. An empty place is only a faint mark, never a gap to feel bad about. */
 export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasure[]; /** Bob’s keepsakes, along the top. */ brought?: readonly Brought[] }) {
   return (
     <group name="keepsake-shelf" userData={{ found: found.length, brought: brought.filter((b) => b.icon).length }}>
@@ -40,14 +40,14 @@ export function KeepsakeShelf({ found, brought = [] }: { found: readonly Treasur
           <meshStandardMaterial color={WOOD} roughness={0.75} />
         </mesh>
       ))}
-      {TREASURES.map((t, i) => {
+      {onShelf(found).map((t, i) => {
         // The first treasures take the top row, where they are easiest to see.
         const row = ROWS - 1 - Math.floor(i / PER_ROW)
         const at: [number, number, number] = [((i % PER_ROW) - (PER_ROW - 1) / 2) * 0.25, 0.08 + row * ROW_HEIGHT, 0.03]
-        return found.includes(t) ? (
+        return t ? (
           <Keepsake key={t.id} icon={t.icon} position={at} />
         ) : (
-          <mesh key={t.id} rotation-x={-Math.PI / 2} position={[at[0], at[1] + 0.003, at[2]]}>
+          <mesh key={i} rotation-x={-Math.PI / 2} position={[at[0], at[1] + 0.003, at[2]]}>
             <circleGeometry args={[0.05, 16]} />
             <meshBasicMaterial color="#7a5638" transparent opacity={0.6} />
           </mesh>
@@ -127,8 +127,14 @@ function Keepsake({ icon, position, prize }: { icon: string; position: [number, 
 
 const PILE = 24
 
+/** Something bought. A finer edition has a ring of its colour. */
+export interface Shown {
+  icon: string
+  edition?: string
+}
+
 /** An open sea chest. The gold rises with what's in the purse, and what was bought stands on a step behind, or two. */
-export function SeaChest({ doubloons, things }: { doubloons: number; things: readonly string[] }) {
+export function SeaChest({ doubloons, things }: { doubloons: number; things: readonly Shown[] }) {
   const coins = Math.min(PILE, Math.ceil(doubloons / 3))
   return (
     <group name="sea-chest" userData={{ doubloons, things: things.length }}>
@@ -165,9 +171,9 @@ export function SeaChest({ doubloons, things }: { doubloons: number; things: rea
               <meshStandardMaterial color={r ? DARK : WOOD} roughness={0.8} />
             </mesh>
           ))}
-          {things.map((icon, i) => {
+          {things.map(({ icon, edition }, i) => {
             const row = Math.floor(i / PER_ROW)
-            return <Keepsake key={icon} icon={icon} position={[((i % PER_ROW) - (PER_ROW - 1) / 2) * 0.24, row ? 0.68 : 0.34, row ? -0.24 : 0]} />
+            return <Keepsake key={i} icon={icon} prize={edition ? { colours: [edition], grade: 1 } : undefined} position={[((i % PER_ROW) - (PER_ROW - 1) / 2) * 0.24, row ? 0.68 : 0.34, row ? -0.24 : 0]} />
           })}
         </group>
       )}

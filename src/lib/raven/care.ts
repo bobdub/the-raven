@@ -138,6 +138,9 @@ export function bobState(v: Voyage, now: number): BobState {
 /** Adventures whose stories have been heard. */
 export const tripsHeard = (v: Voyage): number => careOf(v).trips?.filter((t) => t.heard).length ?? 0
 
+/** Different days the player did anything for themselves: a goal, a check-in, a breath or a page. Never removed. */
+export const caredDays = (v: Voyage): LocalDay[] => [...new Set([...(careOf(v).days ?? []), ...v.completed.map((x) => x.day)])].sort()
+
 export type EmberState = { stage: "none" } | { stage: "egg"; days: number } | { stage: "hatched"; day: LocalDay }
 
 /** Worked out from days that are never removed, so Ember can't be lost. */
@@ -145,7 +148,7 @@ export function emberState(v: Voyage): EmberState {
   const c = careOf(v)
   const trip = c.trips?.[EGG_TRIP - 1]
   if (!trip?.heard) return { stage: "none" }
-  const days = [...new Set([...(c.days ?? []), ...v.completed.map((x) => x.day)])].filter((d) => d >= trip.day).sort()
+  const days = caredDays(v).filter((d) => d >= trip.day)
   return days.length >= EGG_DAYS ? { stage: "hatched", day: days[EGG_DAYS - 1] } : { stage: "egg", days: days.length }
 }
 
@@ -153,6 +156,10 @@ export const FRIEND_LEVELS = [
   { days: 1, label: "You’ve met" },
   { days: 3, label: "Friends" },
   { days: 10, label: "Old friends" },
+  { days: 30, label: "Shipmates" },
+  { days: 100, label: "Old shipmates" },
+  { days: 250, label: "Thick as thieves" },
+  { days: 500, label: "Part of the ship" },
 ] as const
 
 export const friendDays = (v: Voyage, crew: CrewId): number => careOf(v).friends?.[crew]?.days ?? 0
@@ -161,6 +168,9 @@ export function friendLabel(v: Voyage, crew: CrewId): string | null {
   const n = friendDays(v, crew)
   return FRIEND_LEVELS.filter((l) => n >= l.days).at(-1)?.label ?? null
 }
+
+/** How many more things they’ve told you, on top of what they tell every friend. */
+export const moreTold = (v: Voyage, crew: CrewId): number => FRIEND_LEVELS.slice(3).filter((l) => friendDays(v, crew) >= l.days).length
 
 /** Friends tell you something they don't tell everyone. */
 export const isFriend = (v: Voyage, crew: CrewId): boolean => friendDays(v, crew) >= FRIEND_LEVELS[1].days

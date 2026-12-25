@@ -12,7 +12,7 @@
  * first goal is always the first control after the heading, so a tired player
  * can tick it in one action with no dialogue or animation in the way.
  */
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   gentleOn,
   isComplete,
@@ -40,19 +40,21 @@ import {
   sceneCues,
   slippers,
 } from "../../../lib/raven/crew"
-import { practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
-import { Doubloons } from "./RavenDoubloons"
+import { clusterInToday, practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
+import { Logbook } from "./RavenLogbook"
+import { Doubloons, SupplyBoat } from "./RavenDoubloons"
 import { PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
-import { TREASURES, treasures } from "../../../lib/raven/treasures"
+import { IDEAS } from "../../../lib/raven/goalIdeas"
+import { SHELF_PLACES, treasures, type Treasure } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
 import { PORTRAITS } from "../../../lib/raven/portraits"
 import { SCENE_ART, openingScene, responseFor, welcomeScene, type Scene, type SceneArt } from "../../../lib/raven/scenes"
 import { CREW_ROSTER, LOOK_TARGETS, lookAt, lookTargets, talkArt, talkLines, type CrewId, type LookTarget } from "../../../lib/raven/talk"
 import { CHAPTERS, chapterStates, progressText, type ChapterState } from "../../../lib/raven/chapters"
 import { LAST_PAGE, SHIP_ROOMS, keyHint, roomState, type ShipRoomState } from "../../../lib/raven/rooms"
-import { editionFor, searchStarBook, sheets, starBook, starCount, starName, starTotals, type StarEntry } from "../../../lib/raven/starBook"
+import { editionFor, goalLabel, searchStarBook, sheets, starBook, starCount, starName, starTotals, type Sheet, type StarEntry, type StarPage } from "../../../lib/raven/starBook"
 import { canTurnLastPage, hasBrassKey, roomOpen, type ShipRoom } from "../../../lib/raven/voyage"
-import { CLUES_TO_FINALE, weekStart } from "../../../lib/raven/voyage"
+import { CLUES_TO_FINALE, DAY_PARTS, MAX_GOALS, dueOn, repeatOf, weekStart, type DayPart, type Repeat } from "../../../lib/raven/voyage"
 import { chartStars } from "../../../lib/raven/sky"
 import { unnamed } from "../../../lib/raven/constellations"
 import { COMPANY_GOAL, COMPANY_LABEL } from "../../../lib/raven/company"
@@ -171,7 +173,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   const onAction = useTapGuard(rawAction)
   const [prefs] = usePrefs()
   const app = layout === "app"
-  const [view, setView] = useState<"next" | "all">("next")
+  const [{ list: listed }, setPref] = usePrefs()
+  const view = listed ? "all" : "next"
+  const setView = (to: "next" | "all") => setPref({ list: to === "all" })
   const [fold, setFold] = useState<string | null>(null)
   const scene = useCrewScene(voyage, today ?? localDay(new Date()), inspect ?? null, app)
 
@@ -251,7 +255,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       await onRestore(v)
     })
 
-  const open = voyage.goals.filter((g) => !isComplete(voyage, g.id))
+  const undone = voyage.goals.filter((g) => !isComplete(voyage, g.id))
+  const open = undone.filter((g) => dueOn(g, voyage.day))
+  const otherDays = undone.filter((g) => !dueOn(g, voyage.day))
   // Weekly goals never stand in the way of today: they wait below for a day that suits.
   const weekly = open.filter((g) => g.every === "week")
   const next = open.find((g) => g.every !== "week")
@@ -281,17 +287,23 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       ) : (
         <>
           {open.length ? (
-            <ol className="raven-panel__list" aria-label="Today’s tasks">
-              {open.map((g, i) => (
-                <li key={g.id} className="raven-panel__item">
-                  <GoalControls voyage={voyage} goal={g} above={open[i - 1]} below={open[i + 1]} onAction={onAction} full />
-                </li>
-              ))}
-            </ol>
+            <GoalList voyage={voyage} goals={open} onAction={onAction} />
           ) : (
             <p>That’s today logged. Nothing is owed tomorrow.</p>
           )}
-          <AddGoal onAction={onAction} />
+          {otherDays.length > 0 && (
+            <details className="raven-panel__more">
+              <summary>For other days ({otherDays.length})</summary>
+              <ul className="raven-panel__list" aria-label="For other days">
+                {otherDays.map((g, i) => (
+                  <li key={g.id} className="raven-panel__item">
+                    <GoalControls voyage={voyage} goal={g} above={otherDays[i - 1]} below={otherDays[i + 1]} onAction={onAction} full />
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+          <AddGoal voyage={voyage} onAction={onAction} />
           {app && <Trails voyage={voyage} onAction={onAction} />}
         </>
       )}
@@ -356,6 +368,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     today: (
       <>
         {!resting && <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />}
+        {!resting && <SupplyBoat voyage={voyage} onAction={onAction} motion={prefs.motion} onChest={() => turnTo("stars")} />}
         {!resting && <SailingsCard voyage={voyage} onAction={onAction} motion={prefs.motion} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
         {naming}
@@ -418,6 +431,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       <>
         {naming}
         <Milestone voyage={voyage} onAction={onAction} tokens={false} />
+        <Logbook voyage={voyage} />
         <PrizeCard voyage={voyage} motion={prefs.motion} />
         <TreasureShelf voyage={voyage} />
         <Doubloons voyage={voyage} onAction={onAction} motion={prefs.motion} />
@@ -811,9 +825,7 @@ function Milestone({ voyage, onAction, tokens = true }: { tokens?: boolean } & R
           {rewards.length} {rewards.length === 1 ? "star cluster" : "star clusters"} so far. Seven, from seven different days, make a constellation.
         </p>
       )}
-      <p>
-        Next star cluster: {remainder} of {target} goals.
-      </p>
+      <p>{clusterInToday(voyage) ? "Today’s star cluster is in, and there’s one a day. Everything else you do today still earns its star." : `Next star cluster: ${remainder} of ${target} goals.`}</p>
       {voyage.course ? (
         <p>
           <strong>Course set: {COURSES[voyage.course].label.toLowerCase()}.</strong> {COURSES[voyage.course].result} {COURSE_EPILOGUE}
@@ -887,29 +899,43 @@ function Pace({ voyage, onAction }: RavenPanelProps) {
 }
 
 /** The self-care app's treasures, newest first. */
+const NEWEST = 5
+
+const TreasureList = ({ found, label }: { found: readonly Treasure[]; label: string }) => (
+  <ul className="raven-treasures" aria-label={label}>
+    {found.map((x) => (
+      <li key={x.id}>
+        <span className="raven-treasures__icon" aria-hidden="true">
+          {x.icon}
+        </span>
+        <span>
+          <strong>{x.name}</strong>
+          <span className="raven-panel__giver"> {x.about}</span>
+        </span>
+      </li>
+    ))}
+  </ul>
+)
+
 function TreasureShelf({ voyage }: { voyage: Voyage }) {
   const found = [...treasures(voyage)].reverse()
   return (
     <section aria-labelledby="raven-treasures" className="raven-panel__card">
       <h3 id="raven-treasures">Your treasure shelf</h3>
       {found.length === 0 ? (
-        <p>An empty shelf, dusted by nobody. A treasure turns up with your first star cluster.</p>
+        <p>An empty shelf, dusted by nobody. The crew turn something up now and then, on a day you’ve looked after yourself. It doesn’t matter how much you did.</p>
       ) : (
-        <ul className="raven-treasures" aria-label="Treasures">
-          {found.map((x) => (
-            <li key={x.id}>
-              <span className="raven-treasures__icon" aria-hidden="true">
-                {x.icon}
-              </span>
-              <span>
-                <strong>{x.name}</strong>
-                <span className="raven-panel__giver"> {x.about}</span>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <TreasureList found={found.slice(0, NEWEST)} label="Newest treasures" />
+          {found.length > NEWEST && (
+            <details className="raven-panel__more">
+              <summary>Everything before that ({found.length - NEWEST})</summary>
+              <TreasureList found={found.slice(NEWEST)} label="Earlier treasures" />
+            </details>
+          )}
+        </>
       )}
-      {found.length === TREASURES.length && <p className="raven-panel__giver">The shelf is full. Star clusters carry on without it.</p>}
+      {found.length >= SHELF_PLACES && <p className="raven-panel__giver">The cabin shelf shows the newest {SHELF_PLACES}. There’s always another one out there.</p>}
     </section>
   )
 }
@@ -960,7 +986,7 @@ function starTitle(s: Star, v: Voyage): string {
   const goal = v.goals.find((g) => g.id === goalId)
   const step = s.source.length > s.occurrence.length ? ` (${s.source.slice(s.occurrence.length + 1)})` : ""
   const rank = s.rank
-  return `${goalId === COMPANY_GOAL ? COMPANY_LABEL : goal ? labelFor(goal) : "a goal"}${step}, ${day}${rank ? `, ${rankLabel(rank).toLowerCase()}` : ""}`
+  return `${goalId === COMPANY_GOAL ? COMPANY_LABEL : goal ? labelFor(goal) : goalLabel(v, goalId)}${step}, ${day}${rank ? `, ${rankLabel(rank).toLowerCase()}` : ""}`
 }
 
 function Aboard({ voyage }: { voyage: Voyage }) {
@@ -1133,19 +1159,7 @@ function StarBook({ voyage }: { voyage: Voyage }) {
           <h4>
             {p.chart.title} <span className="raven-panel__giver">· {p.chart.about} · {starCount(p.entries.length).toLowerCase()}</span>
           </h4>
-          {searching ? <BookEntries entries={p.entries} /> : sheets(p).map((sheet, i) =>
-            i === 0 ? (
-              <BookEntries key={sheet.number} entries={sheet.entries} />
-            ) : (
-              <details key={sheet.number} className="raven-panel__more">
-                <summary>
-                  Finished sheet {sheet.number}
-                  {sheet.entries[0].day ? `, ${sheet.entries.at(-1)!.day} to ${sheet.entries[0].day}` : ""}
-                </summary>
-                <BookEntries entries={sheet.entries} />
-              </details>
-            ),
-          )}
+          {searching ? <BookEntries entries={p.entries} /> : <Sheets page={p} />}
         </section>
       ))}
       {!pages.length && <p>The book is empty for now. The first star goes in as soon as it lands.</p>}
@@ -1154,10 +1168,48 @@ function StarBook({ voyage }: { voyage: Voyage }) {
   )
 }
 
-function BookEntries({ entries }: { entries: StarEntry[] }) {
+const SHEETS_AT_ONCE = 10
+
+/** The sheet being filled, then finished ones a few at a time, because two busy years make hundreds. */
+function Sheets({ page }: { page: StarPage }) {
+  const [shown, setShown] = useState(SHEETS_AT_ONCE)
+  const [now, ...finished] = sheets(page)
   return (
+    <>
+      <BookEntries entries={now.entries} />
+      {finished.slice(0, shown).map((sheet) => (
+        <FinishedSheet key={sheet.number} sheet={sheet} />
+      ))}
+      {finished.length > shown && (
+        <button type="button" onClick={() => setShown(shown + SHEETS_AT_ONCE)}>
+          Older sheets ({finished.length - shown})
+        </button>
+      )}
+    </>
+  )
+}
+
+function FinishedSheet({ sheet }: { sheet: Sheet }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <details className="raven-panel__more" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        Finished sheet {sheet.number}
+        {sheet.entries[0].day ? `, ${sheet.entries.at(-1)!.day} to ${sheet.entries[0].day}` : ""}
+      </summary>
+      {open && <BookEntries entries={sheet.entries} />}
+    </details>
+  )
+}
+
+const ENTRIES_AT_ONCE = 60
+
+function BookEntries({ entries }: { entries: StarEntry[] }) {
+  const [shown, setShown] = useState(ENTRIES_AT_ONCE)
+  return (
+    <>
     <ul className="raven-book__entries">
-      {entries.map((e) => (
+      {entries.slice(0, shown).map((e) => (
         <li key={e.source}>
           <StarMark look={e.look} rank={e.rank} edition={e.edition} />{" "}
           <span className="raven-visually-hidden">{starName(e.look)}: </span>
@@ -1172,6 +1224,12 @@ function BookEntries({ entries }: { entries: StarEntry[] }) {
         </li>
       ))}
     </ul>
+    {entries.length > shown && (
+      <button type="button" onClick={() => setShown(shown + ENTRIES_AT_ONCE)}>
+        Show more ({entries.length - shown})
+      </button>
+    )}
+    </>
   )
 }
 
@@ -1500,37 +1558,143 @@ function Reset({ onReset }: { onReset: () => void | Promise<void> }) {
   )
 }
 
-function AddGoal({ onAction }: Pick<RavenPanelProps, "onAction">) {
+const PART_TITLE: Record<DayPart | "any", string> = { morning: "Morning", afternoon: "Afternoon", evening: "Evening", any: "Any time" }
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+
+/** Today's list. Sorted by part of the day once the player has used one, and nothing in it is ever late. */
+function GoalList({ voyage, goals, onAction }: { goals: Goal[] } & RavenPanelProps) {
+  const groups = [...DAY_PARTS, undefined].map((when) => ({ when, goals: goals.filter((g) => g.when === when) })).filter((g) => g.goals.length)
+  const plain = groups.length === 1 && !groups[0].when
+  return groups.map(({ when, goals: mine }) => (
+    <Fragment key={when ?? "any"}>
+      {!plain && <h4>{PART_TITLE[when ?? "any"]}</h4>}
+      <ol className="raven-panel__list" aria-label={plain ? "Today’s tasks" : `Today’s tasks: ${PART_TITLE[when ?? "any"].toLowerCase()}`}>
+        {mine.map((g, i) => (
+          <li key={g.id} className="raven-panel__item">
+            <GoalControls voyage={voyage} goal={g} above={mine[i - 1]} below={mine[i + 1]} onAction={onAction} full />
+          </li>
+        ))}
+      </ol>
+    </Fragment>
+  ))
+}
+
+/** How often a goal comes round, and the part of the day it goes under. */
+function RepeatFields({ every, when, onEvery, onWhen, locked = false }: { every: Repeat; when: DayPart | null; onEvery: (r: Repeat) => void; onWhen: (w: DayPart | null) => void; locked?: boolean }) {
+  const id = useId()
+  const days = Array.isArray(every) ? (every as number[]) : null
+  return (
+    <>
+      <div className="raven-panel__row">
+        <label htmlFor={`${id}-every`}>How often</label>
+        <select id={`${id}-every`} disabled={locked} value={days ? "days" : (every as string)} onChange={(e) => onEvery(e.target.value === "days" ? [0, 2, 4] : (e.target.value as "day" | "week" | "once"))}>
+          <option value="day">Every day</option>
+          <option value="days">Some days</option>
+          <option value="week">Once a week, any day</option>
+          <option value="once">Just once</option>
+        </select>
+        <label htmlFor={`${id}-when`}>Part of the day</label>
+        <select id={`${id}-when`} value={when ?? ""} onChange={(e) => onWhen((e.target.value || null) as DayPart | null)}>
+          <option value="">Any time</option>
+          {DAY_PARTS.map((p) => (
+            <option key={p} value={p}>
+              {PART_TITLE[p]}
+            </option>
+          ))}
+        </select>
+      </div>
+      {days && (
+        <div className="raven-panel__row" role="group" aria-label="Which days">
+          {WEEKDAYS.map((d, n) => (
+            <button key={d} type="button" disabled={locked || (days.length === 1 && days[0] === n)} aria-pressed={days.includes(n)} onClick={() => onEvery(days.includes(n) ? days.filter((x) => x !== n) : [...days, n].sort())}>
+              {d}
+            </button>
+          ))}
+        </div>
+      )}
+    </>
+  )
+}
+
+/** Saved in one go, so a goal doesn't jump to another part of the list while its days are being chosen. */
+function RepeatForm({ goal, onAction, locked }: { goal: Goal; locked: boolean } & Pick<RavenPanelProps, "onAction">) {
+  const [every, setEvery] = useState(() => repeatOf(goal))
+  const [when, setWhen] = useState(goal.when ?? null)
+  const same = String(every) === String(repeatOf(goal)) && when === (goal.when ?? null)
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        onAction({ type: "repeat", id: goal.id, every })
+        onAction({ type: "when", id: goal.id, when })
+      }}
+    >
+      <RepeatFields every={every} when={when} onEvery={setEvery} onWhen={setWhen} locked={locked} />
+      {!same && (
+        <button type="submit" className="raven-panel__primary">
+          Save when it comes round
+        </button>
+      )}
+    </form>
+  )
+}
+
+function AddGoal({ voyage, onAction }: RavenPanelProps) {
   const id = useId()
   const [open, setOpen] = useState(false)
+  const [every, setEvery] = useState<Repeat>("day")
+  const [when, setWhen] = useState<DayPart | null>(null)
+  if (voyage.goals.length >= MAX_GOALS) return <p className="raven-panel__giver">Your list has {MAX_GOALS} goals on it, which is all it holds. Take one off to make room.</p>
   if (!open)
     return (
       <button type="button" onClick={() => setOpen(true)}>
-        Add my own goal
+        Add my own goals
       </button>
     )
+  const have = new Set(voyage.goals.map(labelFor))
   return (
-    <form
-      className="raven-panel__row"
-      onSubmit={(e) => {
-        e.preventDefault()
-        const form = e.currentTarget
-        const data = new FormData(form)
-        onAction({ type: "add", label: String(data.get("label") ?? ""), ...(data.get("weekly") ? { every: "week" as const } : {}) })
-        form.reset()
-        setOpen(false)
-      }}
-    >
-      <label htmlFor={id}>New goal</label>
-      <input id={id} name="label" maxLength={80} placeholder="Water the plant" autoFocus />
-      <label className="raven-panel__check">
-        <input type="checkbox" name="weekly" /> Once a week
-      </label>
-      <button type="submit">Add goal</button>
-      <button type="button" onClick={() => setOpen(false)}>
-        Cancel
-      </button>
-    </form>
+    <div className="raven-add">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          const form = e.currentTarget
+          onAction({ type: "add", label: String(new FormData(form).get("label") ?? ""), every, ...(when && { when }) })
+          form.reset()
+          form.querySelector("textarea")?.focus()
+        }}
+      >
+        <label htmlFor={id}>New goals, one on each line</label>
+        <textarea id={id} name="label" rows={3} placeholder={"Water the plant\nPhone my daughter"} autoFocus />
+        <RepeatFields every={every} when={when} onEvery={setEvery} onWhen={setWhen} />
+        <div className="raven-panel__row">
+          <button type="submit" className="raven-panel__primary">
+            Add to the list
+          </button>
+          <button type="button" onClick={() => setOpen(false)}>
+            Finished adding
+          </button>
+        </div>
+      </form>
+      <details className="raven-panel__more">
+        <summary>Pick from some ideas</summary>
+        {IDEAS.map((g) => (
+          <div key={g.title}>
+            <h4>
+              <span aria-hidden="true">{g.icon} </span>
+              {g.title}
+            </h4>
+            <div className="raven-panel__row">
+              {g.ideas.map((x) => (
+                <button key={x.label} type="button" disabled={have.has(x.label)} onClick={() => onAction({ type: "add", ...x })}>
+                  {have.has(x.label) ? "✓ " : "+ "}
+                  {x.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+      </details>
+    </div>
   )
 }
 
@@ -1692,6 +1856,8 @@ interface GoalControlsProps extends RavenPanelProps {
 
 function GoalControls({ voyage, goal, above, below, full, onAction }: GoalControlsProps) {
   const [mode, setMode] = useState<"idle" | "edit" | "split">("idle")
+  // On a long list, everything but the tick waits behind one button.
+  const [more, setMore] = useState(false)
   const label = labelFor(goal)
   const steps = goal.steps ?? []
   const inputId = useId()
@@ -1718,8 +1884,9 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
   )
 
   return (
-    <div className="raven-panel__goal">
+    <div className={`raven-panel__goal${full ? " raven-panel__goal--row" : ""}`}>
       {goal.every === "week" && <p className="raven-panel__giver">Once this week, any day you like</p>}
+      {full && !!goal.on && <p className="raven-panel__giver">{goal.on.map((n) => WEEKDAYS[n]).join(", ")}</p>}
       {steps.length ? (
         <fieldset className="raven-panel__steps">
           <legend>{label}</legend>
@@ -1736,13 +1903,22 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
             ),
           )}
         </fieldset>
+      ) : full && !dueOn(goal, voyage.day) ? (
+        <p>
+          <strong>{label}</strong>
+        </p>
       ) : (
         <button type="button" className="raven-panel__primary" onClick={() => onAction({ type: "finish", id: goal.id })}>
           {label}
         </button>
       )}
+      {full && (
+        <button type="button" className="raven-panel__dots" aria-expanded={more} aria-label={`Change or move ${label}`} onClick={() => setMore(!more)}>
+          <span aria-hidden="true">⋯</span>
+        </button>
+      )}
 
-      <div className="raven-panel__row" role="group" aria-label={`Change ${label}`}>
+      {(!full || more) && <div className="raven-panel__row" role="group" aria-label={`Change ${label}`}>
         {ROUTES.filter((r) => r.route !== goal.route).map((r) => (
           <button key={r.route} type="button" onClick={() => onAction({ type: "replace", id: goal.id, route: r.route })}>
             {r.label}
@@ -1758,9 +1934,12 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
         </button>
         <StarPicker goal={goal} onAction={onAction} />
         {!full && !steps.length && toggle("split")}
-      </div>
+      </div>}
 
-      {full && (
+      {full && more && (
+        <RepeatForm key={`${repeatOf(goal)} ${goal.when}`} goal={goal} onAction={onAction} locked={steps.some((x) => isStepDone(voyage, goal, x))} />
+      )}
+      {full && more && (
         <div className="raven-panel__row" role="group" aria-label={`Arrange ${label}`}>
           <button type="button" disabled={!above} onClick={() => above && onAction({ type: "reorder", id: goal.id, to: voyage.goals.indexOf(above) })}>
             Move up
@@ -1771,9 +1950,6 @@ function GoalControls({ voyage, goal, above, below, full, onAction }: GoalContro
             onClick={() => below && onAction({ type: "reorder", id: goal.id, to: voyage.goals.indexOf(below) })}
           >
             Move down
-          </button>
-          <button type="button" onClick={() => onAction({ type: "repeat", id: goal.id, every: goal.every === "week" ? "day" : "week" })}>
-            {goal.every === "week" ? "Make it daily" : "Make it weekly"}
           </button>
           {toggle("edit")}
           {!steps.length && toggle("split")}

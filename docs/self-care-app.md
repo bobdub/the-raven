@@ -39,10 +39,10 @@ Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **M
 
 | Page | What is there |
 | --- | --- |
-| **Today** | The next task, the whole list, what the crew say when something is ticked, the doors to the other rooms, what would you like, reminders, Bob, and looking around |
+| **Today** | The next task, the whole list (up to 60 goals: every day, some days, once a week or just once, sorted by part of the day), the supply boat once a month, what the crew say when something is ticked, the doors to the other rooms, what would you like, reminders, Bob, and looking around |
 | **Care** | The mood check-in, breathing with Bob, somewhere to write, and the Sick Bay |
 | **Crew** | Everyone in their own picture, to talk to and become friends with; DWMW episodes; their optional jobs and story chapters |
-| **Stars** | Silver Stars, the treasure shelf, the star chart, your marks, constellations and the star book |
+| **Stars** | Star clusters, looking back over months and years, the treasure shelf, the sea chest and its shop, the star chart, your marks, constellations and the star book |
 | **Join** | The steps of a first visit to Swarm Space, and seven optional lessons |
 | **Wallet** | A practice wallet, three things to do with it, and trophies |
 | **You** | The paths, settings, “Keep it gentle”, saving or opening a copy, and starting again |
@@ -54,12 +54,12 @@ Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **M
 From bobdub, 24 December 2026: “Bob must be the companion - and so must the DWMW crew - you must be able to talk to them be friends with them and watch their youtube videos”.
 
 - **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, the crew, and what's here. Each part can be skipped, and **Straight to my day** is always there.
-- **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, 15 stories so far.
+- **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, and she never runs out: after the first 15 there are 84 more happenings, each with a different setting-off, and visits back to the places below.
 - **Places Bob has been.** Five of her stories happen somewhere from the show: Pirate Bay, the Five Pools, the Trading Dimension, the Dead Internet Dimension and Mythtropica. Each names its episode, and opens one small optional job from the crew. The first time it's done, Bob's keepsake goes on the shelf. Nobody needs to have watched anything.
 - **Harder voyages.** Once a place’s job or a story chapter has been finished, a harder version takes its place, and a harder one after that, for as long as somebody likes. Each asks for more days, brings a bigger and more colourful prize and more dubbloons, and tells more of the place’s story. Days never need to be in a row. They wait off the page on a Rough or Low day.
 - **Aboard just now.** On Today, a small scene of what the crew are doing at this time of day. There is nothing to do and nothing to earn.
 - **The creator shelves.** On the Crew page, and one press from Today: Dude, Where's My Wallet?, DWMW Underground, Sloppy Jo Videos, Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada, each with its credits. Free to watch with nothing done first. No stars for watching. bobdub gave the channel addresses for the last three (PR 70).
-- **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
+- **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend, and on 30, 100, 250 and 500 they tell you something more. It never fades.
 - **Writing to them.** On the Crew page you can type anything to any of the ten crew and they answer in their own voice, back and forth. Writing counts as talking for friendship. Replies are written in advance and chosen on the device, not made by an AI service. What people type is never saved or sent, and is forgotten when the app closes. If a message sounds like real danger, the app itself answers instead of the character, and opens **Talk to a real person**. The same happens for pages, Sick Bay notes, goals and anything else people write in the app, apart from secret phrases.
 - **Small games in the chat.** Write “puzzle” to Robert and his orb sets one. Give Dan two images and he asks you for the third.
 - **Ember** is a little blue dragon people earn, inspired by MindsGaming's Embers stories. She has nothing to do with Mike. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
@@ -80,7 +80,7 @@ Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. Th
 
 - **Ideas from the crew** (under **Whole list**): 15 jobs across the parts of life, 14 open from the first day. Death’s job, remembering someone, appears once he has been invited to tea.
 - **What would you like?** Six answers, each with a quiet way and a livelier one. The answer is never saved.
-- **Your marks:** one drawing for each part of life. Lines come on 1, 3, 7, 14, 30 and 60 different days and never fade.
+- **Your marks:** one drawing for each part of life. Lines come on 1, 3, 7, 14, 30 and 60 different days and never fade. After that a light joins it every 30 days.
 - **Star editions:** a crew job's star looks like its giver, such as amber pollen from Dan. Each still counts as one Green Star.
 - **Star book sheets** of 20, and a **Quieter chart** that shows totals in words.
 - **The last page:** with both chapters done and the chest open, Dan's petal lifts it. Botty's third note says the wallet is with a friend, which leads to Voyage 3.
@@ -93,11 +93,11 @@ Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. Th
 Stars, treasures and dubbloons only, for looking after yourself. The optional **Dude, Where's My Wallet?** path has its own Raven Gems and trophies, which stay in the game and can't be turned into SWARM.
 
 - **Green Star:** for each thing done.
-- **Silver Star:** for every five goals at the starting pace, over as many days as it takes.
-- **Treasure:** one with each Silver Star, such as Robert's forty-fourth teaspoon. There are 14, and then the shelf is full.
-- **Constellation:** seven Silver Stars from seven different days, named by the person with Captain Otto.
+- **Star cluster:** for every five goals at the starting pace, over as many days as it takes, and one a day at most.
+- **Treasure:** follows the number of different days somebody has looked after themselves, not how much they did. The first comes on the second day, then a day longer each time up to every three weeks. They never stop. The cabin shelf shows the newest 14.
+- **Constellation:** seven star clusters from seven different days, named by the person with Captain Otto.
 
-- **Dubbloons:** pirate treasure Bob brings home from her adventures. They buy things for the cabin, and can be given to the crew or to a friend.
+- **Dubbloons:** pirate treasure Bob brings home from her adventures. They buy things for the cabin, from a pirate flag at 10 to a golden raven at 1,500, and a supply boat brings something new every 30 days. They can be given to the crew or to a friend.
 
 Only the things for the cabin have a price, in dubbloons. Nothing can be missed, and ticking faster gains nothing extra. The treasure idea is a “maybe” from bobdub, so it is kept in one file and stores nothing.
 

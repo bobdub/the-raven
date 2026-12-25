@@ -194,7 +194,7 @@
 .raven-sky__shape { width: 3rem; height: 3rem; flex: none; }
 .raven-sky__shape polyline { fill: none; stroke: #8fb4e8; stroke-width: 0.18; opacity: 0.8; }
 .raven-sky__shape circle { fill: #fff3cf; }
-.raven-sky__ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; }
+.raven-sky__ideas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(8rem, 100%), 1fr)); gap: 0.5rem; margin: 0 0 0.75rem; }
 .raven-panel .raven-sky__ideas button { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0.375rem; background: #1b2138; border-color: #6f8fbd; }
 .raven-panel .raven-sky__ideas button:hover { background: #28304f; }
 .raven-sky__list { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.375rem; }
@@ -403,3 +403,32 @@
 .raven-prizes { list-style: none; margin: 0 0 0.75rem; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr)); gap: 1rem; text-align: center; align-items: end; }
 .raven-prizes .raven-prize { margin: 0 auto 0.375rem; }
 .raven-prizes strong, .raven-prizes li > .raven-panel__giver { display: block; }
+
+/* The supply boat, once a month */
+.raven-panel__card--boat { border-color: #d59a5a; background: linear-gradient(180deg, #3a2618, var(--raven-card) 9rem); }
+.raven-panel__card--boat .raven-treasures { margin: 0.75rem 0; }
+.raven-sigils svg circle { fill: #fff3cf; stroke: none; }
+
+/* A long list: the tick, and one button for everything else */
+.raven-panel__goal--row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: flex-start; }
+.raven-panel__goal--row > * { flex: 1 1 100%; min-width: 0; margin: 0; }
+/* On a narrow screen with big letters the button drops underneath, so words are never squeezed. */
+.raven-panel__goal--row > .raven-panel__primary, .raven-panel__goal--row > .raven-panel__steps, .raven-panel__goal--row > p:has(+ .raven-panel__dots) { flex: 1 1 9rem; width: auto; text-align: left; }
+.raven-panel .raven-panel__goal--row > .raven-panel__dots { flex: 0 0 auto; min-width: 2.75rem; font-size: 1.25rem; }
+.raven-panel__item:has(.raven-panel__goal--row) { border-top: 0; padding-top: 0; }
+.raven-add { border: 1px solid var(--raven-edge); border-radius: 0.5rem; padding: 0.75rem; }
+.raven-add textarea { display: block; box-sizing: border-box; width: 100%; margin: 0.25rem 0 0.75rem; }
+
+/* Looking back */
+.raven-log__month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0.25rem; margin: 0 0 0.75rem; text-align: center; }
+.raven-log__week { color: var(--raven-muted); font-size: 0.875rem; }
+.raven-log__blank, .raven-panel .raven-log__day { display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; min-height: 2.75rem; padding: 0; line-height: 1.15; font-size: 0.875rem; }
+.raven-log__blank { color: var(--raven-muted); }
+.raven-log__day span { color: #ffd166; }
+.raven-log__picked { border-left: 0.25rem solid #ffd166; padding: 0.25rem 0 0.25rem 0.75rem; margin: 0 0 0.75rem; }
+.raven-log__goals { list-style: none; margin: 0 0 0.5rem; padding: 0; display: grid; gap: 0.5rem; }
+.raven-log__goals li { display: flex; flex-direction: column; }
+.raven-panel select, .raven-add textarea { max-width: 100%; min-height: 2.75rem; padding: 0.5rem; border: 1px solid #6b5230; border-radius: 0.5rem; background: #16110d; color: var(--raven-ink); font: inherit; }
+/* A text box never grows past the page, whatever the size of the letters. */
+.raven-panel input { max-width: 100%; min-width: 0; box-sizing: border-box; }
+.raven-panel label:has(+ input), .raven-panel fieldset { min-width: 0; }

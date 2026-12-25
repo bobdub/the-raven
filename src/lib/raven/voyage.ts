@@ -57,7 +57,19 @@ export interface Goal {
   steps?: string[]
   /** Once a week instead of every day: one completion counts for the whole Monday-to-Sunday week. */
   every?: "week"
+  /** Only on these days of the week, Monday 0 to Sunday 6. */
+  on?: number[]
+  /** A one-off. It leaves the list the morning after it's done. */
+  once?: true
+  /** The part of the day the player likes to do it in. Only sorts the list: nothing is ever late. */
+  when?: DayPart
 }
+
+export type DayPart = "morning" | "afternoon" | "evening"
+export const DAY_PARTS: readonly DayPart[] = ["morning", "afternoon", "evening"]
+
+/** Every day, once a week on any day, once and done, or on chosen days (Monday 0 to Sunday 6). */
+export type Repeat = "day" | "week" | "once" | readonly number[]
 
 /** One completed scheduled occurrence of a goal. `occurrence` is unique: `${day}:${goal}`. */
 export interface Completion {
@@ -120,6 +132,8 @@ export interface Voyage {
   lastPage?: LocalDay
   /** When the player has kept the pace gentle, oldest first. The last span has no `to` while it is on. */
   gentle?: GentleSpan[]
+  /** What the player called their own goals that have left the list, so the log can still name them. */
+  past?: Record<string, string>
   /** The player's own constellations, oldest first (sky.ts). */
   sky?: SkyEntry[]
   /** Lights other people sent, oldest first: small lanterns in the cabin. */
@@ -152,8 +166,9 @@ export type VoyageAction =
   | { type: "star"; id: GoalId; colour: StarColour }
   | { type: "setMainGoal"; text: string }
   | { type: "chooseCourse"; course: Course }
-  | { type: "add"; label: string; every?: "week" }
-  | { type: "repeat"; id: GoalId; every: "day" | "week" }
+  | { type: "add"; /** One goal, or several with one on each line. */ label: string; every?: Repeat; when?: DayPart }
+  | { type: "repeat"; id: GoalId; every: Repeat }
+  | { type: "when"; id: GoalId; when: DayPart | null }
   | { type: "keepGentle"; on: boolean }
   | { type: "remove"; id: GoalId }
   | { type: "setOff" }
@@ -445,10 +460,11 @@ export function chooseLaterCourse(v: Voyage, course: Course): Voyage {
 
 /**
  * The first goal in the player's order still open today, or null when the day
- * is logged. Weekly goals are never "next": they wait for a day that suits.
+ * is logged. Weekly goals are never "next": they wait for a day that suits. A
+ * goal for other days of the week isn't either.
  */
 export function nextGoal(v: Voyage): GoalId | null {
-  return v.goals.find((g) => g.every !== "week" && !isComplete(v, g.id))?.id ?? null
+  return v.goals.find((g) => g.every !== "week" && dueOn(g, v.day) && !isComplete(v, g.id))?.id ?? null
 }
 
 /**
@@ -458,8 +474,15 @@ export function nextGoal(v: Voyage): GoalId | null {
  */
 export function rollDay(v: Voyage, day: LocalDay): Voyage {
   if (!isDay(day) || day <= v.day) return v
-  return { ...v, day }
+  // One-offs that are done have nothing left to ask. Their stars and their names stay.
+  return { ...v.goals.filter((g) => g.once && v.completed.some((c) => c.goal === g.id)).reduce((next, g) => removeGoal(next, g.id), v), day }
 }
+
+/** Monday 0 to Sunday 6. */
+export const weekday = (day: LocalDay): number => (new Date(`${day}T12:00:00Z`).getUTCDay() + 6) % 7
+
+/** Whether a goal is on the list that day. */
+export const dueOn = (g: Goal, day: LocalDay): boolean => !g.on?.length || g.on.includes(weekday(day))
 
 const mapGoal = (v: Voyage, id: GoalId, fn: (g: Goal) => Goal): Voyage => {
   if (!v.goals.some((g) => g.id === id)) return v
@@ -516,31 +539,50 @@ export function starGoal(v: Voyage, id: GoalId, colour: StarColour): Voyage {
   }
 }
 
-export const MAX_GOALS = 30
+/** Room for a long daily list, the weekly jobs and a few from the crew. */
+export const MAX_GOALS = 60
+
+const repeats = (every: Repeat | undefined): Pick<Goal, "every" | "on" | "once"> => {
+  if (every === "week") return { every }
+  if (every === "once") return { once: true }
+  if (!Array.isArray(every)) return {}
+  const on = [...new Set(every as number[])].filter((n) => Number.isInteger(n) && n >= 0 && n <= 6).sort()
+  return on.length && on.length < 7 ? { on } : {}
+}
 
 /**
- * Add the player's own goal to the end of the list. Ids are `own-1`, `own-2`…
+ * Add the player's own goals to the end of the list, one for each line. Ids are `own-1`, `own-2`…
  * and never reused, so a removed goal's past stars can never be claimed again.
  */
-export function addGoal(v: Voyage, label: string, every?: "week"): Voyage {
-  const text = label.trim().slice(0, 80)
-  if (!text || v.goals.length >= MAX_GOALS) return v
+export function addGoal(v: Voyage, label: string, every?: Repeat, when?: DayPart): Voyage {
+  const texts = label.split("\n").map((t) => t.trim().slice(0, 80)).filter(Boolean).slice(0, Math.max(0, MAX_GOALS - v.goals.length))
+  if (!texts.length) return v
   const used = [...v.goals.map((g) => g.id), ...v.completed.map((c) => c.goal)]
   const n = used.reduce((max, id) => {
     const m = /^own-(\d+)$/.exec(String(id))
     return m ? Math.max(max, Number(m[1])) : max
   }, 0)
-  return { ...v, goals: [...v.goals, { id: `own-${n + 1}`, label: text, ...(every === "week" ? { every } : {}) }] }
+  return { ...v, goals: [...v.goals, ...texts.map((text, i): Goal => ({ id: `own-${n + 1 + i}`, label: text, ...repeats(every), ...(when && { when }) }))] }
+}
+
+/** How often a goal comes round. */
+export const repeatOf = (g: Goal): Repeat => (g.once ? "once" : g.every ?? (g.on?.length ? g.on : "day"))
+
+/** Put a goal in a part of the day, or take it out of one. */
+export function placeGoal(v: Voyage, id: GoalId, when: DayPart | null): Voyage {
+  const goal = v.goals.find((g) => g.id === id)
+  if (!goal || (goal.when ?? null) === when) return v
+  return mapGoal(v, id, ({ when: _old, ...g }) => (when ? { ...g, when } : g))
 }
 
 /**
- * Make a goal weekly, or daily again. Not while it is already logged for the
+ * Change how often a goal comes round: weekly, daily again, some days or once. Not while it is already logged for the
  * day or week, so switching back and forth can't log one job twice.
  */
-export function repeatGoal(v: Voyage, id: GoalId, every: "day" | "week"): Voyage {
+export function repeatGoal(v: Voyage, id: GoalId, every: Repeat): Voyage {
   const goal = v.goals.find((g) => g.id === id)
-  if (!goal || isComplete(v, id) || (goal.every ?? "day") === every) return v
-  return mapGoal(v, id, ({ every: _old, ...g }) => (every === "week" ? { ...g, every } : g))
+  if (!goal || isComplete(v, id) || String(repeatOf(goal)) === String(every)) return v
+  return mapGoal(v, id, ({ every: _every, on: _on, once: _once, ...g }) => ({ ...g, ...repeats(every) }))
 }
 
 /**
@@ -565,8 +607,10 @@ export const gentleOn = (v: Pick<Voyage, "gentle">): boolean => {
 
 /** Take a goal off the list. Stars and completions already earned stay on the chart. */
 export function removeGoal(v: Voyage, id: GoalId): Voyage {
-  if (!v.goals.some((g) => g.id === id)) return v
-  return { ...v, goals: v.goals.filter((g) => g.id !== id) }
+  const goal = v.goals.find((g) => g.id === id)
+  if (!goal) return v
+  const named = goal.label && v.completed.some((c) => c.goal === id)
+  return { ...v, goals: v.goals.filter((g) => g.id !== id), ...(named && { past: { ...v.past, [id]: goal.label! } }) }
 }
 
 export function setMainGoal(v: Voyage, text: string): Voyage {
@@ -599,8 +643,9 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "setMainGoal": return setMainGoal(v, a.text)
     case "split": return splitGoal(v, a.id, a.steps)
     case "chooseCourse": return chooseCourse(v, a.course)
-    case "add": return addGoal(v, a.label, a.every)
+    case "add": return addGoal(v, a.label, a.every, a.when)
     case "repeat": return repeatGoal(v, a.id, a.every)
+    case "when": return placeGoal(v, a.id, a.when)
     case "keepGentle": return keepGentle(v, a.on)
     case "remove": return removeGoal(v, a.id)
     case "setOff": return setOff(v)

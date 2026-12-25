@@ -11,6 +11,7 @@ import {
   bobState,
   emberState,
   isFriend,
+  moreTold,
   lowToday,
   pawsToday,
   tripsHeard,
@@ -27,6 +28,7 @@ import {
   EMBER_BOOKS,
   EMBER_HATCHES,
   EMBER_LINES,
+  FRIEND_MORE,
   FRIEND_SECRETS,
   LOW_MOOD_HELP,
   MOODS,
@@ -429,7 +431,11 @@ export function FriendNote({ voyage, crew }: { voyage: Voyage; crew: CrewId }) {
   if (!isFriend(voyage, crew)) return null
   return (
     <details className="raven-panel__more">
-      <summary>Something they told you</summary>
+      <summary>{moreTold(voyage, crew) ? "Things they’ve told you" : "Something they told you"}</summary>
+      {/* The newest first, because that's the one they haven't read. */}
+      {[...FRIEND_MORE[crew].slice(0, moreTold(voyage, crew))].reverse().map((told) => (
+        <p key={told}>{told}</p>
+      ))}
       <p>{FRIEND_SECRETS[crew].text}</p>
     </details>
   )

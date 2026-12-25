@@ -6,6 +6,18 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Made to last for years.** bobdub: “people could be using the app for 2 or more years - so they need an ongoing involvement”, and “a person could have 20 small self care goals a day … I don't want rewards to become so plentiful that they are not worth getting … it should be long term not a superficial fad”.
+
+- **Before:** at the starting pace, twenty goals a day brought 4 clusters and 4 treasures a day, so all 14 treasures were gone in under four days. Bob's 15 stories and the 10 cabin things ran out within months.
+- **Rewards follow days.** Every goal still earns its star. From 27 December 2026 there is at most one cluster a day (`DAY_RULE_FROM` in `rewards.ts`), and treasures come after so many different days, two for the first and then a day longer each time up to three weeks (`treasureGap`). Three goals a day and twenty bring the same treasures and dubbloons. Earlier days keep the old rule, so nobody loses anything.
+- **What carries on for good:** 44 treasures over about two years of days, then Robert's teaspoons. Bob's adventures: 84 happenings with 29 ways of setting off, and 20 return visits to the show's places. Friendship levels at 30, 100, 250 and 500 days, each with something new to hear. A light round a finished mark every 30 days. Twelve uncharted voyage stories instead of four.
+- **The shop:** six grand things that change the cabin itself, from 150 to 1,500 dubbloons, and a supply boat with one new thing every 30 days. Boats that came while somebody was away left their things too. The boat also says what the last 30 days held.
+- **A long list:** several goals at once, one on each line, or from a page of ideas; every day, some days, once a week or just once; sorted by morning, afternoon and evening if the person wants; one line each with everything else behind one button. It holds 60 goals. The app remembers whether the whole list or one task was showing.
+- **Look back** (Stars): a calendar by month, what was in each day, how often each goal has been done, every month so far, and a year ago today. No percentages, scores or comparisons. A goal taken off the list keeps its name in the log, from now on.
+- **From Finch:** its [approach](https://help.finchcare.com/hc/en-us/articles/37935669335309-Our-Approach-to-Self-Care) is small daily actions, a companion that grows with the person, and a routine they can shape. Those are kept. Its [streaks](https://help.finchcare.com/hc/en-us/articles/37780736136205-Understanding-Streaks) and limited-time events aren't, because of the rules in the plan.
+- **Checked** by playing 730 days at 20 goals and at 3 (`longVoyage.test.ts`), and in a browser from a two-year save (`node scripts/years-check.cjs [base] [folder] [phone|large|ship]`). Long saves were made faster: the scene after a tick and the star book no longer slow down with the number of stars.
+- Still finite: wallet trophies and Raven Gems. That path is a course, and is meant to finish.
+
 **Harder voyages.** bobdub: “after each journey is done another more difficult journey version must replace the journey - or voyage - so they are repeatable and each one gives better rewards - bigger and more colourful with more backstory and more difficult to earn - all aimed at strengthening willpower and resilience while receiving encouragement and motivation”.
 
 - **Which voyages:** the seven with something for the player to do: the two story chapters and the five places Bob goes. Her ten other adventures have no job, so they stay as they were.

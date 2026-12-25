@@ -130,12 +130,13 @@ export interface StarPage {
 
 const LOOK_NAME: Record<StarLook, string> = { green: "Green Star", silver: "Silver Star", gold: "Gold Star", cluster: "Star cluster" }
 
-function goalLabel(v: Voyage, id: GoalId): string {
+/** What a goal is called now, or was called when it left the list. */
+export function goalLabel(v: Voyage, id: GoalId): string {
   if (id === COMPANY_GOAL) return COMPANY_LABEL
   const g = v.goals.find((x) => x.id === id)
   if (g) return labelFor(g)
   if (DEFAULT_GOALS.some((d) => d.id === id) || catalogueQuest(id)) return labelFor({ id })
-  return "A goal of your own, since taken off the list"
+  return v.past?.[id] ?? "A goal of your own, since taken off the list"
 }
 
 /** Every star, newest first, on its chart. Charts with no stars are left out. */
@@ -154,7 +155,9 @@ export function starBook(v: Voyage): StarPage[] {
       chart = chartFor(goal)
       entry = { source: s.source, look: s.colour, label: goalLabel(v, goal), step, day, giver: goal === COMPANY_GOAL ? "Mike" : giverFor(goal), rank: s.rank ?? null, edition: s.colour === "green" ? editionFor(goal) : null }
     }
-    byChart.set(chart, [...(byChart.get(chart) ?? []), entry])
+    const page = byChart.get(chart)
+    if (page) page.push(entry)
+    else byChart.set(chart, [entry])
   }
   return CHARTS.filter((c) => byChart.has(c.id)).map((chart) => ({ chart, entries: byChart.get(chart.id)! }))
 }

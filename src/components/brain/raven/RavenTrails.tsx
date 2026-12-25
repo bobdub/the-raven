@@ -138,6 +138,9 @@ export function Trails({ voyage, onAction }: RavenPanelProps) {
   )
 }
 
+/** A year of lights goes once round a mark. */
+const LIGHTS_ROUND = 12
+
 /** One mark for each part of life, a line at a time. */
 export function Sigils({ voyage }: { voyage: Voyage }) {
   const marks = sigils(voyage)
@@ -146,21 +149,26 @@ export function Sigils({ voyage }: { voyage: Voyage }) {
       <h3 id="raven-sigils">Your marks</h3>
       <p className="raven-panel__giver">
         {marks.length
-          ? "Each part of life draws its own mark, a line at a time, on different days. Lines never fade, and a mark with one line is as much yours as a full one."
+          ? "Each part of life draws its own mark, a line at a time, on different days. Lines never fade, and a mark with one line is as much yours as a full one. A finished mark gathers lights."
           : "Each part of life draws its own mark here, a line at a time. The first line comes with the first thing you do."}
       </p>
       {marks.length > 0 && (
         <ul className="raven-sigils" aria-label="Your marks">
           {marks.map((m) => (
             <li key={m.chart.id} data-lines={m.lines}>
-              <svg viewBox="0 0 24 24" aria-hidden="true" className={m.today ? "raven-sigils__today" : undefined}>
+              <svg viewBox={m.lights ? "-6 -6 36 36" : "0 0 24 24"} aria-hidden="true" className={m.today ? "raven-sigils__today" : undefined}>
                 {SIGIL_LINES[m.chart.id as keyof typeof SIGIL_LINES].slice(0, m.lines).map((d) => (
                   <path key={d} d={d} />
                 ))}
+                {Array.from({ length: m.lights }, (_, i) => {
+                  const a = (i % LIGHTS_ROUND) * ((2 * Math.PI) / LIGHTS_ROUND) + Math.floor(i / LIGHTS_ROUND) * 0.26
+                  const r = 14 + Math.min(3, Math.floor(i / LIGHTS_ROUND)) * 1.2
+                  return <circle key={i} cx={12 + r * Math.sin(a)} cy={12 - r * Math.cos(a)} r="0.8" />
+                })}
               </svg>
               <strong>{m.chart.title}</strong>
               <span className="raven-panel__giver">
-                {m.lines === SIGIL_DAYS.length ? "Finished, and still yours" : `${m.lines} ${m.lines === 1 ? "line" : "lines"}`}
+                {m.lines === SIGIL_DAYS.length ? m.lights ? `Finished, with ${m.lights} ${m.lights === 1 ? "light" : "lights"} round it` : "Finished, and still yours" : `${m.lines} ${m.lines === 1 ? "line" : "lines"}`}
               </span>
             </li>
           ))}

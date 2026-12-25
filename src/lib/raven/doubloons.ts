@@ -13,7 +13,9 @@
  *   Worked out from the save, so journeys made before dubbloons count too, and
  *   nothing found can be lost or farmed. Harder voyages bring more (sailings.ts).
  * - Spent: on things for the cabin. Each is bought once and kept. Nothing sells
- *   out, goes up in price or is only here today.
+ *   out, goes up in price or is only here today. A supply boat brings
+ *   something new every month, without end (supplyBoat.ts), and the grand
+ *   things change the cabin itself and take months to save for.
  * - Given: to the crew, or to a real person as a code the player sends
  *   themselves. The app sends nothing and the code carries no name.
  *
@@ -22,7 +24,9 @@
  */
 import { deathInvited, type LocalDay, type Voyage } from "./voyage"
 import { PLACE_TRIPS, adventure } from "./careLines"
+import { lines } from "./bobStories"
 import type { Line } from "./crew"
+import { BOAT_DAYS, boat } from "./supplyBoat"
 import { sailingsFind } from "./sailings"
 import type { CrewId } from "./talk"
 
@@ -41,6 +45,10 @@ export interface DoubloonBook {
   /** Dubbloons given to each crew member, in all. */
   crew?: Partial<Record<CrewId, number>>
   /** Codes made for friends. */
+  /** Things bought and then put away. */
+  away?: string[]
+  /** The last supply boat the player has met. */
+  boat?: number
   sent?: Array<{ code: string; day: LocalDay }>
   /** Codes opened from friends. */
   opened?: Array<{ code: string; day: LocalDay }>
@@ -48,6 +56,8 @@ export interface DoubloonBook {
 
 export type DoubloonChange =
   | { do: "buy"; id: string }
+  | { do: "putAway"; id: string; away: boolean }
+  | { do: "meetBoat" }
   | { do: "giveCrew"; crew: CrewId; amount: number }
   | { do: "wrap"; code: string }
   | { do: "open"; code: string }
@@ -60,11 +70,15 @@ export interface Ware {
   price: number
   /** What somebody says when it comes aboard. */
   line: Line
+  /** Changes the cabin itself, instead of standing by the sea chest. */
+  grand?: true
+  /** A finer edition’s colour. */
+  edition?: string
 }
 
 const w = (id: string, icon: string, price: number, name: string, about: string, speaker: string, text: string): Ware => ({ id, icon, price, name, about, line: { speaker, text } })
 
-/** In the order they stand in the cabin. Add new ones at the end. */
+/** There from the start, in the order they stand in the cabin. Add new ones at the end. */
 export const WARES: readonly Ware[] = [
   w("flag", "🏴‍☠️", 10, "A pirate flag", "Black, with a skull that looks pleased to see you.", "Mike", "Dude, the skull’s smiling. I’d board that."),
   w("lantern", "🏮", 10, "A red lantern", "For finding the other slipper.", "Dan", "It doesn’t chase the dark off. They just sit together."),
@@ -77,6 +91,68 @@ export const WARES: readonly Ware[] = [
   w("cannon", "🎉", 30, "A very small cannon", "It only fires confetti, and only if asked.", "Botty", "WEAPON CLASS: PARTY. I HAVE WRITTEN SAFE ON IT."),
   w("throne", "🪑", 40, "The captain’s other chair", "Bob will be in it.", "Bob", "Thank you for my chair."),
 ]
+
+/** Months of saving. Each is drawn into the cabin by RavenGrandThings.tsx. */
+export const GRAND: readonly Ware[] = [
+  { ...w("rug", "🧵", 150, "A rug with the whole sky on it", "Round, for the middle of the cabin floor.", "Bob", "I’ve tried all of it. The good star is by the edge."), grand: true },
+  { ...w("stars", "✨", 250, "A string of lamps from a harbour", "Hung across the ceiling. Every one a different colour.", "Mike", "Dude. It’s like a party that’s decided to stay in."), grand: true },
+  { ...w("fishbowl", "🐠", 400, "A globe of sea with three fish in it", "It hangs in the air. The fish have asked nobody why.", "Robert", "I did that. The hanging. The fish were already like this."), grand: true },
+  { ...w("window", "🌈", 600, "A window of coloured glass", "The Raven in flight, for the cabin wall.", "Dan", "Sand, and a fire, and then somebody lets the morning in."), grand: true },
+  { ...w("orrery", "🪐", 900, "An orrery with a planet missing", "Brass, and turning over your head.", "Roger", "It is accurate. The missing planet is us. We are looking at it."), grand: true },
+  { ...w("raven", "🐦‍⬛", 1500, "The golden raven", "She sits above your door, and watches it for you.", "Captain Otto", "Every ship has a heart, and a bird that pretends not to be it. She has chosen your door."), grand: true },
+]
+
+const DAY_MS = 86_400_000
+const dayNumber = (d: LocalDay) => Math.floor(Date.parse(`${d}T12:00:00Z`) / DAY_MS)
+
+/** How many supply boats have come: one with the first dubbloons, then one every 30 days, whether or not anybody was in. */
+export function boatsCome(v: Voyage): number {
+  const first = v.care?.trips?.find((t) => t.heard)?.day
+  return first ? 1 + Math.max(0, Math.floor((dayNumber(v.day) - dayNumber(first)) / BOAT_DAYS)) : 0
+}
+
+const boatWare = (n: number): Ware => {
+  const { icon, name, about, price, bought, edition } = boat(n)
+  return { id: `boat-${n}`, icon, name, about, price, line: lines(bought)[0], ...(edition && { edition }) }
+}
+
+/** Everything the player could buy or has bought, in the order it stands in the cabin. Boats that have come stay for good. */
+export const stock = (v: Voyage): readonly Ware[] => {
+  // A clock put back must never hide something already bought.
+  const furthest = (bookOf(v).bought ?? []).reduce((n, b) => Math.max(n, Number(/^boat-(\d{1,4})$/.exec(b.id)?.[1] ?? 0)), boatsCome(v))
+  return [...WARES, ...GRAND, ...Array.from({ length: furthest }, (_, i) => boatWare(i + 1))]
+}
+
+export interface BoatNews {
+  n: number
+  scene: readonly Line[]
+  ware: Ware
+  /** Boats that came while the player was away, before this one. */
+  missed: number
+  /** What the player did in the 30 days before it, or null for the first. */
+  since: { jobs: number; stories: number; breaths: number } | null
+}
+
+/** The newest boat, until the player has met it. */
+export function boatNews(v: Voyage): BoatNews | null {
+  const n = boatsCome(v)
+  const met = bookOf(v).boat ?? 0
+  if (n <= met) return null
+  const today = dayNumber(v.day)
+  const lately = (d: LocalDay) => dayNumber(d) > today - BOAT_DAYS && d <= v.day
+  const since = {
+    jobs: v.completed.filter((c) => lately(c.day)).length,
+    stories: (v.care?.trips ?? []).filter((t) => t.heard && lately(t.day)).length,
+    breaths: (v.care?.breathed ?? []).filter(lately).length,
+  }
+  return { n, scene: boat(n).scene, ware: boatWare(n), missed: n - met - 1, since: n > 1 && since.jobs + since.stories + since.breaths ? since : null }
+}
+
+/** The day the next boat is due. */
+export function nextBoat(v: Voyage): LocalDay | null {
+  const first = v.care?.trips?.find((t) => t.heard)?.day
+  return first ? new Date((dayNumber(first) + boatsCome(v) * BOAT_DAYS) * DAY_MS).toISOString().slice(0, 10) : null
+}
 
 const bookOf = (v: Voyage): DoubloonBook => v.doubloons ?? {}
 const total = (ns: number[]) => ns.reduce((a, b) => a + b, 0)
@@ -100,8 +176,16 @@ export function purse(v: Voyage): number {
 
 export const owns = (v: Voyage, id: string): boolean => !!bookOf(v).bought?.some((x) => x.id === id)
 
-/** Things bought, in shop order. */
-export const cabinThings = (v: Voyage): readonly Ware[] => WARES.filter((x) => owns(v, x.id))
+/** The step by the sea chest holds ten. */
+export const ON_SHOW = 10
+const isAway = (v: Voyage, id: string) => !!bookOf(v).away?.includes(id)
+
+/** Everything bought, in shop order. */
+export const cabinThings = (v: Voyage): readonly Ware[] => stock(v).filter((x) => owns(v, x.id))
+/** What stands by the sea chest: the newest ten that haven't been put away. */
+export const onShow = (v: Voyage): readonly Ware[] => cabinThings(v).filter((x) => !x.grand && !isAway(v, x.id)).slice(-ON_SHOW)
+/** The grand things that are up in the cabin. */
+export const grandShown = (v: Voyage): readonly string[] => GRAND.filter((x) => owns(v, x.id) && !isAway(v, x.id)).map((x) => x.id)
 
 export const givenTo = (v: Voyage, crew: CrewId): number => bookOf(v).crew?.[crew] ?? 0
 
@@ -114,10 +198,16 @@ export function changeDoubloons(v: Voyage, change: DoubloonChange): Voyage {
   const set = (patch: Partial<DoubloonBook>): Voyage => ({ ...v, doubloons: { ...b, ...patch } })
   switch (change.do) {
     case "buy": {
-      const ware = WARES.find((x) => x.id === change.id)
+      const ware = stock(v).find((x) => x.id === change.id)
       if (!ware || owns(v, ware.id) || ware.price > have) return v
       return set({ bought: [...(b.bought ?? []), { id: ware.id, paid: ware.price, day: v.day }] })
     }
+    case "putAway": {
+      if (!owns(v, change.id) || isAway(v, change.id) === change.away) return v
+      return set({ away: change.away ? [...(b.away ?? []), change.id] : b.away!.filter((x) => x !== change.id) })
+    }
+    case "meetBoat":
+      return boatsCome(v) > (b.boat ?? 0) ? set({ boat: boatsCome(v) }) : v
     case "giveCrew": {
       if (!(CREW_GIFTS as readonly number[]).includes(change.amount) || change.amount > have) return v
       if (!CREW_THANKS[change.crew] || (change.crew === "death" && !deathInvited(v))) return v

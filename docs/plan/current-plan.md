@@ -27,7 +27,8 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 
 | Thing | Comes from | Can become |
 | --- | --- | --- |
-| Stars, clusters, constellations, treasures | My voyage | Nothing else. A reminder of effort |
+| Stars | Every goal, however small | Nothing else. A reminder of effort |
+| Clusters, constellations, treasures, marks | Different days in My voyage, never the number of goals. At most one cluster a day from 27 December 2026 | Nothing else |
 | Flags | Join the crew lessons | Nothing else |
 | Dubbloons (PR 58) | Bob's journeys and harder voyages brought home, never single self-care tasks | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
@@ -67,6 +68,7 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Death's own videos on the shelves (PR 71)
 - [x] The crew's chat and pep talks rewritten in the DWMW style (PR 81). New lines follow “How the crew talk” in the canon reference
 - [x] Harder versions of all seven voyages, with bigger prizes and more backstory (bobdub, 25 December 2026). The stories, numbers and prizes are Proposed
+- [x] Made to last for years at about twenty goals a day: bigger rewards follow days, a long list is quick to set up and repeat, Look back, the supply boat, grand things for the cabin, and stories that carry on (bobdub, 25 December 2026). The words, numbers and prices are Proposed
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)
 - [x] More to do in the cabin, control room and galley, from the canon (PR 77)

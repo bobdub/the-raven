@@ -20,7 +20,7 @@ function read(): CrewPrefs {
     const raw = localStorage.getItem(KEY)
     if (!raw) return base
     const p = JSON.parse(raw) as Partial<CrewPrefs>
-    return { dialogue: typeof p.dialogue === "boolean" ? p.dialogue : base.dialogue, motion: typeof p.motion === "boolean" ? p.motion : base.motion, ship: p.ship !== false, quiet: p.quiet === true }
+    return { dialogue: typeof p.dialogue === "boolean" ? p.dialogue : base.dialogue, motion: typeof p.motion === "boolean" ? p.motion : base.motion, ship: p.ship !== false, quiet: p.quiet === true, list: p.list === true }
   } catch {
     return base
   }
