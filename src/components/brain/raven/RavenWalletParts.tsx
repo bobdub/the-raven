@@ -1,11 +1,22 @@
 /** The Raven · Dude, Where's My Wallet?: what every activity shares. */
 import { useState, type ReactNode } from "react"
 import { ACTIVITIES, GEMS, GEMS_EACH, NAMES, type ActivityId, type WalletBook, type WalletChange } from "../../../lib/raven/wallet"
+import { tokenOf, type TokenId } from "../../../lib/raven/walletNetworks"
 
 export interface DoProps {
   book: WalletBook
   change: (c: WalletChange) => void
   motion: boolean
+}
+
+/** A practice token, with its picture. A screen reader says “practice”, then the real name. */
+export function Coin({ id }: { id: TokenId }) {
+  const { name, shown } = tokenOf(id)
+  return (
+    <span role="img" aria-label={`practice ${name}`} className="raven-wallet__coin">
+      {shown}
+    </span>
+  )
 }
 
 /** The name of the thing, once it has been done. */

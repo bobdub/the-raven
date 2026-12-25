@@ -10,7 +10,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | **My voyage** | Looking after yourself, one small thing at a time | Built |
 | **Join the crew** | Learning to use Swarm Space with a friend | Built. The words are drafts |
-| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Twelve activities, and a small token economy to practise in |
+| **Dude, Where's My Wallet?** | Learning to look after a wallet and Creator Tokens by doing it | Thirteen activities, and a small token economy to practise in |
 
 ## Rules that hold everywhere
 
@@ -35,7 +35,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | Flags | Join the crew lessons | Nothing else |
 | Dubbloons (PR 58) | Bob's journeys, harder voyages and journeys with the crew brought home, never single self-care tasks, and never kindness to a friend | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
-| Tavern Tokens | Practice at the tavern: taking a turn with the crew, and the crew’s bounties. Never goals, stars or self-care | Gifts to the tavern’s vault, or a round of drinks. They work only in here |
+| SW🐝RM, the practice token | The wallet path’s tavern: taking a turn with the crew, and the crew’s bounties. Never goals, stars or self-care | Gifts to the tavern’s vault, or a round of drinks. It works only in here, and never becomes SWARM |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
 ## Who is doing what
@@ -121,7 +121,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [ ] Buddy up from two real phones, one of them an iPhone with the app on its home screen. Only Chromium has been tested
 - [ ] Add a calendar reminder from an iPhone, in the browser and from the home screen, and from an Android phone. Only the file itself has been checked
 - [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
-- [ ] Play the twelve wallet activities on a real phone and with a screen reader. Only Chromium has been tested
+- [ ] Play the thirteen wallet activities on a real phone and with a screen reader. Only Chromium has been tested
 - [ ] bobdub and Otto make a first visit to Swarm Space together
 - [ ] Ask Q about Swarm Space's Offline Mode, which still connected people at release 0.258
 

@@ -27,9 +27,10 @@ import {
   type WalletChange,
 } from "../../../lib/raven/wallet"
 import { cover, inWallet } from "../../../lib/raven/walletShelf"
-import { SUPPLY } from "../../../lib/raven/walletLessons"
+import { SUPPLY, ticker } from "../../../lib/raven/walletLessons"
 import { bold } from "./RavenJoin"
 import { Says } from "./RavenPaths"
+import { NamesToKnow, WhichNetwork } from "./RavenWalletNetwork"
 import { AskForIt, Jars, Vote } from "./RavenWalletPurse"
 import { Named, Won, type DoProps } from "./RavenWalletParts"
 import { Shelf } from "./RavenWalletShelf"
@@ -74,7 +75,7 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
             <span>Creator Tokens {creatorTokens(book)}</span>
             {book.token && (
               <span>
-                {book.token.name} ({book.token.symbol}) {SUPPLY.yours}
+                {book.token.name} ({ticker(book.token)}) {SUPPLY.yours}
               </span>
             )}
             {inWallet(book).map((t) => (
@@ -158,6 +159,7 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
           </p>
           <p className="raven-panel__giver">It’s a separate website. Your {GEMS} and trophies stay here.</p>
         </details>
+        <NamesToKnow />
         <details className="raven-panel__more">
           <summary>Talk to someone about real money</summary>
           <p>The crew can’t advise you, and Botty takes beans. These services are real.</p>
@@ -450,6 +452,7 @@ const DOING: Record<ActivityId, (props: DoProps) => ReactNode> = {
   pockets: Pockets,
   lose: LoseIt,
   asking: Asking,
+  network: WhichNetwork,
   name: NameIt,
   effort: Effort,
   promise: KeepPromise,

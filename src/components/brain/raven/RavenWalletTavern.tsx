@@ -10,8 +10,7 @@ import {
   PLACES,
   REWARDS,
   ROUND,
-  TAVERN,
-  TAVERN_SUPPLY,
+  PRACTICE_SUPPLY,
   TRAP,
   TURN_PAY,
   changeTavern,
@@ -31,7 +30,9 @@ import {
   type TavernAct,
   type Verdict,
 } from "../../../lib/raven/walletTavern"
+import { ticker } from "../../../lib/raven/walletLessons"
 import { Says } from "./RavenPaths"
+import { Coin } from "./RavenWalletParts"
 
 interface Props {
   t: Tavern
@@ -44,14 +45,15 @@ export function TavernBoard({ book, change, motion }: { book: WalletBook; change
   const saved = isTavern(book.tavern) ? book.tavern : undefined
   // Shown before anything is saved, so looking at the page changes nothing.
   const t = saved ?? changeTavern(undefined, { act: "open" })!
-  const symbol = book.token?.symbol ?? "your token"
+  const mine = book.token && ticker(book.token)
+  const symbol = mine ?? "your token"
   return (
     <section aria-labelledby="raven-tavern-board" className="raven-panel__card">
       <h3 id="raven-tavern-board">The tavern’s token economy</h3>
       <Says lines={[{ speaker: "Captain Otto", text: "The pay on that board comes out of that pot. The pot’s whatever people put in it." }, { speaker: "Bob", text: "I put a spoon in it." }]} motion={motion} label="What Captain Otto and Bob say" />
-      <div className="raven-lesson__wallet" role="status" aria-label={`Your ${TAVERN}`}>
+      <div className="raven-lesson__wallet" role="status" aria-label="Your practice SWARM">
         <strong>Week {t.week}</strong>
-        <span>You have {t.have} {TAVERN}</span>
+        <span>You have {t.have} <Coin id="swarm" /></span>
         <span>In the vault {t.vault}</span>
         <span>Locked for bounties {locked(t)}</span>
         {book.token && (
@@ -62,12 +64,12 @@ export function TavernBoard({ book, change, motion }: { book: WalletBook; change
       </div>
       <Turn key={`turn-${t.week}`} t={t} act={act} motion={motion} />
       <Bounties key={`board-${t.week}`} t={t} act={act} motion={motion} />
-      <YourBounty t={t} act={act} motion={motion} symbol={book.token?.symbol} />
+      <YourBounty t={t} act={act} motion={motion} symbol={mine} />
       <Donations t={t} act={act} motion={motion} />
       <Ledger t={t} symbol={symbol} />
       <NewWeek t={t} act={act} />
       <p className="raven-panel__giver">
-        Practice for Swarm Space. {TAVERN} work only in here. They can’t be sold or turned into SWARM, and goals and stars never earn them.
+        The bee means it’s for practice. Real SWARM hasn’t got one. <Coin id="swarm" /> works only in here, it can’t be sold or turned into SWARM, and goals and stars never earn it.
       </p>
     </section>
   )
@@ -125,10 +127,10 @@ function Turn({ t, act, motion }: Props) {
         <>
           <Says lines={did.lines} motion={motion} label="What the crew say" />
           <p role="status">
-            {TURN_PAY} {TAVERN} for you, and {TURN_PAY} for them.
+            {TURN_PAY} <Coin id="swarm" /> for you, and {TURN_PAY} for them.
           </p>
           <After>
-            That was a <strong>token reward</strong>. In Swarm Space, SWARM is earned by taking part with somebody too. Nobody decides whether you deserved it. You were there.
+            That was a <strong>token reward</strong>. Real SWARM is earned by taking part with somebody too, in Swarm Space. Nobody decides whether you deserved it. You were there.
           </After>
         </>
       )}
@@ -149,7 +151,7 @@ function Bounties({ t, act, motion }: Props) {
       </ul>
       {paidOnce && (
         <After>
-          That was a <strong>bounty</strong>. In Swarm Space you may wait a while for its maker to look. A small job first is a good way to find out who pays.
+          That was a <strong>bounty</strong>. In Swarm Space a bounty pays in its maker’s own Creator Token, and you may wait a while for them to look. A small job first is a good way to find out who pays.
         </After>
       )}
       <p className="raven-panel__giver">In Swarm Space everybody can read what you hand in, so leave out anything private. In here it’s forgotten as soon as it’s been read.</p>
@@ -206,7 +208,7 @@ function Bounty({ o, t, act, motion, onPaid }: Props & { o: Offer; onPaid: () =>
           )}
           <div role="status">
             {verdict && <Says key={verdict} lines={said} motion={motion} label={`What ${o.who} says`} />}
-            {verdict === "paid" && <p>Accepted. {o.reward} {TAVERN} are yours.</p>}
+            {verdict === "paid" && <p>Accepted. {o.reward} <Coin id="swarm" /> is yours.</p>}
             {verdict === "declined" && <p>Declined. Nothing’s lost, and you can try again.</p>}
             {verdict === "late" && <p>The last place went first, so there’s no pay for this one. It happens on real boards too. Before a big job, ask if anybody else is on it.</p>}
           </div>
@@ -418,7 +420,7 @@ function Ledger({ t, symbol }: { t: Tavern; symbol: string }) {
   return (
     <Fold title="Where every token went">
       <p>
-        There are {TAVERN_SUPPLY.toLocaleString("en-NZ")} {TAVERN}, and no more are made. You have {t.have}, the crew have {t.crew}, the vault has {t.vault} and {locked(t)} {locked(t) === 1 ? "is" : "are"} locked for bounties.
+        There is {PRACTICE_SUPPLY.toLocaleString("en-NZ")} <Coin id="swarm" /> in here, and it only moves around. New SWARM, the real kind, comes from mining together. You have {t.have}, the crew have {t.crew}, the vault has {t.vault} and {locked(t)} {locked(t) === 1 ? "is" : "are"} locked for bounties.
       </p>
       {rows.length ? (
         <ul className="raven-join__steps" aria-label="What happened">

@@ -1,6 +1,6 @@
 # Dude, Where's My Wallet? · learning programme
 
-Twelve short activities on the wallet path. The player does something first, and only then is told what it's called. Every balance is a sample. Nothing here sends, mints, buys or connects to anything.
+Thirteen short activities on the wallet path. The player does something first, and only then is told what it's called. Every balance is a sample. Nothing here sends, mints, buys or connects to anything.
 
 The design is in [the programme document](https://claude.ai/artifact/2SLjitkco85z3bfNdcNun5). The code is `src/lib/raven/wallet.ts` (list, words, saving), `src/lib/raven/walletLessons.ts` (the sums) and `RavenWallet*.tsx`.
 
@@ -11,6 +11,7 @@ The design is in [the programme document](https://claude.ai/artifact/2SLjitkco85
 | Your wallet | Pockets | Gives out an address, then gets one letter wrong | address |
 | | Lose it on purpose | Loses the wallet and gets it back from paper | recovery phrase |
 | | Who's asking? | Answers four messages, or doesn't | scam |
+| | Which network? | Makes three deliveries, each on a different network | gas |
 | Your Creator Token | Name it | Names a token and sees that nobody has asked for one | supply |
 | | Put some effort in | Makes the third picture from Dan's two | earning |
 | | Keep your promise | Promises something for a token, then has to do it | backing |
@@ -23,15 +24,32 @@ The design is in [the programme document](https://claude.ai/artifact/2SLjitkco85
 
 Trading uses Botty's beans, so nothing suggests what a real token is worth.
 
+## Names and networks
+
+bobdub, 26 December 2026: “use all the correct names for tokens we will encounter in the ecosystem … but indicate that they are practice ones by using an image”. The list is in `walletNetworks.ts`. **The names you’ll meet**, on the wallet page, shows the real spelling beside the practice one.
+
+| Network | Tokens, as written in practice |
+| --- | --- |
+| Swarm Space | SW🐝RM, Cr🎮dits, and the player’s own Creator Token |
+| MintMe | M🌿NTME, DW👛W, bobdubbl🪙on, Ott🎙️ken, Sat🌼riD, Emb🔥rs, Quantum G🌌thering, MT🃏G |
+| Ethereum | E🔷H, US💵C, MT🃏G |
+| Bitcoin | B🍕C |
+
+- A practice amount is never written with letters only. A test checks that each picture replaces exactly one letter, and that no two tokens share a picture.
+- A screen reader says “practice”, then the real name.
+- No prices, and no token is recommended. The page says they are names to know, not things to buy.
+- Where the names came from, on 26 December 2026: Swarm Space’s wallet and donate page (release 0.311, `4fdd469`), the bounty boards in the [design book](plan/design-book.md), and each token’s page on MintMe. MTCG’s page lists an address on Ethereum and one on MintMe, so it is the one that teaches “same name, two networks”.
+- MintMe’s fee of 1 M🌿NTME matches what Swarm Space holds back for a withdrawal. Ethereum’s is made up, and the page says so.
+
 ## What Raven Gems are for
 
-Botty's shelf, on the wallet page, has six small things for the practice wallet: three for the pocket and three covers. They change how it looks and nothing else. All six cost 180 gems and there are 120 to earn, so there is a choice to make. Anything can go back for exactly what it cost. The code is `src/lib/raven/walletShelf.ts`.
+Botty's shelf, on the wallet page, has six small things for the practice wallet: three for the pocket and three covers. They change how it looks and nothing else. All six cost 180 gems and there are 130 to earn, so there is a choice to make. Anything can go back for exactly what it cost. The code is `src/lib/raven/walletShelf.ts`.
 
 ## The tavern: a token economy to practise in
 
 bobdub, 25 December 2026: “we need to bring the system onboard so we can start learning what it means to be part of a token economy”. It is on the wallet page, under **The tavern's token economy**. Rules are in `walletTavern.ts`, pages in `RavenWalletTavern.tsx`.
 
-There are 1,000 Tavern Tokens and no more are made. Each is always with the player, with the crew, in the vault or locked for a bounty, and a test checks that over thousands of random moves.
+The token is **SW🐝RM**. The bee stands in for a letter so that nobody takes it for SWARM, and a screen reader says “practice SWARM”. There is 1,000 of it and no more is made. All of it is always with the player, with the crew, in the vault or locked for a bounty, and a test checks that over thousands of random moves.
 
 | Part | What the player does | What it shows |
 | --- | --- | --- |
@@ -45,7 +63,7 @@ When the vault runs low, some of the crew's bounties can't go up. Giving is what
 
 **What it copies from Swarm Space** (release 0.310, `574a98b`, read on 25 December 2026): the pay locked before a bounty goes up, a task and “done when”, places, accept or decline, trying again after a decline, one payment for each person, the rest going back, notes that every peer can read, and drinks filling the vault without counting as gifts.
 
-**Where it is simpler:** the crew answer at once, where a real maker may take a while. The crew's bounties are paid from the vault, where a real one is paid by the token's own creator. Real donations support the Market Vault and don't pay for bounties directly. Airdrops, drops and mining aren't in it.
+**Where it is simpler:** the crew answer at once, where a real maker may take a while. The crew's bounties are paid in SW🐝RM from the vault, where a real one is paid by a creator in their own Creator Token. Real donations support the Market Vault and don't pay for bounties directly. Airdrops, drops and mining aren't in it.
 
 ## Real money help
 
@@ -62,7 +80,7 @@ Browser: `node scripts/wallet-check.cjs [base] [screenshot folder] phone|desktop
 4. No price, launch cost or unlock rate from Swarm Space is stated, and no gain is promised.
 5. A trophy and its ten Raven Gems are given once. Stars never change. Gems spent on the shelf always come back in full.
 6. Only the trophies, the wallet's address and cards, the token's name and things from the shelf are saved. Poems, lines and proposals are not.
-7. At the tavern, no Tavern Token is ever made or lost, nobody can give or lock what they haven't got, and what somebody hands in is never saved.
+7. At the tavern, no SW🐝RM is ever made or lost, it is never shown as plain SWARM, nobody can give or lock what they haven't got, and what somebody hands in is never saved.
 8. Nothing contacts another server.
 9. Everything can be played on a phone, on a desktop and with large text, without scrolling sideways.
 
