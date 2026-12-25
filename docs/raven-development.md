@@ -14,7 +14,8 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 - Five crew job lines that were mottoes are rewritten (`questCatalogue.ts`). The other scenes were checked and kept.
 - The style and bobdub's examples are in [`dwmw-canon.md`](dwmw-canon.md), “How the crew talk”. `chatStyle.test.ts` checks the parts a test can.
 - The app's own words about danger are unchanged.
-- **bobdub reads the lines before this is merged or published.**
+- He is always “Lord Edworthy”, in every line, label and button (bobdub, 26 December 2026).
+- bobdub said to publish on 26 December 2026 (PR 81).
 
 **Danger in other words (PR 79).** The app notices more ways of saying it, in every box people write in. Published as `36d7158` on 25 December 2026.
 

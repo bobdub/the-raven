@@ -152,7 +152,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | `portraits.ts` | Mike described as a dragon; Death in a robe | Described as he is drawn. Ember has her own pictures |
 | `chapters.ts` | Fits. The key and notes are Proposed | Listed above |
 | `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
-| `chatLines.ts`, `pep.ts`, five lines in `questCatalogue.ts` | 25 December 2026: one voice at a time, advice and counselling questions; invented pasts for Edworthy, Robert, Otto and Death | Rewritten to “How the crew talk”. Waiting for bobdub to read |
+| `chatLines.ts`, `pep.ts`, five lines in `questCatalogue.ts` | 25 December 2026: one voice at a time, advice and counselling questions; invented pasts for Edworthy, Robert, Otto and Death | Rewritten to “How the crew talk”. bobdub said to publish, 26 December 2026 |
 | `screenings.ts` | Eight episodes from one channel | Kept, with six shelves beside it in `creators.ts` |
 
 ## Answered by bobdub, 24 December 2026
