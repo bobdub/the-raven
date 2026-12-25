@@ -67,7 +67,7 @@ Bob never gets hungry, ill or sad, and an absence changes nothing.
 
 ## Care
 
-- **Mood check-in:** five kinds of weather. Every one counts the same. After the two lowest, Bob's card points to **Talk to a real person**.
+- **Mood check-in:** Rough, Low, So-so, Good or Great, in plain words for adults (bobdub, 26 December 2026). Every one counts the same. After Rough or Low, the crew offer to sit with the person, and Today puts the list away until “Show my list” is pressed. Then Bob's card points to **Talk to a real person**.
 - **Breathing:** three exercises, for 1, 3 or 5 minutes. The first follows [the NHS exercise](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/), five in and five out. Stopping early still counts.
 - **Reflections:** a question from the crew and a page to write on. Pages can be thrown away for good.
 
