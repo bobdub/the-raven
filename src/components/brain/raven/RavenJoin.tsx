@@ -1,7 +1,8 @@
 /**
  * The Raven · Join the crew: getting ready to use Swarm Space with a friend.
- * Eight short lessons, a practice visit, the steps of a first one and what comes
- * after it. The words are in lessons.ts and visitLines.ts.
+ * Eight short lessons, a practice visit, the steps of a first one, what comes
+ * after it, and helping somebody new. The words are in lessons.ts, visitLines.ts
+ * and helpers.ts.
  *
  * Nothing here opens an account, connects to anyone or sends anything. The
  * player reads, practises and copies; Swarm Space is a link they follow
@@ -30,20 +31,21 @@ import { lessonDone } from "../../../lib/raven/paths"
 import type { RavenPanelProps } from "../../../lib/raven/voyage"
 import { OpenCopy, SaveCopy } from "./RavenBackup"
 import { AfterVisit } from "./RavenAfter"
+import { Helpers } from "./RavenHelpers"
 import { Groups } from "./RavenGroups"
 import { CopyWords, HostGuide } from "./RavenHost"
 import { PracticeVisit } from "./RavenPractice"
 import { Says } from "./RavenPaths"
 import "./RavenPaths.css"
 
-type JoinProps = RavenPanelProps & { motion: boolean }
+type JoinProps = RavenPanelProps & { motion: boolean; /** The real help, already open. */ help?: ReactNode; onFriends?: () => void }
 
 /** Words between asterisks are the ones on Swarm Space's own buttons. */
 export const bold = (text: string): ReactNode[] => text.split("*").map((s, i) => (i % 2 ? <strong key={i}>{s}</strong> : s))
 
 export function JoinCrew(props: JoinProps) {
   const [open, setOpen] = useState<LessonId | null>(null)
-  const { voyage, onAction, motion } = props
+  const { voyage, onAction, motion, help, onFriends } = props
   const show = (id: LessonId) => {
     setOpen(id)
     requestAnimationFrame(() => {
@@ -99,6 +101,7 @@ export function JoinCrew(props: JoinProps) {
           )
         })}
       </section>
+      <Helpers book={voyage.paths?.helper} onChange={(change) => onAction({ type: "paths", change: { do: "helper", change } })} motion={motion} help={help} onFriends={onFriends} />
     </>
   )
 }

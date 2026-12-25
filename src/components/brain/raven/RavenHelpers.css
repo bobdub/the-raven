@@ -1,0 +1,14 @@
+/* Helping somebody new */
+.raven-panel .raven-helper > summary { flex-wrap: wrap; }
+.raven-helper > summary > span { flex: 1 1 9rem; min-width: 0; }
+.raven-helper .raven-panel__more { margin-bottom: 0.75rem; }
+.raven-helper__patch { flex: none; width: 48px; height: 48px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; color: var(--raven-muted); }
+.raven-helper__cloth { fill: none; stroke: var(--raven-edge); }
+.raven-helper__stitch { stroke-width: 1; stroke-dasharray: 3 3; }
+.raven-helper__patch--up { color: #fff4dc; }
+.raven-helper__patch--up .raven-helper__cloth { fill: #7a4312; stroke: var(--raven-amber); }
+.raven-helper__patch--navigator.raven-helper__patch--up .raven-helper__cloth { fill: #1d4a5c; }
+.raven-helper__patch--life.raven-helper__patch--up .raven-helper__cloth { fill: #355a2c; }
+.raven-helper__answers { display: grid; gap: 0.5rem; margin: 0 0 0.75rem; }
+.raven-panel .raven-helper__answers button { text-align: left; white-space: normal; }
+.raven-panel .raven-helper__answers button[aria-pressed="true"] { border-color: var(--raven-amber); }
