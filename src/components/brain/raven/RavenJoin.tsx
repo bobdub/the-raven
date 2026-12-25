@@ -1,7 +1,7 @@
 /**
  * The Raven · Join the crew: getting ready to use Swarm Space with a friend.
- * Seven short lessons and the steps of a first visit. The words are in
- * lessons.ts.
+ * Eight short lessons, a practice visit, the steps of a first one and what comes
+ * after it. The words are in lessons.ts and visitLines.ts.
  *
  * Nothing here opens an account, connects to anyone or sends anything. The
  * player reads, practises and copies; Swarm Space is a link they follow
@@ -21,6 +21,7 @@ import {
   STRANGER,
   SWARM_SPACE,
   hailMessage,
+  hostGuideText,
   type LessonId,
   type Reader,
 } from "../../../lib/raven/lessons"
@@ -28,6 +29,10 @@ import { MIN_PHRASE, lock, lockSupported, phraseLongEnough, unlock } from "../..
 import { lessonDone } from "../../../lib/raven/paths"
 import type { RavenPanelProps } from "../../../lib/raven/voyage"
 import { OpenCopy, SaveCopy } from "./RavenBackup"
+import { AfterVisit } from "./RavenAfter"
+import { Groups } from "./RavenGroups"
+import { CopyWords, HostGuide } from "./RavenHost"
+import { PracticeVisit } from "./RavenPractice"
 import { Says } from "./RavenPaths"
 import "./RavenPaths.css"
 
@@ -50,9 +55,9 @@ export function JoinCrew(props: JoinProps) {
   return (
     <>
       <Says lines={JOIN_LINES} motion={motion} label="What Captain Otto says" />
-      <Visit onLesson={show} />
+      <Visit {...props} onLesson={show} />
       <section aria-labelledby="raven-lessons" className="raven-panel__card">
-        <h3 id="raven-lessons">Seven things worth knowing</h3>
+        <h3 id="raven-lessons">Eight things worth knowing</h3>
         <p className="raven-panel__giver">About three minutes each, in any order. There’s no test, and you don’t need any of them to visit.</p>
         {LESSONS.map((l) => {
           const up = lessonDone(voyage, l.id)
@@ -98,7 +103,8 @@ export function JoinCrew(props: JoinProps) {
   )
 }
 
-function Visit({ onLesson }: { onLesson: (id: LessonId) => void }) {
+function Visit({ voyage, onAction, motion, onLesson }: JoinProps & { onLesson: (id: LessonId) => void }) {
+  const visit = voyage.paths?.visit
   return (
     <section aria-labelledby="raven-visit" className="raven-panel__card">
       <h3 id="raven-visit">Your first visit to Swarm Space</h3>
@@ -117,19 +123,16 @@ function Visit({ onLesson }: { onLesson: (id: LessonId) => void }) {
         </button>
       </div>
       <details className="raven-panel__more">
-        <summary>If you’d like to come back</summary>
-        <p>Do this on another day.</p>
-        <ol className="raven-join__steps">
-          {MAKE_IT_YOURS.map((s) => (
-            <li key={s}>{bold(s)}</li>
-          ))}
-        </ol>
-        <p>
-          <a className="raven-panel__link" href={SWARM_SPACE} target="_blank" rel="noopener noreferrer">
-            Open Swarm Space
-          </a>
-        </p>
-        <p className="raven-panel__giver">It’s a separate website, and it opens in the 3D world where anyone may be. Nothing from your voyage goes with you.</p>
+        <summary>Practise it here first</summary>
+        <PracticeVisit practised={!!visit?.practised} onPractised={() => onAction({ type: "paths", change: { do: "practised" } })} onHail={() => onLesson("hail")} motion={motion} />
+      </details>
+      <details className="raven-panel__more">
+        <summary>For the friend who hosts</summary>
+        <HostGuide bold={bold} />
+      </details>
+      <details className="raven-panel__more">
+        <summary>I’ve been. What now?</summary>
+        <AfterVisit went={visit?.went} onWent={(went) => onAction({ type: "paths", change: { do: "went", went } })} yours={<MakeItYours />} bold={bold} motion={motion} />
       </details>
       <details className="raven-panel__more">
         <summary>The shared Raven</summary>
@@ -141,6 +144,24 @@ function Visit({ onLesson }: { onLesson: (id: LessonId) => void }) {
         </ul>
       </details>
     </section>
+  )
+}
+
+function MakeItYours() {
+  return (
+    <>
+      <ol className="raven-join__steps">
+        {MAKE_IT_YOURS.map((s) => (
+          <li key={s}>{bold(s)}</li>
+        ))}
+      </ol>
+      <p>
+        <a className="raven-panel__link" href={SWARM_SPACE} target="_blank" rel="noopener noreferrer">
+          Open Swarm Space
+        </a>
+      </p>
+      <p className="raven-panel__giver">It’s a separate website. Signed in, it opens in the 3D world where anyone may be. Nothing from your voyage goes with you.</p>
+    </>
   )
 }
 
@@ -320,7 +341,6 @@ function Hail() {
   const id = useId()
   const [name, setName] = useState("")
   const [when, setWhen] = useState("")
-  const [said, setSaid] = useState("")
   const text = hailMessage(name, when)
   return (
     <div className="raven-copy">
@@ -333,17 +353,8 @@ function Hail() {
       <blockquote className="raven-lesson__note" data-testid="hail">
         {text}
       </blockquote>
-      <button
-        type="button"
-        onClick={() => {
-          const no = () => setSaid("This browser wouldn’t copy it. Select the words and copy them yourself.")
-          if (!navigator.clipboard) return no()
-          navigator.clipboard.writeText(text).then(() => setSaid("Copied. Paste it wherever you normally talk to them."), no)
-        }}
-      >
-        Copy the message
-      </button>
-      <p role="status">{said}</p>
+      <CopyWords text={text} label="Copy the message" />
+      <CopyWords text={hostGuideText()} label="Copy a short guide for them too" />
       <p className="raven-panel__giver">The Raven sends nothing, and doesn’t keep the name or the time.</p>
     </div>
   )
@@ -435,4 +446,5 @@ const PRACTICE: Record<LessonId, (props: JoinProps) => ReactNode> = {
   hail: Hail,
   trouble: Fixes,
   look: Wallet,
+  groups: Groups,
 }

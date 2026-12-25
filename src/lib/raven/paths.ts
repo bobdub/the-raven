@@ -18,6 +18,7 @@
 import { isLocked, type Locked } from "./lockbox"
 import { isLesson, type LessonId } from "./lessons"
 import type { LocalDay, Voyage } from "./voyage"
+import { isWent, type Went } from "./visitLines"
 import { changeWallet, type WalletBook, type WalletChange } from "./wallet"
 
 export type Path = "voyage" | "crew" | "wallet"
@@ -44,6 +45,8 @@ export interface PathBook {
   /** Lessons whose flag is up, in the order they were finished. */
   lessons?: LessonId[]
   box?: BottyBox
+  /** The practice visit has been done, and how the first real one went. Neither unlocks anything. */
+  visit?: { practised?: true; went?: Went }
   /** The practice wallet, its gems and its trophies. */
   purse?: WalletBook
 }
@@ -52,6 +55,8 @@ export type PathChange =
   | { do: "set"; path: Path; on: boolean }
   | { do: "lesson"; id: LessonId }
   | { do: "box"; box: BottyBox | null }
+  | { do: "practised" }
+  | { do: "went"; went: Went }
   | { do: "wallet"; change: WalletChange }
 
 export const pathOn = (v: Pick<Voyage, "paths">, path: Path): boolean => v.paths?.[path] ?? path === "voyage"
@@ -75,6 +80,10 @@ export function changePaths(v: Voyage, c: PathChange): Voyage {
       const { box: _gone, ...rest } = book
       return { ...v, paths: rest }
     }
+    case "practised":
+      return book.visit?.practised ? v : { ...v, paths: { ...book, visit: { ...book.visit, practised: true } } }
+    case "went":
+      return !isWent(c.went) || book.visit?.went === c.went ? v : { ...v, paths: { ...book, visit: { ...book.visit, went: c.went } } }
     case "wallet": {
       const purse = changeWallet(book.purse, c.change)
       if (purse === book.purse) return v
