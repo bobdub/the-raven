@@ -36,7 +36,7 @@ import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
 import { CREW_ROSTER } from "../../../lib/raven/talk"
-import { crewLedge, shelfTop } from "../../../lib/raven/places"
+import { crewLedge, shelfTop, timelineLedge } from "../../../lib/raven/places"
 import { doubloonsShown, grandShown, onShow, purse } from "../../../lib/raven/doubloons"
 import { EmberCushion } from "./RavenEmberFigure"
 import { CrewLedge, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
@@ -434,6 +434,7 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
   const found = treasures(voyage)
   const brought = shelfTop(voyage)
   const ledge = crewLedge(voyage)
+  const others = timelineLedge(voyage)
   return (
     <>
       <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
@@ -452,6 +453,13 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
         <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
           <group position={[-1.6, 0.92, -1.88]}>
             <CrewLedge prizes={ledge} />
+          </group>
+        </Pickable>
+      )}
+      {others.some(Boolean) && (
+        <Pickable onPick={() => pick({ kind: "look", target: "shelf" })}>
+          <group position={[1.5, 1.1, -1.88]}>
+            <CrewLedge prizes={others} name="timeline-ledge" />
           </group>
         </Pickable>
       )}

@@ -190,6 +190,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
 | The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past. bobdub said to keep these histories, 26 December 2026 | `sailingLines.ts` |
 | The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. The backstory is about places and things, such as The Raven’s builders and her seventh deck, never a crew member’s past. bobdub said to keep these histories, 26 December 2026. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |
+| Six other timelines, four journeys each, and ten shorter visits: 34 stories, 48 scenes on the road, six jobs and 24 prizes. Each is retold in new words from a script that was never made, named under it in the app, and differs from the show on purpose. See [Other timelines](#other-timelines) | `timelineLines.ts`, `timelineJobs.ts` |
 | Episode quests and quizzes: 18 quests, 54 questions, every answer, and the ticket stubs. The short story at the top of each comes from the episode’s own description; the scenes, what changes aboard and the jokes are new. Death is talked about and never speaks | `episodeLines.ts` |
 | Stories by fans that bobdub has said yes to, each with its writer’s name. So far there is only the app’s own example, “The Extra Door” | `community/` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
@@ -207,6 +208,21 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | The things to press aboard and what they do: six buttons in the control room, the kettle, bread bin and cups in the galley, and the brass speaker in the cabin. The button that does nothing and Botty answering from the kettle come from the show; the rest is new | `roomThings.ts` |
 | Gentle movement added to the approved pictures of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella: a slow drift, breathing lights, sparks, petals and steam. No face or pose is changed | `public/raven/crew/`, made by `scripts/art/move-portraits.py` |
 | The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
+
+### Other timelines
+
+What goes differently in each, and what was changed from its script. bobdub's rulings hold in all of them. Death is in none, because he comes only when invited. No lines are copied from the scripts.
+
+| With | Script | In this timeline | Changed from the script |
+| --- | --- | --- | --- |
+| Bob | *Queen of the Apiary* | Bob keeps bees while everybody else is away | The beekeeper was bobdub, who isn't a character in the app. Bob does it here |
+| Mike | *Black Iron Prison Break* | All the wallets are found, and then the keys are lost | Mike puts his wallet down while he looks for the keys, so it's missing again. Otto reads the poem |
+| Captain Otto | *Full Sail Ahead* | The Raven is a wooden ship, and a blue hen turns into a small dragon | Lord Edworthy brings the hen. She isn't Ember |
+| Roger | *The River That Remembers* | A river remembers everything, and Roger has no records | Robert's tea and the crew take the place of Bitmonk's boat |
+| Botty | *The Machine that Talked Back* | Botty was built to help Bob with her stories | The machine there has no name. The story is about a cat on a wall |
+| Dan | *Smoke and Mirrors* | Mike builds a machine to be certain about everything | The souls behind the glass are seven people having tea, and nobody says who they are |
+
+The ten shorter ones come from *The Birth of Bukowski*, *The Coincidence Conundrum*, *We Followed Death into a Hole*, *The Hamster Wheel Speaks*, *The Thing I Forgot to Forget*, *Alone in the Swarm*, *Port of Sorts*, *The Cracked Shell*, *Gremlins in the Machine* and *The Old Captain and the Visionary*.
 
 **A crew member's past.** The app used to rule these out. A story may now give somebody a past, as one telling among others, and says so in its row above. Keep it kind, and keep it theirs: the show's own version comes first.
 

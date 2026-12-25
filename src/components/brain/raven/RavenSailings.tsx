@@ -1,10 +1,11 @@
-/** The Raven · harder voyages and journeys with the crew: setting out, how it's going, coming home, and the prizes. The rules are in sailings.ts and the stories in sailingLines.ts and tripLines.ts. */
+/** The Raven · harder voyages and journeys with the crew: setting out, how it's going, coming home, and the prizes. The rules are in sailings.ts and the stories in sailingLines.ts, tripLines.ts and timelineLines.ts. */
 import { useEffect, useId, useRef, useState } from "react"
 import { catalogueQuest } from "../../../lib/raven/questCatalogue"
 import {
   CREW_JOURNEYS,
   LAST_CHARTED,
   MOVES,
+  OTHER_TIMELINES,
   ROUTES,
   SNAGS,
   heartening,
@@ -22,15 +23,17 @@ import {
   sailingsHome,
   sizeHint,
   storyOf,
+  timelineStates,
+  timelinesOpen,
   whatItTook,
   type Plan,
   type Sailing,
   type SailingId,
   type SailingState,
+  type VoyageRoute,
 } from "../../../lib/raven/sailings"
 import { MAX_GOALS, gentleOn, labelFor, type RavenPanelProps, type Voyage } from "../../../lib/raven/voyage"
 import type { Line } from "../../../lib/raven/crew"
-import type { Trip } from "../../../lib/raven/tripLines"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 
@@ -38,6 +41,8 @@ type Props = RavenPanelProps & { motion: boolean }
 
 /** The lore of the show is gospel, so nothing written here is passed off as part of it. */
 const NEW_STORY = "A new story, written for The Raven. It isn’t from the show."
+/** Nor is a script that was never made passed off as an episode. */
+const retold = (from: string) => `Another timeline, retold for The Raven from a script that was never made, “${from}”. It isn’t from an episode.`
 
 const Lines = ({ lines, motion, label }: { lines: readonly Line[]; motion: boolean; label: string }) => (
   <ul className="raven-panel__lines" aria-label={label}>
@@ -160,7 +165,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
   const at = sailingState(voyage, id)
   if (!at) return null
   const { route, level, needs, story, sailing, progress } = at
-  const { trip } = route
+  const { trip, timeline } = route
   const elsewhere = trip ? journeyNow(voyage) : null
   const busy = elsewhere && elsewhere.route.id !== id ? elsewhere.route.trip! : null
   const resting = !!sailing?.resting
@@ -172,7 +177,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
 
   if (told) {
     const job = trip && voyage.goals.find((g) => g.id === route.quests[0])
-    const { log, prize, home, title: name } = storyOf(id, told.level)
+    const { log, prize, home, title: name, from } = storyOf(id, told.level)
     return (
       <div className="raven-sailing">
         <h4 ref={title} tabIndex={-1}>
@@ -187,7 +192,8 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
         <p>{whatItTook(voyage, told)}</p>
         <h5>From the ship’s log</h5>
         <p className="raven-sailing__log">{log}</p>
-        <p className="raven-panel__giver">{NEW_STORY}</p>
+        <p className="raven-panel__giver">{from ? retold(from) : NEW_STORY}</p>
+        {trip && !timeline && sailingsHome(voyage).filter((s) => CREW_JOURNEYS.includes(routeOf(s.voyage))).length === 1 && <p>There are other timelines to visit now, where things went differently. They’re on the Crew page, under the journeys.</p>}
         {job && (
           <p>
             <button type="button" onClick={() => onAction({ type: "remove", id: job.id })}>
@@ -222,6 +228,8 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
       <p className="raven-panel__giver">
         {route.name} · {trip ? `Journey ${level}` : levelName(level)}
       </p>
+      {timeline && level <= LAST_CHARTED && <p>In this timeline, {timeline.twist}</p>}
+      {timeline && level > LAST_CHARTED && <p>The way back goes through another timeline now, a different one each time.</p>}
       {trip && <p className="raven-panel__giver">Good for {trip.strength}.</p>}
       <Lines lines={story.out} motion={motion} label="What the crew say" />
       {scene && !progress!.ready && (
@@ -347,7 +355,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
 }
 
 /** The player goes with one person at a time. */
-const BusyWith = ({ busy }: { busy: Trip | null }) =>
+const BusyWith = ({ busy }: { busy: VoyageRoute["trip"] | null }) =>
   busy && (
     <p>
       You’re out with {busy.who} at the moment. You go with one person at a time, so head home first, or leave that one for now.
@@ -366,30 +374,48 @@ export function JourneysCard({ voyage, onAction, motion, ask = 0 }: Props & { as
     heading.current?.focus({ preventScroll: true })
   }, [ask])
   return (
-    <section aria-labelledby="raven-journeys" className="raven-panel__card raven-panel__card--sailings">
-      <h3 id="raven-journeys" ref={heading} tabIndex={-1}>
-        Journeys with the crew
-      </h3>
-      <p className="raven-panel__giver">Everybody has somewhere they’d like to take you. Each journey is one small job on a few different days, and is good for one thing in particular. They go further every time.</p>
-      <ul className="raven-journeys" aria-label="Who to go with">
-        {CREW_JOURNEYS.map(({ id, trip, name }) => {
-          const at = states.find((s) => s.route.id === id)
-          return (
-            <li key={id}>
-              <button type="button" disabled={!at} aria-pressed={open === id} onClick={() => setOpen(open === id ? null : id)}>
-                <CrewPortrait who={trip!.who} size={2.75} motion={false} />
-                <span>
-                  <strong>{trip!.who}</strong>
-                  <span className="raven-journeys__for">{name}</span>
-                  <span className="raven-panel__giver">{at ? whereIs(at) : trip!.crew === "death" ? "Invite Death for tea first" : `Talk to ${trip!.who} first`}</span>
-                </span>
-              </button>
-              {open === id && at && <SailingPanel id={id} voyage={voyage} onAction={onAction} motion={motion} />}
-            </li>
-          )
-        })}
-      </ul>
-    </section>
+    <>
+      <section aria-labelledby="raven-journeys" className="raven-panel__card raven-panel__card--sailings">
+        <h3 id="raven-journeys" ref={heading} tabIndex={-1}>
+          Journeys with the crew
+        </h3>
+        <p className="raven-panel__giver">Everybody has somewhere they’d like to take you. Each journey is one small job on a few different days, and is good for one thing in particular. They go further every time.</p>
+        <Choices label="Who to go with" routes={CREW_JOURNEYS} states={states} open={open} onOpen={setOpen} voyage={voyage} onAction={onAction} motion={motion} />
+      </section>
+      {timelinesOpen(voyage) && (
+        <section aria-labelledby="raven-timelines" className="raven-panel__card raven-panel__card--sailings">
+          <h3 id="raven-timelines" tabIndex={-1}>
+            Other timelines
+          </h3>
+          <p className="raven-panel__giver">The same crew, only things went differently. These come from scripts for the show that were never made. They work like the journeys, and you’re still out with one person at a time.</p>
+          <Choices label="Which timeline" routes={OTHER_TIMELINES} states={timelineStates(voyage)} open={open} onOpen={setOpen} voyage={voyage} onAction={onAction} motion={motion} />
+        </section>
+      )}
+    </>
+  )
+}
+
+/** Somewhere to go with each person, opening in place. */
+function Choices({ label, routes, states, open, onOpen, voyage, onAction, motion }: Props & { label: string; routes: readonly VoyageRoute[]; states: SailingState[]; open: SailingId | null; onOpen: (id: SailingId | null) => void }) {
+  return (
+    <ul className="raven-journeys" aria-label={label}>
+      {routes.map(({ id, trip, name }) => {
+        const at = states.find((s) => s.route.id === id)
+        return (
+          <li key={id}>
+            <button type="button" disabled={!at} aria-pressed={open === id} onClick={() => onOpen(open === id ? null : id)}>
+              <CrewPortrait who={trip!.who} size={2.75} motion={false} />
+              <span>
+                <strong>{trip!.who}</strong>
+                <span className="raven-journeys__for">{name}</span>
+                <span className="raven-panel__giver">{at ? whereIs(at) : trip!.crew === "death" ? "Invite Death for tea first" : `Talk to ${trip!.who} first`}</span>
+              </span>
+            </button>
+            {open === id && at && <SailingPanel id={id} voyage={voyage} onAction={onAction} motion={motion} />}
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -412,7 +438,9 @@ export function JourneyToday({ voyage, onAction, motion, onChoose }: Props & { o
   if (id)
     return (
       <section aria-labelledby="raven-journey-now" className="raven-panel__card raven-panel__card--sailings">
-        <h3 id="raven-journey-now">Out with {routeOf(id).trip!.who}</h3>
+        <h3 id="raven-journey-now">
+          {routeOf(id).timeline ? "In another timeline" : "Out"} with {routeOf(id).trip!.who}
+        </h3>
         <SailingPanel key={id} id={id} voyage={voyage} onAction={onAction} motion={motion} />
       </section>
     )
@@ -471,7 +499,7 @@ export function PrizeCard({ voyage, motion }: { voyage: Voyage; motion: boolean 
       </ul>
       <details className="raven-panel__more">
         <summary>The story so far</summary>
-        <p className="raven-panel__giver">These are new stories, written for The Raven. They aren’t from the show.</p>
+        <p className="raven-panel__giver">These are new stories, written for The Raven. They aren’t from the show. The ones from other timelines are retold from scripts that were never made.</p>
         {ROUTES.filter((r) => best.some((b) => b.voyage === r.id)).map((r) => (
           <div key={r.id}>
             <h4>{r.name}</h4>

@@ -24,17 +24,22 @@
  * first one. The player goes with one person at a time. Another can be left
  * for now, and what was done on it is kept. That also keeps dubbloons worth
  * finding: nine friends pay no faster than one.
+ *
+ * Journeys into other timelines (timelineLines.ts) are journeys with the crew
+ * too, and share all of that. They open after the first ordinary one is home.
  */
 import { PLACE_TRIPS } from "./careLines"
 import type { Line } from "./crew"
 import { questsFor } from "./questCatalogue"
 import { STORIES, UNCHARTED, type SailingStory, type VoyageId } from "./sailingLines"
+import { ELSEWHERE, TIMELINES, type Timeline, type TimelineId } from "./timelineLines"
 import { TRIPS, type Trip, type TripId } from "./tripLines"
 import { friendDays } from "./care"
+import type { CrewId } from "./talk"
 import { acceptQuest, finaleReached, isComplete, type GoalId, type LocalDay, type Route, type Voyage } from "./voyage"
 
-/** One of the seven voyages, or a journey with one of the crew. */
-export type SailingId = VoyageId | TripId
+/** One of the seven voyages, or a journey with one of the crew, here or in another timeline. */
+export type SailingId = VoyageId | TripId | TimelineId
 
 // ── The plan for when it gets hard ─────────────────────────────────────
 
@@ -90,7 +95,9 @@ export interface VoyageRoute {
   /** The prize's own colours, plainest first. */
   colours: readonly [string, string, string]
   /** Set on a journey with one of the crew. */
-  trip?: Trip
+  trip?: Trip | Timeline
+  /** Set as well when it's in another timeline. */
+  timeline?: Timeline
 }
 
 const COLOURS: Record<VoyageId, VoyageRoute["colours"]> = {
@@ -113,7 +120,8 @@ export const VOYAGES: readonly VoyageRoute[] = [
 ]
 
 export const CREW_JOURNEYS: readonly VoyageRoute[] = TRIPS.map((trip) => ({ id: `with-${trip.crew}`, name: trip.place, quests: [`q-journey-${trip.crew}`], colours: trip.colours, trip }))
-export const ROUTES: readonly VoyageRoute[] = [...VOYAGES, ...CREW_JOURNEYS]
+export const OTHER_TIMELINES: readonly VoyageRoute[] = TIMELINES.map((t) => ({ id: t.id, name: t.place, quests: [`q-${t.id}`], colours: t.colours, trip: t, timeline: t }))
+export const ROUTES: readonly VoyageRoute[] = [...VOYAGES, ...CREW_JOURNEYS, ...OTHER_TIMELINES]
 
 export const routeOf = (id: SailingId): VoyageRoute => ROUTES.find((r) => r.id === id)!
 /** The voyage a job moves on, if any. */
@@ -142,6 +150,8 @@ export interface Needs {
 
 export function needsOf(id: SailingId, level: number): Needs {
   // There's always another journey with the crew to be on, so what it brings stops growing after the fourth. Its prize doesn't.
+  // Other timelines bring less: six more places to begin would otherwise pay faster than staying with one friend.
+  if (routeOf(id).timeline) return { ...asked(id, level), find: 10 }
   if (routeOf(id).trip) return { ...asked(id, level), find: Math.min(25, 5 + 5 * level) }
   return asked(id, level)
 }
@@ -158,15 +168,19 @@ function asked(id: SailingId, level: number): Needs {
 }
 
 /** The story of a level. Past the chart, the prize is the fourth one with another star round it. */
-export function storyOf(id: SailingId, level: number): SailingStory {
-  const { trip } = routeOf(id)
+export function storyOf(id: SailingId, level: number): SailingStory & { /** The unmade script it is retold from. */ from?: string } {
+  const { trip, timeline } = routeOf(id)
+  if (timeline && level <= LAST_CHARTED) return { ...timeline.stories[level - 1], from: timeline.from }
   if (level <= LAST_CHARTED) return trip ? trip.stories[level - 1] : STORIES[id as VoyageId][level - 2]
   const past = level - LAST_CHARTED
   const { icon, name } = (trip ? trip.stories[3] : STORIES[id as VoyageId][2]).prize
-  const after = trip?.after ?? UNCHARTED
+  const starred = { icon, name: `${name}, with ${past === 1 ? "a star" : `${past} stars`} round it` }
+  if (timeline) return { ...ELSEWHERE[(past - 1 + TIMELINES.indexOf(timeline) * 3) % ELSEWHERE.length], prize: starred }
+  const crewTrip = trip as Trip | undefined
+  const after = crewTrip?.after ?? UNCHARTED
   // Each friend joins the uncharted stories at a different one, so two journeys in a row don't tell the same.
-  const from = trip && !trip.after ? TRIPS.indexOf(trip) * 5 : 0
-  return { ...after[(past - 1 + from) % after.length], prize: { icon, name: `${name}, with ${past === 1 ? "a star" : `${past} stars`} round it` } }
+  const from = crewTrip && !crewTrip.after ? TRIPS.indexOf(crewTrip) * 5 : 0
+  return { ...after[(past - 1 + from) % after.length], prize: starred }
 }
 
 // ── Where each one is ──────────────────────────────────────────────────
@@ -181,9 +195,14 @@ export const sailingsFind = (v: Voyage): number => sailingsHome(v).reduce((n, s)
 export const prizes = (v: Voyage): Sailing[] =>
   ROUTES.flatMap(({ id }) => sailingsHome(v).filter((s) => s.voyage === id).sort((a, b) => b.level - a.level).slice(0, 1))
 
+/** An ordinary journey with the crew has come home, so there are other timelines to visit. */
+export const timelinesOpen = (v: Voyage): boolean => book(v).some((s) => s.home && CREW_JOURNEYS.some((r) => r.id === s.voyage))
+
+const met = (v: Voyage, crew: CrewId): boolean => crew === "bob" || friendDays(v, crew) > 0
+
 /** The first time round is done, so there's a harder one. A journey with the crew opens once you've met. */
 export const harderOpen = (v: Voyage, id: SailingId): boolean =>
-  routeOf(id).trip ? friendDays(v, routeOf(id).trip!.crew) > 0 : isChapter(id) ? finaleReached(v, id) : v.completed.some((c) => c.goal === routeOf(id).quests[0])
+  routeOf(id).timeline ? timelinesOpen(v) && met(v, routeOf(id).trip!.crew) : routeOf(id).trip ? friendDays(v, routeOf(id).trip!.crew) > 0 : isChapter(id) ? finaleReached(v, id) : v.completed.some((c) => c.goal === routeOf(id).quests[0])
 
 const gentleDay = (v: Voyage, day: LocalDay) => (v.gentle ?? []).some((g) => day >= g.from && (!g.to || day <= g.to))
 
@@ -259,8 +278,11 @@ export function sailingStates(v: Voyage): SailingState[] {
 /** Everybody the player could travel with, in the order of the crew list. */
 export const journeyStates = (v: Voyage): SailingState[] => CREW_JOURNEYS.flatMap((r) => sailingState(v, r.id) ?? [])
 
-/** The journey with one of the crew that is under way. There is only ever one. */
-export const journeyNow = (v: Voyage): SailingState | null => journeyStates(v).find((s) => s.sailing && !s.sailing.resting) ?? null
+/** Every other timeline that can be visited. */
+export const timelineStates = (v: Voyage): SailingState[] => OTHER_TIMELINES.flatMap((r) => sailingState(v, r.id) ?? [])
+
+/** The journey with one of the crew that is under way, in this timeline or another. There is only ever one. */
+export const journeyNow = (v: Voyage): SailingState | null => [...journeyStates(v), ...timelineStates(v)].find((s) => s.sailing && !s.sailing.resting) ?? null
 
 /** The newest small scene from the road: one for each day that has counted, on this journey and the ones before it with the same person. */
 export function roadScene(at: SailingState): readonly Line[] | null {
