@@ -18,7 +18,7 @@ One place to check a character, a place or an episode before writing a line for 
 4. **Every fact names its source,** so anyone can see which telling it belongs to: bobdub, an episode, a script, the world guide or the app.
 5. **bobdub's own rulings hold in every timeline aboard.** They are below.
 
-**The rulings.** Bob is she. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike and Ember are separate. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
+**The rulings.** Bob is she. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike is sometimes a dragon, but never Ember. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
 
 **Three kinds of thing live here, and they stay apart.**
 
@@ -41,7 +41,7 @@ If something isn't here, the show hasn't said. Add to it with care, and list wha
 | Who | What they look like | How they are |
 | --- | --- | --- |
 | **Bob the Green Cat** | A green cat | She. Speaks. Curious, affectionate, asks the devastatingly obvious question. A member of the crew with her own priorities. The companion who welcomes people aboard |
-| **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
+| **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Sometimes a dragon, never Ember** (bobdub, 26 December 2026) |
 | **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously. Drawn to buried treasure, and has an enormous pipe with nothing in it. In *Death's Throne* he is also the old ferryman of the River of Souls |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
 | **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026). Has a trading bot, on a USB drive in his cufflink. His flask is a family heirloom (*Roleplay 7*) |
@@ -234,7 +234,7 @@ Nobody needs to choose. This is what the app usually does, and a story may follo
 | | The app usually says | Also told |
 | --- | --- | --- |
 | Whose wallet | Mike's | Bob's, in *The Wedding* and *The Memory Garden* |
-| Mike | Reptilian, not a dragon | Part dragon, in *The Macaroni Test* |
+| Mike | Reptilian, and sometimes a dragon | Part dragon, breathing flame, in *The Macaroni Test* |
 | Death's looks | A man in an apron | A skull and bony fingers, in two later parts of *Death's Throne* |
 | Botty and Browkoski | Two characters | One turns into the other, in two scripts that weren't made |
 | Storyella | Says only “oooooooooo” | Speaks in words, in *The Wedding* and *Mythtropica* Episode 1 |
