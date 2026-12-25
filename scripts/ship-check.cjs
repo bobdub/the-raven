@@ -4,6 +4,7 @@
  * Usage: node scripts/ship-check.cjs [base] [screenshot folder] [desktop|phone]
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const PHONE = process.argv[4] === "phone"
@@ -25,7 +26,7 @@ const check = (name, ok) => {
   page.on("pageerror", (e) => errors.push(e.message))
   page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const title = (name) => page.getByRole("region", { name: "Aboard The Raven" }).locator("strong", { hasText: name }).first().waitFor({ timeout: 5000 }).then(() => true, () => false)
   const shot = async (name) => {
     if (!SHOTS) return
@@ -88,6 +89,7 @@ const check = (name, ok) => {
   await button("Go to the control room").click()
   check("the control room door is open on the first visit", await title("The control room"))
   await shot("3-control-room")
+  await unfold(page, "Around the ship")
   await button("Look at the chest marked SAFE").click()
   check("Botty says why the chest is locked, and what to do", (await page.getByText("ONE BRASS KEY OPENS IT").count()) > 0 && (await page.getByText("After a few finished goals").count()) > 0)
   await button("Back to cabin").click()
@@ -124,6 +126,7 @@ const check = (name, ok) => {
   await button("Hello, Ember").click()
   await page.evaluate(() => document.querySelector("[data-raven-log]").scrollTo(0, 0))
   await shot("7-ember-and-treasures")
+  await unfold(page, "Around the ship")
   await page.getByRole("button", { name: "Look at your treasure shelf" }).click()
   check("the shelf holds what the crew turned up", (await page.getByText(/Your treasure shelf: [1-9][0-9]* so far/).count()) > 0)
   await page.getByRole("button", { name: "Look at the cushion" }).click()

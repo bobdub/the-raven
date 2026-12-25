@@ -6,6 +6,7 @@
  * Usage: node scripts/small-screens-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SCREENS = [
@@ -28,8 +29,11 @@ async function walk(browser, screen, errors) {
   const look = async (where, ready) => {
     await ready.first().waitFor()
     if (screen.text) await page.addStyleTag({ content: `html { font-size: ${screen.text} !important }` })
-    await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)))
-    await page.waitForTimeout(200)
+    // Twice, because some folds are only filled once they're open.
+    for (let i = 0; i < 2; i++) {
+      await page.evaluate(() => document.querySelectorAll("details").forEach((d) => (d.open = true)))
+      await page.waitForTimeout(200)
+    }
     const found = await page.evaluate(() => ({
       over: document.documentElement.scrollWidth - innerWidth,
       tiny: [...document.querySelectorAll("button, a[href], summary, select, input:not([type=checkbox]):not([type=radio])")]
@@ -61,8 +65,8 @@ async function walk(browser, screen, errors) {
   await press("Start my day")
   await press("Whole list")
   const nav = page.getByRole("navigation", { name: "Pages" })
-  for (const tab of ["Today", "Care", "Friends", "Join", "Wallet", "Crew", "Stars", "You"]) {
-    await nav.getByRole("button", { name: tab }).click()
+  for (const tab of ["Today", "Care", "Friends", "Join", "Wallet", "Crew", "Stars", "You", "More"]) {
+    await turnPage(page, tab)
     await look(tab, nav)
   }
   await page.goto(`${BASE}/raven`)

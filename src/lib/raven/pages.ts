@@ -1,0 +1,102 @@
+/**
+ * The Raven · the self-care app's pages, the bar at the bottom, and where to find things.
+ *
+ * The bar never has more than five buttons. The paths somebody chose come
+ * first, and whatever doesn't fit is on the More page. Everything folded away
+ * or not reached yet is in FINDS, so there is one place to look for it all.
+ */
+import { doubloonsShown } from "./doubloons"
+import { treasures } from "./treasures"
+import { pathOn, type Path } from "./paths"
+import { progress } from "./rewards"
+import { journeyStates, sailingStates } from "./sailings"
+import type { Voyage } from "./voyage"
+
+export type Page = "today" | "care" | "friends" | "join" | "wallet" | "crew" | "stars" | "you" | "more"
+
+export interface PageInfo {
+  id: Page
+  label: string
+  icon: string
+  /** What's there, for the More page. */
+  about: string
+  /** Pages with a path show only while that path is on. The others are for everyone. */
+  path?: Path
+  title?: string
+}
+
+/** In the order they take places in the bar. */
+export const PAGES: readonly PageInfo[] = [
+  { id: "today", label: "Today", icon: "☀", about: "Your list, and Bob", path: "voyage" },
+  { id: "care", label: "Care", icon: "♥", about: "How you are, breathing, writing and the Sick Bay", path: "voyage" },
+  { id: "join", label: "Join", icon: "⚑", about: "Visiting Swarm Space with a friend", path: "crew", title: "Join the crew" },
+  { id: "wallet", label: "Wallet", icon: "◈", about: "A practice wallet, and things to do with it", path: "wallet", title: "Dude, Where’s My Wallet?" },
+  { id: "crew", label: "Crew", icon: "☕", about: "People to talk to, and their show to watch" },
+  { id: "stars", label: "Stars", icon: "★", about: "Everything you’ve done, your treasures and your sea chest", path: "voyage" },
+  { id: "friends", label: "Friends", icon: "✉", about: "Notes, presents and voyages with people you know" },
+  { id: "you", label: "You", icon: "⚙", about: "Your paths, settings and saved copies" },
+]
+
+export const MORE: PageInfo = { id: "more", label: "More", icon: "☰", about: "Everything else" }
+
+const BAR = 5
+
+/** The buttons in the bar, and the pages that wait behind More when they don't all fit. */
+export function barFor(v: Pick<Voyage, "paths">): { bar: PageInfo[]; behind: PageInfo[] } {
+  const mine = PAGES.filter((p) => !p.path || pathOn(v, p.path))
+  return mine.length <= BAR ? { bar: mine, behind: [] } : { bar: [...mine.slice(0, BAR - 1), MORE], behind: mine.slice(BAR - 1) }
+}
+
+/** The parts of a page that stay folded until somebody opens them. */
+export type TuckId = "start" | "harder" | "ship" | "journeys" | "watch" | "jobs" | "charts"
+
+export interface Find {
+  label: string
+  page: Exclude<Page, "more">
+  /** The id of the heading to land on. */
+  at: string
+  /** The fold it's in, if it's in one. */
+  tuck?: TuckId
+  /** For things that arrive along the way. `until` says how. */
+  ready?: (v: Voyage) => boolean
+  until?: string
+  /** For things on a page everybody has that belong to one path. */
+  path?: Path
+}
+
+export const FINDS: readonly Find[] = [
+  { label: "Your list", page: "today", at: "raven-next" },
+  { label: "Two easy ways to start", page: "today", at: "raven-where", tuck: "start" },
+  { label: "Bob", page: "today", at: "raven-bob" },
+  { label: "Look around the ship", page: "today", at: "raven-look", tuck: "ship" },
+  { label: "Harder voyages", page: "today", at: "raven-sailings", tuck: "harder", ready: (v) => sailingStates(v).length > 0, until: "after you’ve finished a voyage once" },
+  { label: "Say how you are", page: "care", at: "raven-mood" },
+  { label: "Breathe", page: "care", at: "raven-breathe" },
+  { label: "Write something down", page: "care", at: "raven-write" },
+  { label: "The Sick Bay and reminders", page: "care", at: "raven-sick" },
+  { label: "A first visit to Swarm Space", page: "join", at: "raven-visit" },
+  { label: "Practise the visit with the crew", page: "join", at: "raven-practise" },
+  { label: "A guide for the friend who hosts", page: "join", at: "raven-host" },
+  { label: "After your first visit", page: "join", at: "raven-after" },
+  { label: "Swarm Space lessons", page: "join", at: "raven-lessons" },
+  { label: "Your practice wallet", page: "wallet", at: "raven-purse" },
+  { label: "Things to do with a wallet", page: "wallet", at: "raven-doing" },
+  { label: "Write to the crew", page: "crew", at: "raven-chat" },
+  { label: "Talk to the crew", page: "crew", at: "raven-talk" },
+  { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },
+  { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch" },
+  { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage" },
+  { label: "Look back", page: "stars", at: "raven-lookback", ready: (v) => v.completed.length > 0, until: "after your first star" },
+  { label: "Your treasure shelf", page: "stars", at: "raven-treasures", ready: (v) => treasures(v).length > 0, until: "after a couple of days" },
+  { label: "Your sea chest and the shop", page: "stars", at: "raven-doubloons", ready: doubloonsShown, until: "after Bob’s first adventure" },
+  { label: "Your star chart", page: "stars", at: "raven-chart", tuck: "charts" },
+  { label: "Your marks", page: "stars", at: "raven-sigils", tuck: "charts" },
+  { label: "Your sky", page: "stars", at: "raven-sky", tuck: "charts", ready: (v) => progress(v).milestones > 0 || !!v.lanterns?.length, until: "after your first star cluster" },
+  { label: "Buddies, notes and presents", page: "friends", at: "raven-buddies" },
+  { label: "Your paths", page: "you", at: "raven-paths" },
+  { label: "Settings", page: "you", at: "raven-settings" },
+  { label: "Save or open a copy", page: "you", at: "raven-backup" },
+]
+
+/** Everything on the paths somebody has. */
+export const findsFor = (v: Voyage): Find[] => FINDS.filter((f) => [f.path, PAGES.find((p) => p.id === f.page)!.path].every((p) => !p || pathOn(v, p)))

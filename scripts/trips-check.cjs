@@ -5,6 +5,7 @@
  * `phone` is the pages alone, `large` a narrow phone at 200% text, `ship` draws the 3D cabin with every prize.
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const { webcrypto: crypto } = require("node:crypto")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
@@ -45,7 +46,7 @@ async function copy() {
   page.on("pageerror", (e) => errors.push(e.message))
   page.on("console", (m) => m.type() === "error" && /key|React/.test(m.text()) && errors.push(m.text()))
   const button = (name) => page.getByRole("button", { name, exact: typeof name === "string" })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const today = page.locator("section[aria-labelledby=raven-journey-now]")
   const list = page.getByRole("region", { name: "Journeys with the crew" })
   const shot = async (name, at) => {
@@ -89,6 +90,7 @@ async function copy() {
     check("every journey has a prize", (await page.locator(".raven-prizes li").count()) === 9)
     await shot("prizes", page.locator("#raven-prizes"))
     await go("Crew")
+    await unfold(page, "Go somewhere with one of them")
     await shot("crew", page.locator("#raven-journeys"))
   } else {
     const did = async (label) => {
@@ -117,11 +119,13 @@ async function copy() {
     await shot("3-on-the-way", today)
     await fits("the road")
     await go("Crew")
+    await unfold(page, "Go somewhere with one of them")
     await list.getByRole("button", { name: /^Lord Edworthy/ }).click()
     check("one person at a time", await list.getByRole("button", { name: "Set out with Lord Edworthy" }).isDisabled())
     await go("Today")
     await today.getByRole("button", { name: "Leave this one for now" }).click()
     await go("Crew")
+    await unfold(page, "Go somewhere with one of them")
     await list.getByRole("button", { name: /^Lord Edworthy/ }).click()
     await list.getByRole("button", { name: "Set out with Lord Edworthy" }).click()
     check("and Dan’s days are kept", await list.getByRole("button", { name: /^Dan.*1 of 3 days, left for now/ }).isVisible())
@@ -138,6 +142,7 @@ async function copy() {
     await today.getByRole("button", { name: "See where Lord Edworthy would go next" }).click()
     check("a further one is waiting", await today.getByText("The noise in the second room").isVisible())
     await go("Crew")
+    await unfold(page, "Go somewhere with one of them")
     await list.getByRole("button", { name: /^Dan/ }).click()
     await list.getByRole("button", { name: "Carry on with Dan" }).click()
     await on(6)

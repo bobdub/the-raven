@@ -123,15 +123,15 @@ function Visit({ voyage, onAction, motion, onLesson }: JoinProps & { onLesson: (
         </button>
       </div>
       <details className="raven-panel__more">
-        <summary>Practise it here first</summary>
+        <summary id="raven-practise">Practise it here first</summary>
         <PracticeVisit practised={!!visit?.practised} onPractised={() => onAction({ type: "paths", change: { do: "practised" } })} onHail={() => onLesson("hail")} motion={motion} />
       </details>
       <details className="raven-panel__more">
-        <summary>For the friend who hosts</summary>
+        <summary id="raven-host">For the friend who hosts</summary>
         <HostGuide bold={bold} />
       </details>
       <details className="raven-panel__more">
-        <summary>I’ve been. What now?</summary>
+        <summary id="raven-after">I’ve been. What now?</summary>
         <AfterVisit went={visit?.went} onWent={(went) => onAction({ type: "paths", change: { do: "went", went } })} yours={<MakeItYours />} bold={bold} motion={motion} />
       </details>
       <details className="raven-panel__more">

@@ -4,6 +4,7 @@
  * Usage: node scripts/paths-check.cjs [base] [screenshot folder] [desktop|phone] [3d]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
@@ -36,7 +37,7 @@ const check = (name, ok) => {
       ctx,
       page,
       button,
-      go: (name) => nav.getByRole("button", { name }).click(),
+      go: (name) => turnPage(page, name),
       tabs: async () => (await nav.getByRole("button").allTextContents()).map((t) => t.replace(/[^A-Za-z]/g, "")).join(" "),
       lesson: (title) => page.locator("summary", { hasText: title }).click(),
       shot: async (name, where) => {
@@ -70,7 +71,7 @@ const check = (name, ok) => {
   await a.button("Next").click()
   await a.button("Come aboard").click()
   check("opens on Join the crew", await heading(a, "Join the crew"))
-  check("with no self-care pages", (await a.tabs()) === "Friends Join Crew You")
+  check("with no self-care pages", (await a.tabs()) === "Join Crew Friends You")
   check("and no task to do", (await a.button("Get out of bed").count()) === 0)
   await a.shot("3-join")
   await a.noScroll("Join")
@@ -130,7 +131,7 @@ const check = (name, ok) => {
 
   // ── Both paths, then a copy, offline ──
   await a.button(/^My voyage/).click()
-  check("My voyage can be added later", (await a.tabs()) === "Today Care Friends Join Crew Stars You")
+  check("My voyage can be added later", (await a.tabs()) === "Today Care Join Crew More")
   await a.go("Care")
   await a.page.getByLabel("Your page").fill("A pretend secret about a kettle.")
   await a.button("Keep this page").click()
@@ -178,7 +179,7 @@ const check = (name, ok) => {
   await b.shot("8-open")
   await b.button("Use this copy").click()
   await b.page.getByRole("navigation", { name: "Pages" }).waitFor()
-  check("both paths come back", (await b.tabs()) === "Today Care Friends Join Crew Stars You")
+  check("both paths come back", (await b.tabs()) === "Today Care Join Crew More")
   await b.page.waitForTimeout(500)
   await b.page.reload()
   await b.go("Care")
@@ -187,7 +188,7 @@ const check = (name, ok) => {
   // ── The practice wallet, on its own path ──
   await b.go("You")
   await b.button(/^Dude, Where’s My Wallet\?/).click()
-  check("the wallet path can be added", (await b.tabs()) === "Today Care Friends Join Wallet Crew Stars You")
+  check("the wallet path can be added", (await b.tabs()) === "Today Care Join Wallet More")
   await b.go("Wallet")
   check("a practice wallet is waiting", await b.page.getByText("RAVEN-").first().isVisible())
   await b.shot("10-wallet")

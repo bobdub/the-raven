@@ -79,7 +79,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 
 **Improvements from the research** (numbers from the suggestions above)
 - [x] A. Community: 1, 3, 4, 5, 6. The steps were tried on Swarm Space 0.302, on one computer ([what was tried](swarm-space-steps.md))
-- [ ] B. Calmer pages: 7
+- [x] B. Calmer pages: 7. New pages go in `pages.ts`, which also holds the list behind “Find anything in the app”
 - [ ] C. Goals: 8, 9, 10, 11
 - [ ] D. Protect stars from being lost: 12
 - [ ] Check all four parts together, including that older saves open, then publish

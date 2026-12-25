@@ -5,6 +5,7 @@
  * crew. Usage: node scripts/together-check.cjs [base] [screenshot folder] [desktop|phone]
  */
 const { chromium } = require("playwright")
+const { turnPage, unfold } = require("./pages.cjs")
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
@@ -36,7 +37,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
       page,
       nav,
       button: (name) => page.getByRole("button", { name, exact: typeof name === "string" }),
-      go: (name) => nav.getByRole("button", { name }).click(),
+      go: (name) => turnPage(page, name),
       tabs: async () => (await nav.getByRole("button").allTextContents()).map((t) => t.replace(/[^A-Za-z]/g, "")).join(" "),
       shot: async (name, at) => {
         if (!SHOTS) return
@@ -85,6 +86,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await a.go("Crew")
     const friend = await a.page.locator(".raven-crew li", { hasText: "Botty" }).innerText()
     await a.go("Stars")
+    await unfold(a.page, "Every star, and your marks")
     const stars = await a.page.getByLabel("Stars on the chart").getByRole("listitem").count()
     await a.go("You")
     await a.page.getByText("Save a copy now").click()
@@ -113,6 +115,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await b.go("Crew")
     check("copy: Botty is the same friend", /friend/i.test(friend) && (await b.page.locator(".raven-crew li", { hasText: "Botty" }).innerText()) === friend)
     await b.go("Stars")
+    await unfold(b.page, "Every star, and your marks")
     check(`copy: every star (${stars})`, stars > 20 && (await b.page.getByLabel("Stars on the chart").getByRole("listitem").count()) === stars)
     await b.go("Today")
     for (const g of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen"]) {
@@ -137,7 +140,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.button("Next").click()
     await c.button("Come aboard").click()
     say("opens on Join the crew", await seen(c.page.getByRole("heading", { name: "Join the crew", exact: true })))
-    say("with only its own pages", (await c.tabs()) === "Friends Join Crew You")
+    say("with only its own pages", (await c.tabs()) === "Join Crew Friends You")
     if (ship) {
       await c.button("Take the teleporter to the tavern").click()
       say("the teleporter opens", await seen(c.page.getByRole("region", { name: "Aboard The Raven" }).locator("strong", { hasText: "The Green Cat & Red Dragon" })))
@@ -150,6 +153,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.go("Crew")
     await c.button("Talk to Botty").click()
     say("Botty can be met", await seen(c.page.getByText("You’ve met.")))
+    await unfold(c.page, "Something to watch")
     await c.button("DWMW Underground").click()
     await c.button("Play Dungeon Island").click()
     say("the creator shelves play", await seen(c.page.getByTitle("Dungeon Island, by DWMW Underground, on YouTube")))
@@ -157,7 +161,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.shot("4-join-crew", "#raven-creators")
     await c.page.waitForTimeout(600)
     await c.page.reload()
-    say("and it is the same after a reload", (await seen(c.nav, 40000)) && (await c.tabs()) === "Friends Join Crew You")
+    say("and it is the same after a reload", (await seen(c.nav, 40000)) && (await c.tabs()) === "Join Crew Friends You")
   }
 
   const flat = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })

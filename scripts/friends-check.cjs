@@ -5,6 +5,7 @@
  * Usage: node scripts/friends-check.cjs [base] [screenshot folder] [phone|large|desktop|ship]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173/"
 const SHOTS = process.argv[3]
 const MODE = process.argv[4] || "phone"
@@ -33,7 +34,7 @@ const check = (name, ok) => {
     page.on("request", (r) => !r.url().startsWith(new URL(BASE).origin) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
     page.on("request", (r) => /RVN1/.test(r.url()) && outside.push(r.url()))
     const button = (name) => page.getByRole("button", { name, exact: typeof name === "string" })
-    const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+    const go = (name) => turnPage(page, name)
     const at = (day) => page.clock.setFixedTime(new Date(2026, 11, 28 + day, hour))
     const board = async () => {
       await button("Step aboard").click()

@@ -39,6 +39,7 @@ import { placesKnown } from "../../../lib/raven/places"
 import { routeFor } from "../../../lib/raven/sailings"
 import { CHOOSE_LINES } from "../../../lib/raven/lessons"
 import { pathOn, type Path } from "../../../lib/raven/paths"
+import { barFor } from "../../../lib/raven/pages"
 import { SCENE_ART } from "../../../lib/raven/scenes"
 import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
@@ -85,6 +86,7 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
     onAction({ type: "paths", change: { do: "set", path: "crew", on: to.crew } })
     onAction({ type: "paths", change: { do: "set", path: "wallet", on: to.wallet } })
   }
+  const { bar } = barFor(voyage)
   const [step, setStep] = useState<"hello" | "choose" | "settle" | "mood" | "crew" | "round">("hello")
   const title = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
@@ -209,17 +211,25 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
                 <strong>Wallet:</strong> a practice one, and things to do with it.
               </li>
             )}
-            <li>
-              <strong>Crew:</strong> people to talk to, and their show to watch.
-            </li>
-            {mine && (
+            {bar.some((p) => p.id === "crew") && (
+              <li>
+                <strong>Crew:</strong> people to talk to, and their show to watch.
+              </li>
+            )}
+            {bar.some((p) => p.id === "stars") && (
               <li>
                 <strong>Stars:</strong> everything you’ve done, kept for good.
               </li>
             )}
-            <li>
-              <strong>You:</strong> your paths, settings, and saving a copy.
-            </li>
+            {bar.some((p) => p.id === "you") ? (
+              <li>
+                <strong>You:</strong> your paths, settings, and saving a copy.
+              </li>
+            ) : (
+              <li>
+                <strong>More:</strong> everything else, for whenever you want it.
+              </li>
+            )}
           </ul>
           <Lines lines={mine ? WELCOME.round : WELCOME.round.slice(1)} motion={motion} label="What Bob says" />
           <button type="button" className="raven-panel__primary" onClick={done}>

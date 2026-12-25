@@ -3,6 +3,7 @@
  * Moves the page's clock to live several days. Usage: node scripts/app-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
+const { turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -21,7 +22,7 @@ const check = (name, ok) => {
   page.on("request", (r) => !r.url().startsWith(BASE) && !/^(data|blob):/.test(r.url()) && outside.push(r.url()))
   const shot = (name) => SHOTS && page.screenshot({ path: `${SHOTS}/${name}.png` })
   const button = (name) => page.getByRole("button", { name, exact: true })
-  const go = (name) => page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name }).click()
+  const go = (name) => turnPage(page, name)
   const noScroll = async (name) => check(`${name}: no sideways scroll`, (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
 
   const day = new Date(2026, 11, 24, 9)

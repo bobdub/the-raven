@@ -6,7 +6,28 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
-**Goals that last.** bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr) on 25 December 2026.
+### Calmer first screens
+
+bobdub picked suggestion 7, “show less at the start”. Things are folded away or shown once they're reached. Nothing was removed.
+
+| Things to press, with all three paths on | Before | Now |
+| --- | --- | --- |
+| Today, first day | 38 | 12 |
+| Today, after a month | 47 | 17 |
+| Crew, first day | 61 | 25 |
+| Crew, after a month | 75 | 34 |
+| Buttons in the bar | 8 | 5 |
+
+- **The bar has at most five buttons.** Today and Care, then the paths somebody chose, then Crew and Stars while there's room. The rest are on **More**. Paths that need five pages or fewer have no More.
+- **Find anything in the app**, on More (or on You when there's no More), lists everything by name and goes straight to it. What hasn't been reached yet says how it arrives.
+- **Folds:** “Not sure where to start?” (What would you like?), “Around the ship” (Aboard just now, Look around), “Voyages that go further”, “Go somewhere with one of them”, “Something to watch”, “The crew's jobs and stories”, and “Every star, and your marks”. Each stays as it was left until the app closes. A harder voyage under way opens its own, and so does the key or the last page of Botty's story.
+- **One task** shows Make it smaller and Later. The other choices are behind More choices.
+- The invitation to go on journeys is on Today until the first one is finished, then on Crew.
+- Pages, bar and finder: `pages.ts`. Folds and More: `RavenTuck.tsx`. A new part of the app needs a line in `FINDS`; `RavenTuck.test.tsx` follows every line to where it leads.
+
+### Goals that last
+
+bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr) on 25 December 2026.
 
 - **Asking before the pace rises (11).** This replaces the pace that rose by itself, from 21 December. Two steady weeks now only make Captain Otto ask, and the card says what would change. A yes starts the next morning. “Not now” is left alone for 30 days, and “Keep it gentle” means he never asks. Easing is still automatic.
 - **Nothing earned changes.** Each save notes the day after its last one under the old rule (`pace.from`), and every day before that keeps the rises it had. `longRun.test.ts` checks tiers, stars and clusters on both sides.
@@ -609,7 +630,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 583 tests.
+- `npm test`: 628 tests.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.
