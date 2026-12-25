@@ -2,8 +2,8 @@
  * The Raven · stories by fans: reading them, writing one, and wrapping it up
  * for bobdub. The rules and the written form are in stories.ts.
  *
- * The app sends nothing. The writer copies, shares or saves the story, or
- * opens a page on GitHub with it, and sends it from there.
+ * The app sends nothing. The writer copies, shares or saves the story, and
+ * sends it from there. PLACES in stories.ts can add buttons that lead somewhere.
  */
 import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react"
 import { COMMUNITY } from "../../../lib/raven/communityStories"
@@ -19,12 +19,13 @@ import {
   MAX_SCENES,
   MAX_TITLE,
   NARRATOR,
+  PLACES,
   blankScene,
   cleanCredit,
   cleanGuest,
-  deskAddress,
   drafts,
   finished,
+  inParts,
   missing,
   newDraft,
   readIn,
@@ -33,6 +34,7 @@ import {
   worthALook,
   writeOut,
   type Draft,
+  type Place,
   type Signed,
   type Story,
   type StoryScene,
@@ -588,7 +590,34 @@ const AGREE = [
   "It can be shared the way the rest of The Raven is, under a licence called CC BY 4.0. Anybody may then use it or change it, if they say who wrote it. Once it’s shared like that, it can’t be taken back.",
 ]
 
-function Send({ draft, onBack }: { draft: Draft; onBack: () => void }) {
+/** A public place to send a story: copy it, a part at a time if it's long, then go there. */
+function SendTo({ place, words, onCopy }: { place: Place; words: string; onCopy: (words: string, done: string) => void }) {
+  const parts = inParts(words, place.max)
+  return (
+    <>
+      <p>
+        Send it on {place.name}. {place.about} <strong>Everybody can read what’s posted there.</strong>
+      </p>
+      {parts.length > 1 && (
+        <>
+          <p>It’s too long for one post there, so it goes in {parts.length}. Copy and post them in order.</p>
+          <div className="raven-panel__row">
+            {parts.map((p, i) => (
+              <button key={i} type="button" onClick={() => onCopy(p, `Part ${i + 1} is copied. Paste it on ${place.name}.`)}>
+                Copy part {i + 1}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      <a className="raven-stories__desk" href={place.url} target="_blank" rel="noopener noreferrer" onClick={() => parts.length === 1 && onCopy(words, `Your story is copied. Paste it on ${place.name}.`)}>
+        {parts.length > 1 ? `Open ${place.name}` : `Copy it and open ${place.name}`}
+      </a>
+    </>
+  )
+}
+
+export function Send({ draft, onBack, places = PLACES }: { draft: Draft; onBack: () => void; places?: readonly Place[] }) {
   const id = useId()
   const [name, setName] = useState("")
   const [ticks, setTicks] = useState([false, false, false])
@@ -596,18 +625,17 @@ function Send({ draft, onBack }: { draft: Draft; onBack: () => void }) {
   const all = ticks.every(Boolean)
   const look = worthALook(draft)
   const words = writeOut(draft, cleanCredit(name) || null)
-  const desk = deskAddress(draft.title, words)
   const canShare = typeof navigator.share === "function"
-  const copy = (done: string) => {
+  const copy = (text: string, done: string) => {
     const no = () => setSaid("This browser wouldn’t copy it. Open “See what you’re sending” below, then select the words and copy them yourself.")
     if (!navigator.clipboard) return no()
-    navigator.clipboard.writeText(words).then(() => setSaid(done), no)
+    navigator.clipboard.writeText(text).then(() => setSaid(done), no)
   }
   const share = () =>
     navigator.share({ text: words }).then(
       () => setSaid(""),
       // Closing the phone's own menu isn't a mistake.
-      (e: unknown) => (e as Error)?.name !== "AbortError" && copy("Your phone wouldn’t share it, so it’s copied instead."),
+      (e: unknown) => (e as Error)?.name !== "AbortError" && copy(words, "Your phone wouldn’t share it, so it’s copied instead."),
     )
   const file = () => {
     const url = URL.createObjectURL(new Blob([words], { type: "text/plain;charset=utf-8" }))
@@ -654,20 +682,17 @@ function Send({ draft, onBack }: { draft: Draft; onBack: () => void }) {
       {all ? (
         <div role="group" aria-labelledby={`${id}-ways`}>
           <h4 id={`${id}-ways`}>It hasn’t gone yet</h4>
-          <p>
-            Send it on GitHub, where The Raven is made. You need a free GitHub account, and <strong>everybody can read what’s posted there</strong>, with your GitHub name beside it.
-          </p>
-          <a className="raven-stories__desk" href={desk.url} target="_blank" rel="noopener noreferrer" onClick={() => copy(desk.filled ? "GitHub opens with your story in it. Press the green button there to send it." : "Your story is copied. Paste it into the box on GitHub, then press the green button there.")}>
-            Open GitHub with my story
-          </a>
-          <p>Or, if you already talk to bobdub somewhere, send it there yourself.</p>
+          {places.map((p) => (
+            <SendTo key={p.url} place={p} words={words} onCopy={copy} />
+          ))}
+          <p>{places.length ? "Or send it to bobdub yourself, wherever you already talk." : "Send it to bobdub yourself, wherever you already talk. A story doesn’t get there until you do."}</p>
           <div className="raven-panel__row">
             {canShare && (
               <button type="button" onClick={share}>
                 Share it
               </button>
             )}
-            <button type="button" onClick={() => copy("Copied. Paste it wherever you talk to bobdub.")}>
+            <button type="button" onClick={() => copy(words, "Copied. Paste it wherever you talk to bobdub.")}>
               Copy it
             </button>
             <button type="button" onClick={file}>

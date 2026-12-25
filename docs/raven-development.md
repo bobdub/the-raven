@@ -8,13 +8,24 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 - **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
 
+### Other timelines
+
+bobdub said yes to “crew journeys from your unmade scripts, where things went differently”.
+
+- **Six timelines, four journeys each:** Bob and the bees (being good company for yourself), Mike and the prison full of wallets (the jobs that never stay done), Captain Otto and the wooden Raven (getting ready), Roger and the river (taking your time to answer), Botty and the story machine (saying what you'd like), and Dan with Mike's machine that's never wrong (not knowing how it'll turn out). Each has its own job. After the fourth, each journey is a short visit to another timeline, from ten more scripts.
+- **When they open:** once the first ordinary journey with the crew is home, for whoever has been talked to, and Bob. They're under the journeys on Crew.
+- **Same rules** as journeys with the crew, and still one person at a time. Each brings 10 dubbloons, however long, because six more places to begin would otherwise pay faster than staying with one friend. Never stopping for two years brings about 1,800, and the shop still holds more than that and Bob's together (`timelines.test.ts`).
+- **Prizes** stand on a ledge over the cabin desk.
+- **Death isn't in any of them.** The river and the people having tea touch on souls in the scripts, and here they don't.
+- Words in `timelineLines.ts`, jobs in `timelineJobs.ts` (room `timeline`), rules in `sailings.ts`. Saved in `sailings`, with no new fields. Check: `node scripts/timelines-check.cjs [base] [folder] [phone|large|ship]`.
+
 ### Stories by fans
 
 bobdub said yes to “a way for fans to write a crew adventure and send it to you. You'd choose which ones go in”.
 
 - **On Crew**, in a fold of its own: stories to read, a place to write one, and a box to open one somebody sent. Everyone has it, whichever paths they chose.
 - **Writing:** scenes, who speaks and what they say, characters of your own, and a choice for the reader if you like. “How the crew talk” is there to help. Drafts are kept with the voyage.
-- **Sending:** still no server. The app turns the story into plain words, and the writer opens GitHub with it, copies it, shares it or saves it as a file. The writer picks the name to show, and has to tick the permissions first.
+- **Sending:** still no server. The app turns the story into plain words, and the writer copies it, shares it or saves it as a file. bobdub is choosing where fans should post them (25 December 2026), and each place will add a button. The writer picks the name to show, and has to tick the permissions first.
 - **Saying yes:** bobdub tells Claude which one, and it is added as one text file. The steps, credit and permission are in [`fan-stories.md`](fan-stories.md).
 - Writing one earns nothing, on purpose. The example, “The Extra Door”, was written for the app.
 
