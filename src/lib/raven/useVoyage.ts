@@ -8,7 +8,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react"
 import { applyAction, localDay, rollDay, startVoyage, type Voyage, type VoyageAction } from "./voyage"
-import { deleteVoyage, readVoyage, replaceDamaged, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
+import { askToKeepQuietly, deleteVoyage, readVoyage, replaceDamaged, SaveError, savesSupported, writeVoyage, type SaveErrorCode } from "./save"
 
 /**
  * - loading: reading the member's save.
@@ -204,6 +204,7 @@ export class PlayerStore {
         try {
           this.revision = await writeVoyage(this.owner, target, this.revision)
           this.pending.splice(0, count)
+          if (target.stars.length) askToKeepQuietly()
         } catch (e) {
           if (codeOf(e) !== "stale" || ++conflicts > MAX_CONFLICT_RETRIES) throw e
           // Another tab or device-session wrote first: reload and reapply our own distinct ticks on top.

@@ -5,9 +5,10 @@
  * first, replaces nothing until the player says so, and can be undone while
  * the page is open.
  */
-import { useEffect, useId, useRef, useState, type FormEvent } from "react"
-import { MAX_COPY_BYTES, contents, copyName, lastCopied, makeCopy, noteCopied, openCopy, type Copy } from "../../../lib/raven/backup"
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react"
+import { MAX_COPY_BYTES, contents, copyDue, copyName, lastCopied, makeCopy, noteCopied, openCopy, putOffCopy, type Copy } from "../../../lib/raven/backup"
 import { MIN_PHRASE, lockSupported, phraseLongEnough } from "../../../lib/raven/lockbox"
+import { askToKeep, keptForGood } from "../../../lib/raven/save"
 import { localDay, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 import "./RavenPaths.css"
 
@@ -49,7 +50,7 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
       a.download = name
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 60_000)
-      void navigator.storage?.persist?.().catch(() => false)
+      void askToKeep()
       noteCopied(now)
       setLast(now)
       setPhrase("")
@@ -149,7 +150,12 @@ export function OpenCopy({ voyage, onRestore, onProved }: { /** Null when the sa
       await read(f.size > MAX_COPY_BYTES ? "" : await f.text())
     }, "This browser couldn’t read the file. Nothing here has changed.")
   }
-  const swap = (to: Voyage, then: Step) => run(async () => (await onRestore!(to), setStep(then)), `The copy couldn’t be saved in this browser, so ${voyage ? "your voyage is just as it was" : "nothing here has changed"}.`)
+  const swap = (to: Voyage, then: Step) => run(async () => {
+      await onRestore!(to)
+      // They have a copy: they just opened it.
+      if (then.is === "opened") putOffCopy(new Date())
+      setStep(then)
+    },  `The copy couldn’t be saved in this browser, so ${voyage ? "your voyage is just as it was" : "nothing here has changed"}.`)
 
   return (
     <div className="raven-copy">
@@ -261,12 +267,94 @@ export function DamagedSave({ onRestore }: { onRestore: Restore }) {
   )
 }
 
+/**
+ * On Today, after the first week and then at most once in three months: offers
+ * to save a copy. Shows nothing the rest of the time, and “Not now” is a full answer.
+ */
+export function CopyReminder({ voyage }: { voyage: Voyage }) {
+  // Settled for the day, so the card stays to say where the file went.
+  const due = useMemo(() => copyDue(voyage), [voyage.day]) // eslint-disable-line react-hooks/exhaustive-deps
+  const last = useMemo(lastCopied, [voyage.day]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [step, setStep] = useState<"offer" | "save" | "later">("offer")
+  const next = useRef<HTMLDivElement>(null)
+  // The button that was pressed is gone, so carry on from what replaced it.
+  useEffect(() => {
+    if (step !== "offer") next.current?.focus()
+  }, [step])
+  if (!due) return null
+  return (
+    <section aria-labelledby="raven-keep" className="raven-panel__card">
+      <h3 id="raven-keep">Keep your stars safe</h3>
+      {step === "offer" && (
+        <>
+          <p>
+            Your voyage has {contents(voyage)}, and it’s kept only in this browser. A copy means a lost phone or a cleared browser can’t take it.
+            {last && ` Your last copy is from ${longDate(last)}.`}
+          </p>
+          <div className="raven-panel__row">
+            <button type="button" onClick={() => setStep("save")}>
+              Make a copy
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                putOffCopy(new Date())
+                setStep("later")
+              }}
+            >
+              Not now
+            </button>
+          </div>
+        </>
+      )}
+      <div ref={next} tabIndex={-1}>
+        {step === "save" && <SaveCopy voyage={voyage} />}
+        {step === "later" && <p>That’s fine. It’s on the You page whenever you’d like it.</p>}
+      </div>
+    </section>
+  )
+}
+
+/** Whether the browser has promised to keep the voyage, and a way to ask it. */
+function KeepHere() {
+  const [kept, setKept] = useState<boolean | null>(null)
+  const [refused, setRefused] = useState(false)
+  const said = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    let here = true
+    void keptForGood().then((k) => here && setKept(k))
+    return () => void (here = false)
+  }, [])
+  if (kept === null) return null
+  const ask = async () => {
+    const yes = await askToKeep()
+    setKept(yes)
+    setRefused(!yes)
+    if (yes) said.current?.focus()
+  }
+  return (
+    <>
+      <p role="status" ref={said} tabIndex={-1}>
+        {kept
+          ? "This browser has agreed not to clear your voyage by itself. Clearing its data yourself, or losing the device, would still take it, so a copy is worth having."
+          : refused && "This browser said no for now. Nothing has changed, and a copy will keep your voyage safe."}
+      </p>
+      {!kept && (
+        <button type="button" onClick={() => void ask()}>
+          Ask this browser to keep my voyage
+        </button>
+      )}
+    </>
+  )
+}
+
 /** On the You page, for everyone. */
 export function BackupCard({ voyage, onRestore }: { voyage: Voyage; onRestore?: Restore }) {
   return (
     <section aria-labelledby="raven-backup" className="raven-panel__card">
       <h3 id="raven-backup">Save a copy</h3>
       <p>Your voyage is kept only in this browser. A copy means a lost phone or a cleared browser can’t take your stars.</p>
+      <KeepHere />
       <details className="raven-panel__more">
         <summary>Save a copy now</summary>
         <SaveCopy voyage={voyage} />

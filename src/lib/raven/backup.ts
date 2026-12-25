@@ -10,6 +10,7 @@
  * A file can come from anywhere, so its shape is checked before it is opened.
  * Parts this version doesn't know are kept, so a newer copy loses nothing.
  */
+import { caredDays } from "./care"
 import { isLesson } from "./lessons"
 import { isLocked, lock, unlock, type Locked } from "./lockbox"
 import { VOYAGE_VERSION, localDay, type Voyage } from "./voyage"
@@ -181,22 +182,46 @@ export function contents(v: Voyage): string {
   return parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}`
 }
 
-const LAST = "raven.copied"
-
-/** The day the last copy was made in this browser, for the player to see. Nobody is reminded. */
-export function lastCopied(): Date | null {
+const readDate = (key: string): Date | null => {
   try {
-    const t = Date.parse(localStorage.getItem(LAST) ?? "")
+    const t = Date.parse(localStorage.getItem(key) ?? "")
     return Number.isNaN(t) ? null : new Date(t)
   } catch {
     return null
   }
 }
-
-export function noteCopied(now: Date): void {
+const writeDate = (key: string, d: Date): void => {
   try {
-    localStorage.setItem(LAST, now.toISOString())
+    localStorage.setItem(key, d.toISOString())
   } catch {
     // Storage refused: the copy is still saved.
   }
+}
+
+const LAST = "raven.copied"
+
+/** The day the last copy was made in this browser, for the player to see and for `copyDue`. */
+export const lastCopied = (): Date | null => readDate(LAST)
+export const noteCopied = (now: Date): void => writeDate(LAST, now)
+
+const LATER = "raven.copyLater"
+
+/** The day someone said “Not now”, or opened a copy, which means they have one. */
+export const lastPutOff = (): Date | null => readDate(LATER)
+export const putOffCopy = (now: Date): void => writeDate(LATER, now)
+
+/** Days from the first star before a copy is suggested, and the different days there must be something from. */
+export const COPY_AFTER = 7
+export const COPY_AFTER_USED = 3
+/** Days between suggestions, whether the last one was taken or put off. */
+export const COPY_AGAIN = 90
+
+const daysFrom = (a: string, b: string) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000)
+
+/** Whether to suggest saving a copy: after the first week, and then at most once in three months. */
+export function copyDue(v: Voyage, copied: Date | null = lastCopied(), later: Date | null = lastPutOff()): boolean {
+  const days = caredDays(v)
+  if (!v.stars.length || days.length < COPY_AFTER_USED || daysFrom(days[0], v.day) < COPY_AFTER) return false
+  // A copy or a “Not now” from before this voyage began was about another one.
+  return ![copied, later].some((d) => d && localDay(d) >= days[0] && daysFrom(localDay(d), v.day) < COPY_AGAIN)
 }

@@ -370,3 +370,38 @@ describe("reset my voyage", () => {
     expect(g.getSnapshot().voyage?.stars).toEqual([])
   })
 })
+
+describe("asking the browser to keep the save", () => {
+  afterEach(() => vi.unstubAllGlobals())
+  const browser = (userAgent: string) => {
+    const persist = vi.fn(async () => true)
+    vi.stubGlobal("navigator", { userAgent, storage: { persisted: async () => false, persist } })
+    return persist
+  }
+  const play = async (owner: string) => {
+    const store = new PlayerStore(owner)
+    await waitFor(() => expect(store.getSnapshot().status).toBe("ready"))
+    return store
+  }
+
+  it("asks once, and only when there is a star to lose", async () => {
+    const persist = browser("Chrome/143")
+    const store = await play("alice")
+    store.dispatch({ type: "setMainGoal", text: "Rest" })
+    await waitFor(async () => expect((await readVoyage("alice"))?.value.mainGoal).toBe("Rest"))
+    expect(persist).not.toHaveBeenCalled()
+    store.dispatch({ type: "finish", id: "bed" })
+    await waitFor(() => expect(persist).toHaveBeenCalledTimes(1))
+    store.dispatch({ type: "finish", id: "wash" })
+    await waitFor(async () => expect((await readVoyage("alice"))?.revision).toBeGreaterThan(2))
+    expect(persist).toHaveBeenCalledTimes(1)
+  })
+
+  it("leaves Firefox, which would interrupt with a question, until someone presses", async () => {
+    const persist = browser("Mozilla/5.0 Gecko/20100101 Firefox/146.0")
+    const store = await play("alice")
+    store.dispatch({ type: "finish", id: "bed" })
+    await waitFor(async () => expect((await readVoyage("alice"))?.value.stars).toHaveLength(1))
+    expect(persist).not.toHaveBeenCalled()
+  })
+})
