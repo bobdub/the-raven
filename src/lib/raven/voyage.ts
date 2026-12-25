@@ -23,7 +23,7 @@ import { placeKnown } from "./careLines"
 import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeDoubloons, type DoubloonBook, type DoubloonChange } from "./doubloons"
 import { changeFriends, type FriendBook, type FriendChange } from "./friends"
-import { changeSailings, type Sailing, type SailingChange } from "./sailings"
+import { changeSailings, harderOpen, routeFor, type Sailing, type SailingChange } from "./sailings"
 import { changeSickBay, type SickBayBook, type SickBayChange } from "./sickBay"
 import { formConstellations, hangLantern, nameConstellation, sendLight, stowLantern, type Lantern, type SkyEntry } from "./sky"
 
@@ -454,6 +454,7 @@ export const deathInvited = (v: Voyage): boolean => friendDays(v, "death") > 0
 export function questOpen(v: Voyage, q: CatalogueQuest): boolean {
   if (q.room === "trail") return q.giverId !== "death" || deathInvited(v)
   if (q.room === "journey") return friendDays(v, q.giverId) > 0
+  if (q.room === "timeline") return harderOpen(v, routeFor(q.id)!.id)
   if (q.room === "place") return placeKnown(q.id, tripsHeard(v))
   return q.chapter ? chapterOpen(v, q.chapter) : roomOpen(v)
 }

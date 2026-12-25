@@ -8,7 +8,7 @@
 import { tripsHeard } from "./care"
 import { PLACE_TRIPS, placeKnown, type Adventure, type Place } from "./careLines"
 import { catalogueQuest, type CatalogueQuest } from "./questCatalogue"
-import { CREW_JOURNEYS, prizeGrade, prizes, routeFor, routeOf, storyOf, type SailingId } from "./sailings"
+import { CREW_JOURNEYS, OTHER_TIMELINES, prizeGrade, prizes, routeFor, routeOf, storyOf, type SailingId, type VoyageRoute } from "./sailings"
 import type { Voyage } from "./voyage"
 
 export interface PlaceState {
@@ -49,10 +49,16 @@ export function shelfTop(v: Voyage): Array<{ icon: string | null; prize?: { colo
   return [...keepsakes(v).map(({ place, found }) => spot(routeFor(place.quest)!.id, found ? place.icon : null)), spot("tavern", null), spot("flower", null)]
 }
 
+type OnLedge = { icon: string; name: string; prize: { colours: readonly string[]; grade: number } }
+
 /** The best prize from each journey with the crew, for the ledge over the bunk. An empty place is null. */
-export function crewLedge(v: Voyage): Array<{ icon: string; name: string; prize: { colours: readonly string[]; grade: number } } | null> {
+export const crewLedge = (v: Voyage): Array<OnLedge | null> => bestFrom(v, CREW_JOURNEYS)
+/** The same from each other timeline, for the ledge over the desk. */
+export const timelineLedge = (v: Voyage): Array<OnLedge | null> => bestFrom(v, OTHER_TIMELINES)
+
+function bestFrom(v: Voyage, routes: readonly VoyageRoute[]): Array<OnLedge | null> {
   const won = prizes(v)
-  return CREW_JOURNEYS.map(({ id, colours }) => {
+  return routes.map(({ id, colours }) => {
     const best = won.find((s) => s.voyage === id)
     return best ? { ...storyOf(id, best.level).prize, prize: { colours, grade: prizeGrade(best.level) } } : null
   })

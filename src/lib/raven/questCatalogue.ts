@@ -13,6 +13,7 @@
  * no quest asks about weight, health readings or medication.
  */
 import type { Line } from "./crew"
+import { TIMELINE_JOBS } from "./timelineJobs"
 import type { Course, GoalId } from "./voyage"
 
 /**
@@ -32,8 +33,8 @@ export const LIFE_AREAS: Readonly<Record<LifeArea, string>> = {
   creative: "Creative life",
 }
 
-/** Where the quest is offered. The control room (bridge), galley, trail, place and journey quests belong to no chapter. */
-export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail" | "place" | "journey"
+/** Where the quest is offered. The control room (bridge), galley, trail, place, journey and timeline quests belong to no chapter. */
+export type Room = "tavern" | "porthole" | "bridge" | "galley" | "trail" | "place" | "journey" | "timeline"
 
 /** The crew ids from talk.ts that give catalogue quests. Kept as a string union so this file imports no values. */
 export type QuestGiverId = "otto" | "mike" | "bob" | "robert" | "edworthy" | "dan" | "roger" | "botty" | "death" | "storyella"
@@ -1290,6 +1291,7 @@ export const QUEST_CATALOGUE: readonly CatalogueQuest[] = [
     result: "Death puts the milk in the fridge, and a second cup on the table.",
     clue: "A second cup, out on the table.",
   },
+  ...TIMELINE_JOBS,
 ]
 
 /** The catalogue entry for a goal id, if it is a catalogue quest. */

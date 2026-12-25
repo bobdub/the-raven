@@ -123,11 +123,11 @@ export function Keepsake({ icon, position, prize }: { icon: string; position: [n
   )
 }
 
-/** Over the bunk: what came back from the journeys with the crew, each always in its own place. It isn't there until the first one is. */
-export function CrewLedge({ prizes }: { prizes: ReadonlyArray<Brought | null> }) {
+/** Over the bunk: what came back from the journeys with the crew, or from other timelines, each always in its own place. It isn't there until the first one is. */
+export function CrewLedge({ prizes, name = "crew-ledge" }: { prizes: ReadonlyArray<Brought | null>; name?: string }) {
   const step = 0.17
   return (
-    <group name="crew-ledge" userData={{ prizes: prizes.filter(Boolean).length }}>
+    <group name={name} userData={{ prizes: prizes.filter(Boolean).length }}>
       <mesh>
         <boxGeometry args={[prizes.length * step + 0.06, 0.04, 0.16]} />
         <meshStandardMaterial color={WOOD} roughness={0.75} />
