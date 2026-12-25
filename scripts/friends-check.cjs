@@ -9,6 +9,7 @@ const BASE = process.argv[2] || "http://localhost:4173/"
 const SHOTS = process.argv[3]
 const MODE = process.argv[4] || "phone"
 const SHIP = MODE === "ship"
+/** Only Ben gets the 3D ship. Drawing two without a graphics card is too slow to press anything. */
 const GL = SHIP ? ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] : ["--disable-gpu", "--disable-3d-apis"]
 let failed = 0
 const check = (name, ok) => {
@@ -16,15 +17,16 @@ const check = (name, ok) => {
   if (!ok) failed++
 }
 ;(async () => {
-  const browser = await chromium.launch({ args: GL })
-  const person = async (hour) => {
-    const ctx = await browser.newContext({ viewport: MODE === "phone" || MODE === "large" ? { width: 390, height: 844 } : { width: 1280, height: 800 }, deviceScaleFactor: SHOTS ? 2 : 1, permissions: ["clipboard-read", "clipboard-write"] })
+  const plain = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
+  const browser = SHIP ? await chromium.launch({ args: GL }) : plain
+  const person = async (hour, browser) => {
+    const ctx = await browser.newContext({ viewport: MODE === "phone" || MODE === "large" ? { width: 390, height: 844 } : { width: 1280, height: 800 }, deviceScaleFactor: SHOTS && !SHIP ? 2 : 1, permissions: ["clipboard-read", "clipboard-write"] })
     await ctx.addInitScript((large) => {
       localStorage.setItem("raven.adult", "yes")
       if (large) addEventListener("DOMContentLoaded", () => (document.documentElement.style.fontSize = "200%"))
     }, MODE === "large")
     const page = await ctx.newPage()
-    page.setDefaultTimeout(8000)
+    page.setDefaultTimeout(SHIP ? 30000 : 8000)
     const errors = []
     const outside = []
     page.on("pageerror", (e) => errors.push(e.message))
@@ -37,7 +39,7 @@ const check = (name, ok) => {
       await button("Step aboard").click()
       await button("Go straight in").click({ timeout: 2500 }).catch(() => {})
     }
-    const sees = (text) => page.getByText(text).first().waitFor({ timeout: 8000 }).then(() => true, () => false)
+    const sees = (text) => page.getByText(text).first().waitFor({ timeout: SHIP ? 30000 : 8000 }).then(() => true, () => false)
     const saved = () => page.waitForTimeout(500)
     const message = async () => {
       await button("Copy the message").click()
@@ -70,7 +72,7 @@ const check = (name, ok) => {
     await p.page.screenshot({ path: `${SHOTS}/${MODE}-${name}.png` })
   }
 
-  const [a, b] = await Promise.all([person(9), person(10)])
+  const [a, b] = await Promise.all([person(9, plain), person(10, browser)])
   await Promise.all([a.at(0), b.at(0)])
   await a.page.goto(BASE)
   await a.board()
@@ -200,7 +202,7 @@ const check = (name, ok) => {
     await shot(b, "11-cabin")
   }
   for (const [who, p] of [["Anna", a], ["Ben", b]]) check(`${who}’s app contacted nobody and had no errors ${[...p.outside, ...p.errors].join(" ")}`, !p.outside.length && !p.errors.length)
-  await browser.close()
+  await Promise.all([browser.close(), plain.close()])
   console.log(failed ? `${failed} failed` : "All passed")
   process.exit(failed ? 1 : 0)
 })().catch((e) => {
