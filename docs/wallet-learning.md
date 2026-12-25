@@ -27,6 +27,26 @@ Trading uses Botty's beans, so nothing suggests what a real token is worth.
 
 Botty's shelf, on the wallet page, has six small things for the practice wallet: three for the pocket and three covers. They change how it looks and nothing else. All six cost 180 gems and there are 120 to earn, so there is a choice to make. Anything can go back for exactly what it cost. The code is `src/lib/raven/walletShelf.ts`.
 
+## The tavern: a token economy to practise in
+
+bobdub, 25 December 2026: “we need to bring the system onboard so we can start learning what it means to be part of a token economy”. It is on the wallet page, under **The tavern's token economy**. Rules are in `walletTavern.ts`, pages in `RavenWalletTavern.tsx`.
+
+There are 1,000 Tavern Tokens and no more are made. Each is always with the player, with the crew, in the vault or locked for a bounty, and a test checks that over thousands of random moves.
+
+| Part | What the player does | What it shows |
+| --- | --- | --- |
+| Take a turn | Does something with one of the crew, once a week. Both are paid | A token reward is for taking part, and it takes two |
+| The bounty board | Reads what counts as done, hands work in, and is accepted or declined | Pay is locked first. Read the terms. The last place can go to somebody else. One offer in week 2, and every third week after, is a trap that asks for a recovery phrase |
+| Put up a bounty of your own | Locks their own Creator Token, says what done means, then judges three pieces of work | A loose ending brings arguments. What isn't paid comes back |
+| The donation board | Gives to the vault or buys a round. Counts the board by amount, or by how much people had | A gift buys nothing. Spending isn't giving. Rankings depend on how you count |
+| Where every token went | Reads the record | A ledger shows where a token went, and can't make anybody want one |
+
+When the vault runs low, some of the crew's bounties can't go up. Giving is what brings them back, and at least one is always up.
+
+**What it copies from Swarm Space** (release 0.310, `574a98b`, read on 25 December 2026): the pay locked before a bounty goes up, a task and “done when”, places, accept or decline, trying again after a decline, one payment for each person, the rest going back, notes that every peer can read, and drinks filling the vault without counting as gifts.
+
+**Where it is simpler:** the crew answer at once, where a real maker may take a while. The crew's bounties are paid from the vault, where a real one is paid by the token's own creator. Real donations support the Market Vault and don't pay for bounties directly. Airdrops, drops and mining aren't in it.
+
 ## Real money help
 
 The page links to a public or not-for-profit service for New Zealand, Australia, the United Kingdom, the United States and Canada. The American and Canadian pages explain how to find a counsellor, and some of those charge, so the links say so. Checked on 25 December 2026. Look at them again before a public release.
@@ -42,8 +62,9 @@ Browser: `node scripts/wallet-check.cjs [base] [screenshot folder] phone|desktop
 4. No price, launch cost or unlock rate from Swarm Space is stated, and no gain is promised.
 5. A trophy and its ten Raven Gems are given once. Stars never change. Gems spent on the shelf always come back in full.
 6. Only the trophies, the wallet's address and cards, the token's name and things from the shelf are saved. Poems, lines and proposals are not.
-7. Nothing contacts another server.
-8. Everything can be played on a phone, on a desktop and with large text, without scrolling sideways.
+7. At the tavern, no Tavern Token is ever made or lost, nobody can give or lock what they haven't got, and what somebody hands in is never saved.
+8. Nothing contacts another server.
+9. Everything can be played on a phone, on a desktop and with large text, without scrolling sideways.
 
 Still to do by hand: a real phone, a screen reader, and people who have never used a wallet.
 

@@ -38,6 +38,15 @@ bobdub chose suggestions 8 to 11 of [“How The Raven could improve”](https://
 - **Where they are:** the question about the pace and the way back show on Today only when there is something to answer, and never on a Rough or Low day unless the list is asked for. The rest is in a goal's own menu, under “Off the list” below the list, and under Reminders on You. Check: `node scripts/goals-check.cjs [base] [folder] [phone|large]`.
 - Rules in `longRun.ts`, `pace.ts` and `calendar.ts`, words in `goalLines.ts`, cards in `RavenGoals.tsx` and `RavenCalendar.tsx`. Saved as `pace`, `aside`, `back` and a goal's `after`, all optional.
 
+### Practising a token economy (25 December 2026)
+
+bobdub: token rewards, bounties and the donation board will be real in Swarm Space, “so we need to bring the system onboard so we can start learning what it means to be part of a token economy”. This changes the 24 December decision for practice only.
+
+- **On the wallet page:** take a turn, the bounty board, a bounty of your own, the donation board, and a record of where every token went. Weeks pass only when pressed.
+- **Tavern Tokens work only in the app.** Goals, stars and self-care never earn them, and nothing on the page says a token will be worth anything.
+- Saved as `paths.purse.tavern`, optional. One that doesn't add up starts again, and the rest of the save is kept.
+- What it copies from Swarm Space, and where it is simpler, is in [`wallet-learning.md`](wallet-learning.md). Check: `node scripts/wallet-check.cjs [base] [folder] [phone|desktop|large]`.
+
 ### The lore is gospel (26 December 2026)
 
 bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at the top of [`dwmw-canon.md`](dwmw-canon.md) and in `CLAUDE.md`. Every line in the app was read against the show's own episode descriptions, and what disagreed was changed: Mythtropica is a golden planet with glass bridges and eyes in its clouds, Death and Storyella are married, his tutorial is four minutes long, and dubbloons have Bob's face on them. Harder voyages and crew journeys now say that they are new stories and not from the show. No saved name or id changed. Histories the show doesn't have, such as the tavern's fire and The Raven's builders, came out of the stories for a morning, and went back in when bobdub asked for the old versions. Botty's last note used to say the wallet was with a friend. bobdub chose to change it, and it now says that nobody knows, and to bring a friend. bobdub then said “its ok for us to add to the story and make new stories”, so new stories no longer wait for a yes. They are listed on the canon page under New for The Raven. Later the same day bobdub said “its ok for there to be contradictions and alternative timelines - everything can be accommodated - treat it as an open source project”, so the rule no longer bans contradicting the show, and nobody needs to pick the true version. bobdub also said the app may use story from all their scripts, released or not, and the canon page now has what those say.

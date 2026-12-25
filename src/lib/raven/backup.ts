@@ -135,7 +135,7 @@ const voyageShape = shape({
       sails: opt(list(shape({ t: str, p: str, w: (x) => Number.isSafeInteger(x) && (x as number) >= 0, d: (x) => Number.isSafeInteger(x) && (x as number) > 0, day: opt(day), theirs: opt((x) => x === "aboard" || x === "done"), told: opt(bool), home: opt(day) }))),
     }),
   ),
-  paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })), visit: opt(shape({ practised: opt(bool), went: opt(str) })) })),
+  paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)), tavern: opt(obj) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })), visit: opt(shape({ practised: opt(bool), went: opt(str) })) })),
 })
 
 const parse = (text: string): unknown => {

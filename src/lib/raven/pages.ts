@@ -84,6 +84,7 @@ export const FINDS: readonly Find[] = [
   { label: "Swarm Space lessons", page: "join", at: "raven-lessons" },
   { label: "Your practice wallet", page: "wallet", at: "raven-purse" },
   { label: "Things to do with a wallet", page: "wallet", at: "raven-doing" },
+  { label: "Practice bounties, token rewards and the donation board", page: "wallet", at: "raven-tavern-board" },
   { label: "Write to the crew", page: "crew", at: "raven-chat" },
   { label: "Talk to the crew", page: "crew", at: "raven-talk" },
   { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },

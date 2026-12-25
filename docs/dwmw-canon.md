@@ -193,6 +193,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
 | Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
+| The tavern’s token economy: the crew’s twelve bounties, what they say to work that’s handed in, the turns with Mike, Otto and Dan, what the crew hand in for the player’s own bounty, who gives what, and M1ke, who is a scam and not a character | `walletTavern.ts`, `RavenWalletTavern.tsx` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
 | Ember growing up aboard: her six ages, the five natures she can take on, her habits and scales, her pictures and what the crew say about her. It is only about life on The Raven, and takes nothing from the Embers saga and adds nothing to it | `ember.ts`, `emberLines.ts`, `RavenEmberPicture.tsx`, `RavenEmberFigure.tsx` |
 | Pictures of Bob in the five places, drawn for this app | `public/raven/places/`, made by `scripts/art/draw-places.cjs` |
