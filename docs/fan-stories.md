@@ -4,7 +4,7 @@ Fans write a crew adventure in the app, on **Crew**, under “Stories by fans, a
 
 ## For bobdub
 
-**1. A story arrives** as words or a file, wherever the fan sends it. bobdub is choosing one or two public places for them.
+**1. A story arrives** in the comments under [The Raven Fan Stories](https://www.youtube.com/shorts/XkiHNE_Kkws) on YouTube. Look in “Held for review” in YouTube Studio too, because YouTube may hold some long comments there. Somebody may also send you one directly, as words or a file.
 
 **2. Read it** right there, or as a reader would: copy the whole story, open The Raven, and go to Crew → Stories by fans, and yours → Read a story somebody sent you. A long one may come in parts. Paste them in one after another.
 
@@ -34,5 +34,5 @@ You don't need to touch any code. A story appears for everybody the next time th
 - Drafts are saved as `stories`, encrypted with the voyage and included in saved copies. Older saves open as before.
 - A story has up to 8 scenes of 12 lines. Each scene can end with a choice of two, and each choice brings one line before the story carries on.
 - The hints before sending (Lord Edworthy's title, Botty's capitals, the wallet, anything that looks private) never stop a story.
-- **Adding a place:** put its name, address and a short note in `PLACES` in `stories.ts`, once bobdub has chosen it. Each one adds a button that copies the story and opens the place. With none, the writer still has copy, share and save. Give a place that limits a post a `max`, and longer stories are copied in parts, split between scenes. A YouTube comment holds 10,000 characters; most stories fit in one. Never put anybody's own address there.
+- **Adding a place:** put its name, address and a short note in `PLACES` in `stories.ts`, once bobdub has chosen it. Each one adds a button that copies the story and opens the place.. Give a place that limits a post a `max`, and longer stories are copied in parts, split between scenes. A YouTube comment holds 10,000 characters; most stories fit in one. Never put anybody's own address there.
 - Check: `node scripts/stories-check.cjs [base] [folder] [phone|large|desktop]`.

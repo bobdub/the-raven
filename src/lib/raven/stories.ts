@@ -273,7 +273,10 @@ export interface Place {
  *
  * A YouTube comment holds 10,000 characters, so give YouTube `max: 9500`.
  */
-export const PLACES: readonly Place[] = []
+export const PLACES: readonly Place[] = [
+  // “The Raven Fan Stories”, on the show's own channel. bobdub, 26 December 2026.
+  { name: "YouTube", url: "https://www.youtube.com/shorts/XkiHNE_Kkws", about: "Paste it as a comment under the fan stories video. You need a YouTube account, and your account’s name shows beside it.", max: 9500 },
+]
 
 /** The words in as few posts as will hold them, parted between scenes. Pasted one after another they are whole again. */
 export function inParts(words: string, max = Infinity): string[] {
