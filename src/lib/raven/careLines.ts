@@ -408,7 +408,7 @@ export const FRIEND_MORE: Record<CrewId, readonly [string, string, string, strin
 export const EMBER_HATCHES: readonly Line[] = [
   bob("The rock’s got a face."),
   line("Ember", "(sneezes one small spark, and looks as surprised as you do)"),
-  line("Mike", "Dude. That’s a baby dragon. I’m a whole other thing. Hey, little dude."),
+  line("Mike", "Dude. That’s a baby dragon. I’m a whole other dragon, and only some days. Hey, little dude."),
   bob("She’s called Ember. I asked her. She glowed at that one."),
 ]
 

@@ -2,16 +2,23 @@
 
 One place to check a character, a place or an episode before writing a line for The Raven. Written 24 December 2026 at bobdub's request.
 
-## The rule: the lore is gospel
+## The rule: the lore is gospel, and it has room for everyone
 
-> “I really really want the lore of DWMW to be gospel.” bobdub, 26 December 2026
+> “I really really want the lore of DWMW to be gospel.”
 >
-> “its ok for us to add to the story and make new stories” bobdub, later the same day
+> “its ok for us to add to the story and make new stories”
+>
+> “its ok for there to be contradictions and alternative timelines - everything can be accommodated - treat it as an open source project”
+>
+> bobdub, 26 December 2026, in that order
 
-1. **The show comes first.** Nothing in The Raven may contradict it. If a feature, a joke or a picture disagrees with the lore, the feature, joke or picture changes.
-2. **New stories are welcome.** Where the lore is silent, The Raven can add to it, and doesn't need to ask first. A new story grows from the show, never contradicts it, and never says that it came from an episode. List it under [New for The Raven](#new-for-the-raven) in the same pull request.
-3. **Every fact has a source.** The strongest is what bobdub says, then an episode and its script, then its own description, then the world guide and brief. A title alone proves nothing about a story.
-4. **The show can always overrule it.** If a later episode or bobdub says something different, the new story changes. The wallet, and a crew member's past, are still bobdub's to write.
+1. **Start from the show.** Know what it says before you add to it. Characters should sound like themselves in every timeline.
+2. **New stories are welcome.** They don't need to ask first. List each one under [New for The Raven](#new-for-the-raven) in the same pull request, and never say that it came from an episode.
+3. **Versions may disagree.** Episodes, scripts and the app can each tell it differently, as alternative timelines. Nothing has to be deleted, and nobody has to pick the true one. Within one story, stay consistent.
+4. **Every fact names its source,** so anyone can see which telling it belongs to: bobdub, an episode, a script, the world guide or the app.
+5. **bobdub's own rulings hold in every timeline aboard.** They are below.
+
+**The rulings.** Bob is she. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike is sometimes a dragon, but never Ember. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
 
 **Three kinds of thing live here, and they stay apart.**
 
@@ -26,7 +33,7 @@ If something isn't here, the show hasn't said. Add to it with care, and list wha
 ## The world · Established
 
 - **Dude, Where's My Wallet?** is collaborative surreal science-fiction comedy. Something ordinary goes wrong, the consequences grow, and nobody announces the joke.
-- **Mike's wallet has not been found.** Nobody aboard knows where it is, and nobody is hiding it. A line may joke about looking. It may not say, or hint, that a character knows.
+- **Mike's wallet has not been found.** Nobody aboard knows where it is, and nobody is hiding it. A line may joke about looking. Aboard The Raven, a story ends with it still missing.
 - **bobdub** is the creator and a performer. In the app they are not a character.
 
 ## Characters · Established
@@ -34,7 +41,7 @@ If something isn't here, the show hasn't said. Add to it with care, and list wha
 | Who | What they look like | How they are |
 | --- | --- | --- |
 | **Bob the Green Cat** | A green cat | She. Speaks. Curious, affectionate, asks the devastatingly obvious question. A member of the crew with her own priorities. The companion who welcomes people aboard |
-| **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Not a dragon, and never Ember** |
+| **Mike** | Adult reptilian humanoid. Charcoal scales, backward spines, molten orange cracks, gold-orange eyes, black sci-fi jacket with orange panels | Practical, mellow, dry. Spots the physical thing that's wrong. Lost his wallet. **Sometimes a dragon, never Ember** (bobdub, 26 December 2026) |
 | **Captain Otto** | Long white hair and beard, layered dark robes, leather, worn red cloth. A plasma cutlass, or a bass | Monk-pirate. Conviction and philosophy; takes the smallest journey seriously. Drawn to buried treasure, and has an enormous pipe with nothing in it. In *Death's Throne* he is also the old ferryman of the River of Souls |
 | **Roger** | The ship's voice, from the instruments | Literal, precise, too helpful. Records everything |
 | **Lord Edworthy** | Tall, thin, pale, dark curls, navy and gold coat, ruffled shirt, flask | Always a Lord: every line, label and button says “Lord Edworthy”, never “Edworthy” (bobdub, 26 December 2026). Grandly courteous. Unfinished lists. Insists that we should advertise (bobdub, 24 December 2026). Has a trading bot, on a USB drive in his cufflink. His flask is a family heirloom (*Roleplay 7*) |
@@ -74,7 +81,7 @@ Agreed with bobdub on 25 December 2026, after the chat had drifted into kind que
 2. Are the crew talking to each other? One person being kind at the player is not a scene.
 3. Is it free of advice, praise, pep and “how does that make you feel”? If it could go on a poster, cut it.
 4. Did somebody explain the joke? Cut that line too.
-5. Does it stay inside the canon above? No invented past, no hint about the wallet.
+5. Does it start from the lore above, and stay consistent within its own story?
 
 **On a bad day** the joke is on the ship, never on the player or their trouble. Care is something somebody does: a chair, a towel, a cup. A scene never ends by handing the player a question. In grief, and while somebody is still talking, the crew do less.
 
@@ -120,13 +127,36 @@ Name the episode and the scene whenever a line or a job uses one.
 | **Death's Throne 1 to 4** (on Sloppy Jo Videos) | Death keeps the River of Souls, and weighs each soul in a black iron kettle, in his apron. He grows weary and leaves, and Otto rows him away. He climbs the Nine Layers, and tells a man to call him John. From bobdub's own scripts |
 | **Mythtropica, [Episode 1](https://www.youtube.com/watch?v=PpXRIBRxzaM)** | Storyland has imploded. Death wants a home for Storyella, and bread. An open umbrella drifts past and nobody mentions it. The golden planet appears. Death looks at it and says “Zeus” |
 | **Mythtropica, [Plato Wings](https://www.youtube.com/watch?v=CqZNxCr806c)** | Zeus on his throne. The ship's wings turn to wax. The alarm says the wallet seed probability is 100%. “Mike, is the wallet a myth?” “I guess at this point it must be.” Death and Storyella vanish |
-| **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death. What the gifts and the news are isn't known here |
+| **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death (see [From the scripts](#from-the-scripts--episode-only)) |
 | **[The Dragon's Liquidity](https://www.youtube.com/watch?v=T--P1ehLpvA)** | Otto leads Lord Edworthy and Bob into a volcano, past a dragon's bones, to a fortune in golden bobdubloons with **Bob's face on them**. Back at the tavern nobody can afford a drink. They build a jetty, and there is a shanty |
 | **[The Memory Garden, Episode 1](https://www.youtube.com/watch?v=kHmBpECjT7U)** | Death's wedding. Roger picks up a personal-object beacon. “Mine?” says Bob. “Do not pick the flowers. Do not enter a memory in which you appear.” The First Orchard has been sealed for 900,000 rotations |
 | **[Nothing To Trade With](https://www.youtube.com/watch?v=1XctRJN94N0)** (The Swarm, Episode 3) | Barter Bay. Plants have boundaries, drones need permits, receipts have lives. Honey for coolant, a fish called Wallet, a crab with a use for a tiny spoon |
 | **DWMW Underground: [The Tobacconist](https://www.youtube.com/watch?v=JqqnlB-OdNI), [The Tube View Dilemma](https://www.youtube.com/watch?v=w3rBwlS44y8), [The Lost Cat](https://www.youtube.com/watch?v=gejqoT0EyP8)** | A wreck in the Sea of Green, the Island of Despair and moss peddlers. Trapped in the television. Waller the cat, a way station called The Last Stop and a dragon who drinks tea |
 
 **Where the episode facts come from.** Rows with a link are taken from that episode's own description on YouTube, read on 26 December 2026. Three of them carry whole scenes: *Mythtropica* Episode 1, *Plato Wings* and *The Memory Garden*. YouTube wouldn't play the episodes themselves here, so anything only seen or heard on screen is still missing.
+
+## From the scripts · Episode only
+
+Read from bobdub's own scripts, 26 December 2026. Each fact names its script. These are all fine to use in a story. A script can differ from the episode that aired, and several were never made. Where two disagree, both can stand.
+
+| What | Script |
+| --- | --- |
+| Death and the Fairy have a **son, the Boy**, who calls him “Da”. They live in a house beneath the mountain. Neighbours: Sue with the blueberries, Jack at the forge, Jill at the tavern *Potions of Ale*, Cane with the still | *Death's Throne 6* |
+| Death found the Fairy fading under a dead apple tree, and sat beside her because he didn't know what else to do | *The Wedding* |
+| Death learns that dogs have names. His river helpers are Vessa, Korren and Miro. His kettle whistles “Hot Cross Buns” | *Death's Throne* 1 to 4 |
+| Death does crosswords, and goes out for a complicated coffee | *Sucked into the Ded*, *The Machine that Talked Back* |
+| The Muse's gifts: Otto has the **Compass of Possibility**, Mike the **Rune of Revision**, Roger the **Eye of Patterns**, Bob the **Warning of the Unlikely** | *The Volcano of Imagination* |
+| Her news: Death has been taken, and is held in a prison of black glass. Fragments of Memory, Change and Choice open the way to him. The guide is Mark, in a cloak | *The Volcano of Imagination* |
+| Mike built Botty a tiny universe, and waved at him every night. Botty gets the room opposite Lord Edworthy's, with a brass key and dreadful wallpaper | *Off Switch* |
+| Browkoski mends the wall, loses at darts to himself, and learns to use the door | *Off Switch* |
+| Lord Edworthy once swapped three chickens for a horse, and the horse ate the chickens | *Botty Learns Trading* |
+| Lord Edworthy has a free railway pass behind his cuff, from a great-great-grandfather who built one. Otto's tobacco tin was his father's | *Return to Sender* |
+| Bob runs the Green Cat Detective Agency, and a mouse called Squeaks looks after its website | *Return to Sender* |
+| Piano Land, or Zebra World, has keys big enough to jump on, and Chord Police. Bob gets everyone out with three notes of “Hot Cross Buns” | *Zebra World* |
+| Planet Recurra is teal, and thinking about the wallet sends you back to where you landed | *The Kid* |
+| Every landing is a crash, and Otto calls it a landing. If he finds a button, he presses it | Several |
+
+**The wallet in the scripts.** Mike holds it for a moment in *Sucked into the Ded*, and leaves it under the teapot in *Off Switch*. Bob posts it home in *Return to Sender*, and gets it back at the end of *The Memory Garden*. Every one of those can be true somewhere. Aboard The Raven it is still missing.
 
 ## Approved for The Raven · bobdub
 
@@ -173,7 +203,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Gentle movement added to the approved pictures of Roger, Robert, Edworthy, Dan, Botty, Death and Storyella: a slow drift, breathing lights, sparks, petals and steam. No face or pose is changed | `public/raven/crew/`, made by `scripts/art/move-portraits.py` |
 | The plain sign on each creator shelf: a wallet, a cube, a note, a signal, a spiral and a moon | `creators.ts` |
 
-**A rule for these.** A crew member can have an odd afternoon. They can't be given a childhood, a family, a former job, a secret about the wallet or a past with another character, beyond what the show itself says (Death and Storyella are married). Those are bobdub's to write.
+**A crew member's past.** The app used to rule these out. A story may now give somebody a past, as one telling among others, and says so in its row above. Keep it kind, and keep it theirs: the show's own version comes first.
 
 ## Audit, 24 December 2026
 
@@ -197,11 +227,20 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 
 **What the wallet is for.** “Dude, where is my wallet” is a device to get people setting up a wallet and minting their own token, as a way to practise financial responsibility and freedom.
 
-## Questions only bobdub can answer
+## Where the tellings differ
 
-1. **Whose wallet is it?** The world guide and most episodes say Mike's. *The Wedding* and *The Memory Garden* say Bob's. The app says Mike's.
+Nobody needs to choose. This is what the app usually does, and a story may follow another version if it stays consistent.
 
-bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. Only what has been released is written on this page. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
+| | The app usually says | Also told |
+| --- | --- | --- |
+| Whose wallet | Mike's | Bob's, in *The Wedding* and *The Memory Garden* |
+| Mike | Reptilian, and sometimes a dragon | Part dragon, breathing flame, in *The Macaroni Test* |
+| Death's looks | A man in an apron | A skull and bony fingers, in two later parts of *Death's Throne* |
+| Botty and Browkoski | Two characters | One turns into the other, in two scripts that weren't made |
+| Storyella | Says only “oooooooooo” | Speaks in words, in *The Wedding* and *Mythtropica* Episode 1 |
+| The Trading Dimension | Candlestick trees | Candlesticks “like skyscrapers”, in the script |
+
+bobdub supplied the show's scripts on 26 December 2026. bobdub said the app may use story from all of them, released or not (26 December 2026). The scripts themselves stay out of this repository, and so do long quotes from them. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
 
 ## Artwork still needed
 
