@@ -6,6 +6,15 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+**Harder voyages.** bobdub: “after each journey is done another more difficult journey version must replace the journey - or voyage - so they are repeatable and each one gives better rewards - bigger and more colourful with more backstory and more difficult to earn - all aimed at strengthening willpower and resilience while receiving encouragement and motivation”.
+
+- **Which voyages:** the seven with something for the player to do: the two story chapters and the five places Bob goes. Her ten other adventures have no job, so they stay as they were.
+- **How hard:** 3 different days at any size, then 5 at the usual size, then 7 with 2 at the bigger size. After the fourth they go on for good, a day longer each time up to 12. The chapters ask for different jobs too. “Keep it gentle” lets every size count.
+- **Willpower and resilience:** from the third, the player picks an “if this gets in the way, I’ll do that” plan before setting out. Days needn't be in a row, nothing runs out, and coming back after a gap is noticed.
+- **Rewards:** a prize that gets bigger and gains colours, 15, 25, 40 and then 10 more dubbloons each time, and another page of the story. Prizes stand on the cabin shelf and on Stars.
+- **Encouragement** is the app's own voice and only says what the player really did. The crew keep to their scenes.
+- Rules in `sailings.ts`, words in `sailingLines.ts`, pages in `RavenSailings.tsx`. Saved as `sailings`; older saves open as before, with a harder version waiting for whatever is already finished. Check: `node scripts/sailings-check.cjs [base] [folder] [phone|large|ship]`.
+
 **The crew talk like the show again.** A visit as somebody having a hard week found the chat asking counsellor's questions and giving advice. Of 700 chat replies, 7 had a second crew member in them. bobdub said it was off course and agreed the style from three samples. Now:
 
 - All ten characters' chat replies are small scenes between the crew, in `chatLines.ts`. There are fewer of them, and each is a scene.
@@ -18,6 +27,12 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 - bobdub said to publish on 26 December 2026 (PR 81).
 
 **Danger in other words (PR 79).** The app notices more ways of saying it, in every box people write in. Published as `36d7158` on 25 December 2026.
+
+**A clearer welcome, and company first (26 December 2026).** bobdub asked for all three.
+
+- The first screen says what the app is, in one line, on phones too.
+- The check-in uses plain words for adults: Rough, Low, So-so, Good, Great. The weather names and pictures are gone. Older check-ins show the new words, and saves are unchanged.
+- After Rough or Low, the crew offer company, and Today puts the list and its jobs away until “Show my list” is pressed. Reminders the person set still show. Sitting with the crew earns nothing and isn't kept (`COMPANY` in `careLines.ts`).
 
 ## Entries from 24 December 2026
 
@@ -159,7 +174,7 @@ npm run dev
 | What this is | bobdub's own self-care app for people to use. Not a collaboration. It was first going to be without 3D; that changed the same day (see **The ship in the app**). | bobdub, 24 December 2026: “my version is not going to be a 3D version it is going to be my own self care app that people can use”, “this is my own thing” |
 | What the app is for | Like Finch, with DWMW themes and characters, as the way in for people who may later join the full community in Swarm Space. The Swarm Space ship built with Q continues separately. | bobdub, 24 December 2026: “I see my app as the version for people who are onbaoarding to a full community experience” |
 | Companions and care | Bob is the companion and welcomes people; the crew can be befriended; mood check-ins, breathing exercises and written reflections; a little dragon called Ember is earned, and will lead into the Ember stories and MintMe. | bobdub, 24 December 2026. The rules and numbers in `care.ts` and the words in `careLines.ts` are Claude's, for bobdub to approve |
-| Real help and moods | “Talk to a real person” still never opens or moves by itself, but Bob's card now points to it after a Stormy or Rainy check-in. Since 25 December 2026 it also opens, with a word from the app, when something typed outside the chat sounds like danger. The words are checked on the device as they are sent, and nothing records that it happened. | Claude's default, changing the 23 December rule that nothing in the log affects it |
+| Real help and moods | “Talk to a real person” still never opens or moves by itself, but Bob's card now points to it after a Rough or Low check-in. Since 25 December 2026 it also opens, with a word from the app, when something typed outside the chat sounds like danger. The words are checked on the device as they are sent, and nothing records that it happened. | Claude's default, changing the 23 December rule that nothing in the log affects it |
 | App rewards | Stars and treasure items, no tokens. One treasure per Silver Star, 14 in all, worked out from the stars and not saved, so it is easy to change. | bobdub, 24 December 2026: “maybe we just use stars and treasure items in this game”. A direction, not final. One per Silver Star, the number and the items are Claude's, for bobdub to approve |
 | Testing and release | bobdub and Otto test it through a Swarm Space project, then it is released to the public. A Swarm Space project can't run an app itself (it has a feed, members and a planner), so the app has its own page on GitHub Pages and the project links to it. The shared ship with Q is for people who graduate from this app. | bobdub, 24 December 2026: “I want otto and I to be able to access it to do testing and development and then release the app to the public” |
 | Other players in the app | Left out for now: company and lights only have pretend crewmates, which would mislead real users. | Claude's default |

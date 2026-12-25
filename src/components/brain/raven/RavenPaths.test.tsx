@@ -28,7 +28,7 @@ describe("the two paths", () => {
     expect(screen.getByRole("button", { name: "Carry on" })).toBeDisabled()
     await press(/^Join the crew/)
     await press("Carry on")
-    // Straight to the crew: no breathing, no weather.
+    // Straight to the crew: no breathing, no check-in.
     expect(screen.getByText(/These are the others/)).toBeInTheDocument()
     await press("Next")
     expect(screen.queryByText("Care:")).toBeNull()

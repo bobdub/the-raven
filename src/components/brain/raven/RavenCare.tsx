@@ -11,6 +11,7 @@ import {
   bobState,
   emberState,
   isFriend,
+  lowToday,
   pawsToday,
   tripsHeard,
   type CareChange,
@@ -22,6 +23,7 @@ import {
   BREATH_ADVICE,
   BREATH_DONE,
   BREATH_WORDS,
+  COMPANY,
   EMBER_BOOKS,
   EMBER_HATCHES,
   EMBER_LINES,
@@ -32,7 +34,7 @@ import {
   WELCOME,
   adventure,
   breathAt,
-  moodLine,
+  moodLines,
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
 import { journeyFind } from "../../../lib/raven/doubloons"
@@ -224,14 +226,14 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
           </ul>
           <Lines lines={mine ? WELCOME.round : WELCOME.round.slice(1)} motion={motion} label="What Bob says" />
           <button type="button" className="raven-panel__primary" onClick={done}>
-            {mine ? "Start my day" : "Come aboard"}
+            {mine && !lowToday(voyage) ? "Start my day" : "Come aboard"}
           </button>
         </section>
       )}
       {step !== "round" && step !== "choose" && (
         <p>
           <button type="button" onClick={done}>
-            {mine ? "Straight to my day" : "Straight in"}
+            {mine && !lowToday(voyage) ? "Straight to my day" : "Straight in"}
           </button>
         </p>
       )}
@@ -435,16 +437,57 @@ export function FriendNote({ voyage, crew }: { voyage: Voyage; crew: CrewId }) {
 
 // ── Mood ───────────────────────────────────────────────────────────────
 
+/**
+ * After a Rough or Low check-in: somebody to sit with, before anything to do.
+ * It asks for nothing, earns nothing and isn't kept.
+ */
+export function SitWithCrew({ motion, children }: { motion: boolean; children?: ReactNode }) {
+  const [sat, setSat] = useState(0)
+  return (
+    <>
+      <div role="status">{sat > 0 && <Lines lines={COMPANY[(sat - 1) % COMPANY.length]} motion={motion} label="Who’s here" />}</div>
+      <div className="raven-panel__row">
+        <button type="button" onClick={() => setSat(sat + 1)}>
+          {sat ? "Stay a bit longer" : "Sit with the crew"}
+        </button>
+        {children}
+      </div>
+    </>
+  )
+}
+
+/** Today, on a day like that. The list is put away until it's asked for. */
+export function CompanyFirst({ motion, onWrite, onBreathe, onList }: { motion: boolean; onWrite: () => void; onBreathe: () => void; onList: () => void }) {
+  return (
+    <section aria-labelledby="raven-company-first" className="raven-panel__card raven-panel__card--next">
+      <h3 id="raven-company-first">Company first</h3>
+      <p>Your list is put away. Nothing on it is late, and it’s fine if it stays there today.</p>
+      <SitWithCrew motion={motion}>
+        <button type="button" onClick={onWrite}>
+          Write to one of them
+        </button>
+        <button type="button" onClick={onBreathe}>
+          Breathe for a minute
+        </button>
+      </SitWithCrew>
+      <p>
+        <button type="button" onClick={onList}>
+          Show my list
+        </button>
+      </p>
+    </section>
+  )
+}
+
 export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
   const moods = voyage.care?.moods ?? []
   const last = moods.at(-1)
   const [answered, setAnswered] = useState<Mood | null>(null)
   const [sure, setSure] = useState(false)
-  const icon = (m: Mood) => MOODS[m - 1]
   return (
     <section aria-labelledby="raven-mood" className="raven-panel__card">
-      <h3 id="raven-mood">What’s your weather?</h3>
-      <div className="raven-care__moods" role="group" aria-label="Your weather right now">
+      <h3 id="raven-mood">Right now I’m…</h3>
+      <div className="raven-care__moods" role="group" aria-label="How you are right now">
         {MOODS.map((m) => (
           <button
             key={m.mood}
@@ -456,7 +499,6 @@ export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
               onAction({ type: "care", change: { do: "mood", id: newId(), mood: m.mood } })
             }}
           >
-            <span aria-hidden="true">{m.icon}</span>
             {m.label}
           </button>
         ))}
@@ -464,22 +506,23 @@ export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
       <div role="status">
         {answered && (
           <>
-            <Lines lines={[moodLine(answered, moods.length)]} motion={motion} label="What Bob says" />
+            <Lines lines={moodLines(answered, moods.length)} motion={motion} label="What the crew say" />
             {answered <= 2 && <p>{LOW_MOOD_HELP}</p>}
           </>
         )}
       </div>
-      {!answered && <p className="raven-panel__giver">Every weather counts the same. Check in as often as you like, or not at all.</p>}
+      {answered !== null && answered <= 2 && <SitWithCrew key={answered} motion={motion} />}
+      {!answered && <p className="raven-panel__giver">Every answer counts the same. Check in as often as you like, or not at all.</p>}
       {last && (
         <details className="raven-panel__more" onToggle={() => setSure(false)}>
-          <summary>Your weather lately</summary>
+          <summary>How you’ve been lately</summary>
           <ul className="raven-panel__clues">
             {moods
               .slice(-14)
               .reverse()
               .map((m) => (
                 <li key={m.id}>
-                  <span aria-hidden="true">{icon(m.mood).icon}</span> {icon(m.mood).label}, {m.day}
+                  {MOODS[m.mood - 1].label}, {m.day}
                 </li>
               ))}
           </ul>

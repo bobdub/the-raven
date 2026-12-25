@@ -74,6 +74,8 @@ async function copy() {
   await page.getByLabel("Its phrase").fill(PHRASE)
   await page.getByLabel("Its phrase").press("Enter")
   await page.locator(".raven-panel__danger").first().click()
+  // The copy is in place, and saved, once the pages show.
+  await button("Today").first().waitFor()
   await page.waitForTimeout(1000)
   await page.reload()
   await enlarge()
@@ -81,9 +83,10 @@ async function copy() {
   if (SHIP) {
     await button("Today").first().waitFor()
     await shot("cabin")
-    await page.mouse.move(400, 300)
+    const right = page.getByRole("button", { name: "Move right" })
+    await right.hover()
     await page.mouse.down()
-    await page.mouse.move(150, 300, { steps: 8 })
+    await page.waitForTimeout(+(process.env.TURN || 4000))
     await page.mouse.up()
     await shot("shelf")
     await go("Stars")

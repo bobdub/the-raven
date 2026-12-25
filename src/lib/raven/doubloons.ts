@@ -11,7 +11,7 @@
  *
  * - Found: Bob brings some home from every journey, the same for everybody.
  *   Worked out from the save, so journeys made before dubbloons count too, and
- *   nothing found can be lost or farmed.
+ *   nothing found can be lost or farmed. Harder voyages bring more (sailings.ts).
  * - Spent: on things for the cabin. Each is bought once and kept. Nothing sells
  *   out, goes up in price or is only here today.
  * - Given: to the crew, or to a real person as a code the player sends

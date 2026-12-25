@@ -24,7 +24,7 @@ export const WELCOME = {
     bob("You don’t have to do anything yet. I’m going to go and lie down."),
   ],
   settle: [bob("Shall we just stop for a minute first? I’m lying down already. I’m very good at it."), bob("I breathe in. Then I breathe out. That’s the whole trick.")],
-  mood: [bob("What’s the weather like in you?"), bob("There isn’t a right one. I’m a cat. I like all the windows.")],
+  mood: [bob("How are you?"), bob("There isn’t a right answer. I asked the kettle, and it just got hot.")],
   crew: [bob("These are the others. They’re nice. One of them is a bit on fire."), bob("You can talk to them whenever you like. Or just wave.")],
   round: [
     bob("That’s everything, I think. There’s a list, but it can’t chase you. It hasn’t got legs."),
@@ -34,24 +34,52 @@ export const WELCOME = {
 
 // ── Mood ───────────────────────────────────────────────────────────────
 
-export const MOODS: ReadonlyArray<{ mood: Mood; icon: string; label: string }> = [
-  { mood: 1, icon: "⛈️", label: "Stormy" },
-  { mood: 2, icon: "🌧️", label: "Rainy" },
-  { mood: 3, icon: "☁️", label: "Cloudy" },
-  { mood: 4, icon: "🌤️", label: "Fair" },
-  { mood: 5, icon: "☀️", label: "Sunny" },
+/** Plain words for adults, and no pictures (bobdub, 26 December 2026). */
+export const MOODS: ReadonlyArray<{ mood: Mood; label: string }> = [
+  { mood: 1, label: "Rough" },
+  { mood: 2, label: "Low" },
+  { mood: 3, label: "So-so" },
+  { mood: 4, label: "Good" },
+  { mood: 5, label: "Great" },
 ]
 
-const MOOD_LINES: Record<Mood, string[]> = {
-  1: ["That’s a lot of weather. Can I sit next to you while it does that?", "Storms are loud. You don’t have to do anything about it. I’ll stay on this side of you."],
-  2: ["Is it the kind you go out in, or the kind you watch from the window?", "I don’t like getting wet either. We could stay in."],
-  3: ["Clouds are just the sky having a blanket. Do you want one too?", "Not sunny, not raining. That’s most days. I’ve counted."],
-  4: ["Is there a warm bit? I’ll come and lie in it.", "Fair is good. Fair is when I do the windowsill."],
-  5: ["Can I have the end of it? Just the bit by your feet.", "It’s bright in here. Was that you?"],
+const MOOD_LINES: Record<Mood, Line[][]> = {
+  1: [
+    [bob("(gets off the towel)"), line("Mike", "She never gets off the towel."), bob("They can have this end.")],
+    [bob("I’m going to sit here."), line("Roger", "For how long?"), bob("I haven’t brought anything else to do.")],
+  ],
+  2: [
+    [bob("Move over a bit."), line("Roger", "There is one chair."), bob("That’s why.")],
+    [line("Mike", "I can be quiet, dude."), line("Roger", "You are humming."), line("Mike", "That’s just the lava.")],
+  ],
+  3: [
+    [bob("Is that the one in the middle?"), line("Roger", "It is."), bob("I like the middle. It’s where the warm bit is.")],
+    [bob("That’s most days."), line("Roger", "Fifty-one per cent of them."), bob("I said most.")],
+  ],
+  4: [
+    [bob("Good. Is there any left?"), line("Roger", "It is not a food."), bob("I’ll wait.")],
+    [bob("Can I sit in it?"), line("Roger", "It is a mood, Bob."), bob("(sits in it)")],
+  ],
+  5: [
+    [bob("Was that you, or was it lunch?"), line("Mike", "Could be both, dude."), bob("It’s usually lunch.")],
+    [line("Roger", "I have put the good news on every screen."), bob("That’s my paw."), line("Roger", "It is good news.")],
+  ],
 }
 
-/** What Bob says to the n-th check-in. */
-export const moodLine = (mood: Mood, n: number): Line => bob(MOOD_LINES[mood][n % MOOD_LINES[mood].length])
+/** What happens aboard at the n-th check-in. */
+export const moodLines = (mood: Mood, n: number): readonly Line[] => MOOD_LINES[mood][n % MOOD_LINES[mood].length]
+
+/** Somebody to sit with after a Rough or Low check-in. Nobody asks for anything, and Death only comes when invited. */
+export const COMPANY: ReadonlyArray<readonly Line[]> = [
+  [bob("(gets into your lap)"), line("Roger", "Is there a plan?"), bob("This is it.")],
+  [line("Mike", "I brought a blanket."), line("Roger", "That is the chart."), line("Mike", "It’s a warm chart.")],
+  [line("Lord Edworthy", "I have come to do nothing with you."), line("Roger", "He has brought notes."), line("Lord Edworthy", "One likes to do it properly.")],
+  [line("Dan", "(sits down with a jar)"), line("Mike", "What’s in the jar?"), line("Dan", "Quiet. I’ve left the lid off.")],
+  [line("Captain Otto", "I shall sit here and say nothing."), bob("You’ve said that twice."), line("Captain Otto", "(says nothing, quite loudly)")],
+  [line("Robert", "I’ve dimmed the stars a bit."), line("Roger", "You have dimmed the corridor."), line("Robert", "Somebody’ll be glad of it.")],
+  [line("Botty", "I HAVE SWITCHED TO QUIET MODE."), bob("You’re still shouting."), line("Botty", "(one small light) there. i found it.")],
+  [line("Roger", "Nobody else is expected."), bob("Who’s that knocking?"), line("Roger", "That is Mike. He is already in.")],
+]
 
 /** Shown with the two lowest moods. Points at real people and never guesses at a reason. */
 export const LOW_MOOD_HELP = "Bob is good company, but she’s a made-up cat. If this feels like too much to carry, open “Talk to a real person” on this page."

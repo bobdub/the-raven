@@ -56,6 +56,7 @@ From bobdub, 24 December 2026: “Bob must be the companion - and so must the DW
 - **Bob the Green Cat** welcomes people on their first visit: hello, a minute of breathing, how they are, the crew, and what's here. Each part can be skipped, and **Straight to my day** is always there.
 - **Bob's adventures.** After three small things in a day (a goal, a check-in, a breath or a page), Bob can go out. She is home in half an hour, or by the next day, with a story. One a day, 15 stories so far.
 - **Places Bob has been.** Five of her stories happen somewhere from the show: Pirate Bay, the Five Pools, the Trading Dimension, the Dead Internet Dimension and Mythtropica. Each names its episode, and opens one small optional job from the crew. The first time it's done, Bob's keepsake goes on the shelf. Nobody needs to have watched anything.
+- **Harder voyages.** Once a place’s job or a story chapter has been finished, a harder version takes its place, and a harder one after that, for as long as somebody likes. Each asks for more days, brings a bigger and more colourful prize and more dubbloons, and tells more of the place’s story. Days never need to be in a row. They wait off the page on a Rough or Low day.
 - **Aboard just now.** On Today, a small scene of what the crew are doing at this time of day. There is nothing to do and nothing to earn.
 - **The creator shelves.** On the Crew page, and one press from Today: Dude, Where's My Wallet?, DWMW Underground, Sloppy Jo Videos, Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada, each with its credits. Free to watch with nothing done first. No stars for watching. bobdub gave the channel addresses for the last three (PR 70).
 - **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend. It never fades.
@@ -67,7 +68,7 @@ Bob never gets hungry, ill or sad, and an absence changes nothing.
 
 ## Care
 
-- **Mood check-in:** five kinds of weather. Every one counts the same. After the two lowest, Bob's card points to **Talk to a real person**.
+- **Mood check-in:** Rough, Low, So-so, Good or Great, in plain words for adults (bobdub, 26 December 2026). Every one counts the same. After Rough or Low, the crew offer to sit with the person, and Today puts the list away until “Show my list” is pressed. Then Bob's card points to **Talk to a real person**.
 - **Breathing:** three exercises, for 1, 3 or 5 minutes. The first follows [the NHS exercise](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/), five in and five out. Stopping early still counts.
 - **Reflections:** a question from the crew and a page to write on. Pages can be thrown away for good.
 

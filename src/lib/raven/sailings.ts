@@ -279,7 +279,7 @@ export function whatItTook(v: Voyage, s: Sailing): string {
   const p = progressOf(v, s)
   const back = comebacks(p)
   const parts = [`You went back to it on ${p.days} different days`]
-  if (needsOf(s.voyage, s.level).bigger) parts.push(`${p.bigger} of them at the bigger size`)
+  if (needsOf(s.voyage, s.level).bigger) parts.push(`${p.bigger === p.days ? "all" : p.bigger} of them at the bigger size`)
   const end = back ? ` ${back === 1 ? "Once" : back === 2 ? "Twice" : `${back} times`} you’d left it for a while, and you came back. That’s what resilience is.` : " Nobody made you do any of them."
   return `${parts.join(", ")}.${end}`
 }

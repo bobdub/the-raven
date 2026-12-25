@@ -94,7 +94,7 @@ function Needs({ at, voyage }: { at: SailingState; voyage: Voyage }) {
   return (
     <ul className="raven-panel__clues">
       <li>
-        {one ? `“${goal?.label ?? one.label}”` : "Any of the crew’s jobs here"}, on {needs.days} different days{got(progress?.days ?? 0, needs.days)}
+        {one ? `“${goal?.label ?? one.label}”` : "Any of this voyage’s jobs"}, on {needs.days} different days{got(progress?.days ?? 0, needs.days)}
       </li>
       {!one && (
         <li>
@@ -263,6 +263,7 @@ export function SailingPanel({ id, voyage, onAction, motion }: Props & { id: Sai
               Put “{catalogueQuest(route.quests[0])!.label}” back on my list
             </button>
           )}
+          {!progress!.ready && at.offList && !place && <p>None of its jobs is on your list just now. The crew have them on the Crew page, under “{route.name}”.</p>}
           {hint && hinted && (
             <button type="button" onClick={() => onAction({ type: "replace", id: hint.id, route: hint.to })}>
               {hint.to === "stretch" ? "Try the bigger size" : "Use the usual size"} of “{labelFor({ ...hinted, route: null })}”

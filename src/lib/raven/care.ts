@@ -164,3 +164,9 @@ export function friendLabel(v: Voyage, crew: CrewId): string | null {
 
 /** Friends tell you something they don't tell everyone. */
 export const isFriend = (v: Voyage, crew: CrewId): boolean => friendDays(v, crew) >= FRIEND_LEVELS[1].days
+
+/** The last check-in today was Rough or Low, so company comes before the list. Gives that check-in's id. */
+export const lowToday = (v: Voyage): string | null => {
+  const last = v.care?.moods?.at(-1)
+  return last && last.day === v.day && last.mood <= 2 ? last.id : null
+}
