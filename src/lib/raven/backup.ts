@@ -70,7 +70,8 @@ const voyageShape = shape({
   version: (x) => x === VOYAGE_VERSION,
   day,
   mainGoal: str,
-  goals: list(shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week") })),
+  goals: list(shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week"), on: opt(list((x) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 6)), once: opt(bool), when: opt((x) => x === "morning" || x === "afternoon" || x === "evening") })),
+  past: opt((x) => obj(x) && Object.values(x).every(str)),
   completed: list(shape({ occurrence: str, goal: str, day, route, rank })),
   steps: list(str),
   stars: list(shape({ source: str, colour, occurrence: (x) => x === null || str(x), rank })),
@@ -103,6 +104,8 @@ const voyageShape = shape({
     shape({
       bought: opt(list(shape({ id: str, paid: (x) => num(x) && (x as number) >= 0, day }))),
       crew: opt((x) => obj(x) && Object.values(x).every((n) => num(n) && (n as number) >= 0)),
+      away: opt(list(str)),
+      boat: opt((x) => Number.isSafeInteger(x) && (x as number) >= 0),
       sent: opt(list(shape({ code: str, day }))),
       opened: opt(list(shape({ code: str, day }))),
     }),

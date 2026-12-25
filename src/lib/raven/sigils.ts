@@ -12,6 +12,9 @@ import type { LocalDay, Voyage } from "./voyage"
 /** Different days that bring each line. */
 export const SIGIL_DAYS = [1, 3, 7, 14, 30, 60] as const
 
+/** Days between the lights that gather round a finished mark. */
+export const LIGHT_DAYS = 30
+
 type SigilId = Exclude<ChartId, "silver">
 
 /** Six strokes each, in a 24 by 24 box, in the order they appear. */
@@ -40,6 +43,8 @@ export interface Sigil {
   days: number
   /** How many of the six lines are drawn. */
   lines: number
+  /** Once it is finished, a light for every 30 days more. There is always another. */
+  lights: number
   /** Something was added today, so the newest line glows. */
   today: boolean
 }
@@ -53,6 +58,6 @@ export function sigils(v: Voyage): Sigil[] {
   }
   return CHARTS.filter((c) => days.has(c.id)).map((chart) => {
     const d = days.get(chart.id)!
-    return { chart, days: d.size, lines: SIGIL_DAYS.filter((n) => d.size >= n).length, today: d.has(v.day) }
+    return { chart, days: d.size, lines: SIGIL_DAYS.filter((n) => d.size >= n).length, lights: Math.max(0, Math.floor((d.size - SIGIL_DAYS[SIGIL_DAYS.length - 1]) / LIGHT_DAYS)), today: d.has(v.day) }
   })
 }

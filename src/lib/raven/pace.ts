@@ -69,7 +69,7 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
     stretches: 1,
     up: 21,
     floor: 7,
-    summary: "Every job and every step still earns a star. A star cluster now comes every 6 goals.",
+    summary: "Every job and every step still earns a star. A star cluster now comes every 6 goals, once a day at most.",
   },
   3: {
     tier: 3,
@@ -80,7 +80,7 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
     stretches: 1,
     up: 28,
     floor: 11,
-    summary: "Every job earns its star. A split goal earns it when every step is done, not for each step. A star cluster comes every 7 goals.",
+    summary: "Every job earns its star. A split goal earns it when every step is done, not for each step. A star cluster comes every 7 goals, once a day at most.",
   },
   4: {
     tier: 4,
@@ -91,7 +91,7 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
     stretches: 2,
     up: 36,
     floor: 16,
-    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 8 goals.",
+    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 8 goals, once a day at most.",
   },
   5: {
     tier: 5,
@@ -102,7 +102,7 @@ export const PACE: Readonly<Record<PaceTier, PaceRules>> = {
     stretches: 3,
     up: null,
     floor: 22,
-    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 10 goals.",
+    summary: "Every job earns its star, the smaller version too. A split goal earns it when every step is done. A star cluster comes every 10 goals, once a day at most.",
   },
 }
 
@@ -322,7 +322,7 @@ export const PACE_LINES: Readonly<Record<PaceTier, ReadonlyArray<Said>>> = {
   ],
   4: [
     say("Captain Otto", "Logged. That’s the floor now, not the ceiling. What’s the stretch you’ve been walking past?"),
-    say("Roger", "Recorded. The smaller version no longer earns a star at this pace. You are capable of the full one. I have the data."),
+    say("Roger", "Recorded. I have stopped being surprised by you. I have recorded that as well."),
     say("Mike", "Dude. You’re not the person who needed the tiny version any more. Act like it. Gently. But act like it."),
     say("Lord Edworthy", "Splendidly dispatched. Now: the item you’ve been avoiding. You know the one. I can see it on your face."),
     say("Death", "You can carry more than you think now. Choose the thing you’d be glad to have done, not the easy one."),

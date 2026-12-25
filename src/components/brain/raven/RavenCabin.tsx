@@ -36,8 +36,9 @@ import { TAVERN_BOUNDS, TAVERN_START, TavernRoom } from "./RavenTavern"
 import { CabinBob } from "./RavenBob"
 import { CREW_ROSTER } from "../../../lib/raven/talk"
 import { shelfTop } from "../../../lib/raven/places"
-import { cabinThings, doubloonsShown, purse } from "../../../lib/raven/doubloons"
+import { doubloonsShown, grandShown, onShow, purse } from "../../../lib/raven/doubloons"
 import { EmberCushion, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
+import { GrandThings } from "./RavenGrandThings"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
@@ -439,10 +440,11 @@ function Keepsakes({ voyage, animate, pick }: { voyage: RavenCabinProps["voyage"
       {doubloonsShown(voyage) && (
         <Pickable onPick={() => pick({ kind: "look", target: "doubloons" })}>
           <group position={[0.55, 0, 1.75]} rotation-y={-0.2}>
-            <SeaChest doubloons={purse(voyage)} things={cabinThings(voyage).map((x) => x.icon)} />
+            <SeaChest doubloons={purse(voyage)} things={onShow(voyage)} />
           </group>
         </Pickable>
       )}
+      <GrandThings shown={grandShown(voyage)} animate={animate} />
       {ember !== "none" && (
         <Pickable onPick={() => pick({ kind: "look", target: "ember" })}>
           <group position={[-0.95, 0, 2.1]}>

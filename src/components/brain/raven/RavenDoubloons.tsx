@@ -1,6 +1,6 @@
 /** The Raven · the sea chest: dubbloons Bob brings home, things to buy and people to give them to. The rules are in doubloons.ts. */
-import { useId, useState } from "react"
-import { CREW_GIFTS, FRIEND_GIFTS, WARES, codeIs, crewThanks, doubloonsShown, giftMessage, givenTo, newCode, owns, purse, readCode, type DoubloonChange, type Ware } from "../../../lib/raven/doubloons"
+import { useId, useState, type ReactNode } from "react"
+import { CREW_GIFTS, FRIEND_GIFTS, ON_SHOW, boatNews, cabinThings, codeIs, nextBoat, onShow, stock, crewThanks, doubloonsShown, giftMessage, givenTo, newCode, owns, purse, readCode, type DoubloonChange, type Ware } from "../../../lib/raven/doubloons"
 import type { Line } from "../../../lib/raven/crew"
 import { CREW_ROSTER, type CrewId } from "../../../lib/raven/talk"
 import { deathInvited, type RavenPanelProps } from "../../../lib/raven/voyage"
@@ -15,6 +15,13 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
   if (!doubloonsShown(voyage)) return null
   const have = purse(voyage)
   const change = (c: DoubloonChange) => onAction({ type: "doubloons", change: c })
+  const forSale = stock(voyage).filter((x) => !owns(voyage, x.id))
+  const mine = [...cabinThings(voyage)].reverse()
+  const show = onShow(voyage).map((x) => x.id)
+  const buy = (x: Ware) => {
+    change({ do: "buy", id: x.id })
+    setBought(x)
+  }
   return (
     <section aria-labelledby="raven-doubloons" className="raven-panel__card">
       <h3 id="raven-doubloons">Your sea chest</h3>
@@ -36,43 +43,124 @@ export function Doubloons({ voyage, onAction, motion }: Props) {
             </>
           )}
         </div>
-        <ul className="raven-treasures">
-          {WARES.map((x) => (
-            <li key={x.id}>
-              <span className="raven-treasures__icon" aria-hidden="true">
-                {x.icon}
-              </span>
-              <span className="raven-doubloons__ware">
-                <strong>{x.name}</strong>
-                <span className="raven-panel__giver"> {x.about}</span>
-                {owns(voyage, x.id) ? (
-                  <span className="raven-doubloons__yours">Yours</span>
-                ) : have >= x.price ? (
-                  <button
-                    type="button"
-                    aria-label={`Buy ${lower(x.name)} for ${doubloonWords(x.price)}`}
-                    onClick={() => {
-                      change({ do: "buy", id: x.id })
-                      setBought(x)
-                    }}
-                  >
-                    Buy for {x.price}
-                  </button>
-                ) : (
-                  <span className="raven-doubloons__yours">{doubloonWords(x.price)}</span>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        <Wares wares={forSale.filter((x) => !x.grand)} have={have} buy={buy} />
+        {forSale.some((x) => x.grand) && (
+          <>
+            <h4>Grand things</h4>
+            <p className="raven-panel__giver">These change the cabin itself. They’re worth saving for, and they’ll wait.</p>
+            <Wares wares={forSale.filter((x) => x.grand)} have={have} buy={buy} />
+          </>
+        )}
+        <p className="raven-panel__giver">The supply boat brings something new every month. The next is due on {longDay(nextBoat(voyage)!)}, and everything it has brought stays here.</p>
         <p className="raven-panel__giver">Nothing here sells out or changes price.</p>
       </details>
+
+      {mine.length > 0 && (
+        <details className="raven-panel__more">
+          <summary>What you’ve got ({mine.length})</summary>
+          <p className="raven-panel__giver">The step by your sea chest holds the newest {ON_SHOW}. Put something away to make room for something older.</p>
+          <ul className="raven-treasures">
+            {mine.map((x) => {
+              const away = !!voyage.doubloons?.away?.includes(x.id)
+              const shown = x.grand ? !away : show.includes(x.id)
+              return (
+                <Row key={x.id} ware={x}>
+                  <span className="raven-doubloons__yours">{shown ? "In your cabin" : away ? "Put away" : "Waiting for room"}</span>
+                  <button type="button" aria-label={`${away ? "Put out" : "Put away"} ${lower(x.name)}`} onClick={() => change({ do: "putAway", id: x.id, away: !away })}>
+                    {away ? "Put it out" : "Put it away"}
+                  </button>
+                </Row>
+              )
+            })}
+          </ul>
+        </details>
+      )}
 
       <details className="raven-panel__more">
         <summary>Give some away</summary>
         <GiveCrew voyage={voyage} have={have} motion={motion} change={change} />
         <GiveFriend voyage={voyage} have={have} change={change} />
       </details>
+    </section>
+  )
+}
+
+function Row({ ware, children }: { ware: Ware; children: ReactNode }) {
+  return (
+    <li>
+      <span className="raven-treasures__icon" aria-hidden="true" style={ware.edition ? { borderColor: ware.edition, boxShadow: `0 0 0.75rem ${ware.edition}80` } : undefined}>
+        {ware.icon}
+      </span>
+      <span className="raven-doubloons__ware">
+        <strong>{ware.name}</strong>
+        <span className="raven-panel__giver"> {ware.about}</span>
+        {children}
+      </span>
+    </li>
+  )
+}
+
+const Wares = ({ wares, have, buy }: { wares: readonly Ware[]; have: number; buy: (x: Ware) => void }) => (
+  <ul className="raven-treasures">
+    {wares.map((x) => (
+      <Row key={x.id} ware={x}>
+        {have >= x.price ? (
+          <button type="button" aria-label={`Buy ${lower(x.name)} for ${doubloonWords(x.price)}`} onClick={() => buy(x)}>
+            Buy for {x.price}
+          </button>
+        ) : (
+          <span className="raven-doubloons__yours">{doubloonWords(x.price)}</span>
+        )}
+      </Row>
+    ))}
+  </ul>
+)
+
+const longDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+const times = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`
+
+/** On Today, once a month: who came alongside, what they brought, and what the player has done since the last one. */
+export function SupplyBoat({ voyage, onAction, motion, onChest }: Props & { onChest: () => void }) {
+  const news = boatNews(voyage)
+  if (!news) return null
+  const { n, scene, ware, missed, since } = news
+  const met = () => onAction({ type: "doubloons", change: { do: "meetBoat" } })
+  return (
+    <section aria-labelledby="raven-boat" className="raven-panel__card raven-panel__card--boat">
+      <h3 id="raven-boat">{n === 1 ? "A supply boat has come" : "The supply boat is back"}</h3>
+      <ul className="raven-panel__lines" aria-label="What the crew say">
+        {scene.map((l) => (
+          <Speaker key={l.text} line={l} motion={motion} />
+        ))}
+      </ul>
+      <ul className="raven-treasures">
+        <Row ware={ware}>
+          <span className="raven-doubloons__yours">{doubloonWords(ware.price)}</span>
+        </Row>
+      </ul>
+      {since && (
+        <p>
+          In the last 30 days you did {times(since.jobs, "job")}
+          {since.breaths > 0 && `, stopped to breathe on ${times(since.breaths, "day")}`}
+          {since.stories > 0 && `, and heard ${times(since.stories, "story", "stories")} from Bob`}. That’s all in the log, and it stays there.
+        </p>
+      )}
+      {missed > 0 && <p>{missed === 1 ? "Another boat came while you were out. It left something for you too." : `${missed} other boats came while you were out. They all left something for you.`}</p>}
+      <p className="raven-panel__giver">{n === 1 ? "It comes every month with something new for your cabin. Nothing it brings sells out." : "It’s in your sea chest’s shop now, for good."}</p>
+      <div className="raven-panel__row">
+        <button
+          type="button"
+          onClick={() => {
+            met()
+            onChest()
+          }}
+        >
+          See the shop
+        </button>
+        <button type="button" onClick={met}>
+          Wave it off
+        </button>
+      </div>
     </section>
   )
 }

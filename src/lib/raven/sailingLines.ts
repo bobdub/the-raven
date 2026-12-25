@@ -228,4 +228,52 @@ export const UNCHARTED: ReadonlyArray<Omit<SailingStory, "prize">> = [
     home: [storyella, roger("Translation: she saw you coming from a long way off, and put a light on.")],
     log: "There is a star out here that isn’t on any chart, because it only shows to ships on their way home. Every crew that has seen it has given it a different name. Translated, they all come to about the same thing: oh good, it’s you.",
   },
+  {
+    title: "The buoy that waits",
+    out: [roger("There is a buoy ahead. It is not marking anything."), bob("Maybe it’s having a day off.")],
+    home: [mike("I tied a bit of cloth to it. Felt rude not to."), roger("There were forty-one bits of cloth on it already.")],
+    log: "Nobody put the buoy there. It came loose from a harbour that closed, and drifted until it reached a place where nothing needed marking, and stayed. Crews steer by it now. It marks the place where other people have also been.",
+  },
+  {
+    title: "Two hours of nothing",
+    out: [lord("What is out there?"), roger("Nothing, for two hours."), lord("And after that?"), roger("More of it, but further on.")],
+    home: [dan("There was a lot of nothing. It had knots in it, like wood."), bob("I liked the second hour best.")],
+    log: "The stretch between the last two charts is called the Plain. Old hands say it is the hardest sailing there is, because nothing goes wrong and nobody is watching. They also say it’s where a crew becomes one, though no crew has ever been able to say which day it happened.",
+  },
+  {
+    title: "The borrowed wind",
+    out: [otto("There’s no wind to speak of."), robert("I could lend us some."), otto("Whose is it?"), robert("I’d rather not say.")],
+    home: [robert("I’ve put it back."), mike("It’s got glitter in it, dude."), robert("They’ll be pleased.")],
+    log: "When a ship is becalmed, the custom is to do the small jobs: mend what’s frayed, coil what’s loose, learn the other verse. It doesn’t bring the wind. It does mean that when the wind comes, there’s a ship under it that’s ready to go.",
+  },
+  {
+    title: "The island that wasn’t ready",
+    out: [bob("There’s an island, but it’s only the top."), roger("The rest has not come up yet.")],
+    home: [bob("We told it to take its time."), otto("I left a flag. A small one. It can grow into it.")],
+    log: "New islands come up a hand’s width at a time, mostly at night, and go under again more often than not. Charts leave them out until they have stayed up through one bad winter. Sailors don’t wait for that. They wave.",
+  },
+  {
+    title: "The second captain",
+    out: [otto("Tonight somebody else has the helm."), mike("Who?"), otto("I thought we might see who picks it up.")],
+    home: [roger("The helm was held by nine people, a cat and a cushion."), otto("And here we are.")],
+    log: "The wheel is worn in two places. One is where a captain’s hands go. The other is lower down, on the left, where for years people have reached out in passing to steady it, and carried on to wherever they were going.",
+  },
+  {
+    title: "The letter in the hull",
+    out: [mike("There’s a note behind this panel."), lord("Addressed to whom?"), mike("“Whoever’s fixing this next.”")],
+    home: [mike("I read it. It says which screw’s the awkward one."), lord("And did you reply?"), mike("I put mine behind his.")],
+    log: "There are notes behind most of the panels. They go back a long way, and none of them is signed. The awkward screw. The pipe that knocks but means no harm. One, behind the galley, only says: this took me four goes.",
+  },
+  {
+    title: "The long echo",
+    out: [dan("I sang something out of the hatch last time. It ought to be on its way back."), roger("Expected arrival: when we are nearer.")],
+    home: [dan("It came back lower. It’s been somewhere."), storyella, roger("Translation: she knows the rest of it.")],
+    log: "Sound doesn’t carry out here, and yet on the longest runs crews have always heard singing. The favourite explanation is that it’s their own, from an earlier trip, coming round again. That would account for why everybody knows the words.",
+  },
+  {
+    title: "A light in the same place",
+    out: [robert("The orb’s showing a light, dead ahead."), roger("That is our own stern lamp. We have gone all the way round.")],
+    home: [bob("So we’re behind us?"), otto("We are ahead of who we were. It’s the only race worth the canvas.")],
+    log: "Sail far enough in a straight line and you come up behind yourself. Those who have done it all say the same: the ship in front looked smaller than they remembered, and more tired, and was going along much better than anybody aboard her thought.",
+  },
 ]

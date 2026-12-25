@@ -8,7 +8,7 @@
  * Every talk shows the character's portrait clip as the scene's picture.
  */
 import { lastPressed, thingsIn, type ThingRoom } from "./roomThings"
-import { cabinThings, doubloonsShown, purse } from "./doubloons"
+import { doubloonsShown, onShow, purse } from "./doubloons"
 import { asset } from "./asset"
 import { chestArt } from "./chestArt"
 import { DEFAULT_PREFS, everDone, slippers, type CrewPrefs, type Line } from "./crew"
@@ -18,7 +18,7 @@ import type { SceneArt } from "./scenes"
 import { CLUES_TO_FINALE, chapterOpen, cluesFound, isComplete, roomFinds, roomOpen, type Voyage } from "./voyage"
 import { SHIP_ROOMS, chestLook } from "./rooms"
 import { emberState } from "./care"
-import { TREASURES, treasures } from "./treasures"
+import { treasures } from "./treasures"
 import { constellations } from "./constellations"
 import { chartStars } from "./sky"
 
@@ -350,16 +350,16 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
     }
     case "shelf": {
       const found = treasures(v)
-      if (!found.length) return { text: "Your treasure shelf, with a place for each thing the crew turn up. The first arrives with your first star cluster.", lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
+      if (!found.length) return { text: "Your treasure shelf, with a place for each thing the crew turn up. They come on days you’ve looked after yourself, whatever you did.", lines: say([{ speaker: "Bob", text: "I tried the shelf. It’s good. I left it for you." }]) }
       const last = found[found.length - 1]
       return {
-        text: `Your treasure shelf: ${found.length} of ${TREASURES.length}. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}`,
+        text: `Your treasure shelf: ${found.length} so far. The newest is ${last.name.charAt(0).toLowerCase()}${last.name.slice(1)}. ${last.about}`,
         lines: say([last.found]),
       }
     }
     case "doubloons": {
       const n = purse(v)
-      const things = cabinThings(v)
+      const things = onShow(v)
       const beside = things.length ? ` Beside it: ${things.map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)).join(", ")}.` : ""
       return {
         text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 dubbloon" : `are ${n} dubbloons`} in it.`}${beside}`,

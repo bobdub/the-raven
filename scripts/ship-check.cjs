@@ -125,7 +125,7 @@ const check = (name, ok) => {
   await page.evaluate(() => document.querySelector("[data-raven-log]").scrollTo(0, 0))
   await shot("7-ember-and-treasures")
   await page.getByRole("button", { name: "Look at your treasure shelf" }).click()
-  check("the shelf holds a treasure for each star cluster", (await page.getByText(/Your treasure shelf: [1-9] of 14/).count()) > 0)
+  check("the shelf holds what the crew turned up", (await page.getByText(/Your treasure shelf: [1-9][0-9]* so far/).count()) > 0)
   await page.getByRole("button", { name: "Look at the cushion" }).click()
   check("Ember has a cushion", (await page.getByText("Ember has the good cushion").count()) > 0)
 

@@ -124,10 +124,14 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Every crew job and its lines | `questCatalogue.ts` |
 | What Bob does in the five places, their jobs and their keepsakes. The places and scenes are the show's; her visit is new | `careLines.ts`, `questCatalogue.ts` |
 | Bob's ten other adventures, and Ember's egg coming home on the second | `careLines.ts` |
-| 24 constellation legends and 14 treasures | `legends.ts`, `treasures.ts` |
+| Her 84 further happenings, 29 ways of setting off and 20 return visits | `bobStories.ts` |
+| The supply boat, what it brings and who says what | `supplyBoat.ts` |
+| The six grand things for the cabin, a golden raven and a coloured window of her among them | `doubloons.ts`, `RavenGrandThings.tsx` |
+| Four more things each crew member tells a friend, at 30, 100, 250 and 500 days | `careLines.ts` |
+| 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |
 | Dubbloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
-| The harder voyages: 25 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past | `sailingLines.ts` |
+| The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past | `sailingLines.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |

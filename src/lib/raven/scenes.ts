@@ -7,7 +7,8 @@
  */
 import { asset } from "./asset"
 import { doubloonsFound } from "./doubloons"
-import { TREASURES } from "./treasures"
+import { lowToday } from "./care"
+import { newTreasure } from "./treasures"
 import {
   COURSES,
   COURSE_EPILOGUE,
@@ -92,8 +93,11 @@ const timesDone = (v: Voyage, goal: GoalId) => v.completed.filter((c) => c.goal 
  */
 export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DEFAULT_PREFS, standalone = false): Scene | null {
   if (before === after) return null
-  const newStars = after.stars.filter((s) => !before.stars.some((b) => b.source === s.source))
-  const newDone = after.completed.filter((c) => !before.completed.some((b) => b.occurrence === c.occurrence))
+  // Sets, because after two busy years there are thousands of each.
+  const hadStars = new Set(before.stars.map((s) => s.source))
+  const hadDone = new Set(before.completed.map((c) => c.occurrence))
+  const newStars = after.stars.filter((s) => !hadStars.has(s.source))
+  const newDone = after.completed.filter((c) => !hadDone.has(c.occurrence))
   const lines: Line[] = []
   const results: string[] = []
   let title = ""
@@ -136,11 +140,17 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (reached) {
     const n = progress(after).milestones
     lines.push(...speak(MILESTONE_LINES, prefs))
-    const treasure = standalone ? TREASURES[n - 1] : undefined
-    if (treasure) lines.push(...speak([treasure.found], prefs))
     if (!standalone) lines.push(...speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
-    results.push(standalone ? `Your stars have drawn together, and a cluster joins the chart.${treasure ? ` With it comes a treasure for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.` : ""}` : "A star cluster joins the chart. Practice reward · 1 demo token · no value.")
+    results.push(standalone ? "Your stars have drawn together, and a cluster joins the chart." : "A star cluster joins the chart. Practice reward · 1 demo token · no value.")
     if (after.course === null) lines.push(...speak(COURSE_OFFER, prefs))
+  }
+
+  // On a low day it waits on the shelf without anybody making a thing of it.
+  const treasure = standalone && (newDone.length || !lowToday(after)) ? newTreasure(before, after) : undefined
+  if (treasure) {
+    if (!title) title = "Something has turned up"
+    lines.push(...speak([treasure.found], prefs))
+    results.push(`A treasure has turned up for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.`)
   }
 
   // ── The player's own sky ──

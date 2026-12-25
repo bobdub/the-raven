@@ -17,6 +17,16 @@ import { PACE, paceOn } from "./pace"
  */
 export const MILESTONE_SIZE = PACE[1].silverEvery
 
+/**
+ * From this day a star cluster comes at most once a day. bobdub, 25 December
+ * 2026: “I don't want rewards to become so plentiful that they are not worth
+ * getting”. Every goal still earns its star, however many there are, but the
+ * bigger things follow the days somebody looked after themselves, so twenty
+ * small jobs and three hard ones bring the same. Earlier days keep the rule
+ * they were lived under, so nothing already on a chart changes.
+ */
+export const DAY_RULE_FROM: LocalDay = "2026-12-27"
+
 export interface Progress {
   /** Distinct completed parent occurrences. Steps, ranks and repeats never add to this. */
   goals: number
@@ -29,6 +39,8 @@ export interface Progress {
 interface Walk extends Progress {
   /** Goals the star cluster in progress needs, or null when none is under way. */
   size: number | null
+  /** The last day that brought one. */
+  lastDay: LocalDay | null
   /** The occurrence that brought each star cluster, in order. */
   reachedBy: string[]
 }
@@ -46,22 +58,25 @@ function walk(v: Pick<Voyage, "completed" | "day" | "gentle">): Walk {
   let milestones = 0
   let remainder = 0
   let size: number | null = null
+  let lastDay: LocalDay | null = null
   const reachedBy: string[] = []
   for (const c of v.completed) {
     if (seen.has(c.occurrence)) continue
     seen.add(c.occurrence)
     goals++
+    if (c.day === lastDay && c.day >= DAY_RULE_FROM) continue
     remainder++
     const now = PACE[paceOn(v, c.day).tier].silverEvery
     size = size === null ? now : Math.min(size, now)
     if (remainder >= size) {
       milestones++
       reachedBy.push(c.occurrence)
+      lastDay = c.day
       remainder = 0
       size = null
     }
   }
-  return { goals, milestones, remainder, size, reachedBy }
+  return { goals, milestones, remainder, size, lastDay, reachedBy }
 }
 
 export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progress {
@@ -71,6 +86,11 @@ export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progr
 
 /** The day each star cluster was reached, in order. */
 export const silverDays = (v: Pick<Voyage, "completed" | "day" | "gentle">): LocalDay[] => walk(v).reachedBy.map((o) => o.slice(0, 10))
+
+/** Today’s star cluster is in, so the next one waits for another day. */
+export function clusterInToday(v: Pick<Voyage, "completed" | "day" | "gentle">): boolean {
+  return v.day >= DAY_RULE_FROM && walk(v).lastDay === v.day
+}
 
 /** Goals the next star cluster needs in all, at today's pace. Always more than the goals already logged towards it. */
 export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): number {

@@ -146,8 +146,8 @@ describe("their stories", () => {
   const names = ["Captain Otto", "Mike", "Bob", "Roger", "Robert", "Lord Edworthy", "Dan", "Storyella", "Death", "Botty"]
 
   it("are all different, and spoken by the crew to each other", () => {
-    expect(new Set(all.map((s) => s.title)).size).toBe(25)
-    expect(new Set(all.map((s) => s.log)).size).toBe(25)
+    expect(new Set(all.map((s) => s.title)).size).toBe(33)
+    expect(new Set(all.map((s) => s.log)).size).toBe(33)
     expect(lines.filter((l) => !names.includes(l.speaker))).toEqual([])
     expect(all.filter((s) => new Set(s.home.map((l) => l.speaker)).size < 2)).toEqual([])
     expect(lines.filter((l) => l.speaker === "Botty" && l.text !== l.text.toUpperCase())).toEqual([])

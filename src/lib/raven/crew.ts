@@ -42,6 +42,8 @@ export interface CrewPrefs {
   ship?: boolean
   /** Show star totals in words instead of rows of stars. Off unless switched on. */
   quiet?: boolean
+  /** The whole list, not one task at a time. */
+  list?: boolean
 }
 
 export const DEFAULT_PREFS: CrewPrefs = { dialogue: true, motion: true }
