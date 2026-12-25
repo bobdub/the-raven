@@ -83,6 +83,7 @@ export const FINDS: readonly Find[] = [
   { label: "A guide for the friend who hosts", page: "join", at: "raven-host" },
   { label: "After your first visit", page: "join", at: "raven-after" },
   { label: "Swarm Space lessons", page: "join", at: "raven-lessons" },
+  { label: "Help somebody new, or ask for a helper", page: "join", at: "raven-helpers" },
   { label: "Your practice wallet", page: "wallet", at: "raven-purse" },
   { label: "Things to do with a wallet", page: "wallet", at: "raven-doing" },
   { label: "Write to the crew", page: "crew", at: "raven-chat" },

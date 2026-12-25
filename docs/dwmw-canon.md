@@ -192,6 +192,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. The backstory is about places and things, such as The Raven’s builders and her seventh deck, never a crew member’s past. bobdub said to keep these histories, 26 December 2026. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
+| Helping somebody new: the crew on the three empty seats, Robert pretending to be new without his spectacles, Lord Edworthy pretending to be new as Steve, and the one teabag. Jules and Ash are made up, and aren’t from the show | `helpers.ts` |
 | Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
