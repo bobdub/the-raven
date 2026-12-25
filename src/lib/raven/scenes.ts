@@ -35,6 +35,8 @@ import { CHEST, LAST_PAGE } from "./rooms"
 import { FORMING_LINES, constellations, huntHint, namedLine } from "./constellations"
 import { COMPANY_DONE, COMPANY_GOAL, COMPANY_LABEL } from "./company"
 import { crewmateName } from "./lights"
+import { BACK_LINES, PACE_NOT_NOW, PACE_YES, SEND_OFFS } from "./goalLines"
+import { secondNature } from "./longRun"
 import { CHEST_ART } from "./chestArt"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, lookOf, type Course, type GoalId, type LocalDay, type StarLook, type Voyage } from "./voyage"
 
@@ -193,6 +195,31 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     results.push(option.result, COURSE_EPILOGUE)
   }
 
+  // ── Goals over the years: the pace, a way back, and what has become second nature ──
+  const answer = after.pace?.said?.at(-1)
+  if (answer && (after.pace?.said?.length ?? 0) > (before.pace?.said?.length ?? 0)) {
+    title = answer.yes ? "A new pace, from tomorrow" : "Not now"
+    lines.push(...speak([...(answer.yes ? PACE_YES : PACE_NOT_NOW)], prefs))
+    results.push(answer.yes ? "Today stays as it is. If things get harder, the pace eases by itself." : "Everything stays as it is. Captain Otto won’t ask again for at least a month.")
+  }
+  const hadAside = new Set(before.aside)
+  const aside = (after.aside ?? []).filter((a) => !hadAside.has(a))
+  if (after.back && after.back !== before.back) {
+    title = "Back aboard"
+    lines.push(...speak([...BACK_LINES], prefs))
+    results.push(
+      !after.goals.length
+        ? "An empty list, for whatever you’d like on it. The old goals are resting, and any of them can come back."
+        : aside.length
+          ? `${after.goals.length === 1 ? "One thing" : `${after.goals.length} things`} on the list. The rest are resting, and any of them can come back.`
+          : "Your list is just as you left it.",
+    )
+  } else if (aside.length && aside[0].why === "done") {
+    title = `${labelFor(aside[0].goal)} · second nature`
+    lines.push(...speak([...SEND_OFFS[(secondNature(after).length - 1) % SEND_OFFS.length]], prefs))
+    results.push(`You’ve done it ${timesDone(after, aside[0].goal.id)} times, and it doesn’t need the list any more. Every star stays yours. If you’d like it back, it’s under “Off the list”.`)
+  }
+
   // ── Voyage 2 ──
   const newChapters = (["tavern", "flower"] as const).filter((c) => chapterOpen(after, c) && !chapterOpen(before, c))
   const newQuests = after.goals.filter((g) => catalogueQuest(g.id) && !before.goals.some((b) => b.id === g.id))
@@ -302,7 +329,7 @@ export function welcomeScene(v: Voyage, today: LocalDay, prefs: CrewPrefs = DEFA
     return {
       title: `New pace: ${rules.name}`,
       lines: speak([...PACE_RISE_LINES[rose as Exclude<typeof rose, 1>]], prefs),
-      result: `${result} The crew have raised the pace because your log shows a steady rise. ${rules.summary} If things get harder, the pace eases by itself.`,
+      result: `${result} The new pace starts today. ${rules.summary} If things get harder, the pace eases by itself.`,
       stars: [],
       reward: false,
       art: SCENE_ART.milestone,

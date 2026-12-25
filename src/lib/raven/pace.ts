@@ -11,7 +11,12 @@
  *   usual or another route 1, a stretch 1.5. A star's colour changes nothing.
  * - A day's pace depends only on the jobs logged *before* that day, so it
  *   never shifts in the middle of a day and a reload can't change it.
- * - Up one tier needs a genuine trend: at least 14 days since the last change,
+ * - Since bobdub's choice of 25 December 2026 ("Have Otto ask before the pace
+ *   gets harder") a trend only makes the crew ready to ask. The pace rises the
+ *   day after the player says yes, and "not now" is left alone for a month.
+ *   Days logged before a save first met this rule keep the rises they had, so
+ *   no star or cluster already earned can change (`PaceBook.from`).
+ * - Ready for the next tier needs a genuine trend: at least 14 days since the last change,
  *   5 of the last 7 days active, the last week's effort over the tier's bar,
  *   the week before nearly as strong (three quarters of the bar), and the
  *   last week holding or rising (at least 90% of the week before).
@@ -112,13 +117,28 @@ export interface GentleSpan {
   to?: LocalDay
 }
 
+/** What the player said when Captain Otto asked about the next pace. */
+export interface PaceAnswer {
+  day: LocalDay
+  yes: boolean
+}
+
+export interface PaceBook {
+  /** The first day the crew ask before the pace rises. Days before it rose by themselves. */
+  from: LocalDay
+  /** Oldest first. */
+  said?: PaceAnswer[]
+}
+
 /** What the pace is worked out from. */
-type Log = Pick<Voyage, "completed" | "day" | "gentle">
+export type PaceLog = Pick<Voyage, "completed" | "day" | "gentle" | "pace">
 
 export const TREND_DAYS = 7
 export const ACTIVE_DAYS_TO_RISE = 5
 export const DAYS_BETWEEN_RISES = 14
 export const DAYS_BETWEEN_EASES = 3
+/** How long "not now" is left alone before the crew ask again. */
+export const DAYS_BETWEEN_ASKS = 30
 
 const ROUTE_EFFORT: Record<Route | "none", number> = { smaller: 0.5, alt: 1, none: 1, stretch: 1.5 }
 
@@ -139,12 +159,15 @@ export interface PaceState {
   lastWeek: number
   /** Active days in the 7 days before this day. */
   activeDays: number
+  /** The log shows the trend for the next tier. From `PaceBook.from` it takes the player's yes as well. */
+  ready: boolean
 }
 
-const START: PaceState = { tier: 1, changedOn: null, direction: null, lastWeek: 0, activeDays: 0 }
+const START: PaceState = { tier: 1, changedOn: null, direction: null, lastWeek: 0, activeDays: 0, ready: false }
 
 interface History {
   gentle: GentleSpan[] | undefined
+  pace: PaceBook | undefined
   first: number
   /** Pace for each day from the first logged day, by offset. */
   states: PaceState[]
@@ -153,10 +176,10 @@ interface History {
 const cache = new WeakMap<Completion[], History>()
 
 /** Replay every day from the first logged job to `until`, inclusive. Cached per completions list. */
-function history(completed: Completion[], gentle: GentleSpan[] | undefined, until: number): History {
+function history(completed: Completion[], { gentle, pace }: Pick<PaceLog, "gentle" | "pace">, until: number): History {
   const known = cache.get(completed)
-  if (known && known.gentle === gentle && known.first + known.states.length - 1 >= until) return known
-  if (!completed.length) return { gentle, first: until, states: [START] }
+  if (known && known.gentle === gentle && known.pace === pace && known.first + known.states.length - 1 >= until) return known
+  if (!completed.length) return { gentle, pace, first: until, states: [START] }
 
   const effort = new Map<number, number>()
   let first = Infinity
@@ -168,6 +191,8 @@ function history(completed: Completion[], gentle: GentleSpan[] | undefined, unti
   }
   const e = (n: number) => effort.get(n) ?? 0
   const kept = (gentle ?? []).map((g) => [toNum(g.from), g.to ? toNum(g.to) : Infinity])
+  const asksFrom = pace ? toNum(pace.from) : Infinity
+  const agreed = new Set((pace?.said ?? []).filter((a) => a.yes).map((a) => toNum(a.day) + 1))
   const states: PaceState[] = []
   let s: PaceState = START
   let changed = first
@@ -188,40 +213,41 @@ function history(completed: Completion[], gentle: GentleSpan[] | undefined, unti
     }
     const rules = PACE[s.tier]
     let tier = s.tier
-    if (
+    const ready =
       rules.up !== null &&
       d - changed >= DAYS_BETWEEN_RISES &&
       active >= ACTIVE_DAYS_TO_RISE &&
       last >= rules.up &&
       prev >= rules.up * 0.75 &&
       last >= prev * 0.9
-    ) {
+    // A yes was given while the crew were ready, and starts the next morning.
+    if (rules.up !== null && (d < asksFrom ? ready : agreed.has(d))) {
       tier = (s.tier + 1) as PaceTier
     } else if (rules.floor !== null && d - changed >= DAYS_BETWEEN_EASES && last < rules.floor) {
       tier = (s.tier - 1) as PaceTier
     }
     if (tier !== s.tier) {
-      s = { tier, changedOn: toDay(d), direction: tier > s.tier ? "up" : "down", lastWeek: last, activeDays: active }
+      s = { tier, changedOn: toDay(d), direction: tier > s.tier ? "up" : "down", lastWeek: last, activeDays: active, ready: false }
       changed = d
     } else {
-      s = { ...s, lastWeek: last, activeDays: active }
+      s = { ...s, lastWeek: last, activeDays: active, ready }
     }
     states.push(s)
   }
-  const h = { gentle, first, states }
+  const h = { gentle, pace, first, states }
   cache.set(completed, h)
   return h
 }
 
 /** The crew's pace on `day` (defaults to the voyage's current day). */
-export function paceOn(v: Log, day: LocalDay = v.day): PaceState {
+export function paceOn(v: PaceLog, day: LocalDay = v.day): PaceState {
   const n = toNum(day)
-  const h = history(v.completed, v.gentle, n)
+  const h = history(v.completed, v, n)
   if (n < h.first) return START
   return h.states[n - h.first] ?? START
 }
 
-export const paceRules = (v: Log, day: LocalDay = v.day): PaceRules => PACE[paceOn(v, day).tier]
+export const paceRules = (v: PaceLog, day: LocalDay = v.day): PaceRules => PACE[paceOn(v, day).tier]
 
 /**
  * Does finishing this goal (or one step of it) earn a star at today's pace?
@@ -231,6 +257,26 @@ export const paceRules = (v: Log, day: LocalDay = v.day): PaceRules => PACE[pace
 export function earnsStar(v: Voyage, goal: Goal, step: boolean): boolean {
   const { stepStars } = paceRules(v)
   return step ? stepStars : !(goal.steps?.length && stepStars) // at the gentler paces its steps already earned theirs
+}
+
+// ── Asking before the pace rises ──────────────────────────────────────────
+
+/** Whether the player has said yes today. The new pace starts tomorrow. */
+export const paceAgreedToday = (v: PaceLog): boolean => !!v.pace?.said?.some((a) => a.yes && a.day === v.day)
+
+/** The pace Captain Otto would like to ask about today, or null. Nothing changes until the player says yes. */
+export function paceOffer(v: PaceLog): PaceRules | null {
+  const state = paceOn(v)
+  if (!v.pace || v.day < v.pace.from || !state.ready || paceAgreedToday(v)) return null
+  const no = v.pace.said?.filter((a) => !a.yes).at(-1)
+  if (no && toNum(v.day) - toNum(no.day) < DAYS_BETWEEN_ASKS) return null
+  return PACE[(state.tier + 1) as PaceTier]
+}
+
+/** Record the player's answer. Ignored unless the crew are asking, so a replayed or doubled tap changes nothing. */
+export function answerPace(v: Voyage, yes: boolean): Voyage {
+  if (!v.pace || !paceOffer(v)) return v
+  return { ...v, pace: { ...v.pace, said: [...(v.pace.said ?? []), { day: v.day, yes }] } }
 }
 
 // ── Suggestions ─────────────────────────────────────────────────────────

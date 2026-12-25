@@ -158,6 +158,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past | `sailingLines.ts` |
 | The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. The backstory is about places and things, never a crew member’s past. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
+| Keeping goals going: Captain Otto asking before the pace rises (four scenes, and one each for yes and not now), settling the list after a break, three send-offs for a goal that has become second nature, and Robert’s spell on the kettle | `goalLines.ts` |
 | The wallet path: who runs each activity, their lines, the messages and the three trophies | `wallet.ts` |
 | The picture of Ember and her egg, drawn for this app | `public/raven/crew/ember/` |
 | Ember growing up aboard: her six ages, the five natures she can take on, her habits and scales, her pictures and what the crew say about her. It is only about life on The Raven, and takes nothing from the Embers saga and adds nothing to it | `ember.ts`, `emberLines.ts`, `RavenEmberPicture.tsx`, `RavenEmberFigure.tsx` |

@@ -73,11 +73,16 @@ const price = (x: unknown) => num(x) && (x as number) >= 0
 const parcel = shape({ i: str, p: str, n: str, k: str, x: opt(str) })
 const letter = { day, s: num, parcel }
 
+const goal = shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week"), on: opt(list((x) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 6)), once: opt(bool), when: opt((x) => x === "morning" || x === "afternoon" || x === "evening"), after: opt(str) })
+
 const voyageShape = shape({
   version: (x) => x === VOYAGE_VERSION,
   day,
   mainGoal: str,
-  goals: list(shape({ id: str, label: opt(str), route, rank, star: opt(colour), steps: opt(list(str)), every: opt((x) => x === "week"), on: opt(list((x) => Number.isInteger(x) && (x as number) >= 0 && (x as number) <= 6)), once: opt(bool), when: opt((x) => x === "morning" || x === "afternoon" || x === "evening") })),
+  goals: list(goal),
+  aside: opt(list(shape({ goal, day, why: (x) => x === "rest" || x === "done" }))),
+  back: opt(day),
+  pace: opt(shape({ from: day, said: opt(list(shape({ day, yes: bool }))) })),
   past: opt((x) => obj(x) && Object.values(x).every(str)),
   completed: list(shape({ occurrence: str, goal: str, day, route, rank })),
   steps: list(str),

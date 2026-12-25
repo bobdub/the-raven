@@ -9,7 +9,7 @@
  * without an import cycle.
  */
 import type { LocalDay, Star, Voyage } from "./voyage"
-import { PACE, paceOn } from "./pace"
+import { PACE, paceOn, type PaceLog } from "./pace"
 
 /**
  * Distinct completed goal occurrences for one star cluster at the starting
@@ -52,7 +52,7 @@ interface Walk extends Progress {
  * and a harder pace waits for the next star cluster. Past star clusters never
  * change, because a day's pace depends only on the days before it.
  */
-function walk(v: Pick<Voyage, "completed" | "day" | "gentle">): Walk {
+function walk(v: PaceLog): Walk {
   const seen = new Set<string>()
   let goals = 0
   let milestones = 0
@@ -79,21 +79,21 @@ function walk(v: Pick<Voyage, "completed" | "day" | "gentle">): Walk {
   return { goals, milestones, remainder, size, lastDay, reachedBy }
 }
 
-export function progress(v: Pick<Voyage, "completed" | "day" | "gentle">): Progress {
+export function progress(v: PaceLog): Progress {
   const { goals, milestones, remainder } = walk(v)
   return { goals, milestones, remainder }
 }
 
 /** The day each star cluster was reached, in order. */
-export const silverDays = (v: Pick<Voyage, "completed" | "day" | "gentle">): LocalDay[] => walk(v).reachedBy.map((o) => o.slice(0, 10))
+export const silverDays = (v: PaceLog): LocalDay[] => walk(v).reachedBy.map((o) => o.slice(0, 10))
 
 /** Today’s star cluster is in, so the next one waits for another day. */
-export function clusterInToday(v: Pick<Voyage, "completed" | "day" | "gentle">): boolean {
+export function clusterInToday(v: PaceLog): boolean {
   return v.day >= DAY_RULE_FROM && walk(v).lastDay === v.day
 }
 
 /** Goals the next star cluster needs in all, at today's pace. Always more than the goals already logged towards it. */
-export function silverTarget(v: Pick<Voyage, "completed" | "day" | "gentle">): number {
+export function silverTarget(v: PaceLog): number {
   const { remainder, size } = walk(v)
   const today = PACE[paceOn(v).tier].silverEvery
   return Math.max(remainder + 1, size === null ? today : Math.min(size, today))

@@ -29,6 +29,8 @@ import {
   type SickBayChange,
 } from "../../../lib/raven/sickBay"
 import type { RavenPanelProps } from "../../../lib/raven/voyage"
+import { calendarRepeat } from "../../../lib/raven/calendar"
+import { CalendarReminder } from "./RavenCalendar"
 import { Speaker } from "./CrewLine"
 
 const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
@@ -251,7 +253,7 @@ function Reminders({ book, send }: { book: SickBayBook; send: Send }) {
     <section aria-labelledby={`${id}-h`}>
       <h4 id={`${id}-h`}>Reminders</h4>
       <p className="raven-panel__giver">
-        They show on your Today page while the app is open. They can’t ring or wake your phone, so for anything you mustn’t miss, set an alarm as well.
+        They show on your Today page while the app is open. They can’t ring by themselves, but your own calendar can: use the button beside one. For anything you mustn’t miss, set an alarm as well.
       </p>
       {book.reminders.length > 0 && (
         <ul className="raven-panel__list" aria-label="Your reminders">
@@ -261,6 +263,7 @@ function Reminders({ book, send }: { book: SickBayBook; send: Send }) {
                 <strong>{r.text}</strong> <span className="raven-panel__giver">{reminderWhen(r)}</span>
               </span>
               <SureButton label="Delete" name={r.text} onSure={() => send({ do: "forget", id: r.id })} />
+              <CalendarReminder name={r.text} label="Put it in my calendar" time={r.time} date={r.date > clockDate(new Date()) ? r.date : undefined} repeat={calendarRepeat(r.repeat, r.date)} />
             </li>
           ))}
         </ul>
