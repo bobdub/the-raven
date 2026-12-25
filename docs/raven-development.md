@@ -46,6 +46,7 @@ bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at
 
 - Ember is in “Find anything in the app”.
 - Coming back after a break asks one question first. The supply boat, a constellation to name and the suggestion to save a copy wait until it's answered.
+- **Published:** `17ec459` (pull requests 90 to 102, and 104) on 25 December 2026. On the live page, a copy in the older format opened, and the goals, paths, small screens, reliability, wallet, together, sailings, trips, Ember and friends checks pass.
 
 **Journeys with every crew member.** bobdub: “are there journeys with any of the other crew members?”, then “yes, build both” (the other is caring for Ember).
 
