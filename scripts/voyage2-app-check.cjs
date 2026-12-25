@@ -96,7 +96,7 @@ const check = (name, ok) => {
   await take(["Notice one thing you like", "Drink a glass of water", "Get some fresh air"])
   await go("Crew")
   await page.getByRole("button", { name: /Turn the last page/ }).click()
-  check("the last page gives Botty's third note", await page.getByText("WALLET MOVED FOR SAFEKEEPING. LOCATION: WITH A FRIEND.", { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false))
+  check("the last page gives Botty's third note", await page.getByText("CORRECTION TO NOTES ONE AND TWO. WALLET LOCATION: UNKNOWN. BRING A FRIEND.", { exact: true }).waitFor({ timeout: 5000 }).then(() => true, () => false))
   await shot("4-last-page", "#raven-scene")
 
   // The Sick Bay.

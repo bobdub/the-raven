@@ -85,7 +85,7 @@ Finished 24 December 2026, after bobdub said to “get on and do voyage 2”. Th
 - **Your marks:** one drawing for each part of life. Lines come on 1, 3, 7, 14, 30 and 60 different days and never fade. After that a light joins it every 30 days.
 - **Star editions:** a crew job's star looks like its giver, such as amber pollen from Dan. Each still counts as one Green Star.
 - **Star book sheets** of 20, and a **Quieter chart** that shows totals in words.
-- **The last page:** with both chapters done and the chest open, Dan's petal lifts it. Botty's third note says the wallet is with a friend, which leads to Voyage 3.
+- **The last page:** with both chapters done and the chest open, Dan's petal lifts it. Botty's third note admits that nobody knows where the wallet is, and says to bring a friend, which leads to Voyage 3.
 - **The Sick Bay:** symptoms, readings, reminders and a summary. See [the privacy review](sick-bay-privacy.md).
 
 **Left out:** gifted and purchased stars, and Botty's practice trading, because the app has no other players and no tokens. More ship rooms can come later.

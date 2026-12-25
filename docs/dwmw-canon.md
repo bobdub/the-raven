@@ -5,11 +5,13 @@ One place to check a character, a place or an episode before writing a line for 
 ## The rule: the lore is gospel
 
 > “I really really want the lore of DWMW to be gospel.” bobdub, 26 December 2026
+>
+> “its ok for us to add to the story and make new stories” bobdub, later the same day
 
 1. **The show comes first.** Nothing in The Raven may contradict it. If a feature, a joke or a picture disagrees with the lore, the feature, joke or picture changes.
-2. **Nothing new is passed off as the show's.** Where the lore is silent, leave the gap. If the app truly needs something there, keep it small, and list it under [Proposed](#proposed--waiting-for-bobdub) in the same pull request.
+2. **New stories are welcome.** Where the lore is silent, The Raven can add to it, and doesn't need to ask first. A new story grows from the show, never contradicts it, and never says that it came from an episode. List it under [New for The Raven](#new-for-the-raven) in the same pull request.
 3. **Every fact has a source.** The strongest is what bobdub says, then an episode and its script, then its own description, then the world guide and brief. A title alone proves nothing about a story.
-4. **Only bobdub makes lore.** A merged pull request or a published app doesn't turn a Proposed line into canon.
+4. **The show can always overrule it.** If a later episode or bobdub says something different, the new story changes. The wallet, and a crew member's past, are still bobdub's to write.
 
 **Three kinds of thing live here, and they stay apart.**
 
@@ -17,9 +19,9 @@ One place to check a character, a place or an episode before writing a line for 
 | --- | --- | --- |
 | **Established** | In the [world guide](plan/dwmw-world-guide.pdf), the [Voyage 1 brief](plan/voyage-1-brief.md), or said by bobdub | bobdub |
 | **Episode only** | True in one named episode or adventure. A different answer can be right on a different night | bobdub |
-| **Proposed** | Written for The Raven by Claude. Playable, but not DWMW history until bobdub says so | bobdub approves or drops it |
+| **New for The Raven** | Stories added in the app. Fine to build on aboard, but not from an episode | Any thread can add. bobdub can change or drop anything |
 
-If something isn't here, it isn't known. Leave the gap, or write it as Proposed.
+If something isn't here, the show hasn't said. Add to it with care, and list what you add.
 
 ## The world · Established
 
@@ -128,6 +130,7 @@ Name the episode and the scene whenever a line or a job uses one.
 
 ## Approved for The Raven · bobdub
 
+- The brass key and Botty's notes stay in the app, as a story of the app's own. The last note no longer hints where the wallet is (26 December 2026).
 - Bob is the companion, wakes and greets each arrival, and everyone aboard can be a friend.
 - The cabin, galley and control room; the golden portal and beam; Death's tea; stars and treasures.
 - Mike and Ember are separate. Botty is a full friend. The tavern door is a teleporter that opens without the floorboard story.
@@ -135,14 +138,13 @@ Name the episode and the scene whenever a line or a job uses one.
 - Six creator shelves, free to watch, no reward.
 - Looking after yourself and learning Swarm Space are two paths, and neither needs the other.
 
-## Proposed · waiting for bobdub
+## New for The Raven
 
 All of this is in the app now and can be changed or dropped without harming a save.
 
 | What | Where |
 | --- | --- |
-| The brass key, Botty's three notes (SAFE, SAFER, WITH A FRIEND), Dan's petal, the chest and star book | `chapters.ts`, `rooms.ts` |
-| The third note's idea that somebody is looking after the wallet. It never says who, but it does soften “nobody knows” | `LAST_PAGE` in `rooms.ts` |
+| The brass key, Botty's three notes (SAFE, SAFER, then a correction: UNKNOWN, BRING A FRIEND), Dan's petal, the chest and star book | `chapters.ts`, `rooms.ts` |
 | The two slippers and the flower growing in one | `crew.ts`, `talk.ts` |
 | Every crew job and its lines | `questCatalogue.ts` |
 | What Bob does in the five places, their jobs and their keepsakes. The places and scenes are the show's; her visit is new | `careLines.ts`, `questCatalogue.ts` |
@@ -183,7 +185,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | `careLines.ts` | Mike's secret: he knows where the wallet is. Ember “goes a bit orange” | Secret removed. Ember is blue, and Mike says he's “a whole other thing” |
 | `chatLines.ts` | Botty not a friend. Three replies hinted at the wallet's place, or said Death and Storyella know it. Edworthy called everybody “dear fellow” | Botty's chat counts for friendship. The hints are gone. “Dear friend” |
 | `portraits.ts` | Mike described as a dragon; Death in a robe | Described as he is drawn. Ember has her own pictures |
-| `chapters.ts` | Fits. The key and notes are Proposed | Listed above |
+| `chapters.ts` | Fits. The key and notes are new for The Raven | Listed above |
 | `questCatalogue.ts` | Mike's dragon jokes | Rewritten. Five place jobs added |
 | `chatLines.ts`, `pep.ts`, five lines in `questCatalogue.ts` | 25 December 2026: one voice at a time, advice and counselling questions; invented pasts for Edworthy, Robert, Otto and Death | Rewritten to “How the crew talk”. bobdub said to publish, 26 December 2026 |
 | Every line in the app | 26 December 2026, read against the show's own descriptions. Mythtropica was a green country with a path; it is a golden planet with eyes in its clouds and bridges of lava-lit glass. Death and Storyella were only acquaintances; they are married. Death's tutorial was forty minutes; it is four, and took him three weeks. Dubbloons were blank; they have Bob's face on them. Three lines gave Otto old scars, Otto forty years of charts, or Death the umbrella | All put right, with a new picture of Mythtropica. Voyages and journeys now say that they are new stories and not from the show |
@@ -198,9 +200,8 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 ## Questions only bobdub can answer
 
 1. **Whose wallet is it?** The world guide and most episodes say Mike's. *The Wedding* and *The Memory Garden* say Bob's. The app says Mike's.
-2. **Should Botty's third note stay?** It says the wallet is with a friend. See Proposed.
 
-bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. Only what has been released is written on this page. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so the app says nothing about the first five as fact, and the notes are Proposed.
+bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. Only what has been released is written on this page. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
 
 ## Artwork still needed
 
