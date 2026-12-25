@@ -44,11 +44,28 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | DWMW world and presentation | `claude/raven-world` | Artwork, rooms, crew interactions, `docs/dwmw-canon.md` |
 | Wallet learning | `claude/project-thread-ohlnko` | `wallet*.ts`, `RavenWallet*.tsx`, `docs/wallet-learning.md` |
 
+### The build under way: parts A to D
+
+From 25 December 2026, while these four parts are being built, this split replaces the shared-files rule below for the files it names. bobdub chose suggestions 1 and 3 to 12 from [How The Raven could improve](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr). Numbers 2 (a way in for people who know nobody) and 13 (five people try it) are not being built.
+
+| Part | Suggestions | Only this part edits |
+| --- | --- | --- |
+| A. Community | 1 recheck the Swarm Space steps, 3 practice visit, 4 host's guide, 5 after the first visit, 6 groups lesson | `RavenJoin.tsx`, `lessons.ts`, `paths.ts` |
+| B. Calmer pages | 7 show less at the start | `RavenPanel.tsx` until its pull request merges, `RavenPaths.tsx`, `RavenSailings.tsx`, `RavenDoubloons.tsx` and the styles for those pages |
+| C. Goals | 8 calendar reminders, 9 a way back and retiring goals, 10 tie a goal to a routine, 11 ask before the pace rises | `voyage.ts`, `pace.ts`, `rewards.ts`, `scenes.ts`, `RavenSickBay.tsx`, and `RavenPanel.tsx` once B has merged |
+| D. Saves | 12 protect stars from being lost | `save.ts`, `RavenBackup.tsx`, `useVoyage.ts` |
+
+- `backup.ts` checks the shape of a saved copy, so any part that adds something to the save adds its own line there. New saved fields are optional, so older saves and copies still open.
+- Each part edits only its own lines in this page, `docs/raven-development.md` and the shared check scripts. New crew lines go in new files and are listed under Proposed in the canon reference.
+- Each part merges when its checks pass and does not publish. One last check of everything together comes before the app is published.
+
+### The rest of the time
+
 Only the first workstream edits the shared files: `RavenPanel.tsx`, `voyage.ts`, `save.ts`, `useVoyage.ts`, `backup.ts`, `paths.ts`, the shared check scripts, `docs/raven-development.md` and the plan documents. The others send it the line they need. PR 60 is an agreed exception.
 
 ## Remaining work
 
-This is the only list. Everything in the first three groups can go ahead without waiting for bobdub, unless the line says so.
+This is the only list. Everything in the first four groups can go ahead without waiting for bobdub, unless the line says so.
 
 **App reliability**
 - [x] Open a saved copy when the save on the device is damaged (PR 62)
@@ -59,6 +76,13 @@ This is the only list. Everything in the first three groups can go ahead without
 - [x] Open the newest version when offline, not the first one visited (PR 73)
 - [x] Make every page usable on very small and sideways phones and with large text (PR 74)
 - [ ] Hear those pages with a real screen reader (VoiceOver, TalkBack). So far only what Chromium hands to one has been checked
+
+**Improvements from the research** (numbers from the suggestions above)
+- [ ] A. Community: 1, 3, 4, 5, 6
+- [ ] B. Calmer pages: 7
+- [ ] C. Goals: 8, 9, 10, 11
+- [ ] D. Protect stars from being lost: 12
+- [ ] Check all four parts together, including that older saves open, then publish
 
 **DWMW world**
 - [x] Pictures for the five places (PR 64)
