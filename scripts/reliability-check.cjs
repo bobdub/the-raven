@@ -135,7 +135,7 @@ const records = () =>
     await button("Get out of bed").click()
     await page.waitForFunction(() => window.asks > 0).catch(() => undefined)
     check("the first star asks the browser to keep the voyage, once", before === 0 && (await page.evaluate(() => window.asks)) === 1)
-    await nav.getByRole("button", { name: "You" }).click()
+    await turnPage(page, "You")
     await button("Ask this browser to keep my voyage").click()
     check("a browser that says no is reported plainly", await shown(page.getByText("This browser said no for now")))
     await page.locator("#raven-backup").scrollIntoViewIfNeeded()
