@@ -400,7 +400,7 @@ function Donations({ t, act, motion }: Props) {
       <div role="status">
         {did === "gift" && (
           <After>
-            That was a <strong>donation</strong>. It buys you nothing and doesn’t come back. In Swarm Space it’s signed with your name and stays on the record. Nobody has to give, and nothing here is held back if you don’t.
+            That was a <strong>donation</strong>. It buys you nothing and doesn’t come back. In Swarm Space gifts go to its Market Vault, signed with your name, and stay on the record. Nobody has to give, and nothing here is held back if you don’t.
           </After>
         )}
         {did === "round" && (
