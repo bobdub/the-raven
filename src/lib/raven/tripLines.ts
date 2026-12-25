@@ -105,7 +105,7 @@ export const TRIPS: readonly Trip[] = [
         title: "One loose screw",
         out: [mike("There’s a loose screw on the outside. I can hear it."), roger("There are nine thousand screws on the outside."), mike("Yeah. It’s that one.")],
         home: [mike("Got it. Quarter turn."), roger("The hum has stopped."), bob("I liked the hum."), mike("(gives it an eighth back)")],
-        log: "The Raven’s plating is laid like feathers, each piece holding down the edge of the next. No single plate matters very much, and a loose one is everybody’s business. Mike goes along them with the flat of his hand, the way you would with a cat. Bob has mentioned that nobody has done the cat.",
+        log: "The Raven’s plating is laid like feathers, each piece holding down the edge of the next. No single plate matters very much, and a loose one is everybody’s business. The yard that built her used the same word for maintenance as for stroking a cat.",
         prize: { icon: "🪛", name: "A screwdriver that fits the awkward one" },
       },
       {
@@ -144,7 +144,7 @@ export const TRIPS: readonly Trip[] = [
   {
     crew: "roger",
     who: "Roger",
-    place: "The corridor that isn’t on the plan",
+    place: "The deck that isn’t on the plan",
     strength: "noticing what’s already there",
     colours: ["#6ad7ff", "#9fb4ff", "#ffe08a"],
     stories: [
@@ -152,28 +152,28 @@ export const TRIPS: readonly Trip[] = [
         title: "An extra door",
         out: [roger("There is a door on this corridor that is not in my records."), mike("Maybe it’s new."), roger("The handle is worn.")],
         home: [roger("Behind it is a room containing one chair, one window and a great deal of dust."), bob("And me."), roger("And, as of this morning, Bob.")],
-        log: "Roger has a plan of every corridor aboard, and this one was never on it. He had it down as a long staircase. The crew have been walking through it for weeks on the way to somewhere else, and nobody had thought to mention it, because each of them assumed he knew.",
-        prize: { icon: "📐", name: "The plan, with the extra corridor drawn in" },
+        log: "The plans of The Raven show six decks. Count the stairs and there are seven. The missing one was left off a drawing by somebody with a boat to catch. Since then everyone has walked through it on the way to somewhere else, and thought: this is a long staircase.",
+        prize: { icon: "📐", name: "The plan, with the seventh deck drawn in" },
       },
       {
         title: "The inventory",
-        out: [roger("I shall list everything in the new corridor."), lord("Everything? How splendid."), roger("Item one: a draught.")],
+        out: [roger("I shall list everything on the seventh deck."), lord("Everything? How splendid."), roger("Item one: a draught.")],
         home: [roger("Items found: two hundred and six. Items I had previously described as nothing: two hundred and four."), bob("What were the other two?"), roger("You, and the draught.")],
-        log: "In the ship’s log, the entries that take longest to read are the ones where somebody thought nothing was happening. Calm. Soup. A laugh from below. Those pages have gone soft at the corners from being turned to. The pages about alarms are still quite crisp.",
+        log: "In the oldest logs, the entries that take longest to read are the ones where somebody thought nothing was happening. Calm. Soup. A laugh from below. Those pages have gone soft at the corners from being turned to. The pages about battles are as crisp as the day they were bound.",
         prize: { icon: "📒", name: "A list with two hundred and six things on it" },
       },
       {
         title: "The sound at four o’clock",
-        out: [roger("At four o’clock there is a sound in the new corridor. I have always filed it under “other”."), otto("What sort of sound?"), roger("I regret to say I never listened.")],
+        out: [roger("At four o’clock there is a sound on the seventh deck. I have always filed it under “other”."), otto("What sort of sound?"), roger("I regret to say I never listened.")],
         home: [roger("It is the ship, warming up on the side that faces the sun. She ticks."), mike("Like a kettle?"), roger("Like a kettle that is in no hurry.")],
-        log: "Metal stretches in the light. The Raven’s tick is a slow one, nine or ten to the minute, and it comes round at four. It has been going on underneath every conversation anybody has had aboard. Roger has gone back and listened to all of them, and it’s there.",
+        log: "Metal stretches in the light. In the yards they could tell which way a ship was facing with their eyes shut, by where she was ticking. The Raven’s is a slow one, nine or ten to the minute. It has been going on underneath every conversation anybody has had aboard.",
         prize: { icon: "🕓", name: "Four o’clock, kept in a tin" },
       },
       {
         title: "The complete record",
         out: [roger("I intend to record one whole day, leaving nothing out."), dan("How long will that take?"), roger("I had estimated one day.")],
         home: [roger("I ran out of paper at ten past nine."), lord("In the evening?"), roger("In the morning. There was a lot of light on a cup.")],
-        log: "Roger’s record of the day fills a whole book, and stops before lunch. It has the colour of the floor, who coughed, what the cat looked at, and how the door sounded when somebody came back through it. Everybody aboard has read it to the end. Then they went and stood in the corridor for a while, looking about.",
+        log: "Somewhere on the seventh deck is a log with a single day in it. It fills the book and stops before lunch. It has the colour of the floor, who coughed, what the cat looked at, and how the door sounded when somebody came back through it. Crews who find it read the whole thing. Then they go up on deck and stand there for a while, looking about.",
         prize: { icon: "📖", name: "The book of one morning" },
       },
     ],
@@ -244,7 +244,7 @@ export const TRIPS: readonly Trip[] = [
     stories: [
       {
         title: "The door one walks past",
-        out: [lord("The house on the hill has an east wing. One does not discuss it."), bob("What’s in it?"), lord("Nobody has discussed it for long enough to say.")],
+        out: [lord("This house has an east wing. One does not discuss it."), bob("What’s in it?"), lord("Nobody has discussed it for long enough to say.")],
         home: [roger("The first room has been entered. Contents: a chair with a sheet on it."), lord("I had understood it to be a gentleman."), bob("I sat on him.")],
         log: "The east wing was shut one winter to save on coal. That was the whole reason. By spring the door had stuck. By summer people were going the long way round, and by the next year there was a story about it, which has grown a good deal since. The wing is still eleven rooms and a cupboard.",
         prize: { icon: "🗝️", name: "The key to the east wing" },
