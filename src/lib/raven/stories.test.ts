@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { contents, makeCopy, openCopy } from "./backup"
 import { COMMUNITY } from "./communityStories"
-import { MAX_DRAFTS, NARRATOR, cleanGuest, deskAddress, finished, missing, newDraft, readIn, storyFile, worthALook, writeOut, type Draft, type Story } from "./stories"
+import { MAX_DRAFTS, MAX_LINES, MAX_SAY, MAX_SCENES, NARRATOR, cleanGuest, finished, inParts, missing, newDraft, readIn, storyFile, worthALook, writeOut, type Draft, type Story } from "./stories"
 import { applyAction, startVoyage } from "./voyage"
 
 const DAY = "2026-12-25"
@@ -90,15 +90,19 @@ describe("writing one", () => {
     for (const n of ["bob", "Scene 4", "Title", "the end", " "]) expect(cleanGuest(n)).toBe("")
   })
 
-  it("puts a short story in the address and leaves a long one to be pasted", () => {
-    const short = deskAddress("Tea", "words & more")
-    expect(short.filled).toBe(true)
-    expect(new URL(short.url).searchParams.get("story")).toBe("words & more")
-    const big = deskAddress("Tea", "x".repeat(9000))
-    expect(big.filled).toBe(false)
-    expect(big.url.length).toBeLessThan(300)
-    expect(storyFile("The Kettle’s Day Off!")).toBe("raven-story-the-kettle-s-day-off.txt")
+  it("parts the longest story to fit a YouTube comment, and puts it together again", () => {
+    const max = 9500
+    const line = { speaker: "Lord Edworthy", text: "word ".repeat(100).slice(0, MAX_SAY - 1).trim() }
+    const longest: Story = { title: "Long", scenes: Array.from({ length: MAX_SCENES }, () => ({ place: "p".repeat(80), lines: Array(MAX_LINES).fill(line), choices: Array(2).fill({ label: "c".repeat(80), line }) })) }
+    const parts = inParts(writeOut(longest, "Anna"), max)
+    expect(parts.length).toBeGreaterThan(1)
+    expect(Math.max(...parts.map((p) => p.length))).toBeLessThanOrEqual(max)
+    expect(read(parts.join("\n")).story).toEqual(longest)
+    expect(inParts(writeOut(story, "Anna"), max)).toEqual([writeOut(story, "Anna")])
+    expect(inParts(writeOut(longest, "Anna"))).toHaveLength(1)
   })
+
+  it("names the file after the story", () => expect(storyFile("The Kettle’s Day Off!")).toBe("raven-story-the-kettle-s-day-off.txt"))
 })
 
 describe("drafts", () => {
