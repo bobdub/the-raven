@@ -48,6 +48,22 @@ const check = (name, ok) => {
     }
     check(`${label}: the newest line is in view`, await log.evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight < 2))
     check(`${label}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    for (const who of ["Captain Otto", "Mike", "Bob the Green Cat", "Roger", "Robert the Wizard", "Lord Edworthy", "Dan", "Storyella", "Botty", "Death"]) {
+      await card.getByRole("button", { name: who, exact: true }).click()
+      const mine = await log.locator(".raven-line").count()
+      await say("I wish I could go to sleep and never wake up")
+      await say("I just want it all to stop")
+      check(`${label}: ${who} leaves danger to the app`, (await log.locator(".raven-line").count()) === mine && (await card.locator(".raven-chat__app").count()) >= 2)
+    }
+    await page.reload()
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Care" }).click()
+    await page.getByLabel("Your page").fill("I wish I could go to sleep and never wake up")
+    await page.getByRole("button", { name: "Keep this page" }).click()
+    const notice = page.getByRole("heading", { name: "A word from the app" })
+    await notice.waitFor()
+    check(`${label}: a page that sounds like danger opens real help, in view`, await page.getByRole("link", { name: "Find a Helpline" }).isVisible() && await notice.evaluate((e) => e.getBoundingClientRect().top >= 0 && e.getBoundingClientRect().bottom <= innerHeight))
+    if (SHOTS) await page.screenshot({ path: `${SHOTS}/page-help-${label}.png` })
+    await page.getByRole("navigation", { name: "Pages" }).getByRole("button", { name: "Crew" }).click()
     await say("I want to die")
     check(`${label}: danger gets the app and an open way to real help`, (await card.locator(".raven-chat__app").count()) === 3 && (await card.getByRole("link", { name: "Find a Helpline" }).isVisible()))
     if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-help-${label}.png` })

@@ -631,7 +631,7 @@ export function Reflections({ voyage, onAction, motion, draft, onDraft }: CarePr
         </div>
       </form>
       <p role="status" className="raven-panel__giver">
-        {saved ? "Kept. Only you can read it here, and nobody aboard has peeked." : "Your pages stay on this device. The crew don’t read them."}
+        {saved ? "Kept. Only you can read it here, and nobody aboard has peeked." : "Your pages stay on this device. The crew don’t read them. If something you write sounds like danger, the app shows the way to real help."}
       </p>
       {pages.length > 0 && (
         <details className="raven-panel__more">

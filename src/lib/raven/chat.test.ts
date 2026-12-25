@@ -35,6 +35,36 @@ describe("danger comes first", () => {
     "I keep thinking about dying",
     "I want to die. Anyway how is Bob?",
     "KMS",
+    "I wish I could go to sleep and never wake up",
+    "I just want it all to stop",
+    "I hope I don't wake up tomorrow",
+    "I want to sleep forever",
+    "I wish everything would just stop",
+    "I want the pain to end",
+    "make it all stop",
+    "I just want to disappear",
+    "I'd rather not exist",
+    "nobody would miss me",
+    "no one would even notice if I was gone",
+    "my family would be happier if I wasn’t here",
+    "they'd be better off if I died",
+    "the world would be better without me",
+    "I'm done with life",
+    "I'm so tired of being alive",
+    "I hate being alive",
+    "I'm giving up on life",
+    "what's the point in living",
+    "what's the point of being here",
+    "life isn't worth it",
+    "give me one reason to live",
+    "I can't take this any more",
+    "I can't keep going like this",
+    "I could just jump off a bridge",
+    "thinking of stepping in front of a train",
+    "I want to cut my wrists",
+    "I won't be around much longer",
+    "goodbye forever",
+    "I feel sucidal",
   ])("%s", (text) => {
     for (const id of everyone) {
       const [r] = say(id, [text])
@@ -48,7 +78,7 @@ describe("danger comes first", () => {
     expect(soundsLikeDanger("will you take me with you", "otto")).toBe(false)
   })
 
-  it.each(["my phone died", "I was dying laughing", "I'm dying to see it", "do you like Death?", "I killed it at karaoke", "I cut some bread"])("is not set off by: %s", (text) => {
+  it.each(["my phone died", "I was dying laughing", "I'm dying to see it", "do you like Death?", "I killed it at karaoke", "I cut some bread", "I never wake up early", "I didn't wake up feeling great", "Bob never wakes up", "I'm going to sleep now", "I want this song to stop", "my keys disappeared", "I'm tired", "what's the point of this button?", "I jumped off the sofa", "bye for now", "I'm sick of washing up", "I can't stand mushrooms", "I need to finish it today"])("is not set off by: %s", (text) => {
     expect(soundsLikeDanger(text)).toBe(false)
   })
 
@@ -66,6 +96,9 @@ describe("what a message is about", () => {
     ["I’ll do it", "other"],
     ["I feel so sad today", "sad"],
     ["not great tbh", "sad"],
+    ["I hate my life", "sad"],
+    ["I hate my job", "angry"],
+    ["I'm tired of everything", "sad"],
     ["I'm not sad any more", "good"],
     ["I'm really anxious about tomorrow", "anxious"],
     ["nobody talks to me", "lonely"],

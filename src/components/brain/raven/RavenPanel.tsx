@@ -76,6 +76,7 @@ import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
 import { PracticeWallet } from "./RavenWallet"
 import { RemindersNow, SickBay } from "./RavenSickBay"
+import { HeardDanger, useDangerHeard } from "./RavenDanger"
 import { QuestOffers, Sigils, StarMark, Trails, WhereTo } from "./RavenTrails"
 import "./RavenPanel.css"
 
@@ -461,11 +462,12 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     </>
   )
 
+  const { heard, hush, listening } = useDangerHeard(page)
   const pageInfo = PAGES.find((p) => p.id === page)!
   if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} onRestore={restore} />
 
   return (
-    <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title">
+    <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title" {...listening}>
       <header className="raven-panel__head">
         <h2 id="raven-log-title" ref={pageTitle} tabIndex={-1}>
           {app ? (pageInfo.title ?? pageInfo.label) : layout === "log" ? "Ship log" : ROOM_HEADINGS[here]}
@@ -480,7 +482,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") && nextTask}
       {app && page === home && walk}
-      <RealHelp />
+      {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} /> : <RealHelp />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} voyage={voyage} onAction={onAction} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
       {cinema && <Cinema onClose={() => setCinema(false)} />}
@@ -1411,8 +1413,9 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
 /**
  * The way to real people, outside the story. Always in the same place, and
  * never opened, suggested or hidden because of anything in the player's log.
- * The one exception is the chat, which shows it beside a heavy message and
- * opens it when what somebody types sounds like danger.
+ * The exceptions are about words as they're typed, never the log: the chat shows
+ * it beside a heavy message, and it opens when what somebody types sounds like
+ * danger, in the chat (RavenChat.tsx) or anywhere else (RavenDanger.tsx).
  */
 export function RealHelp({ open = false }: { open?: boolean }) {
   return (
