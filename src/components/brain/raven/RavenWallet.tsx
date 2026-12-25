@@ -33,6 +33,7 @@ import { Says } from "./RavenPaths"
 import { AskForIt, Jars, Vote } from "./RavenWalletPurse"
 import { Named, Won, type DoProps } from "./RavenWalletParts"
 import { Shelf } from "./RavenWalletShelf"
+import { TavernBoard } from "./RavenWalletTavern"
 import { Effort, NameIt, KeepPromise } from "./RavenWalletToken"
 import { SevenDays, Stall, ThereAndBack } from "./RavenWalletTrade"
 import "./RavenPaths.css"
@@ -137,6 +138,8 @@ export function PracticeWallet({ voyage, onAction, motion }: RavenPanelProps & {
           </div>
         ))}
       </section>
+
+      <TavernBoard book={book} change={change} motion={motion} />
 
       <section aria-labelledby="raven-real" className="raven-panel__card">
         <h3 id="raven-real">When you want the real thing</h3>
@@ -463,7 +466,7 @@ function Again({ onClear }: { onClear: () => void }) {
   return (
     <details className="raven-panel__more">
       <summary>Start again with a new wallet</summary>
-      <p>This clears the practice wallet, its {GEMS}, its trophies and anything from Botty’s shelf. Everything else aboard stays as it is.</p>
+      <p>This clears the practice wallet, its {GEMS}, its trophies, anything from Botty’s shelf and your weeks at the tavern. Everything else aboard stays as it is.</p>
       {sure ? (
         <div className="raven-panel__row">
           <button type="button" onClick={() => (setSure(false), onClear())}>
