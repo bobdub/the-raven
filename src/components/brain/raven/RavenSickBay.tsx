@@ -60,7 +60,7 @@ export function SickBay({ voyage, onAction, motion }: RavenPanelProps & { motion
           </ul>
           <p>A private place for symptoms, readings and appointments, with reminders in your own words and a summary you could take to a doctor.</p>
           <ul className="raven-panel__clues">
-            <li>It never tells you what a number means, and it earns no stars. Nothing you write changes anything else here.</li>
+            <li>It never tells you what a number means, and it earns no stars. Nothing you write changes anything else here, except that the app shows the way to real help if something sounds like danger.</li>
             <li>It’s saved on this device only. Someone who can use this device and open this app could read it.</li>
             <li>There’s no copy anywhere else. If this browser’s data is cleared, your notes go too. Some browsers clear sites that haven’t been opened for a while.</li>
           </ul>

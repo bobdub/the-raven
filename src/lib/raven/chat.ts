@@ -78,7 +78,7 @@ export function tidy(text: string): string {
 }
 
 const CRISIS: readonly RegExp[] = [
-  /\bsuicid/,
+  /\bsui?cid|\bsuacid/,
   /\b(kill|killing|hang|hanging|drown|drowning|shoot|shooting) (myself|himself|herself|themselves|themself|yourself|my ?self)\b/,
   /\b(kms|unalive)\b/,
   /\b(want|wanna|wants|going|gonna|ready|rather|plan|planning|wish i could|need|like|try|trying|tried|ways?|how) to die\b|\b(wanna|gonna|rather|could|should|just) die\b/,
@@ -88,6 +88,17 @@ const CRISIS: readonly RegExp[] = [
   /\b(end|ending|take|taking|took) (my|his|her|their|your) (own )?li(fe|ves)\b|\bend(ing)? it all\b|\bwant (it|everything) (all )?to end\b/,
   /\b(no|any) (reason|point) (to|in|of) (live|living|being alive|go on|going on)\b|\bnot worth living\b|\bnothing to live for\b|\btired of (living|being alive)\b/,
   /\b(cant|cannot|dont want to) (go|carry) on( any ?more| like this)?$|\b(cant|cannot) (go on|carry on|do this) any ?more\b/,
+  // Said sideways: sleep, stopping, disappearing, not being missed.
+  /\b(hope|wish|pray|if|rather|want to|could) (i |just |to |could |would )*(never|not|dont|didnt|wont|wouldnt) (ever |have to )?(wake|waking) up\b|\bnever (wake|waking) up( again| any ?more| tomorrow)?$|\bsleep (forever|for ever|and never)\b/,
+  /\b(want|wanna|wish) (it|this|everything|life|(the|my|all the|all this) (pain|hurt|hurting|suffering)) (all |to all |would |to |would all |would just |to just )*(stop|end|be over|over)\b|\bmake (it all|everything|the pain|the hurting) (stop|end|go away)\b/,
+  /\b(want|wanna|wish i could|could just|rather) (to )?(just )?(disappear|vanish|cease to exist|not exist|not be here|not be alive|be gone|stop existing|stop living)\b/,
+  /\b(no ?(one|body)|who) (would|will|wouldnt|d) (even |really |ever )?(miss me|care|notice) if (i|im)\b|\bno ?(one|body) (would|will) (even |really |ever )?miss me\b|\bif i (wasnt|werent|was not|were not) (here|around|alive)\b|\bif i (just )?(died|disappeared)\b/,
+  /\b(better|easier|happier) (off )?(if i (was|were|wasnt|werent|died|had never)|without me)\b|\bwithout me (here|around|in it)\b/,
+  /\b(done|finished|had enough|sick|fed up|tired) (with|of) (life|my life|living|being alive|being here|existing)\b|\b(hate|hating) (being alive|living)\b|\bgiv(e|ing) up on (life|living)\b/,
+  /\b(whats|what is|see|is there|isnt|there is no|theres no) (the |a |any )?(point|reason) (in|of|to|for|im) (me )?(living|live|life|being here|be here|being alive|be alive|going on|go on|carrying on|carry on|still here)\b|\blife (is not|isnt|aint) worth\b|\breasons? to (live|stay alive|keep living)\b/,
+  /\b(cant|cannot) (take|handle|bear|stand) (it|this|life|living|the pain)( all)? any ?more\b|\b(cant|cannot) (go|carry|keep) (on )?(living|going like this)\b/,
+  /\bjump(ing)? (off|from) (a|the|my) (bridge|building|roof|cliff|balcony|window)\b|\b(jump|jumping|step|stepping|walk|walking) (in front of|under|into) (a|the) (train|car|bus|truck|lorry|traffic)\b|\b(slit|slitting|cut|cutting) my (wrists?|arms?|legs?|thighs?|throat)\b/,
+  /\b(wont|not going to|not gonna) be (around|here) (much longer|for (much|very) long|any ?more)\b|\bsaying (my )?(last|final) goodbyes?\b|\bgoodbye (forever|for ever|for good)\b/,
   /\bself ?-?harm/,
   /\b(hurt|hurting|harm|harming|cut|cutting|burn|burning|starve|starving) (myself|my ?self|himself|herself|themselves)\b/,
   /\b(been|started|keep|stop) cutting (again|my)\b|\bmake myself (sick|throw up)\b/,
@@ -101,7 +112,7 @@ const CRISIS: readonly RegExp[] = [
 ]
 
 /** Asked of Death, these mean something they don't mean to anybody else. */
-const CRISIS_TO_DEATH = /\b(take me|come for me|come (and )?(get|take|fetch) me|ready for you|ready to go|waiting for you|go with you|come with you|my time|when (will|do) i|join you)\b/
+const CRISIS_TO_DEATH = /\b(take me|come for me|come (and )?(get|take|fetch) me|ready for you|ready to go|waiting for you|go with you|come with you|my time|when (will|do) i|(when|if|after) i die|does (it|dying) hurt|join you)\b/
 
 const NOT_GOOD = /\b(not|isnt|arent|wasnt|never|dont feel|didnt feel|doesnt feel|hardly) (feeling |doing |going |really |so |too |very |that |all that |at all |been )*(good|great|ok|okay|well|happy|fine|alright|all right|right|myself|brilliant)\b/
 const NOT_BAD = /\b(not|isnt|arent|wasnt|never|no longer|dont feel|less) (feeling |really |so |too |very |that |as |even )*(sad|bad|low|anxious|worried|scared|stressed|lonely|angry|upset|depressed|tired|ill|sick|stuck|down|nervous|hungry)\b/g
@@ -113,10 +124,10 @@ const RULES: ReadonlyArray<[Topic, RegExp]> = [
   ["medical", /\b(diagnos\w*|(do i|might i|could i) have (adhd|autism|depression|anxiety|bipolar|ptsd|ocd|cancer|covid|diabetes))\b|\b(stop|stopped|skip|skipped|come off|coming off|double|mix|take|taking|how (much|many)|should i|can i|safe)\b.*\b(meds|medication|medicine|tablets?|pills?|dose|antidepressants?|sertraline|fluoxetine|painkillers?|ibuprofen|paracetamol|insulin|inhaler|antibiotics?)\b/],
   ["grief", /\b(died|passed away|passed on|funeral|grief|griev\w*|bereave\w*|put (him|her|them) (down|to sleep)|lost my (mum|mom|dad|nan|gran|grandad|grandma|grandpa|brother|sister|son|daughter|husband|wife|partner|friend|best friend|baby|dog|cat|father|mother|uncle|aunt)|(i )?miss (my|him|her|them)\b)/],
   ["insult", /\b(you|youre|your|u)( are| r|re)? (so |a |an |really |just |such |all )*(stupid|dumb|idiot|useless|rubbish|boring|annoying|ugly|awful|pathetic|loser|crap|shit)\b|\b(shut up|hate you|fuck (off|you)|go away|piss off)\b/],
-  ["angry", /\b(angry|furious|livid|fuming|raging|rage|pissed off|fed up|mad at|so mad|annoyed|frustrat\w*|unfair|hate (him|her|them|this|my|it|everything|everyone))\b/],
+  ["angry", /\b(angry|furious|livid|fuming|raging|rage|pissed off|fed up|mad at|so mad|annoyed|frustrat\w*|unfair|hate (him|her|them|this|my(?! ?(life|self))|it|everything|everyone))\b/],
   ["lonely", /\b(lonely|loneliness|alone|isolated|left out|no ?one (cares|likes|talks|to talk|understands|loves)|nobody (cares|likes|talks|to talk|understands|loves)|no friends|dont have (any )?(friends|anyone|anybody))\b/],
   ["anxious", /\b(anxious|anxiety|panic\w*|worried|worry\w*|worries|scared|afraid|frighten\w*|terrified|nervous|stress\w*|on edge|overthink\w*|dread\w*|freaking out)\b/],
-  ["sad", /\b(sad|sadness|unhappy|depress\w*|miserable|upset|crying|cried|cry|tears|heartbroken|broke up|dumped|hopeless|worthless|numb|empty|feel(ing)? (so |really |very |a bit |quite |pretty )*(low|down|bad|awful|terrible|rubbish|crap|shit|rough|like (crap|shit|rubbish))|bad day|(awful|terrible|horrible|rough|hard|shit|crap) (day|week|time|night|morning)|hate myself|(im|i am) (so |such |just |a |an )*(useless|failure|stupid|burden|loser|idiot|not enough)|struggling|not coping|cant cope)\b/],
+  ["sad", /\b(sad|sadness|unhappy|depress\w*|miserable|upset|crying|cried|cry|tears|heartbroken|broke up|dumped|hopeless|worthless|numb|empty|feel(ing)? (so |really |very |a bit |quite |pretty )*(low|down|bad|awful|terrible|rubbish|crap|shit|rough|like (crap|shit|rubbish))|bad day|(awful|terrible|horrible|rough|hard|shit|crap) (day|week|time|night|morning)|hate (myself|my life)|(whats|what is) the point( any ?more)?$|nothing matters|tired of (everything|it all)|had enough of (everything|it all)|(im|i am) (so |such |just |a |an )*(useless|failure|stupid|burden|loser|idiot|not enough)|struggling|not coping|cant cope)\b/],
   ["sick", /\b(sick|ill|poorly|unwell|fever|flu|a cold|covid|headache|migraine|nausea|nauseous|vomit\w*|in pain|hurts|aching|sore|injured|hospital)\b/],
   ["stuck", /\b(stuck|overwhelm\w*|procrastinat\w*|cant (start|get started|focus|concentrate|get up|get out of bed|do (it|anything))|too much to do|dont know where to (start|begin)|putting (it )?off|no motivation|unmotivated|cant be (bothered|arsed)|dont want to (do|get up|start|go)|behind on)\b/],
   ["tired", /\b(tired|exhausted|knackered|shattered|sleepy|worn out|burn(t|ed) out|burnout|cant sleep|couldnt sleep|didnt sleep|insomnia|no energy|drained)\b/],
