@@ -120,13 +120,36 @@ Name the episode and the scene whenever a line or a job uses one.
 | **Death's Throne 1 to 4** (on Sloppy Jo Videos) | Death keeps the River of Souls, and weighs each soul in a black iron kettle, in his apron. He grows weary and leaves, and Otto rows him away. He climbs the Nine Layers, and tells a man to call him John. From bobdub's own scripts |
 | **Mythtropica, [Episode 1](https://www.youtube.com/watch?v=PpXRIBRxzaM)** | Storyland has imploded. Death wants a home for Storyella, and bread. An open umbrella drifts past and nobody mentions it. The golden planet appears. Death looks at it and says “Zeus” |
 | **Mythtropica, [Plato Wings](https://www.youtube.com/watch?v=CqZNxCr806c)** | Zeus on his throne. The ship's wings turn to wax. The alarm says the wallet seed probability is 100%. “Mike, is the wallet a myth?” “I guess at this point it must be.” Death and Storyella vanish |
-| **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death. What the gifts and the news are isn't known here |
+| **Mythtropica, [The Volcano of Imagination](https://www.youtube.com/watch?v=NieWGvLflMk)** | Mike, Bob, Otto and Roger crash-land. A guide leads them over bridges of lava-lit glass to the heart of the volcano. The Ancient Muse waits in a chamber full of stars, with a gift for each of them and disturbing news of Death (see [From the scripts](#from-the-scripts--episode-only)) |
 | **[The Dragon's Liquidity](https://www.youtube.com/watch?v=T--P1ehLpvA)** | Otto leads Lord Edworthy and Bob into a volcano, past a dragon's bones, to a fortune in golden bobdubloons with **Bob's face on them**. Back at the tavern nobody can afford a drink. They build a jetty, and there is a shanty |
 | **[The Memory Garden, Episode 1](https://www.youtube.com/watch?v=kHmBpECjT7U)** | Death's wedding. Roger picks up a personal-object beacon. “Mine?” says Bob. “Do not pick the flowers. Do not enter a memory in which you appear.” The First Orchard has been sealed for 900,000 rotations |
 | **[Nothing To Trade With](https://www.youtube.com/watch?v=1XctRJN94N0)** (The Swarm, Episode 3) | Barter Bay. Plants have boundaries, drones need permits, receipts have lives. Honey for coolant, a fish called Wallet, a crab with a use for a tiny spoon |
 | **DWMW Underground: [The Tobacconist](https://www.youtube.com/watch?v=JqqnlB-OdNI), [The Tube View Dilemma](https://www.youtube.com/watch?v=w3rBwlS44y8), [The Lost Cat](https://www.youtube.com/watch?v=gejqoT0EyP8)** | A wreck in the Sea of Green, the Island of Despair and moss peddlers. Trapped in the television. Waller the cat, a way station called The Last Stop and a dragon who drinks tea |
 
 **Where the episode facts come from.** Rows with a link are taken from that episode's own description on YouTube, read on 26 December 2026. Three of them carry whole scenes: *Mythtropica* Episode 1, *Plato Wings* and *The Memory Garden*. YouTube wouldn't play the episodes themselves here, so anything only seen or heard on screen is still missing.
+
+## From the scripts · Episode only
+
+Read from bobdub's own scripts, 26 December 2026. Each fact names its script. These are all fine to use in a story. A script can differ from the episode that aired, and several were never made, so where two disagree, trust the current crew's episodes first and ask bobdub about the rest.
+
+| What | Script |
+| --- | --- |
+| Death and the Fairy have a **son, the Boy**, who calls him “Da”. They live in a house beneath the mountain. Neighbours: Sue with the blueberries, Jack at the forge, Jill at the tavern *Potions of Ale*, Cane with the still | *Death's Throne 6* |
+| Death found the Fairy fading under a dead apple tree, and sat beside her because he didn't know what else to do | *The Wedding* |
+| Death learns that dogs have names. His river helpers are Vessa, Korren and Miro. His kettle whistles “Hot Cross Buns” | *Death's Throne* 1 to 4 |
+| Death does crosswords, and goes out for a complicated coffee | *Sucked into the Ded*, *The Machine that Talked Back* |
+| The Muse's gifts: Otto has the **Compass of Possibility**, Mike the **Rune of Revision**, Roger the **Eye of Patterns**, Bob the **Warning of the Unlikely** | *The Volcano of Imagination* |
+| Her news: Death has been taken, and is held in a prison of black glass. Fragments of Memory, Change and Choice open the way to him. The guide is Mark, in a cloak | *The Volcano of Imagination* |
+| Mike built Botty a tiny universe, and waved at him every night. Botty gets the room opposite Lord Edworthy's, with a brass key and dreadful wallpaper | *Off Switch* |
+| Browkoski mends the wall, loses at darts to himself, and learns to use the door | *Off Switch* |
+| Lord Edworthy once swapped three chickens for a horse, and the horse ate the chickens | *Botty Learns Trading* |
+| Lord Edworthy has a free railway pass behind his cuff, from a great-great-grandfather who built one. Otto's tobacco tin was his father's | *Return to Sender* |
+| Bob runs the Green Cat Detective Agency, and a mouse called Squeaks looks after its website | *Return to Sender* |
+| Piano Land, or Zebra World, has keys big enough to jump on, and Chord Police. Bob gets everyone out with three notes of “Hot Cross Buns” | *Zebra World* |
+| Planet Recurra is teal, and thinking about the wallet sends you back to where you landed | *The Kid* |
+| Every landing is a crash, and Otto calls it a landing. If he finds a button, he presses it | Several |
+
+**The wallet in the scripts.** Mike holds it for a moment in *Sucked into the Ded*, and leaves it under the teapot in *Off Switch*. Bob posts it home in *Return to Sender*, and gets it back at the end of *The Memory Garden*. In the app it is still missing, and nobody aboard knows where it is, until bobdub says otherwise.
 
 ## Approved for The Raven · bobdub
 
@@ -199,9 +222,14 @@ The app writes “Dan”. Robert has an orb and no wand. The episode is “Sucke
 
 ## Questions only bobdub can answer
 
-1. **Whose wallet is it?** The world guide and most episodes say Mike's. *The Wedding* and *The Memory Garden* say Bob's. The app says Mike's.
+The app keeps its answer until bobdub gives another.
 
-bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. Only what has been released is written on this page. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
+1. **Whose wallet is it?** Most scripts say Mike's. *The Wedding* (in its description) and *The Memory Garden* say Bob's. The app says Mike's.
+2. **Is Mike part dragon?** *The Macaroni Test* says so. The app says he isn't a dragon.
+3. **Is Death ever a skeleton?** *The River of Souls* says not. Two later parts of *Death's Throne* give him a skull and bony fingers. The app says not.
+4. **Are Botty and Browkoski ever the same?** Two scripts that weren't made turn one into the other. The app keeps them apart.
+
+bobdub supplied the show's scripts on 26 December 2026. Where a script and the world guide disagree, the script wins. bobdub said the app may use story from all of them, released or not (26 December 2026). The scripts themselves stay out of this repository, and so do long quotes from them. The scripts say nothing about how The Raven was built, the tavern's history, what's behind the door at Pirate Bay, where the dragon shards come from, Lord Edworthy's house, or Botty's notes, so whatever the app says about those is its own.
 
 ## Artwork still needed
 
