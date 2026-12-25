@@ -17,7 +17,8 @@
  *   something new every month, without end (supplyBoat.ts), and the grand
  *   things change the cabin itself and take months to save for.
  * - Given: to the crew, or to a real person as a code the player sends
- *   themselves. The app sends nothing and the code carries no name.
+ *   themselves. The app sends nothing and the code carries no name. Things from
+ *   the shop can be bought for a buddy too (friends.ts).
  *
  * A code can't be checked against a server, so somebody who read this file
  * could make one up. They would gain a hat for a cabin only they can see.
@@ -29,6 +30,8 @@ import type { Line } from "./crew"
 import { BOAT_DAYS, boat } from "./supplyBoat"
 import { sailingsFind } from "./sailings"
 import type { CrewId } from "./talk"
+import { pairPrizes, presents, presentsPaid, presentsWorth } from "./friends"
+import { PAIR_VOYAGES } from "./friendLines"
 
 /** What Bob brings back from a journey, and from one to a place in the show. */
 export const JOURNEY_FIND = 5
@@ -74,6 +77,8 @@ export interface Ware {
   grand?: true
   /** A finer edition’s colour. */
   edition?: string
+  /** One of two, from a voyage made with a friend. Never for sale. */
+  pair?: true
 }
 
 const w = (id: string, icon: string, price: number, name: string, about: string, speaker: string, text: string): Ware => ({ id, icon, price, name, about, line: { speaker, text } })
@@ -116,11 +121,29 @@ const boatWare = (n: number): Ware => {
   return { id: `boat-${n}`, icon, name, about, price, line: lines(bought)[0], ...(edition && { edition }) }
 }
 
-/** Everything the player could buy or has bought, in the order it stands in the cabin. Boats that have come stay for good. */
+const boatNumber = (id: string): number | null => {
+  const m = /^boat-([1-9]\d{0,3})$/.exec(id)
+  return m && Number(m[1])
+}
+
+/** Something from any shop, whoever's it is. */
+export const wareOf = (id: string): Ware | null => {
+  const n = boatNumber(id)
+  return n ? boatWare(n) : ([...WARES, ...GRAND].find((x) => x.id === id) ?? null)
+}
+
+const pairWare = ({ w, with: friends }: { w: number; with: string[] }): Ware => {
+  const { icon, prize, about, line } = PAIR_VOYAGES[w]
+  return { id: `pair-${w}`, icon, name: prize, about: `${about} Brought home with ${friends.length > 1 ? `${friends.slice(0, -1).join(", ")} and ${friends.at(-1)}` : friends[0]}.`, price: 0, line, pair: true }
+}
+
+/** Everything the player could buy or has, in the order it stands in the cabin. Boats that have come stay for good. */
 export const stock = (v: Voyage): readonly Ware[] => {
   // A clock put back must never hide something already bought.
-  const furthest = (bookOf(v).bought ?? []).reduce((n, b) => Math.max(n, Number(/^boat-(\d{1,4})$/.exec(b.id)?.[1] ?? 0)), boatsCome(v))
-  return [...WARES, ...GRAND, ...Array.from({ length: furthest }, (_, i) => boatWare(i + 1))]
+  const furthest = (bookOf(v).bought ?? []).reduce((n, b) => Math.max(n, boatNumber(b.id) ?? 0), boatsCome(v))
+  // A friend's boat may be further on. Only what they sent comes from it, not the whole shop.
+  const early = [...new Set(presents(v).map((p) => boatNumber(p.id) ?? 0))].filter((n) => n > furthest).sort((a, b) => a - b)
+  return [...WARES, ...GRAND, ...Array.from({ length: furthest }, (_, i) => boatWare(i + 1)), ...early.map(boatWare), ...pairPrizes(v).map(pairWare)]
 }
 
 export interface BoatNews {
@@ -170,17 +193,19 @@ export function doubloonsFound(v: Voyage): number {
 export function purse(v: Voyage): number {
   const b = bookOf(v)
   const amounts = (codes: DoubloonBook["sent"]) => total((codes ?? []).map((c) => readCode(c.code)?.amount ?? 0))
-  const out = total((b.bought ?? []).map((x) => x.paid)) + total(Object.values(b.crew ?? {})) + amounts(b.sent)
-  return Math.max(0, doubloonsFound(v) + amounts(b.opened) - out)
+  const out = total((b.bought ?? []).map((x) => x.paid)) + total(Object.values(b.crew ?? {})) + amounts(b.sent) + presentsPaid(v)
+  return Math.max(0, doubloonsFound(v) + amounts(b.opened) + presentsWorth(v) - out)
 }
 
-export const owns = (v: Voyage, id: string): boolean => !!bookOf(v).bought?.some((x) => x.id === id)
+/** Bought, sent by a friend, or brought home with one. */
+export const owns = (v: Voyage, id: string): boolean =>
+  !!bookOf(v).bought?.some((x) => x.id === id) || presents(v).some((p) => p.id === id) || pairPrizes(v).some((p) => `pair-${p.w}` === id)
 
 /** The step by the sea chest holds ten. */
 export const ON_SHOW = 10
 const isAway = (v: Voyage, id: string) => !!bookOf(v).away?.includes(id)
 
-/** Everything bought, in shop order. */
+/** Everything the player has, in shop order. */
 export const cabinThings = (v: Voyage): readonly Ware[] => stock(v).filter((x) => owns(v, x.id))
 /** What stands by the sea chest: the newest ten that haven't been put away. */
 export const onShow = (v: Voyage): readonly Ware[] => cabinThings(v).filter((x) => !x.grand && !isAway(v, x.id)).slice(-ON_SHOW)
@@ -190,7 +215,7 @@ export const grandShown = (v: Voyage): readonly string[] => GRAND.filter((x) => 
 export const givenTo = (v: Voyage, crew: CrewId): number => bookOf(v).crew?.[crew] ?? 0
 
 /** The card waits for the first find, so a new player meets one thing at a time. */
-export const doubloonsShown = (v: Voyage): boolean => doubloonsFound(v) > 0 || !!v.doubloons
+export const doubloonsShown = (v: Voyage): boolean => doubloonsFound(v) > 0 || !!v.doubloons || presents(v).length > 0 || presentsWorth(v) > 0 || pairPrizes(v).length > 0
 
 export function changeDoubloons(v: Voyage, change: DoubloonChange): Voyage {
   const b = bookOf(v)
