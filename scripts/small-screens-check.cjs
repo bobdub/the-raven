@@ -61,7 +61,7 @@ async function walk(browser, screen, errors) {
   await press("Start my day")
   await press("Whole list")
   const nav = page.getByRole("navigation", { name: "Pages" })
-  for (const tab of ["Today", "Care", "Join", "Wallet", "Crew", "Stars", "You"]) {
+  for (const tab of ["Today", "Care", "Friends", "Join", "Wallet", "Crew", "Stars", "You"]) {
     await nav.getByRole("button", { name: tab }).click()
     await look(tab, nav)
   }

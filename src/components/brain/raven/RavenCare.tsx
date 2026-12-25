@@ -408,7 +408,7 @@ export function SitWithCrew({ motion, children }: { motion: boolean; children?: 
 }
 
 /** Today, on a day like that. The list is put away until it's asked for. */
-export function CompanyFirst({ motion, onWrite, onBreathe, onList }: { motion: boolean; onWrite: () => void; onBreathe: () => void; onList: () => void }) {
+export function CompanyFirst({ motion, onWrite, onBreathe, onList, friend }: { /** A friend’s own words, when there are any. */ friend?: ReactNode; motion: boolean; onWrite: () => void; onBreathe: () => void; onList: () => void }) {
   return (
     <section aria-labelledby="raven-company-first" className="raven-panel__card raven-panel__card--next">
       <h3 id="raven-company-first">Company first</h3>
@@ -421,6 +421,7 @@ export function CompanyFirst({ motion, onWrite, onBreathe, onList }: { motion: b
           Breathe for a minute
         </button>
       </SitWithCrew>
+      {friend}
       <p>
         <button type="button" onClick={onList}>
           Show my list

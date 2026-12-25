@@ -485,7 +485,7 @@ describe("/raven route", () => {
     // The fifth goal brings the Silver Star and the choice of course.
     expect(document.getElementById("raven-scene")!.closest("section")).toHaveTextContent("Your stars have drawn together, and a cluster joins the chart.")
     expect(document.getElementById("raven-milestone")).toBeInTheDocument()
-    for (const page of ["Today", "Care", "Crew", "Stars", "You"]) {
+    for (const page of ["Today", "Care", "Friends", "Crew", "Stars", "You"]) {
       const tab = within(screen.getByRole("navigation", { name: "Pages" })).getByRole("button", { name: page })
       await userEvent.click(tab)
       expect(tab).toHaveAttribute("aria-current", "page")

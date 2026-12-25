@@ -1,0 +1,1017 @@
+/**
+ * The Raven · the Friends page: buddies, notes, asking for something, presents
+ * and voyages together. The rules are in friends.ts and the words in
+ * friendLines.ts.
+ *
+ * The app wraps things and opens them. It never sends anything: the player
+ * does, from their own phone, to somebody they already know.
+ */
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react"
+import { soundsLikeDanger } from "../../../lib/raven/chat"
+import { codeIs, purse, readCode, stock, wareOf } from "../../../lib/raven/doubloons"
+import { ASK_KINDS, NOTE_KINDS, PAIR_VOYAGES, POST, type NoteKind } from "../../../lib/raven/friendLines"
+import {
+  MAX_BUDDIES,
+  MAX_NAME,
+  MAX_TEXT,
+  TOGETHER_DAYS,
+  buddies,
+  buddyOf,
+  cleanName,
+  cleanText,
+  clearParcel,
+  heardFrom,
+  lettersWith,
+  myHalfDone,
+  myName,
+  newId,
+  notesHad,
+  pairPrizes,
+  parcelIs,
+  parcelMessage,
+  sailDays,
+  sails,
+  sailsWith,
+  senderName,
+  unwrapParcel,
+  waitingParcel,
+  watchParcel,
+  type Buddy,
+  type FriendChange,
+  type Letter,
+  type Parcel,
+  type TogetherSail,
+} from "../../../lib/raven/friends"
+import { pathOn } from "../../../lib/raven/paths"
+import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
+import type { Line } from "../../../lib/raven/crew"
+import { Speaker } from "./CrewLine"
+import { WareRow, doubloonWords } from "./RavenDoubloons"
+import "./RavenFriends.css"
+
+type Props = RavenPanelProps & { motion: boolean }
+type Change = (c: FriendChange) => void
+/** What goes in a parcel, before it has an id, a friendship and a name on it. */
+type Contents = Parcel extends infer P ? (P extends Parcel ? Omit<P, "i" | "p" | "n"> : never) : never
+
+const longDay = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })
+const noteKind = (id: string): NoteKind | undefined => NOTE_KINDS.find((n) => n.id === id)
+const appAddress = () => location.origin + location.pathname
+
+export const useWaitingParcel = (): string | null => useSyncExternalStore(watchParcel, waitingParcel, () => null)
+
+const Post = ({ lines, motion }: { lines: readonly Line[]; motion: boolean }) => (
+  <ul className="raven-panel__lines" aria-label="What the crew say">
+    {lines.map((l) => (
+      <Speaker key={l.text} line={l} motion={motion} />
+    ))}
+  </ul>
+)
+
+/** A heading that takes the reader with it when its card appears. */
+function CardTitle({ id, children }: { id: string; children: ReactNode }) {
+  const ref = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    ref.current?.focus({ preventScroll: true })
+    ref.current?.scrollIntoView?.({ block: "start" })
+  }, [])
+  return (
+    <h3 id={id} ref={ref} tabIndex={-1}>
+      {children}
+    </h3>
+  )
+}
+
+type Task = "note" | "ask" | "gift" | "sail"
+interface At {
+  buddy: string
+  task: Task | null
+  /** The kind of note to start on. */
+  kind?: string
+}
+
+export function Friends({ voyage, onAction, motion, help }: Props & { /** The real help, already open. */ help: ReactNode }) {
+  const change: Change = (c) => onAction({ type: "friends", change: c })
+  const [at, setAt] = useState<At | null>(null)
+  /** Wrapped, and waiting for the player to send it. */
+  const [ready, setReady] = useState<Parcel | null>(null)
+  /** Something a friend sent, open on the table. */
+  const [got, setGot] = useState<Parcel | null>(null)
+  const [said, setSaid] = useState("")
+
+  const wrap = (to: string, contents: Contents, name = myName(voyage)) => {
+    const parcel = { i: newId(), p: to, n: name, ...contents } as Parcel
+    change({ do: "send", parcel })
+    setGot(null)
+    setReady(parcel)
+  }
+
+  const read = (text: string): boolean => {
+    setSaid("")
+    const found = unwrapParcel(text)
+    if (found.is === "parcel") {
+      const { parcel } = found
+      const is = parcelIs(voyage, parcel)
+      if (is === "mine") {
+        setSaid(`That’s one you wrapped. It’s for ${senderName(voyage, parcel)} to open.`)
+        return false
+      }
+      if (is === "new" && buddyOf(voyage, parcel.p)) change({ do: "open", parcel })
+      setReady(null)
+      setAt(null)
+      setGot(parcel)
+      return true
+    }
+    const code = readCode(text)
+    if (code) {
+      const is = codeIs(voyage, code.code)
+      if (is === "new") onAction({ type: "doubloons", change: { do: "open", code: code.code } })
+      setSaid(is === "new" ? `${doubloonWords(code.amount)} from a friend. They’re in your sea chest.` : is === "mine" ? "That’s a code you wrapped. It’s for somebody else to open." : "You’ve already opened that code. It’s in your chest.")
+      return is === "new"
+    }
+    setSaid(
+      found.is === "newer"
+        ? "This came from a newer version of The Raven than yours. Close the app and open it again, then try once more."
+        : found.is === "broken"
+          ? "Part of the message is missing. Ask your friend to send it again, and copy all of it."
+          : "There’s nothing from The Raven in that. Copy the whole message your friend sent, with its link.",
+    )
+    return false
+  }
+
+  // A link opened the app: put what it held on the table.
+  const waiting = useWaitingParcel()
+  useEffect(() => {
+    if (!waiting) return
+    read(waiting)
+    clearParcel()
+  }, [waiting]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const mine = buddies(voyage)
+  const chosen = at && buddyOf(voyage, at.buddy)
+  const write = (buddy: string, kind?: string) => {
+    setGot(null)
+    setAt({ buddy, task: "note", kind })
+  }
+  return (
+    <>
+      {got && <Arrived key={got.i} parcel={got} voyage={voyage} change={change} motion={motion} help={help} onWrite={write} onJoin={(s) => wrap(s.p, { k: "aboard", t: s.t, w: s.w, d: s.d })} onClose={() => setGot(null)} />}
+      {ready && <Ready key={ready.i} parcel={ready} voyage={voyage} onClose={() => setReady(null)} />}
+
+      <section aria-labelledby="raven-buddies" className="raven-panel__card">
+        <h3 id="raven-buddies">Your buddies</h3>
+        {mine.length === 0 ? (
+          <p>A buddy is somebody you know who uses The Raven too, or might like to. You can send each other notes, ask for a bit of support, give presents and go on voyages together.</p>
+        ) : (
+          <div className="raven-where raven-where--small" role="group" aria-label="Your buddies">
+            {mine.map((b) => (
+              <button key={b.id} type="button" aria-pressed={at?.buddy === b.id} onClick={() => setAt(at?.buddy === b.id ? null : { buddy: b.id, task: null })}>
+                {b.name}
+                {!heardFrom(voyage, b.id) && <span className="raven-panel__giver">Invited</span>}
+              </button>
+            ))}
+          </div>
+        )}
+        {chosen && <WithBuddy key={chosen.id} buddy={chosen} at={at!} onAt={setAt} voyage={voyage} change={change} wrap={(c) => wrap(chosen.id, c)} onAgain={setReady} motion={motion} />}
+        <AddBuddy
+          key={mine.length}
+          first={mine.length === 0}
+          full={mine.length >= MAX_BUDDIES}
+          me={myName(voyage)}
+          onAdd={(name, me) => {
+            const id = newId()
+            if (me !== myName(voyage)) change({ do: "me", name: me })
+            change({ do: "add", id, name })
+            wrap(id, { k: "hello" }, me)
+          }}
+        />
+        <Paste onRead={read} said={said} />
+      </section>
+
+      <NoteBox voyage={voyage} onWrite={write} />
+
+      <details className="raven-panel__more">
+        <summary>How this works, and who can see it</summary>
+        <ul className="raven-panel__clues">
+          <li>The Raven sends nothing by itself. It wraps what you write as a link, and you send that to your friend however you normally talk.</li>
+          <li>Your friend sees the name you choose, what you write, and what you send. They never see your goals, stars, check-ins or pages.</li>
+          <li>The link isn’t locked. Anyone who has the message can open it, so send it only to the person it’s for.</li>
+          <li>Notes you send and get are kept with your voyage, encrypted on this device. You can throw any of them away. Your friend keeps their own copy.</li>
+          <li>You won’t see when a friend opens something, and they won’t see when you do. Nobody owes anybody a reply.</li>
+        </ul>
+      </details>
+    </>
+  )
+}
+
+// ── Buddying up ────────────────────────────────────────────────────────
+
+function AddBuddy({ first, full, me, onAdd }: { first: boolean; full: boolean; me: string; onAdd: (name: string, me: string) => void }) {
+  const id = useId()
+  const [name, setName] = useState("")
+  const [mine, setMine] = useState(me)
+  if (full) return <p className="raven-panel__giver">You have {MAX_BUDDIES} buddies, which is as many as the app can hold.</p>
+  return (
+    <details className="raven-panel__more" open={first}>
+      <summary>Buddy up with somebody</summary>
+      <form
+        className="raven-friends__form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (cleanName(name) && cleanName(mine)) onAdd(cleanName(name), cleanName(mine))
+        }}
+      >
+        <label htmlFor={`${id}-name`}>Your friend’s name</label>
+        <input id={`${id}-name`} value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+        <label htmlFor={`${id}-me`}>What do they call you?</label>
+        <input id={`${id}-me`} value={mine} maxLength={MAX_NAME} onChange={(e) => setMine(e.target.value)} autoComplete="off" />
+        <button type="submit" disabled={!cleanName(name) || !cleanName(mine)}>
+          Make an invitation
+        </button>
+        <p className="raven-panel__giver">Make one for each friend. Choose people you know and trust.</p>
+      </form>
+    </details>
+  )
+}
+
+function Paste({ onRead, said }: { onRead: (text: string) => boolean; said: string }) {
+  const id = useId()
+  const [text, setText] = useState("")
+  return (
+    <details className="raven-panel__more" open={!!said || undefined}>
+      <summary>Open something a friend sent</summary>
+      <form
+        className="raven-friends__form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (onRead(text)) setText("")
+        }}
+      >
+        <label htmlFor={id}>Paste the whole message here</label>
+        {/* autoCapitalize="none" also tells RavenDanger.tsx that these aren't the player's own words. */}
+        <textarea id={id} rows={3} value={text} onChange={(e) => setText(e.target.value)} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+        <button type="submit" disabled={!text.trim()}>
+          Open it
+        </button>
+        <p className="raven-panel__giver">Pressing the link in their message works too, if it opens The Raven where you normally use it.</p>
+      </form>
+      <p role="status">{said}</p>
+    </details>
+  )
+}
+
+// ── Sending ────────────────────────────────────────────────────────────
+
+const READY: Record<Parcel["k"], string> = {
+  hello: "Your invitation is ready",
+  note: "Your note is ready",
+  ask: "Your message is ready",
+  gift: "Your present is wrapped",
+  sail: "Your invitation is ready",
+  aboard: "You’re aboard. Let them know",
+  home: "Your half is done. Let them know",
+}
+
+function Ready({ parcel, voyage, onClose }: { parcel: Parcel; voyage: Voyage; onClose: () => void }) {
+  const [said, setSaid] = useState("")
+  const name = senderName(voyage, parcel)
+  const text = parcelMessage(parcel, appAddress())
+  const copy = () => {
+    const no = () => setSaid("This browser wouldn’t copy it. Open “See the message” below, then select the words and copy them yourself.")
+    if (!navigator.clipboard) return no()
+    navigator.clipboard.writeText(text).then(() => setSaid(`Copied. Paste it wherever you normally talk to ${name}.`), no)
+  }
+  const share = () =>
+    navigator.share({ text }).then(
+      () => setSaid(""),
+      // Closing the phone's own menu isn't a mistake.
+      (e: unknown) => (e as Error)?.name !== "AbortError" && copy(),
+    )
+  const home = parcel.k === "home" && sails(voyage).find((s) => s.t === parcel.t && s.home)
+  return (
+    <section aria-labelledby="raven-ready" className="raven-panel__card raven-panel__card--post">
+      <CardTitle id="raven-ready">{READY[parcel.k]}</CardTitle>
+      {home && <PairPrize sail={home} voyage={voyage} />}
+      <p>It hasn’t gone yet. Send it to {name} yourself, however you normally talk.</p>
+      <div className="raven-panel__row">
+        {typeof navigator.share === "function" && (
+          <button type="button" className="raven-panel__primary" onClick={share}>
+            Send it to {name}
+          </button>
+        )}
+        <button type="button" className={typeof navigator.share === "function" ? undefined : "raven-panel__primary"} onClick={copy}>
+          Copy the message
+        </button>
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
+      </div>
+      <p role="status">{said}</p>
+      {parcel.k === "ask" && <p>They may not see it for a while. If you need somebody now, ring them, or use “Talk to a real person” on this page.</p>}
+      <details className="raven-panel__more">
+        <summary>See the message</summary>
+        <p className="raven-friends__message">{text}</p>
+      </details>
+      <p className="raven-panel__giver">You can get this again from what’s between you and {name}.</p>
+    </section>
+  )
+}
+
+const TASKS: ReadonlyArray<{ task: Task; label: string }> = [
+  { task: "note", label: "Write a note" },
+  { task: "ask", label: "Ask for something" },
+  { task: "gift", label: "Give a present" },
+  { task: "sail", label: "Voyage together" },
+]
+
+function WithBuddy({ buddy, at, onAt, voyage, change, wrap, onAgain, motion }: { buddy: Buddy; at: At; onAt: (at: At) => void; voyage: Voyage; change: Change; wrap: (c: Contents) => void; onAgain: (p: Parcel) => void; motion: boolean }) {
+  const me = myName(voyage)
+  // Presents and voyages come out of My voyage, so they go when it's switched off.
+  const tasks = TASKS.filter((t) => pathOn(voyage, "voyage") || (t.task !== "gift" && t.task !== "sail"))
+  const send = (c: Contents) => {
+    wrap(c)
+    onAt({ buddy: buddy.id, task: null })
+  }
+  return (
+    <div className="raven-friends__buddy">
+      <h4>
+        You and {buddy.name}
+        <span className="raven-panel__giver"> Buddies since {longDay(buddy.day)}</span>
+      </h4>
+      {!heardFrom(voyage, buddy.id) && <p>You haven’t had anything from {buddy.name} yet. What you send will open once they’ve opened your invitation.</p>}
+      {me ? (
+        <>
+          <div className="raven-panel__row" role="group" aria-label={`For ${buddy.name}`}>
+            {tasks.map((t) => (
+              <button key={t.task} type="button" aria-pressed={at.task === t.task} onClick={() => onAt({ buddy: buddy.id, task: at.task === t.task ? null : t.task })}>
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {at.task === "note" && <WriteNote key={at.kind} first={at.kind} name={buddy.name} onSend={send} />}
+          {at.task === "ask" && <Ask name={buddy.name} onSend={send} />}
+          {at.task === "gift" && <Give voyage={voyage} name={buddy.name} onSend={send} />}
+          {at.task === "sail" && <Sail voyage={voyage} buddy={buddy} change={change} onSend={send} motion={motion} />}
+        </>
+      ) : (
+        <NameMe name={buddy.name} onName={(name) => change({ do: "me", name })} />
+      )}
+      <Letters voyage={voyage} buddy={buddy} change={change} onAgain={onAgain} />
+      <AboutBuddy voyage={voyage} buddy={buddy} change={change} />
+    </div>
+  )
+}
+
+function NameMe({ name, onName }: { name: string; onName: (me: string) => void }) {
+  const id = useId()
+  const [me, setMe] = useState("")
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (cleanName(me)) onName(me)
+      }}
+    >
+      <label htmlFor={id}>What does {name} call you?</label>
+      <input id={id} value={me} maxLength={MAX_NAME} onChange={(e) => setMe(e.target.value)} autoComplete="off" />
+      <button type="submit" disabled={!cleanName(me)}>
+        That’s me
+      </button>
+      <p className="raven-panel__giver">It goes on everything you send.</p>
+    </form>
+  )
+}
+
+const AT_ONCE = 3
+
+function WriteNote({ first, name, onSend }: { first?: string; name: string; onSend: (c: Contents) => void }) {
+  const id = useId()
+  const [kind, setKind] = useState<NoteKind | null>(() => (first && noteKind(first)) || null)
+  const [text, setText] = useState("")
+  const [from, setFrom] = useState(0)
+  const box = useRef<HTMLTextAreaElement>(null)
+  /** Ready words are only a start: they never replace anything the player wrote. */
+  const start = (words: string) => {
+    const untouched = !text.trim() || NOTE_KINDS.some((k) => k.words.includes(text))
+    setText(untouched ? words : `${text.trimEnd()}\n${words}`.slice(0, MAX_TEXT))
+    box.current?.focus()
+  }
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (kind && cleanText(text)) onSend({ k: "note", h: kind.id, x: text })
+      }}
+    >
+      <h5 id={`${id}-kind`}>What would you like to send?</h5>
+      <div className="raven-where raven-where--small" role="group" aria-labelledby={`${id}-kind`}>
+        {NOTE_KINDS.map((k) => (
+          <button
+            key={k.id}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => {
+              setKind(k)
+              setFrom(0)
+            }}
+          >
+            <span aria-hidden="true">{k.icon} </span>
+            {k.name}
+          </button>
+        ))}
+      </div>
+      {kind && (
+        <>
+          <h5 id={`${id}-words`}>{kind.id === "thanks" ? "Some ways to say it" : "If you’d like a start"}</h5>
+          <ul className="raven-friends__words" aria-labelledby={`${id}-words`}>
+            {Array.from({ length: Math.min(AT_ONCE, kind.words.length) }, (_, i) => kind.words[(from + i) % kind.words.length]).map((w) => (
+              <li key={w}>
+                <button type="button" onClick={() => start(w)}>
+                  {w}
+                </button>
+              </li>
+            ))}
+          </ul>
+          <button type="button" onClick={() => setFrom((from + AT_ONCE) % kind.words.length)}>
+            Show me others
+          </button>
+          <label htmlFor={id}>Your note to {name}</label>
+          <textarea ref={box} id={id} rows={4} maxLength={MAX_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+          <button type="submit" className="raven-panel__primary" disabled={!cleanText(text)}>
+            Wrap it up
+          </button>
+        </>
+      )}
+    </form>
+  )
+}
+
+function Ask({ name, onSend }: { name: string; onSend: (c: Contents) => void }) {
+  const id = useId()
+  const [kind, setKind] = useState<string | null>(null)
+  const [text, setText] = useState("")
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (kind) onSend({ k: "ask", h: kind, ...(cleanText(text) && { x: text }) })
+      }}
+    >
+      <h5 id={`${id}-kind`}>What would help?</h5>
+      <div className="raven-where raven-where--small" role="group" aria-labelledby={`${id}-kind`}>
+        {ASK_KINDS.map((k) => (
+          <button key={k.id} type="button" aria-pressed={kind === k.id} onClick={() => setKind(k.id)}>
+            {k.name}
+          </button>
+        ))}
+      </div>
+      <label htmlFor={id}>Anything you’d like {name} to know (you can leave this empty)</label>
+      <textarea id={id} rows={3} maxLength={MAX_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+      <button type="submit" className="raven-panel__primary" disabled={!kind}>
+        Wrap it up
+      </button>
+      <p className="raven-panel__giver">The message says plainly what would help, so {name} can read that part without opening anything.</p>
+    </form>
+  )
+}
+
+function Give({ voyage, name, onSend }: { voyage: Voyage; name: string; onSend: (c: Contents) => void }) {
+  const id = useId()
+  const have = purse(voyage)
+  const shop = stock(voyage).filter((x) => !x.pair)
+  const can = shop.filter((x) => x.price <= have)
+  const [ware, setWare] = useState("")
+  const [text, setText] = useState("")
+  const chosen = can.find((x) => x.id === ware)
+  if (!can.length)
+    return (
+      <p>
+        You have {doubloonWords(have)}, and the presents start at {Math.min(...shop.map((x) => x.price))}. Bob brings some home from every journey. A note costs nothing.
+      </p>
+    )
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (chosen) onSend({ k: "gift", w: chosen.id, ...(cleanText(text) && { x: text }) })
+      }}
+    >
+      <p>You have {doubloonWords(have)}.</p>
+      <label htmlFor={`${id}-ware`}>Something for {name}’s cabin</label>
+      <select id={`${id}-ware`} value={ware} onChange={(e) => setWare(e.target.value)}>
+        <option value="">Choose a present</option>
+        {can.map((x) => (
+          <option key={x.id} value={x.id}>
+            {x.icon} {x.name}, {x.price}
+          </option>
+        ))}
+      </select>
+      {can.length < shop.length && <p className="raven-panel__giver">Things that cost more than you have aren’t listed.</p>}
+      {chosen && (
+        <>
+          <ul className="raven-treasures">
+            <WareRow ware={chosen}>
+              <span className="raven-doubloons__yours">{doubloonWords(chosen.price)}</span>
+            </WareRow>
+          </ul>
+          <label htmlFor={id}>A note to go with it (you can leave this empty)</label>
+          <textarea id={id} rows={3} maxLength={MAX_TEXT} value={text} onChange={(e) => setText(e.target.value)} />
+          <button type="submit" className="raven-panel__primary">
+            Wrap it for {doubloonWords(chosen.price)}
+          </button>
+          <p className="raven-panel__giver">It’s paid for when you wrap it, and it can’t be unwrapped. If {name} already has one, it turns into {doubloonWords(chosen.price)} for them.</p>
+        </>
+      )}
+    </form>
+  )
+}
+
+// ── Voyages together ───────────────────────────────────────────────────
+
+const daysOf = (n: number) => `${n} ${n === 1 ? "day" : "days"}`
+
+function PairPrize({ sail, voyage }: { sail: TogetherSail; voyage: Voyage }) {
+  const { icon, prize, about, line } = PAIR_VOYAGES[sail.w]
+  const friend = buddyOf(voyage, sail.p)?.name ?? "your friend"
+  return (
+    <>
+      <ul className="raven-treasures">
+        <li>
+          <span className="raven-treasures__icon raven-friends__prize" aria-hidden="true">
+            {icon}
+          </span>
+          <span>
+            <strong>{prize}</strong> {about} It’s in your cabin now, and {friend} has the other one.
+          </span>
+        </li>
+      </ul>
+      <Post lines={[line]} motion={false} />
+    </>
+  )
+}
+
+function Meter({ voyage, sail }: { voyage: Voyage; sail: TogetherSail }) {
+  const n = sail.told ? sail.d : sailDays(voyage, sail)
+  return (
+    <div className="raven-meter" role="img" aria-label={`${n} of ${sail.d} days`}>
+      {Array.from({ length: sail.d }, (_, i) => (
+        <span key={i} className={i < n ? "raven-meter__on" : undefined} />
+      ))}
+    </div>
+  )
+}
+
+function Sail({ voyage, buddy, change, onSend }: { voyage: Voyage; buddy: Buddy; change: Change; onSend: (c: Contents) => void; motion: boolean }) {
+  const id = useId()
+  const have = pairPrizes(voyage).map((p) => p.w)
+  const [to, setTo] = useState(() => Math.max(0, PAIR_VOYAGES.findIndex((_, i) => !have.includes(i))))
+  const [days, setDays] = useState<number>(TOGETHER_DAYS[0])
+  const out = sailsWith(voyage, buddy.id)
+  if (out.length) return out.map((s) => <Sailing key={s.t} sail={s} voyage={voyage} buddy={buddy} change={change} onSend={onSend} />)
+  const { icon, prize, about } = PAIR_VOYAGES[to]
+  return (
+    <form
+      className="raven-friends__form"
+      onSubmit={(e) => {
+        e.preventDefault()
+        onSend({ k: "sail", t: newId(), w: to, d: days })
+      }}
+    >
+      <p>You both set out for the same place. Any day you look after yourself counts, however small the thing was. When you’ve each done your days you both get half of the prize.</p>
+      <label htmlFor={`${id}-to`}>Where to?</label>
+      <select id={`${id}-to`} value={to} onChange={(e) => setTo(Number(e.target.value))}>
+        {PAIR_VOYAGES.map((p, i) => (
+          <option key={p.name} value={i}>
+            {p.name}
+            {have.includes(i) ? " (been there)" : ""}
+          </option>
+        ))}
+      </select>
+      <ul className="raven-treasures">
+        <li>
+          <span className="raven-treasures__icon" aria-hidden="true">
+            {icon}
+          </span>
+          <span>
+            <strong>{prize}</strong> {about}
+          </span>
+        </li>
+      </ul>
+      <h5 id={`${id}-days`}>How many days each?</h5>
+      <div className="raven-panel__row" role="group" aria-labelledby={`${id}-days`}>
+        {TOGETHER_DAYS.map((d) => (
+          <button key={d} type="button" aria-pressed={days === d} onClick={() => setDays(d)}>
+            {d} days
+          </button>
+        ))}
+      </div>
+      <button type="submit" className="raven-panel__primary">
+        Ask {buddy.name} to come
+      </button>
+      <p className="raven-panel__giver">The days don’t need to be in a row, and you don’t need to finish at the same time. {buddy.name} only ever hears that you’ve done yours, never what you did.</p>
+    </form>
+  )
+}
+
+function Sailing({ sail, voyage, buddy, change, onSend }: { sail: TogetherSail; voyage: Voyage; buddy: Buddy; change: Change; onSend: (c: Contents) => void }) {
+  const { name, icon, prize } = PAIR_VOYAGES[sail.w] ?? { name: "Somewhere new", icon: "⛵", prize: "Something for each of you" }
+  const [sure, setSure] = useState(false)
+  const about = { t: sail.t, w: sail.w, d: sail.d }
+  const days = sailDays(voyage, sail)
+  const done = myHalfDone(voyage, sail)
+  return (
+    <div className="raven-friends__sail">
+      <h5>
+        <span aria-hidden="true">{icon} </span>
+        {name}
+      </h5>
+      {sail.day ? (
+        <>
+          <Meter voyage={voyage} sail={sail} />
+          <p>
+            {done ? "Your days are done." : `You’ve done ${daysOf(days)} of ${sail.d} since ${longDay(sail.day)}.`}{" "}
+            {sail.theirs === "done" ? `${buddy.name} has done theirs.` : sail.theirs === "aboard" ? `${buddy.name} is aboard.` : `You haven’t heard from ${buddy.name} yet.`}
+          </p>
+          {done && !sail.told && (
+            <button type="button" className="raven-panel__primary" onClick={() => onSend({ k: "home", ...about })}>
+              {sail.theirs === "done" ? "Bring it home, and tell them" : `Tell ${buddy.name} you’ve done your half`}
+            </button>
+          )}
+          {sail.told && <p>The prize comes when you open the message that says {buddy.name} has finished too. There’s no last day.</p>}
+          {!done && <p className="raven-panel__giver">For {prize.toLowerCase()}. The days wait for you, and there’s no last one.</p>}
+        </>
+      ) : (
+        <>
+          <p>
+            {buddy.name} has asked you along: {sail.d} different days each, for {prize.toLowerCase()}. {sail.theirs === "done" && "They’ve already done theirs, and you can still come."}
+          </p>
+          <button type="button" className="raven-panel__primary" onClick={() => onSend({ k: "aboard", ...about })}>
+            Come along
+          </button>
+        </>
+      )}
+      <div className="raven-panel__row">
+        {sure ? (
+          <>
+            <p>{buddy.name} won’t be told, so you may want to say something yourself.</p>
+            <button type="button" onClick={() => change({ do: "leave", t: sail.t })}>
+              {sail.day ? "Yes, leave it" : "Yes, not this one"}
+            </button>
+            <button type="button" onClick={() => setSure(false)}>
+              Keep it
+            </button>
+          </>
+        ) : (
+          <button type="button" onClick={() => setSure(true)}>
+            {sail.day ? "Leave this voyage" : "Not this one"}
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+/** On Today: voyages with friends that are under way. */
+export function TogetherNow({ voyage, onFriends }: { voyage: Voyage; onFriends: () => void }) {
+  const out = sails(voyage).filter((s) => !s.home && PAIR_VOYAGES[s.w] && buddyOf(voyage, s.p))
+  if (!out.length) return null
+  return (
+    <section aria-labelledby="raven-together" className="raven-panel__card">
+      <h3 id="raven-together">With a friend</h3>
+      {out.map((s) => {
+        const friend = buddyOf(voyage, s.p)!.name
+        return (
+          <div key={s.t}>
+            <p>
+              <strong>{PAIR_VOYAGES[s.w].name}</strong>, with {friend}.{" "}
+              {!s.day ? "They’ve asked you along." : s.told ? `Your half is done. Waiting for word from ${friend}.` : myHalfDone(voyage, s) ? "Your days are done." : `${sailDays(voyage, s)} of ${s.d} days so far.`}
+            </p>
+            {s.day && <Meter voyage={voyage} sail={s} />}
+          </div>
+        )
+      })}
+      <button type="button" onClick={onFriends}>
+        Go to Friends
+      </button>
+    </section>
+  )
+}
+
+// ── What a friend sent ─────────────────────────────────────────────────
+
+function titleOf(parcel: Parcel, name: string): string {
+  switch (parcel.k) {
+    case "hello":
+      return `${name} would like to be your buddy`
+    case "note":
+      return `A note from ${name}`
+    case "ask":
+      return `A message from ${name}`
+    case "gift":
+      return `A present from ${name}`
+    case "sail":
+      return `${name} has asked you on a voyage`
+    case "aboard":
+      return `${name} is coming`
+    case "home":
+      return `${name} has done their half`
+  }
+}
+
+const Words = ({ children }: { children: string }) => <blockquote className="raven-friends__letter">{children}</blockquote>
+
+/** For the friend who reads it. The words are the app's own, and nobody in the crew says them. */
+function FriendInDanger({ name, help }: { name: string; help: ReactNode }) {
+  return (
+    <div className="raven-friends__danger">
+      <h4>A word from the app</h4>
+      <p>What {name} wrote sounds serious. Please don’t answer it with a note. Ring them now, or go to them if you can, and ask them straight out if they’re thinking about suicide. Asking doesn’t put the idea in anyone’s head.</p>
+      <p>If they may be in danger, call the emergency number for where they are, and stay with them or on the phone. You don’t have to handle it alone: helplines also talk to people who are worried about a friend.</p>
+      {help}
+    </div>
+  )
+}
+
+function Arrived({ parcel, voyage, change, motion, help, onWrite, onJoin, onClose }: { parcel: Parcel; voyage: Voyage; change: Change; motion: boolean; help: ReactNode; onWrite: (buddy: string, kind?: string) => void; onJoin: (s: TogetherSail) => void; onClose: () => void }) {
+  const buddy = buddyOf(voyage, parcel.p)
+  const name = buddy?.name ?? parcel.n
+  const words = "x" in parcel ? parcel.x : undefined
+  const danger = !!words && soundsLikeDanger(words)
+  const kind = parcel.k === "note" ? noteKind(parcel.h) : undefined
+  const ask = parcel.k === "ask" ? ASK_KINDS.find((a) => a.id === parcel.h) : undefined
+  const sail = parcel.k === "sail" || parcel.k === "aboard" || parcel.k === "home" ? sails(voyage).find((s) => s.t === parcel.t) : undefined
+  const ware = parcel.k === "gift" ? wareOf(parcel.w) : null
+  const worth = voyage.friends?.in?.find((s) => s.parcel.i === parcel.i)?.worth
+  const fresh = !buddies(voyage).length && !voyage.completed.length
+  return (
+    <section aria-labelledby="raven-arrived" className="raven-panel__card raven-panel__card--post">
+      <CardTitle id="raven-arrived">{titleOf(parcel, name)}</CardTitle>
+      {!danger && <Post lines={kind ? kind.post : POST[parcel.k as keyof typeof POST]} motion={motion} />}
+      {kind && (
+        <p className="raven-friends__kind">
+          <span aria-hidden="true">{kind.icon} </span>
+          {kind.name}
+        </p>
+      )}
+      {ask && (
+        <p>
+          <strong>
+            {name} {ask.told}
+          </strong>
+        </p>
+      )}
+      {ware && (
+        <ul className="raven-treasures">
+          <WareRow ware={ware}>{buddy && <span className="raven-doubloons__yours">{worth === undefined ? "In your cabin" : `You’ve already got one, so it came as ${doubloonWords(worth)}`}</span>}</WareRow>
+        </ul>
+      )}
+      {words && <Words>{words}</Words>}
+      {danger && <FriendInDanger name={name} help={help} />}
+      {(parcel.k === "sail" || parcel.k === "aboard" || parcel.k === "home") && (
+        <p>
+          <strong>{PAIR_VOYAGES[parcel.w].name}.</strong>{" "}
+          {sail?.home ? "" : `${parcel.d} different days of looking after yourselves, each of you in your own time. The prize is ${PAIR_VOYAGES[parcel.w].prize.toLowerCase()}, and there’s one for each of you.`}
+        </p>
+      )}
+      {sail?.home && <PairPrize sail={sail} voyage={voyage} />}
+
+      {!buddy ? (
+        <>
+          <p>You don’t have {parcel.n} as a buddy yet. If you know who this is, add them to keep it. If you don’t, close it, and nothing is kept.</p>
+          {fresh && <p>If you already use The Raven somewhere else, such as from your home screen, close this and paste the whole message there instead. Your things are kept where you started.</p>}
+          <button type="button" className="raven-panel__primary" onClick={() => change({ do: "open", parcel, add: true })}>
+            Add {parcel.n} as a buddy
+          </button>
+        </>
+      ) : (
+        <div className="raven-panel__row">
+          {parcel.k === "hello" && (
+            <button type="button" className="raven-panel__primary" onClick={() => onWrite(parcel.p, "here")}>
+              Say hello back
+            </button>
+          )}
+          {(parcel.k === "note" || parcel.k === "gift") && !danger && (
+            <button type="button" className="raven-panel__primary" onClick={() => onWrite(parcel.p, "thanks")}>
+              Say thank you
+            </button>
+          )}
+          {ask && !danger && (
+            <button type="button" className="raven-panel__primary" onClick={() => onWrite(parcel.p, ask.reply)}>
+              Send something back
+            </button>
+          )}
+          {sail && !sail.day && (
+            <button type="button" className="raven-panel__primary" onClick={() => onJoin(sail)}>
+              Come along
+            </button>
+          )}
+        </div>
+      )}
+      {buddy && ask && !danger && <p className="raven-panel__giver">A call or a text is just as good. You don’t have to have an answer for them.</p>}
+      <button type="button" onClick={onClose}>
+        Close
+      </button>
+    </section>
+  )
+}
+
+// ── What has been said ─────────────────────────────────────────────────
+
+const SHOWN = 10
+
+function letterName({ parcel, mine }: Letter): string {
+  switch (parcel.k) {
+    case "hello":
+      return "An invitation to be buddies"
+    case "note":
+      return noteKind(parcel.h)?.name ?? "A note"
+    case "ask":
+      return `Asked for: ${(ASK_KINDS.find((a) => a.id === parcel.h)?.name ?? "something").toLowerCase()}`
+    case "gift":
+      return `A present: ${wareOf(parcel.w)?.name.toLowerCase() ?? "something for the cabin"}`
+    case "sail":
+      return `An invitation: ${PAIR_VOYAGES[parcel.w]?.name ?? "a voyage"}`
+    case "aboard":
+      return `Came along: ${PAIR_VOYAGES[parcel.w]?.name ?? "a voyage"}`
+    case "home":
+      return `${mine ? "Your" : "Their"} half done: ${PAIR_VOYAGES[parcel.w]?.name ?? "a voyage"}`
+    default:
+      return "Something from a newer version"
+  }
+}
+
+function Letters({ voyage, buddy, change, onAgain }: { voyage: Voyage; buddy: Buddy; change: Change; onAgain: (p: Parcel) => void }) {
+  const all = lettersWith(voyage, buddy.id)
+  const [shown, setShown] = useState(SHOWN)
+  if (!all.length) return null
+  return (
+    <details className="raven-panel__more">
+      <summary>
+        Between you and {buddy.name} ({all.length})
+      </summary>
+      <ul className="raven-friends__letters">
+        {all.slice(0, shown).map((l) => {
+          const words = "x" in l.parcel ? l.parcel.x : undefined
+          const title = letterName(l)
+          return (
+            <li key={l.parcel.i}>
+              <p>
+                <strong>{l.mine ? "You" : buddy.name}</strong> · {title}
+                <span className="raven-panel__giver"> {longDay(l.day)}</span>
+              </p>
+              {words && <Words>{words}</Words>}
+              <div className="raven-panel__row">
+                {l.mine && (
+                  <button type="button" aria-label={`Send again: ${title}, ${longDay(l.day)}`} onClick={() => onAgain(l.parcel)}>
+                    Send again
+                  </button>
+                )}
+                {words && (
+                  <button type="button" aria-label={`Throw away the words: ${title}, ${longDay(l.day)}`} onClick={() => change({ do: "forget", i: l.parcel.i })}>
+                    Throw away
+                  </button>
+                )}
+              </div>
+            </li>
+          )
+        })}
+      </ul>
+      {all.length > shown && (
+        <button type="button" onClick={() => setShown(shown + SHOWN)}>
+          Show older ones
+        </button>
+      )}
+    </details>
+  )
+}
+
+function AboutBuddy({ voyage, buddy, change }: { voyage: Voyage; buddy: Buddy; change: Change }) {
+  const id = useId()
+  const [name, setName] = useState(buddy.name)
+  const [me, setMe] = useState(myName(voyage))
+  const [sure, setSure] = useState(false)
+  return (
+    <details className="raven-panel__more">
+      <summary>Names, or stop being buddies</summary>
+      <form
+        className="raven-friends__form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          change({ do: "rename", id: buddy.id, name })
+          change({ do: "me", name: me })
+        }}
+      >
+        <label htmlFor={`${id}-name`}>What you call them</label>
+        <input id={`${id}-name`} value={name} maxLength={MAX_NAME} onChange={(e) => setName(e.target.value)} autoComplete="off" />
+        <label htmlFor={`${id}-me`}>What your buddies call you</label>
+        <input id={`${id}-me`} value={me} maxLength={MAX_NAME} onChange={(e) => setMe(e.target.value)} autoComplete="off" />
+        <button type="submit" disabled={!cleanName(name) || !cleanName(me)}>
+          Change the names
+        </button>
+      </form>
+      {sure ? (
+        <>
+          <p>This takes {buddy.name} off your list, with every note between you and any voyage you haven’t finished. Presents and prizes stay in your cabin. {buddy.name} isn’t told, and keeps their own copy.</p>
+          <div className="raven-panel__row">
+            <button type="button" className="raven-panel__danger" onClick={() => change({ do: "drop", id: buddy.id })}>
+              Yes, take {buddy.name} off
+            </button>
+            <button type="button" onClick={() => setSure(false)}>
+              Keep them
+            </button>
+          </div>
+        </>
+      ) : (
+        <button type="button" onClick={() => setSure(true)}>
+          Stop being buddies
+        </button>
+      )}
+    </details>
+  )
+}
+
+/** One note at a time, any of them, never the same one twice running. */
+export function ReadOne({ voyage, label = "Read me one" }: { voyage: Voyage; label?: string }) {
+  const all = notesHad(voyage).filter((n) => !soundsLikeDanger(n.parcel.x))
+  const [i, setI] = useState<string | null>(null)
+  if (!all.length) return null
+  const one = all.find((n) => n.parcel.i === i)
+  const next = () => {
+    const rest = all.length > 1 ? all.filter((n) => n.parcel.i !== i) : all
+    setI(rest[Math.floor(Math.random() * rest.length)].parcel.i)
+  }
+  return (
+    <>
+      <div role="status">
+        {one && (
+          <>
+            <Words>{one.parcel.x}</Words>
+            <p className="raven-panel__giver">
+              {senderName(voyage, one.parcel)}, {longDay(one.day)}
+            </p>
+          </>
+        )}
+      </div>
+      {(!one || all.length > 1) && (
+        <button type="button" onClick={next}>
+          {one ? "Read me another" : label}
+        </button>
+      )}
+    </>
+  )
+}
+
+function NoteBox({ voyage, onWrite }: { voyage: Voyage; onWrite: (buddy: string, kind?: string) => void }) {
+  const all = notesHad(voyage)
+  const [only, setOnly] = useState<string | null>(null)
+  const [shown, setShown] = useState(SHOWN)
+  if (!all.length) return null
+  const kinds = NOTE_KINDS.filter((k) => all.some((n) => n.parcel.h === k.id))
+  const list = only ? all.filter((n) => n.parcel.h === only) : all
+  return (
+    <section aria-labelledby="raven-notebox" className="raven-panel__card">
+      <h3 id="raven-notebox">Your box of notes</h3>
+      <p>Everything your friends have written to you, for whenever you’d like to read it again.</p>
+      <ReadOne voyage={voyage} />
+      <details className="raven-panel__more">
+        <summary>All of them ({all.length})</summary>
+        {kinds.length > 1 && (
+          <div className="raven-panel__row" role="group" aria-label="Which notes">
+            <button type="button" aria-pressed={!only} onClick={() => setOnly(null)}>
+              All
+            </button>
+            {kinds.map((k) => (
+              <button key={k.id} type="button" aria-pressed={only === k.id} onClick={() => setOnly(k.id)}>
+                <span aria-hidden="true">{k.icon} </span>
+                {k.name}
+              </button>
+            ))}
+          </div>
+        )}
+        <ul className="raven-friends__letters">
+          {list.slice(0, shown).map((n) => (
+            <li key={n.parcel.i}>
+              <p>
+                <strong>{senderName(voyage, n.parcel)}</strong> · {noteKind(n.parcel.h)?.name ?? "A note"}
+                <span className="raven-panel__giver"> {longDay(n.day)}</span>
+              </p>
+              <Words>{n.parcel.x}</Words>
+              <button type="button" aria-label={`Thank ${senderName(voyage, n.parcel)} for the note from ${longDay(n.day)}`} onClick={() => onWrite(n.parcel.p, "thanks")}>
+                Say thank you
+              </button>
+            </li>
+          ))}
+        </ul>
+        {list.length > shown && (
+          <button type="button" onClick={() => setShown(shown + SHOWN)}>
+            Show older ones
+          </button>
+        )}
+      </details>
+    </section>
+  )
+}
