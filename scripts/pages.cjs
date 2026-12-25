@@ -15,6 +15,7 @@ async function unfold(page, title) {
   const fold = page.locator("summary", { hasText: title }).first()
   await fold.waitFor()
   if (!(await fold.evaluate((s) => s.parentElement.open))) await fold.click()
+  await fold.locator("xpath=following-sibling::*").first().waitFor() // filled a moment after it opens
 }
 
 module.exports = { turnPage, unfold }

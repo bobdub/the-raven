@@ -6,7 +6,7 @@
  * `phone` is the pages alone, `large` a narrow phone at 200% text, `ship` draws the 3D cabin with every prize.
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { turnPage, unfold } = require("./pages.cjs")
 const { webcrypto: crypto } = require("node:crypto")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
@@ -95,6 +95,7 @@ async function copy() {
     check("every voyage has a prize", (await page.locator(".raven-prizes li").count()) === 7)
     await shot("prizes", page.locator("#raven-prizes"))
   } else {
+    await unfold(page, "Voyages that go further")
     await card.waitFor()
     check("finished voyages are offered again, harder", (await card.getByRole("button", { name: /Pirate Bay\s*Open water/ }).count()) === 1 && (await card.getByRole("button", { name: /Under the floorboard/ }).count()) === 1)
     await card.getByRole("button", { name: /Pirate Bay/ }).click()

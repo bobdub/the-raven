@@ -4,7 +4,7 @@
  * Usage: node scripts/own-stars-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -58,12 +58,14 @@ const check = (name, ok) => {
   }
   check("five stars draw together into a cluster", await seen(scene.getByText(/Your stars have drawn together/)))
   await go("Stars")
+  await unfold(page, "Every star, and your marks")
   check("the chart shows each colour", await seen(page.getByText("5 stars: 1 gold, 1 silver, 3 green. 1 cluster.")))
   await page.getByRole("heading", { name: "Cabin door star chart" }).scrollIntoViewIfNeeded()
   await shot("4-chart")
   await page.waitForTimeout(500)
   await page.reload()
   await go("Stars")
+  await unfold(page, "Every star, and your marks")
   check("and they are still there next time", await seen(page.getByText("5 stars: 1 gold, 1 silver, 3 green. 1 cluster.")))
   if (!SHIP) {
     await go("Today")

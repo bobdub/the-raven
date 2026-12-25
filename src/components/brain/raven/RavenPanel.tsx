@@ -77,7 +77,7 @@ import { LifeAboard } from "./RavenLife"
 import { CreatorShelves } from "./RavenCreators"
 import { RavenChat, startChats } from "./RavenChat"
 import { CompanyFirst, BobCard, BobWelcome, Breathing, FriendNote, MoodCheckIn, Reflections } from "./RavenCare"
-import { BackupCard, type Restore } from "./RavenBackup"
+import { BackupCard, CopyReminder, type Restore } from "./RavenBackup"
 import { JoinCrew } from "./RavenJoin"
 import { PathsCard } from "./RavenPaths"
 import { FindAnything, MorePages, Tuck, type TuckState } from "./RavenTuck"
@@ -418,6 +418,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         )}
         {!resting && <TogetherNow voyage={voyage} onFriends={() => turnTo("friends")} />}
         <BobCard voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
+        {app && !resting && <CopyReminder voyage={voyage} />}
         {naming}
         {courseOffered(voyage) && <Milestone voyage={voyage} onAction={onAction} tokens={false} />}
         {!resting && sailingStates(voyage).length > 0 && (

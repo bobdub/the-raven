@@ -6,6 +6,25 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+### Calmer first screens
+
+bobdub picked suggestion 7, “show less at the start”. Things are folded away or shown once they're reached. Nothing was removed.
+
+| Things to press, with all three paths on | Before | Now |
+| --- | --- | --- |
+| Today, first day | 38 | 12 |
+| Today, after a month | 47 | 17 |
+| Crew, first day | 61 | 25 |
+| Crew, after a month | 75 | 34 |
+| Buttons in the bar | 8 | 5 |
+
+- **The bar has at most five buttons.** Today and Care, then the paths somebody chose, then Crew and Stars while there's room. The rest are on **More**. Paths that need five pages or fewer have no More.
+- **Find anything in the app**, on More (or on You when there's no More), lists everything by name and goes straight to it. What hasn't been reached yet says how it arrives.
+- **Folds:** “Not sure where to start?” (What would you like?), “Around the ship” (Aboard just now, Look around), “Voyages that go further”, “Go somewhere with one of them”, “Something to watch”, “The crew's jobs and stories”, and “Every star, and your marks”. Each stays as it was left until the app closes. A harder voyage under way opens its own, and so does the key or the last page of Botty's story.
+- **One task** shows Make it smaller and Later. The other choices are behind More choices.
+- The invitation to go on journeys is on Today until the first one is finished, then on Crew.
+- Pages, bar and finder: `pages.ts`. Folds and More: `RavenTuck.tsx`. A new part of the app needs a line in `FINDS`; `RavenTuck.test.tsx` follows every line to where it leads.
+
 ### The lore is gospel (26 December 2026)
 
 bobdub: “I really really want the lore of DWMW to be gospel.” The rule is at the top of [`dwmw-canon.md`](dwmw-canon.md) and in `CLAUDE.md`. Every line in the app was read against the show's own episode descriptions, and what disagreed was changed: Mythtropica is a golden planet with glass bridges and eyes in its clouds, Death and Storyella are married, his tutorial is four minutes long, and dubbloons have Bob's face on them. Harder voyages and crew journeys now say that they are new stories and not from the show. No saved name or id changed. What was invented and still needs bobdub's yes is listed on the canon page.
@@ -590,7 +609,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 583 tests.
+- `npm test`: 598 tests.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.

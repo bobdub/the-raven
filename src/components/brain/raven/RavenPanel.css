@@ -225,6 +225,8 @@
   .raven-panel .raven-app__bar button { min-height: 44px; padding: 0 0.25rem; }
 }
 /* Folds on a page. What's inside sits on the fold's own background, so there is never a box in a box. */
+.raven-panel--app > .raven-tuck, .raven-panel--app > .raven-finds, .raven-panel--app > .raven-places { margin-bottom: 0.75rem; }
+.raven-more + .raven-finds { margin-top: 0.75rem; }
 .raven-tuck > .raven-panel__card { margin: 0; padding: 0.75rem 0; border: 0; border-radius: 0; background: none; }
 .raven-tuck > .raven-panel__card + .raven-panel__card { border-top: 1px solid var(--raven-edge); }
 .raven-more, .raven-finds ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
