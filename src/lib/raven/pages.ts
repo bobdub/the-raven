@@ -34,7 +34,7 @@ export const PAGES: readonly PageInfo[] = [
   { id: "crew", label: "Crew", icon: "☕", about: "People to talk to, and their show to watch" },
   { id: "stars", label: "Stars", icon: "★", about: "Everything you’ve done, your treasures and your sea chest", path: "voyage" },
   { id: "friends", label: "Friends", icon: "✉", about: "Notes, presents and voyages with people you know" },
-  { id: "you", label: "You", icon: "⚙", about: "Your paths, settings and saved copies" },
+  { id: "you", label: "You", icon: "⚙", about: "Your paths, settings, reminders and saved copies" },
 ]
 
 export const MORE: PageInfo = { id: "more", label: "More", icon: "☰", about: "Everything else" }
@@ -66,6 +66,7 @@ export interface Find {
 
 export const FINDS: readonly Find[] = [
   { label: "Your list", page: "today", at: "raven-next" },
+  { label: "Goals off the list", page: "today", at: "raven-aside", ready: (v) => !!v.aside?.length, until: "after you’ve let a goal rest" },
   { label: "Two easy ways to start", page: "today", at: "raven-where", tuck: "start" },
   { label: "Bob", page: "today", at: "raven-bob" },
   { label: "Look around the ship", page: "today", at: "raven-look", tuck: "ship" },
@@ -95,6 +96,7 @@ export const FINDS: readonly Find[] = [
   { label: "Buddies, notes and presents", page: "friends", at: "raven-buddies" },
   { label: "Your paths", page: "you", at: "raven-paths" },
   { label: "Settings", page: "you", at: "raven-settings" },
+  { label: "A reminder in your calendar", page: "you", at: "raven-calendar" },
   { label: "Save or open a copy", page: "you", at: "raven-backup" },
 ]
 

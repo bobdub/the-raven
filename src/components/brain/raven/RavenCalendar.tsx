@@ -53,6 +53,17 @@ export function CalendarReminder({ name, repeat = "day", time = "09:00", date, l
   return <CalendarForm name={name} repeat={repeat} time={time} date={date} onClose={() => setOpen(false)} />
 }
 
+/** On the You page, for a reminder that isn't about one goal. */
+export function CalendarCard() {
+  return (
+    <section aria-labelledby="raven-calendar" className="raven-panel__card">
+      <h3 id="raven-calendar">Reminders</h3>
+      <p>This app can’t ring while it’s closed, but your phone’s calendar can. For one goal, use the goal’s own menu.</p>
+      <CalendarReminder />
+    </section>
+  )
+}
+
 function CalendarForm({ name, repeat, time, date, onClose }: Required<Pick<CalendarProps, "repeat" | "time">> & Pick<CalendarProps, "name" | "date"> & { onClose: () => void }) {
   const id = useId()
   const [words, setWords] = useState(PLAIN_WORDS)

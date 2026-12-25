@@ -90,7 +90,7 @@ export function WayBack({ voyage, onAction }: RavenPanelProps) {
       <h3 id={id}>How would you like to start?</h3>
       {few ? (
         <>
-          <p>Pick up to three. The rest will rest, and you can bring them back whenever you like.</p>
+          <p>Pick up to three. The others will rest, and you can bring them back whenever you like.</p>
           <div className="raven-panel__row" role="group" aria-label="Things to keep on the list">
             {voyage.goals.map((g) => {
               const on = few.includes(g.id)
@@ -233,7 +233,7 @@ export function OffTheList({ voyage, onAction }: RavenPanelProps) {
   )
   return (
     <details className="raven-panel__more">
-      <summary>Off the list ({rest.length + done.length})</summary>
+      <summary id="raven-aside">Off the list ({rest.length + done.length})</summary>
       {full && <p className="raven-panel__giver">Your list is full. Take something off to make room.</p>}
       {rest.length > 0 && (
         <>

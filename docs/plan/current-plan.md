@@ -80,7 +80,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 **Improvements from the research** (numbers from the suggestions above)
 - [x] A. Community: 1, 3, 4, 5, 6. The steps were tried on Swarm Space 0.302, on one computer ([what was tried](swarm-space-steps.md))
 - [x] B. Calmer pages: 7. New pages go in `pages.ts`, which also holds the list behind “Find anything in the app”
-- [ ] C. Goals: 8, 9, 10, 11
+- [x] C. Goals: 8, 9, 10, 11 (PR 94 and the one that put them on the pages)
 - [ ] D. Protect stars from being lost: 12
 - [ ] Check all four parts together, including that older saves open, then publish
 
@@ -111,6 +111,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 
 **Needs a person**
 - [ ] Buddy up from two real phones, one of them an iPhone with the app on its home screen. Only Chromium has been tested
+- [ ] Add a calendar reminder from an iPhone, in the browser and from the home screen, and from an Android phone. Only the file itself has been checked
 - [ ] Save a copy and open it on an iPhone. Only Chromium has been tested
 - [ ] Play the twelve wallet activities on a real phone and with a screen reader. Only Chromium has been tested
 - [ ] bobdub and Otto make a first visit to Swarm Space together
