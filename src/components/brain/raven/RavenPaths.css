@@ -29,3 +29,8 @@
 .raven-panel .raven-letters button[aria-pressed="true"], .raven-panel .raven-lesson__body .raven-panel__row button[aria-pressed="true"] { border-color: var(--raven-amber); }
 .raven-lesson__wallet { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 0.75rem; padding: 0.75rem; border: 1px dashed var(--raven-edge); border-radius: 0.5rem; }
 .raven-lesson__wallet strong { flex: 1 1 100%; }
+.raven-practice__screen { margin: 0 0 0.75rem; padding: 0.75rem; border: 1px dashed var(--raven-edge); border-radius: 0.5rem; }
+.raven-practice h4 { margin: 0 0 0.5rem; font-size: 1.125rem; }
+.raven-lesson__note p { margin: 0.375rem 0 0; }
+.raven-panel__more .raven-panel__row button[aria-pressed="true"] { border-color: var(--raven-amber); }
+.raven-practice__screen form { margin: 0 0 0.5rem; }
