@@ -29,7 +29,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 | --- | --- | --- |
 | Stars, clusters, constellations, treasures | My voyage | Nothing else. A reminder of effort |
 | Flags | Join the crew lessons | Nothing else |
-| Doubloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
+| Dubbloons (PR 58) | Bob's journeys, never self-care tasks | Things for the cabin, or gifts |
 | Raven Gems and trophies | Wallet activities | Gems: small things for the practice wallet (PR 75) |
 | SWARM and Creator Tokens | Swarm Space only. The wallet path has sample Creator Tokens for practice, which stay in the app | See [the open rules](#only-bobdub-can-decide) |
 
@@ -87,7 +87,7 @@ This is the only list. Everything in the first three groups can go ahead without
 
 None of these stops the work above.
 
-1. **The words.** The lessons, the wallet activities, doubloon names and prices, and everything marked Proposed in the canon reference.
+1. **The words.** The lessons, the wallet activities, dubbloon names and prices, and everything marked Proposed in the canon reference.
 2. **Swarm Space's token rules.** Its papers and code disagree on what launching a Creator Token costs, how fast tokens open up, whether Credits become SWARM, and whether one person can earn alone. The wallet path states no launch cost, unlock rate or exchange rate. It does say earning SWARM takes two people, as bobdub described it. How a council would count votes is also open, because voting isn't built.
 3. **A web address of the app's own** before a public release. Moving later leaves saves behind. See [the privacy review](../sick-bay-privacy.md).
 

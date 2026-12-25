@@ -1,13 +1,16 @@
 /**
- * The Raven · doubloons, the pirate treasure of the self-care app.
+ * The Raven · dubbloons, the pirate treasure of the self-care app.
  *
  * bobdub, 24 December 2026: “pirate treasure is an important part of the raven
  * game - finding them on journeys buying things with them and giving them to
  * others”. They stay inside the game: not SWARM, not Raven Gems, not the
  * bobdubbloon token, and never worth money.
  *
+ * Spelled “dubbloons” since 25 December 2026, to go with bobdubbloon on MintMe.
+ * The code and the save keep the old spelling, so older saves still open.
+ *
  * - Found: Bob brings some home from every journey, the same for everybody.
- *   Worked out from the save, so journeys made before doubloons count too, and
+ *   Worked out from the save, so journeys made before dubbloons count too, and
  *   nothing found can be lost or farmed.
  * - Spent: on things for the cabin. Each is bought once and kept. Nothing sells
  *   out, goes up in price or is only here today.
@@ -34,7 +37,7 @@ export const FRIEND_GIFTS = [5, 10, 20] as const
 export interface DoubloonBook {
   /** Things bought, with what was paid, so a later price change never alters a purse. */
   bought?: Array<{ id: string; paid: number; day: LocalDay }>
-  /** Doubloons given to each crew member, in all. */
+  /** Dubbloons given to each crew member, in all. */
   crew?: Partial<Record<CrewId, number>>
   /** Codes made for friends. */
   sent?: Array<{ code: string; day: LocalDay }>
@@ -170,7 +173,7 @@ export function codeIs(v: Voyage, code: string): "new" | "mine" | "opened" {
 /** What the player pastes to a friend. */
 export const giftMessage = (code: string): string => {
   const gift = readCode(code)!
-  return `I’ve sent you ${gift.amount} doubloons from The Raven. They’re treasure in a game, not money. In the app, open Stars, then “Give some away”, and type in this code: ${gift.code}`
+  return `I’ve sent you ${gift.amount} dubbloons from The Raven. They’re treasure in a game, not money. In the app, open Stars, then “Give some away”, and type in this code: ${gift.code}`
 }
 
 // ── What the crew do with theirs ───────────────────────────────────────
@@ -184,7 +187,7 @@ export const CREW_THANKS: Record<CrewId, readonly [string, string]> = {
   edworthy: ["You are very kind. I shall write a receipt. I shall then worry about the receipt.", "Another? I had only just finished thanking you for the first one."],
   dan: ["A coin and an open hand. I don’t know yet what they make.", "I left the last one on a windowsill. It’s been collecting mornings."],
   storyella: ["oooooooooo (Roger: “She has hung it where the light gets in.”)", "oooooooooo (Roger: “There is now a second one. They are chiming.”)"],
-  botty: ["ONE DOUBLOON RECEIVED. OPENING VAULT. VAULT IS A BISCUIT TIN. CLOSING VAULT.", "VAULT CONTENTS: DOUBLOONS, CRUMBS. BOTH ARE UP."],
+  botty: ["ONE DUBBLOON RECEIVED. OPENING VAULT. VAULT IS A BISCUIT TIN. CLOSING VAULT.", "VAULT CONTENTS: DUBBLOONS, CRUMBS. BOTH ARE UP."],
   death: ["That’s thoughtful. I can’t take it with me either. I’ll keep it by the kettle.", "The other one is still by the kettle. Now they have company."],
 }
 

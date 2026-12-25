@@ -1,4 +1,4 @@
-/** The Raven · the sea chest: doubloons Bob brings home, things to buy and people to give them to. The rules are in doubloons.ts. */
+/** The Raven · the sea chest: dubbloons Bob brings home, things to buy and people to give them to. The rules are in doubloons.ts. */
 import { useId, useState } from "react"
 import { CREW_GIFTS, FRIEND_GIFTS, WARES, codeIs, crewThanks, doubloonsShown, giftMessage, givenTo, newCode, owns, purse, readCode, type DoubloonChange, type Ware } from "../../../lib/raven/doubloons"
 import type { Line } from "../../../lib/raven/crew"
@@ -8,7 +8,7 @@ import { Speaker } from "./CrewLine"
 
 type Props = RavenPanelProps & { motion: boolean }
 
-export const doubloonWords = (n: number) => `${n} ${n === 1 ? "doubloon" : "doubloons"}`
+export const doubloonWords = (n: number) => `${n} ${n === 1 ? "dubbloon" : "dubbloons"}`
 
 export function Doubloons({ voyage, onAction, motion }: Props) {
   const [bought, setBought] = useState<Ware | null>(null)
@@ -90,7 +90,7 @@ function GiveCrew({ voyage, have, motion, change }: Part & { motion: boolean }) 
   return (
     <>
       <h4>To the crew</h4>
-      <div className="raven-where raven-where--small" role="group" aria-label="Who to give doubloons to">
+      <div className="raven-where raven-where--small" role="group" aria-label="Who to give dubbloons to">
         {crew.map((c) => (
           <button
             key={c.id}
@@ -151,7 +151,7 @@ function GiveFriend({ voyage, have, change }: Part) {
   return (
     <>
       <h4>To a friend who has The Raven</h4>
-      <p>Doubloons leave your chest as a code. You send it to your friend yourself, and it works once in their app. The code says how many, and nothing about you.</p>
+      <p>Dubbloons leave your chest as a code. You send it to your friend yourself, and it works once in their app. The code says how many, and nothing about you.</p>
       {have >= FRIEND_GIFTS[0] ? (
         <div className="raven-panel__row">
           {FRIEND_GIFTS.filter((n) => n <= have).map((n) => (

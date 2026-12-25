@@ -10,7 +10,7 @@ const DAY = "2026-12-24"
 const heard = (n: number): Voyage => ({ ...startVoyage(DAY), care: { met: true, trips: Array.from({ length: n }, () => ({ day: DAY, back: 0, heard: true as const })) } })
 const change = (v: Voyage, c: DoubloonChange) => applyAction(v, { type: "doubloons", change: c })
 
-describe("finding doubloons", () => {
+describe("finding dubbloons", () => {
   it("brings the same from each journey, more from the show's places, and counts journeys made before", () => {
     expect(doubloonsShown(heard(0))).toBe(false)
     expect(purse(heard(1))).toBe(5)
@@ -28,14 +28,14 @@ describe("finding doubloons", () => {
     const v = applyAction(heard(3), { type: "acceptQuest", id: "q-place-pirate-bay" })
     const done = finish(v, "q-place-pirate-bay")
     expect(purse(done) - purse(v)).toBe(10)
-    expect(responseFor(v, done, DEFAULT_PREFS, true)!.result).toContain("10 doubloons under it")
-    expect(responseFor(v, done)!.result).not.toContain("doubloon")
+    expect(responseFor(v, done, DEFAULT_PREFS, true)!.result).toContain("10 dubbloons under it")
+    expect(responseFor(v, done)!.result).not.toContain("dubbloon")
     const again = finish({ ...done, day: "2026-12-25" }, "q-place-pirate-bay")
     expect(purse(again)).toBe(purse(done))
   })
 })
 
-describe("spending and giving doubloons", () => {
+describe("spending and giving dubbloons", () => {
   it("buys a thing once, and only with enough", () => {
     const v = heard(3)
     expect(change(v, { do: "buy", id: "throne" })).toBe(v)

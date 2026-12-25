@@ -362,7 +362,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       const things = cabinThings(v)
       const beside = things.length ? ` Beside it: ${things.map((x) => x.name.charAt(0).toLowerCase() + x.name.slice(1)).join(", ")}.` : ""
       return {
-        text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 doubloon" : `are ${n} doubloons`} in it.`}${beside}`,
+        text: `Your sea chest. ${n === 0 ? "It’s empty, and smells of the sea." : `There ${n === 1 ? "is 1 dubbloon" : `are ${n} dubbloons`} in it.`}${beside}`,
         lines: say([{ speaker: "Captain Otto", text: "A chest is only a box that has been somewhere." }]),
       }
     }

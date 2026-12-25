@@ -1,5 +1,5 @@
 /**
- * Browser check for doubloons, against `npx vite preview --port 4173`: Bob brings some home,
+ * Browser check for dubbloons, against `npx vite preview --port 4173`: Bob brings some home,
  * a thing is bought, the crew and a friend are given some, and the cabin shows it.
  * Usage: node scripts/doubloons-check.cjs [base] [screenshot folder] [phone|ship]
  * `phone` is the pages alone; `ship` draws the 3D cabin on a desktop.
@@ -75,30 +75,30 @@ const check = (name, ok) => {
   for (const n of [0, 1, 2]) {
     await a.go("Today")
     await a.journey(n)
-    if (n === 0) check("Bob’s story ends with doubloons", await a.page.getByText("5 doubloons fall out").isVisible())
+    if (n === 0) check("Bob’s story ends with dubbloons", await a.page.getByText("5 dubbloons fall out").isVisible())
   }
   await a.go("Stars")
-  check("three journeys, Pirate Bay among them, bring 20", await a.holds("20 doubloons"))
+  check("three journeys, Pirate Bay among them, bring 20", await a.holds("20 dubbloons"))
   await a.chest.getByText("Things for your cabin").click()
-  await a.button("Buy a pirate flag for 10 doubloons").click()
-  check("a flag is bought", (await a.holds("10 doubloons")) && (await a.chest.getByText("A pirate flag is in your cabin now.").isVisible()))
-  check("what costs too much has no button", (await a.button("Buy the captain’s other chair for 40 doubloons").count()) === 0)
+  await a.button("Buy a pirate flag for 10 dubbloons").click()
+  check("a flag is bought", (await a.holds("10 dubbloons")) && (await a.chest.getByText("A pirate flag is in your cabin now.").isVisible()))
+  check("what costs too much has no button", (await a.button("Buy the captain’s other chair for 40 dubbloons").count()) === 0)
   await shot(a.page, "1-shop", "#raven-doubloons")
 
   if (SHIP) {
     await a.go("Today")
     await a.page.getByRole("button", { name: "Look in the sea chest" }).click()
-    check("the sea chest in the cabin holds the same", (await a.page.getByText(/Your sea chest\. There are 10 doubloons in it\. Beside it: a pirate flag/).count()) > 0)
+    check("the sea chest in the cabin holds the same", (await a.page.getByText(/Your sea chest\. There are 10 dubbloons in it\. Beside it: a pirate flag/).count()) > 0)
     await a.page.evaluate(() => document.activeElement?.blur())
     await shot(a.page, "2-cabin")
   } else {
     await a.chest.getByText("Give some away").click()
     await a.chest.getByRole("button", { name: /^Mike/ }).click()
     await a.button("Give Mike 5").click()
-    check("Mike has something to say", (await a.holds("5 doubloons")) && (await a.chest.getByText(/Dude\. For me\?/).isVisible()))
+    check("Mike has something to say", (await a.holds("5 dubbloons")) && (await a.chest.getByText(/Dude\. For me\?/).isVisible()))
     await shot(a.page, "2-give-crew", ".raven-doubloons__code, #raven-doubloons ~ details:last-of-type")
     await a.button("Wrap 5 for a friend").click()
-    check("wrapping for a friend empties the chest", await a.holds("0 doubloons"))
+    check("wrapping for a friend empties the chest", await a.holds("0 dubbloons"))
     await a.button("Copy a message with it").click()
     await a.chest.getByText("Copied.").waitFor()
     const message = await a.page.evaluate(() => navigator.clipboard.readText())
@@ -113,7 +113,7 @@ const check = (name, ok) => {
     check("no sideways scroll at 200% text", (await a.page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
     await a.page.reload()
     await a.go("Stars")
-    check("it is all still there after a reload", await a.holds("0 doubloons"))
+    check("it is all still there after a reload", await a.holds("0 dubbloons"))
 
     const b = await open()
     await b.at(0, 9)
@@ -124,10 +124,10 @@ const check = (name, ok) => {
     await b.chest.getByText("Give some away").click()
     await b.chest.getByLabel("A code from a friend").fill(message)
     await b.button("Open it").click()
-    check("a friend’s app opens it", await b.holds("10 doubloons"))
+    check("a friend’s app opens it", await b.holds("10 dubbloons"))
     await b.chest.getByLabel("A code from a friend").fill(message)
     await b.button("Open it").click()
-    check("once", (await b.holds("10 doubloons")) && (await b.chest.getByText("already opened").isVisible()))
+    check("once", (await b.holds("10 dubbloons")) && (await b.chest.getByText("already opened").isVisible()))
     check("no errors for the friend", b.errors.length === 0)
   }
   check("no page errors", a.errors.length === 0)

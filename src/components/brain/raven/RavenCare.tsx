@@ -263,7 +263,7 @@ export function BobCard({ voyage, onAction, motion, onCare }: CareProps & { onCa
               <h4 className="raven-care__story">{story.title}</h4>
               {story.place && <img className="raven-panel__art" src={story.place.art.src} alt={story.place.art.alt} decoding="async" />}
               <Lines lines={story.lines} motion={motion} label="Bob’s story" />
-              <p>Then she shakes herself, and {journeyFind(told!)} doubloons fall out. They’re in your sea chest, on the Stars page.</p>
+              <p>Then she shakes herself, and {journeyFind(told!)} dubbloons fall out. They’re in your sea chest, on the Stars page.</p>
             </>
           ) : state === "out" ? (
             <p>Bob is out on a small adventure. She’ll be home in a while, with a story. No need to wait up.</p>

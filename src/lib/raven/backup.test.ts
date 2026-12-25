@@ -34,7 +34,7 @@ describe("a saved copy", () => {
     expect(copyName(new Date(2026, 0, 5))).toBe("my-voyage-2026-01-05.json")
   })
 
-  it("carries doubloons spent and given, and refuses a purse that owes less than nothing", async () => {
+  it("carries dubbloons spent and given, and refuses a purse that owes less than nothing", async () => {
     let v: Voyage = { ...full(), care: { trips: Array.from({ length: 3 }, () => ({ day: "2026-12-20", back: 0, heard: true as const })) } }
     v = applyAction(v, { type: "doubloons", change: { do: "buy", id: "flag" } })
     v = applyAction(v, { type: "doubloons", change: { do: "giveCrew", crew: "bob", amount: 1 } })

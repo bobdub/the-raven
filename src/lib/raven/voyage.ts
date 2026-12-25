@@ -131,7 +131,7 @@ export interface Voyage {
   sickBay?: SickBayBook
   /** Which of the two paths are on, and Join the crew's lessons (paths.ts). */
   paths?: PathBook
-  /** The self-care app: doubloons spent and given (doubloons.ts). What was found is worked out, not kept. */
+  /** The self-care app: dubbloons spent and given (doubloons.ts). What was found is worked out, not kept. */
   doubloons?: DoubloonBook
 }
 

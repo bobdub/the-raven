@@ -36,7 +36,7 @@ describe("things to press aboard", () => {
   it("keeps to the show: Roger never says which button does nothing, and Death isn't here uninvited", () => {
     const all = JSON.stringify(ROOM_THINGS)
     expect(thingsIn("bridge").things.find((x) => x.id === "nothing")!.lines[0].text).toContain("I am not telling")
-    expect(all).not.toMatch(/Death|wand|reward|doubloon|treasure/i)
+    expect(all).not.toMatch(/Death|wand|reward|dubbloon|treasure/i)
     for (const r of ROOM_THINGS) for (const x of r.things) for (const l of x.lines) if (l.speaker === "Botty") expect(l.text.replace(/\(.*?\)/g, "")).not.toMatch(/[a-z]/)
   })
 })
