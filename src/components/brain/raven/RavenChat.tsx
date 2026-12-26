@@ -32,7 +32,7 @@ const PAUSE_MS = 700
 const KEEP = 200
 
 /** The picture that shows each face best when it is this small. */
-const FACE: Record<string, number> = { Mike: 4, Bob: 1, "Bob the Green Cat": 1, Roger: 0, "Lord Edworthy": 0, Dan: 1 }
+const FACE: Record<string, number> = { Mike: 4, Bob: 1, "Bob the Cat": 1, Roger: 0, "Lord Edworthy": 0, Dan: 1 }
 
 let ids = 0
 const asSaid = (from: Said["from"], lines: readonly Line[]): Said[] => lines.map((line) => ({ id: ++ids, from, line }))

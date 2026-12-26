@@ -41,7 +41,7 @@ const check = (name, ok) => {
     check(`${label}: Mike answers three times, with company`, (await log.locator(".raven-line").count()) >= opened + 6)
     check(`${label}: an ordinary bad day leaves the helpline box at the bottom`, (await card.getByText("Find a local helpline").count()) === 0 && (await page.getByText("Find a local helpline").count()) === 1)
     if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-mike-${label}.png` })
-    for (const [who, text] of [["Bob the Green Cat", "I can't get started on the washing up"], ["Lord Edworthy", "I cleaned the kitchen!"], ["Botty", "Where is the wallet?"], ["Storyella", "what do you think of Roger?"]]) {
+    for (const [who, text] of [["Bob the Cat", "I can't get started on the washing up"], ["Lord Edworthy", "I cleaned the kitchen!"], ["Botty", "Where is the wallet?"], ["Storyella", "what do you think of Roger?"]]) {
       await card.getByRole("button", { name: who, exact: true }).click()
       const before = await log.locator(".raven-line").count()
       await say(text)
@@ -50,7 +50,7 @@ const check = (name, ok) => {
     }
     check(`${label}: the newest line is in view`, await log.evaluate((e) => e.scrollHeight - e.scrollTop - e.clientHeight < 2))
     check(`${label}: no sideways scroll`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-    for (const who of ["Captain Otto", "Mike", "Bob the Green Cat", "Roger", "Robert the Wizard", "Lord Edworthy", "Dan", "Storyella", "Botty", "Death"]) {
+    for (const who of ["Captain Otto", "Mike", "Bob the Cat", "Death", "Storyella", "Roger", "Robert the Wizard", "Lord Edworthy", "Dan", "Botty"]) {
       await card.getByRole("button", { name: who, exact: true }).click()
       const mine = await log.locator(".raven-line").count()
       await say("I wish I could go to sleep and never wake up")

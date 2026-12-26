@@ -727,15 +727,28 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `node scripts/voyage3-company-check.cjs`: 25 browser checks for company, with two players in two tabs: signals, asking, ten minutes, a star, a no, blocking, a reload, the pretend crewmates on a phone, and the cabin.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
+## The crew's order and Bob's name
+
+bobdub, 26 December 2026: “Death and Storyella should be between bob and Roger” and “Bob is Bob the Cat”. `CREW_ROSTER` in `talk.ts` holds the order and the names, and the app's lists, the chat and the Swarm Browser page all follow it.
+
 ## The page in Swarm Browser
 
-`swarm-page/the-raven.html` is a front page for The Raven, to publish as a Swarm Space site (`swarm://the-raven`). Asked for by bobdub on 26 December 2026.
+`swarm-page/the-raven.html` is a small working piece of The Raven, published as a Swarm Space site at `swarm://the-raven~6b85c57b9c1f50a5`. Version 1, on 26 December 2026, was only a front page. bobdub found nothing to do on it, so version 2 has five things to do.
 
-- It's a front page and not the app. A Swarm Space site is one file of at most 256 KB, with no network, saves or links out, and the app is over 9 MB and keeps people's stars in the browser. So the page gives the app's address to copy. The app stays at its own address, and nobody's save moves.
-- Edit `swarm-page/page.html` or the pictures in `swarm-page/art/`, then run `node scripts/swarm-page.cjs`. It puts the pictures inside the page and refuses one that is too big.
-- Publishing is by hand, from bobdub's own Swarm Space account: paste the built file into the HTML box at `/sites/edit`. A change here doesn't reach Swarm Space until somebody publishes it there again.
-- Tried in Swarm Space's own editor and preview, release 331, run locally in Chromium. Not yet tried in the installed Swarm Browser for Windows, Linux or Android.
-- Its words come from the app. The Roger and Mike lines are the ones for “Get out of bed”.
+- **What's there:** one small thing at a time, which lights a star in the picture's sky; breathing with Bob; how you are; the ten crew, with eight things to say to each; and seven quizzes with ticket stubs. It asks if you're 18 or over first, as everywhere else.
+- **Buttons only.** There is no box to type in, so nobody can write something serious and be answered with a joke.
+- **Nothing is kept, and the page says so.** A Swarm Space site is one file of at most 256 KB, with no network, saves or links out. The app stays at its own address, and nobody's save moves.
+- **The words are the app's own.** `scripts/swarm-page.cjs` reads them from `careLines.ts`, `chatLines.ts` and `episodeLines.ts`, and puts them, the script and the pictures into one file. The page itself is `swarm-page/page.html` and `page.js`. Run the script after a change. It refuses a page that is too big, and there are about 10 KB left.
+- **Checks:** `node scripts/swarm-page-check.cjs [folder]` plays all of it in a frame with Swarm Space's rules, at four sizes, one with 200% text and reduced motion. It was also tried in Swarm Space's own editor, run locally. Only Chromium has been tested.
+- **Publishing is by hand**, from bobdub's account: Edit, replace the HTML, Publish changes. A change here doesn't reach Swarm Space until somebody does that.
+
+### Running the full app inside Swarm Space
+
+Looked into on 26 December 2026, at Swarm Space release 332. Nothing there was changed.
+
+- **As a site: no.** Without 3D, the app's compressed code alone is about 390 KB, and the whole app is about 12 MB. Sites also can't save.
+- **In a project's App Store: yes, today.** A project's Brain has an App Store that takes any https address. **Link** opens the app in a browser tab, with saves working as usual. **Embed** opens it inside Swarm Space, but its sandbox can't save: the app says so and starts afresh each time. Tried here with the same sandbox settings, not in a real project.
+- **On the Apps page: only with a change by Q.** Its tiles are fixed in the code. A tile that opens the app's own address would be small. Keeping saves inside Swarm Space needs more: a private, encrypted place for an embedded app to keep its save, which The Raven would then have to use.
 
 ## Remaining work
 
