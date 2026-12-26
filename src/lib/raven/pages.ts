@@ -1,5 +1,5 @@
 /**
- * The Raven · the self-care app's pages, the bar at the bottom, and where to find things.
+ * The Raven · the self-care app's pages, the menu bar at the top, and where to find things.
  *
  * The bar never has more than five buttons. The paths somebody chose come
  * first, and whatever doesn't fit is on the More page. Everything folded away

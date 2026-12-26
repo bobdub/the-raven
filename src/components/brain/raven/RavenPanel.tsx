@@ -12,7 +12,7 @@
  * first goal is always the first control after the heading, so a tired player
  * can tick it in one action with no dialogue or animation in the way.
  */
-import { Fragment, useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   gentleOn,
   isComplete,
@@ -576,12 +576,23 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     </>
   )
 
+  const menu = useMenuRoom()
   const { heard, hush, listening } = useDangerHeard(page)
   const pageInfo = PAGES.find((p) => p.id === page) ?? MORE
   if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} onRestore={restore} />
 
   return (
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title" {...listening}>
+      {app && (
+        <nav ref={menu} className="raven-app__bar" aria-label="Pages">
+          {bar.map((p) => (
+            <button key={p.id} type="button" aria-current={p.id === page ? "page" : p.id === "more" && behind.some((b) => b.id === page) ? "true" : undefined} onClick={() => turnTo(p.id)}>
+              <span aria-hidden="true">{p.icon}&#xFE0E;</span>
+              {p.label}
+            </button>
+          ))}
+        </nav>
+      )}
       <header className="raven-panel__head">
         <h2 id="raven-log-title" ref={pageTitle} tabIndex={-1}>
           {app ? (pageInfo.title ?? pageInfo.label) : layout === "log" ? "Ship log" : ROOM_HEADINGS[here]}
@@ -615,14 +626,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
               <LookAround voyage={voyage} onPick={scene.show} />
             </Tuck>
           )}
-          <nav className="raven-app__bar" aria-label="Pages">
-            {bar.map((p) => (
-              <button key={p.id} type="button" aria-current={p.id === page ? "page" : p.id === "more" && behind.some((b) => b.id === page) ? "true" : undefined} onClick={() => turnTo(p.id)}>
-                <span aria-hidden="true">{p.icon}&#xFE0E;</span>
-                {p.label}
-              </button>
-            ))}
-          </nav>
         </>
       ) : layout === "aboard" ? (
         <>
@@ -695,6 +698,29 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       )}
     </section>
   )
+}
+
+/**
+ * The menu stays at the top while its page scrolls under it, so whatever scrolls
+ * keeps that much room: a heading or button brought into view never lands behind it.
+ */
+function useMenuRoom() {
+  const [menu, setMenu] = useState<HTMLElement | null>(null)
+  useLayoutEffect(() => {
+    if (!menu) return
+    const scroller = menu.closest<HTMLElement>("[data-raven-log]") ?? document.documentElement
+    const measure = () => {
+      scroller.style.scrollPaddingTop = `${Math.ceil(menu.getBoundingClientRect().height) + 8}px`
+    }
+    measure()
+    const watching = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure)
+    watching?.observe(menu)
+    return () => {
+      watching?.disconnect()
+      scroller.style.scrollPaddingTop = ""
+    }
+  }, [menu])
+  return setMenu
 }
 
 /** A finished chapter with its choice made. */

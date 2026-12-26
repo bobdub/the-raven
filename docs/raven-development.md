@@ -6,6 +6,7 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **The menu is at the top** (bobdub, 26 December 2026: “the menu should be at the top”). Today, Care, Crew, Stars and More sit above the page instead of under it, and stay in view while the page scrolls. Beside the 3D room they are at the top of the pages, and on a phone at the top of the half under the room. With the keyboard and a screen reader the menu now comes before the page. Whatever scrolls keeps room for it, so a heading that Find lands on isn't behind it. Browser check: `scripts/menu-check.cjs [base] [folder]`.
 - **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
 
 **Everything together again (25 December 2026).** The helpers, shared sky, episode quests, timelines, fan stories and practice token economy were checked as one app, with a save made by the version before.
