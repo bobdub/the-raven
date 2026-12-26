@@ -62,7 +62,7 @@ From bobdub, 24 December 2026: “Bob must be the companion - and so must the DW
 - **The creator shelves.** On the Crew page, and one press from Today: Dude, Where's My Wallet?, DWMW Underground, Sloppy Jo Videos, Mescaline City Blues, The Wonderful World Of Weirdness and Navakavada, each with its credits. Free to watch with nothing done first. No stars for watching. bobdub gave the channel addresses for the last three (PR 70).
 - **Episode quests and quizzes.** Under the shelves, 18 episodes each have a small quest from their story and three silly questions that teach something real. Nobody needs to have watched. A quest earns its star like any other job, and a finished quiz leaves a ticket stub, which is only a keepsake. More in [`episode-quests.md`](episode-quests.md).
 - **Friends.** Talking to a crew member on 3 different days makes them a friend, and they tell you something they don't tell everyone. On 10 they're an old friend, and on 30, 100, 250 and 500 they tell you something more. It never fades.
-- **Writing to them.** On the Crew page you can type anything to any of the ten crew and they answer in their own voice, back and forth. Writing counts as talking for friendship. Replies are written in advance and chosen on the device, not made by an AI service. What people type is never saved or sent, and is forgotten when the app closes. If a message sounds like real danger, the app itself answers instead of the character, and opens **Find a local helpline**. The same happens for pages, Sick Bay notes, goals and anything else people write in the app, apart from secret phrases.
+- **Writing to them.** On the Crew page you can type anything to any of the ten crew and they answer in their own voice, back and forth. Writing counts as talking for friendship. Replies are written in advance and chosen on the device, not made by an AI service. What people type is never saved or sent, and is forgotten when the app closes. If a message sounds like real danger, the character answers warmly and without a joke, and **Find a local helpline** comes up from the bottom of the page, open. Bob does the same for pages, Sick Bay notes, goals and anything else people write in the app, apart from secret phrases.
 - **Small games in the chat.** Write “puzzle” to Robert and his orb sets one. Give Dan two images and he asks you for the third.
 - **Ember** is a little blue dragon people earn, inspired by MindsGaming's Embers stories. She has nothing to do with Mike. Bob's second adventure brings home a warm egg, and it hatches after 5 different days of looking after yourself. The days don't need to be in a row.
 - **Caring for Ember.** Once she has hatched she can be fed, kept warm, played with and read to, each once a day. One thing on a day is enough: she grows by days, not by how much is done, at 21, 75, 170, 320 and 520 days. That is about two years at five days a week. Each time, she takes after how the player has looked after themselves since the last time: steady, calm, lively, friendly or curious, which colours her crest and wings. She learns a habit about once a month, and after she is full-grown a new scale comes in every 100 days. She is never hungry, ill, sad or smaller, and nothing mentions time away.
@@ -71,7 +71,7 @@ Bob never gets hungry, ill or sad, and an absence changes nothing.
 
 ## Care
 
-- **Mood check-in:** Rough, Low, So-so, Good or Great, in plain words for adults (bobdub, 26 December 2026). Every one counts the same. After Rough or Low, the crew offer to sit with the person, and Today puts the list away until “Show my list” is pressed. Then Bob's card points to **Find a local helpline**.
+- **Mood check-in:** Rough, Low, So-so, Good or Great, in plain words for adults (bobdub, 26 December 2026). Every one counts the same. After Rough or Low, the crew offer to sit with the person, and Today puts the list away until “Show my list” is pressed.
 - **Breathing:** three exercises, for 1, 3 or 5 minutes. The first follows [the NHS exercise](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/), five in and five out. Stopping early still counts.
 - **Reflections:** a question from the crew and a page to write on. Pages can be thrown away for good.
 
@@ -109,7 +109,7 @@ Only the things for the cabin have a price, in dubbloons. Nothing can be missed,
 - **Private.** Goals and stars are encrypted on the person's device and sent to nobody. A note or present for a friend goes only when the person sends its link themselves. DWMW episodes load from YouTube only when someone presses play.
 - **No punishment.** No streaks, no overdue list, no disappointed crew.
 - **Never rewarded:** eating less, weight, or any medical choice.
-- **Not a clinic.** The crew are made up, and the app says so where it points to real help.
+- **Not a clinic.** The crew are made up, and the app says so. It is self-contained: apart from the box at the bottom of the page, nothing in it mentions help from outside.
 - **Works on a tired day.** On **My voyage**, the first button after Bob's welcome is always the next task. No sign-up.
 
 ## Carried over from the earlier game

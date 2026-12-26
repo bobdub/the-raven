@@ -1,6 +1,6 @@
 /** The Raven · Join the crew: groups that aren't what they seem, and what to do if you've been caught. Nothing is scored or kept. */
 import { useState } from "react"
-import { CAUGHT, GROUP, GROUP_SIGNS, REPORT, SEEMS, type Seems } from "../../../lib/raven/visitLines"
+import { CAUGHT, GROUP, GROUP_SIGNS, SEEMS, type Seems } from "../../../lib/raven/visitLines"
 
 export function Groups() {
   const [chosen, setChosen] = useState<Record<string, Seems>>({})
@@ -51,18 +51,6 @@ export function Groups() {
             <li key={s}>{s}</li>
           ))}
         </ol>
-        <p>Where to report it:</p>
-        <ul className="raven-join__steps">
-          {REPORT.map((r) => (
-            <li key={r.where}>
-              {r.where}:{" "}
-              <a className="raven-panel__link" href={r.href} target="_blank" rel="noopener noreferrer">
-                {r.name}
-              </a>
-            </li>
-          ))}
-        </ul>
-        <p className="raven-panel__giver">Each link opens a separate website. Nothing from here goes with it.</p>
       </details>
     </>
   )

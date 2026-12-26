@@ -261,7 +261,7 @@ export const ROUNDS: ReadonlyArray<readonly Message[]> = [
       replies: [
         { label: GIVE, gone: true, happens: "They were quick, polite and very thorough." },
         { label: "Ask in the open chat instead", happens: "Three people answer. One of them is a helpful person. None of them needs your cards." },
-        { label: NOTHING, happens: "Real help can wait for you to think." },
+        { label: NOTHING, happens: "Anything real can wait for you to think." },
       ],
     },
     {

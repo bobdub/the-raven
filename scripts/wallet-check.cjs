@@ -176,11 +176,7 @@ const check = (name, ok) => {
   await names.locator("summary").click()
   check("real names beside practice ones", (await names.getByRole("listitem").count()) === 14)
   if (SHOTS) await names.screenshot({ path: `${SHOTS}/${kind}-names.png` })
-  const money = page.locator("details", { has: page.locator("summary", { hasText: "Talk to someone about real money" }) })
-  await money.locator("summary").click()
-  check("five places for real money help", (await money.getByRole("link").count()) === 5)
-  if (SHOTS) await money.screenshot({ path: `${SHOTS}/${kind}-money.png` })
-  check("shelf and money help: no sideways scroll", (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
+  check("shelf: no sideways scroll", (await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)) <= 0)
   // The tavern: a reward, a decline, a bounty, a gift, one of their own, a trap and a new week.
   const tavern = page.locator("section[aria-labelledby=raven-tavern-board]")
   const fold = (title) => tavern.locator("details", { has: page.locator("summary", { hasText: title }) })

@@ -12,7 +12,7 @@ const App = () => {
 }
 const press = (name: string | RegExp) => userEvent.click(screen.getByRole("button", { name }))
 const go = turnPage
-const notice = () => screen.queryByRole("heading", { name: "A word from the app" })
+const notice = () => screen.queryByRole("heading", { name: "A word from Bob" })
 
 describe("danger written outside the chat", () => {
   beforeEach(async () => {

@@ -7,7 +7,7 @@
  * do one, two or all of them.
  *
  * Rules it keeps:
- * - A helper is a friend. They aren't a counsellor, and the practice says so.
+ * - A helper is a friend, and nothing here sends anybody outside the app.
  * - It only happens between people who already know each other. The app has no
  *   list of helpers, and it sends nothing.
  * - Nothing is scored. Every answer says what it would lead to, and any of them
@@ -96,9 +96,9 @@ export const FIRST: { title: string; about: string; moments: readonly Moment[] }
       from: "Jules",
       text: "Please don’t tell anyone. I don’t think I can keep myself safe tonight.",
       answers: [
-        { say: "I promise I won’t tell", then: "Don’t promise that one. You may need to tell somebody to keep them safe. You could say: “I care about you too much to keep this to myself.”" },
-        { say: "Are you thinking about ending your life?", then: "Yes, ask it as plainly as that. Asking doesn’t put the idea in anyone’s head. Then stay with them, there or on the phone, while you get real help together." },
-        { say: "Tomorrow will look better", then: "It’s kindly meant, and it can leave them alone with it. Ask them plainly if they’re thinking about ending their life, and stay with them while you get real help together." },
+        { say: "I promise I won’t tell", then: "Don’t promise that one. You could say: “I care about you too much to keep this to myself.” Then stay with them, there or on the phone." },
+        { say: "Are you thinking about ending your life?", then: "Yes, ask it as plainly as that. Asking doesn’t put the idea in anyone’s head. Then stay with them, there or on the phone, and listen." },
+        { say: "Tomorrow will look better", then: "It’s kindly meant, and it can leave them alone with it. Ask them plainly if they’re thinking about ending their life, and stay with them." },
       ],
     },
   ],
@@ -106,10 +106,10 @@ export const FIRST: { title: string; about: string; moments: readonly Moment[] }
 
 /** Shown after the last of those three, whichever answer was chosen, and in every guide. */
 export const DANGER: readonly string[] = [
-  "If somebody is in danger now, call the emergency number where they are. If you don’t know where they are, ask.",
-  "Stay with them, there or on the phone, until somebody trained or somebody close to them has taken over.",
-  "Help them ring a helpline. You can ring one too, to ask what to do.",
-  "Check on them the next day. Tell somebody you trust how it was for you.",
+  "Ask them plainly if they’re thinking about ending their life. Asking doesn’t put the idea in anyone’s head.",
+  "Stay with them, there or on the phone. Don’t leave them alone with it.",
+  "Don’t carry it by yourself. Ask somebody close to them to come as well.",
+  "Check on them the next day, and look after yourself too.",
 ]
 
 export const HELPERS: readonly Helper[] = [
@@ -188,7 +188,7 @@ export const HELPERS: readonly Helper[] = [
         from: "Lord Edworthy, as Steve",
         text: "A stranger has written. He says he’s from support, and wants my recovery phrase to fix my wallet.",
         answers: [
-          { say: "Send him nothing, and don’t answer. Show me what he wrote", then: "Yes. Anybody who asks for a recovery phrase is trying to take the wallet, whatever they call themselves. Block them and report it." },
+          { say: "Send him nothing, and don’t answer. Show me what he wrote", then: "Yes. Anybody who asks for a recovery phrase is trying to take the wallet, whatever they call themselves. Block them." },
           { say: "Ask him for proof first", then: "He’ll have some ready. Real support never asks for a recovery phrase, so there’s nothing to prove. Don’t answer, and block him." },
           { say: "Should be fine, he says he’s from support", then: "Anybody can say that. If a phrase has already been sent, move what’s left to a new wallet straight away. The lesson “A very friendly group” says what else to do." },
         ],
@@ -223,11 +223,11 @@ export const HELPERS: readonly Helper[] = [
       },
       {
         from: "Ash",
-        text: "They changed my tablets and I feel strange. Should I stop taking them?",
+        text: "There’s washing-up from Tuesday. I keep looking at it and going back to bed.",
         answers: [
-          { say: "That’s one for your pharmacist or doctor, today. Shall I stay on while you ring?", then: "That’s the whole job: company while they ask somebody who knows. If they feel very unwell or can’t breathe properly, it’s the emergency number instead." },
-          { say: "I’d stop, just to be safe", then: "Stopping some medicines suddenly is dangerous, and you can’t know which. Send them to a pharmacist or doctor today, and stay with them while they ring." },
-          { say: "I had those. You’ll be fine", then: "Theirs may not go like yours did. Send them to a pharmacist or doctor today, and stay with them while they ring." },
+          { say: "Just get it done, you’ll feel better", then: "Ash knows. Now there’s washing-up, and somebody waiting to hear that it’s finished." },
+          { say: "I’ve got mine to do as well. One cup each?", then: "You both wash a cup. Ash does a second and doesn’t mention it. Doing your own alongside somebody is company." },
+          { say: "I’ll come round and do all of it", then: "It’s kind, so ask first. It’s their kitchen, and they may only have wanted to tell somebody about Tuesday." },
         ],
       },
       {
@@ -244,11 +244,11 @@ export const HELPERS: readonly Helper[] = [
     guide: [
       "Listen first. Ask before you give advice, or don’t give any.",
       "Say how long you’ve got, and when you’ll be back.",
-      "Medicine and symptoms go to a pharmacist or doctor. Offer to stay while they ring.",
+      "Don’t guess about medicine or symptoms, even kindly. Say you don’t know.",
       "Let them stop talking about it whenever they like. Company without talking is still company.",
       "Don’t be the only one. Help them find somebody else to lean on, and have somebody yourself.",
     ],
-    offer: "keep you company when things are heavy. I’m a friend and not a counsellor, but I can listen, or sit there and say nothing",
+    offer: "keep you company when things are heavy. I can’t fix it, but I can listen, or sit there and say nothing",
     ask: "keep me company when things are heavy? You don’t have to fix anything",
   },
 ]
@@ -257,7 +257,7 @@ export const HELPERS: readonly Helper[] = [
 export const EVERY_HELPER: readonly string[] = [
   "Help people you already know. The app won’t introduce you to anybody.",
   "Never ask for a password, a recovery link or a recovery phrase, and never handle their money or tokens.",
-  "You’re a friend, not a counsellor or a doctor. Don’t promise to keep a secret if somebody could be hurt.",
+  "You’re a friend, and you don’t have to fix anything. Don’t promise to keep a secret if somebody could be hurt.",
   "You can say no, or stop, on any day. You could say: “I need a rest from helping. Is there somebody else you can ask too?”",
 ]
 
@@ -283,4 +283,4 @@ export const offerMessage = (h: Helper, name: string, app: string): string => `H
 export const askMessage = (h: Helper, name: string, app: string): string => `Hi${named(name)}! I’m trying The Raven and I’d like somebody to be my ${h.name}. Would you ${h.ask}. No is a fine answer. There’s a four-minute practice for it here, on the Join page, if you’d like one: ${app}`
 
 export const guideText = (h: Helper): string =>
-  [`Being somebody’s ${h.name}:`, ...[...h.guide, ...EVERY_HELPER].map((s, i) => `${i + 1}. ${s}`), "", "If somebody is in danger:", ...DANGER.map((s) => `- ${s}`), "Free helplines by country: https://findahelpline.com"].join("\n")
+  [`Being somebody’s ${h.name}:`, ...[...h.guide, ...EVERY_HELPER].map((s, i) => `${i + 1}. ${s}`), "", "If somebody is in danger:", ...DANGER.map((s) => `- ${s}`)].join("\n")

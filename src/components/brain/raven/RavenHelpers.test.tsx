@@ -10,7 +10,7 @@ let now: Voyage
 function Join({ from = startVoyage("2026-12-25") }: { from?: Voyage }) {
   const [v, setV] = useState(from)
   now = v
-  return <JoinCrew voyage={v} motion={false} help={<p>Real help</p>} onAction={(a) => setV((cur) => applyAction(cur, a))} />
+  return <JoinCrew voyage={v} motion={false} onAction={(a) => setV((cur) => applyAction(cur, a))} />
 }
 const press = (name: string) => userEvent.click(screen.getByRole("button", { name }))
 const seat = (name: string) => userEvent.click(screen.getByText(name, { selector: "summary strong" }))
@@ -38,7 +38,6 @@ describe("Helping somebody new", () => {
       if (i === 0) {
         await practise(FIRST.moments)
         for (const d of DANGER) expect(screen.getByText(d)).toBeInTheDocument()
-        expect(screen.getByText("Real help")).toBeInTheDocument()
         await press("That’s the practice")
       }
       expect(screen.queryByText(FIRST.title)).toBeNull()
@@ -85,12 +84,7 @@ describe("Helping somebody new", () => {
     expect((await reopened(at({ done: "first" }))).is).not.toBe("copy")
   })
 
-  it("puts the real help in every guide, and names a doctor or pharmacist about medicine", () => {
-    for (const h of HELPERS) {
-      expect(guideText(h)).toContain("https://findahelpline.com")
-      expect(guideText(h)).toContain("emergency number")
-    }
-    const tablets = HELPERS.flatMap((h) => h.moments).find((m) => /tablets/.test(m.text))!
-    for (const a of tablets.answers) expect(a.say + a.then).toMatch(/pharmacist/)
+  it("puts what to do when somebody is in danger in every guide", () => {
+    for (const h of HELPERS) for (const d of DANGER) expect(guideText(h)).toContain(d)
   })
 })

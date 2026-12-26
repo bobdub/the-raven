@@ -91,7 +91,7 @@ Agreed with bobdub on 25 December 2026, after the chat had drifted into kind que
 > **Bob:** That's the calendar off the wall.
 > **Mike:** Nice bit of wall, though.
 
-**Never a joke:** the messages about danger, which the app gives itself. Anything about health names a doctor or pharmacist, somebody in the scene says so plainly, and nobody aboard guesses.
+**Never a joke:** the answer to a message that sounds like danger. It is short, warm and in their own voice, says nobody else has seen the message, and points at the helpline box (`DANGER_REPLIES`). Nothing else any of them says mentions help outside the app (bobdub, 26 December 2026). Asked about medicine, somebody in the scene says plainly that they don't know, and nobody aboard guesses.
 
 `chatStyle.test.ts` checks what a test can check. The rest needs a person to read it.
 
@@ -187,6 +187,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Four more things each crew member tells a friend, at 30, 100, 250 and 500 days | `careLines.ts` |
 | 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |
 | Dubbloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
+| What each of the crew says when a message sounds like danger, and Life Support's washing-up | `chatLines.ts`, `helpers.ts` |
 | Small stories in the crew's talks, what a friend tells you, chat replies, Robert's five puzzles | `pep.ts`, `careLines.ts`, `chatLines.ts` |
 | The harder voyages: 33 stories, their pages of the ship’s log and 21 prizes. The backstory is about the places and things (the island’s keys, the jellyfish, the tavern’s fire, the first market stall), never a crew member’s past. bobdub said to keep these histories, 26 December 2026 | `sailingLines.ts` |
 | The nine journeys with the crew: where each goes, its strength, its job, 40 stories, 72 scenes on the road and 36 prizes. The backstory is about places and things, such as The Raven’s builders and her seventh deck, never a crew member’s past. bobdub said to keep these histories, 26 December 2026. Death only ever goes out for milk | `tripLines.ts`, `questCatalogue.ts` |

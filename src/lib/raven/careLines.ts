@@ -82,9 +82,6 @@ export const COMPANY: ReadonlyArray<readonly Line[]> = [
   [line("Roger", "Nobody else is expected."), bob("Who’s that knocking?"), line("Roger", "That is Mike. He is already in.")],
 ]
 
-/** Shown with the two lowest moods. Points at real people and never guesses at a reason. */
-export const LOW_MOOD_HELP = "Bob is good company, but she’s a made-up cat. If this feels like too much to carry, open “Find a local helpline” at the bottom of this page."
-
 // ── Breathing ──────────────────────────────────────────────────────────
 
 export type BreathPhase = "in" | "hold" | "out"
@@ -110,7 +107,7 @@ export const BREATHS: readonly BreathExercise[] = [
 
 export const BREATH_WORDS: Record<BreathPhase, string> = { in: "Breathe in", hold: "Hold", out: "Breathe out" }
 
-export const BREATH_ADVICE = "Breathe gently and don’t force it. If you feel dizzy or uncomfortable, stop and breathe normally. If you have a breathing or heart condition, ask a doctor first."
+export const BREATH_ADVICE = "Breathe gently and don’t force it. If you feel dizzy or uncomfortable, stop and breathe normally. If you have a breathing or heart condition, leave this one out."
 
 export const BREATH_DONE: readonly Line[] = [
   bob("I did it too. I’ve been doing it all day, actually."),

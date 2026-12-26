@@ -11,7 +11,8 @@
  *   finish by asking the player how they feel.
  * - On a bad day the joke is on the ship, never on the player or their
  *   trouble. Care is something somebody does: a chair, a towel, a cup.
- * - sick, medical and body always name a real person who can help.
+ * - sick, medical and body never guess, never treat and never send anybody
+ *   elsewhere. The app looks after itself (bobdub, 26 December 2026).
  *
  * Writing a line:
  * - "Mike: text || Bob: text" is two lines. "(text)" is something they do.
@@ -42,7 +43,7 @@ export interface ChatVoice {
   listen: string[]
   tired: string[]
   sick: string[]
-  /** Asked about medicine or a diagnosis: never an answer, always a person who knows. */
+  /** Asked about medicine or a diagnosis: never an answer, and they say so. */
   medical: string[]
   /** Weight, dieting or not eating: never encouraged. */
   body: string[]
@@ -122,14 +123,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Captain Otto: Nobody is to disturb the crew. || Mike: Who’s disturbing them? || Captain Otto: (loudly) NOBODY.",
     ],
     sick: [
-      "Captain Otto: Prepare the Sick Bay. || Bob: I’m in it. It’s warm. || Captain Otto: Then a doctor for our friend, if it worsens, and a blanket for the cat.",
-      "Captain Otto: Send for a physician. A real one, if it is bad or it lingers. || Roger: You have put on a stethoscope, Captain. || Captain Otto: It came with the coat.",
+      "Captain Otto: Prepare the Sick Bay. || Bob: I’m in it. It’s warm. || Captain Otto: Then a second blanket for our friend. The cat has the first.",
+      "Captain Otto: Cancel the voyage. || Roger: We were not going anywhere, Captain. || Captain Otto: Then it is already done.",
     ],
     medical: [
-      "Captain Otto: That is one for a pharmacist or a doctor. || Mike: You said you’d read about it. || Captain Otto: I read about whales.",
+      "Captain Otto: That is not one I can answer. Nobody aboard can. || Mike: You said you’d read about it. || Captain Otto: I read about whales.",
     ],
     body: [
-      "Captain Otto: Lay a place. Nobody aboard has to earn it. || Mike: I’ve had two breakfasts. || Captain Otto: And a doctor, or someone you trust, ought to hear about this one.",
+      "Captain Otto: Lay a place. Nobody aboard has to earn it. || Mike: I’ve had two breakfasts. || Captain Otto: Then there is precedent.",
     ],
     stuck: [
       "Captain Otto: We cannot leave port. || Bob: You’re standing on the rope. || Captain Otto: (looks down) It is a very good rope.",
@@ -251,14 +252,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Mike: I’ll do the rest of your day for you. || Roger: He is asleep. || Bob: He’s quick.",
     ],
     sick: [
-      "Mike: Blanket, water, floor. || Bob: That’s the tablecloth. || Mike: Tablecloth, water, floor. And a real doctor if it gets worse, dude.",
-      "Mike: Sorry, dude. If it’s scaring you, get a doctor to look. || Robert: I could take a look. || Mike: A doctor, Robert.",
+      "Mike: Blanket, water, floor. || Bob: That’s the tablecloth. || Mike: Tablecloth, water, floor.",
+      "Mike: Sorry, dude. Today’s cancelled. || Roger: On whose authority? || Mike: I’m lying on it.",
     ],
     medical: [
-      "Mike: No way am I guessing at that one. Pharmacist or doctor, dude. || Roger: That is correct. || Mike: Write that down. || Roger: I have. It is a short page.",
+      "Mike: No way am I guessing at that one, dude. || Roger: That is correct. || Mike: Write that down. || Roger: I have. It is a short page.",
     ],
     body: [
-      "Mike: You can take up as much floor as you like. I do. || Bob: He takes up mine. || Mike: There’s toast. And maybe tell a doctor, or somebody real, about this one.",
+      "Mike: You can take up as much floor as you like. I do. || Bob: He takes up mine. || Mike: There’s toast down here, too.",
     ],
     stuck: [
       "Mike: I’m gonna help. || Bob: You’ve sat on the job. || Mike: It’s not going anywhere now.",
@@ -381,14 +382,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Bob: I’ve warmed the bed. || Roger: You are in the middle of it. || Bob: That’s where it’s warm.",
     ],
     sick: [
-      "Bob: Your nose is warm. || Roger: That is how one checks a cat. || Bob: Then get someone who does people, if it’s bad. A doctor does people.",
-      "Bob: I’ve put a towel on you. || Roger: You are on the towel. || Bob: I’m holding it down. Ring a doctor if it gets worse.",
+      "Bob: Your nose is warm. || Roger: That is how one checks a cat. || Bob: Then they’re a warm cat.",
+      "Bob: I’ve put a towel on you. || Roger: You are on the towel. || Bob: I’m holding it down.",
     ],
     medical: [
-      "Bob: I’m a cat. A pharmacist would know. Or a doctor. || Robert: I might know. || Bob: He turned the mop invisible.",
+      "Bob: I’m a cat. I don’t know that one, and I’m not guessing. || Robert: I might know. || Bob: He turned the mop invisible.",
     ],
     body: [
-      "Bob: You’re the right size for a person. || Roger: How do you know? || Bob: I fit on them. Have some dinner. And tell a doctor, or somebody who loves you, about this.",
+      "Bob: You’re the right size for a person. || Roger: How do you know? || Bob: I fit on them. Have some dinner.",
     ],
     stuck: [
       "Bob: What’s the first bit? || Mike: Of what? || Bob: I don’t know. It’s not my job.",
@@ -510,14 +511,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Roger: I have cancelled the rest of the day. || Captain Otto: What was in it? || Roger: We will not find out.",
     ],
     sick: [
-      "Roger: I am not a medical system. If it is severe, or getting worse, a doctor is. || Mike: What are you doing? || Roger: Moving a glass of water towards them. I have no hands.",
-      "Roger: I have prepared the Sick Bay. || Bob: You’ve put a blanket on a chair. || Roger: And a note that says “ring a doctor if it gets worse”.",
+      "Roger: I am not a medical system. || Mike: What are you doing? || Roger: Moving a glass of water towards them. I have no hands.",
+      "Roger: I have prepared the Sick Bay. || Bob: You’ve put a blanket on a chair. || Roger: The preparations are complete.",
     ],
     medical: [
-      "Roger: I must not answer that. A pharmacist or a doctor can. || Mike: You answer everything. || Roger: I answer everything else.",
+      "Roger: I must not answer that. I would be guessing. || Mike: You answer everything. || Roger: I answer everything else.",
     ],
     body: [
-      "Roger: Dinner is not a reward. It is dinner. || Bob: Is it? || Roger: For everybody aboard. I would also like a doctor, or someone you trust, to know about this.",
+      "Roger: Dinner is not a reward. It is dinner. || Bob: Is it? || Roger: For everybody aboard.",
     ],
     stuck: [
       "Roger: I have broken the task into forty steps. || Bob: What’s the first one? || Roger: Reading the forty steps.",
@@ -639,14 +640,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Robert: I’ve enchanted the pillow. || Bob: It’s snoring. || Robert: It’s very good.",
     ],
     sick: [
-      "Robert: My potions are mostly soup. If it’s bad, or it lasts, ask a proper doctor. || Roger: This one is entirely soup. || Robert: My finest work.",
-      "Robert: Get a doctor to look, if it’s getting worse. Not me. || Roger: He cured a chair. || Robert: It walks beautifully.",
+      "Robert: My potions are mostly soup. || Roger: This one is entirely soup. || Robert: My finest work.",
+      "Robert: I shan’t try to cure it. I’ll warm the blanket. || Roger: He cured a chair. || Robert: It walks beautifully.",
     ],
     medical: [
-      "Robert: Not a chance. A pharmacist, or a doctor. || Mike: You made a potion this morning. || Robert: Nobody mention the mop.",
+      "Robert: Not a chance. I don’t know, and I’d only be making it up. || Mike: You made a potion this morning. || Robert: Nobody mention the mop.",
     ],
     body: [
-      "Robert: Food’s the first ingredient in everything. || Bob: In everything? || Robert: In everyone. You’re allowed all of it. Do tell a doctor, or somebody kind, about this one.",
+      "Robert: Food’s the first ingredient in everything. || Bob: In everything? || Robert: In everyone. You’re allowed all of it.",
     ],
     stuck: [
       "Robert: I’ll cut the job into little spells. || Roger: There are now fifty jobs. || Robert: But they’re very small.",
@@ -768,14 +769,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Lord Edworthy: Let us begin by lying down. || Mike: This guy gets it.",
     ],
     sick: [
-      "Lord Edworthy: To bed, and a proper physician if it lingers or is severe. || Bob: I’ve got the bed. || Lord Edworthy: Then to the second-best bed.",
-      "Lord Edworthy: I shall lower my voice. If it worsens, do ring a doctor. || Roger: You have raised it. || Lord Edworthy: I am lowering it from the top.",
+      "Lord Edworthy: To bed, at once. || Bob: I’ve got the bed. || Lord Edworthy: Then to the second-best bed.",
+      "Lord Edworthy: I shall lower my voice. || Roger: You have raised it. || Lord Edworthy: I am lowering it from the top.",
     ],
     medical: [
-      "Lord Edworthy: I am qualified in stationery. Do ask a pharmacist, or your doctor. || Mike: What about envelopes? || Lord Edworthy: Envelopes I can do.",
+      "Lord Edworthy: I am qualified in stationery. That one is beyond me. || Mike: What about envelopes? || Lord Edworthy: Envelopes I can do.",
     ],
     body: [
-      "Lord Edworthy: Dinner is served to whoever is present. You are present. || Bob: I’m present. || Lord Edworthy: So I see. And do tell a doctor, or a trusted friend, about this.",
+      "Lord Edworthy: Dinner is served to whoever is present. You are present. || Bob: I’m present. || Lord Edworthy: So I see. There are potatoes.",
     ],
     stuck: [
       "Lord Edworthy: I am writing a list of things to do once the list is finished. || Bob: Is it finished? || Lord Edworthy: That is item one.",
@@ -897,14 +898,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Dan: A pillow and a tide. || Mike: (is asleep) || Dan: That’s the third thing.",
     ],
     sick: [
-      "Dan: Make the day small. If it’s bad, or it won’t go, ask a doctor. || Roger: How small? || Dan: Blanket-sized.",
-      "Dan: I’ve brought honey. || Roger: That is not a treatment. || Dan: No. A doctor is, if it gets worse. This is just honey.",
+      "Dan: Make the day small. || Roger: How small? || Dan: Blanket-sized.",
+      "Dan: I’ve brought honey. || Roger: That is not a treatment. || Dan: No. It’s honey.",
     ],
     medical: [
-      "Dan: I know flowers. A pharmacist knows that one, or a doctor. || Robert: I know a flower that… || Dan: No, Robert.",
+      "Dan: I know flowers. I don’t know that one. || Robert: I know a flower that… || Dan: No, Robert.",
     ],
     body: [
-      "Dan: Nobody asks a flower to take up less field. || Bob: I lie in the field. || Dan: There’s supper in it for everyone. A kind doctor, or someone who loves you, could carry this one with you.",
+      "Dan: Nobody asks a flower to take up less field. || Bob: I lie in the field. || Dan: There’s supper in it for everyone.",
     ],
     stuck: [
       "Dan: The job and the hand haven’t met. || Roger: I can introduce them. || Dan: Quietly.",
@@ -1026,14 +1027,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Roger: She says “the end, for today”. || Lord Edworthy: Is one allowed to simply say that? || Roger: She just did.",
     ],
     sick: [
-      "Roger: She says stay warm, and ask a doctor if it gets worse. || Mike: She said all that? || Roger: It was quite a long “oooooooooo”.",
-      "Roger: She has turned herself down so as not to hurt your eyes. || Bob: I’ve sat on the lamp. || Roger: We all think a doctor should look, if it is bad.",
+      "Roger: She says stay warm. || Mike: She said all that? || Roger: It was quite a long “oooooooooo”.",
+      "Roger: She has turned herself down so as not to hurt your eyes. || Bob: I’ve sat on the lamp. || Roger: It is now extremely restful.",
     ],
     medical: [
-      "Roger: She has drawn a small green cross in the air. || Mike: Is that a pharmacist? || Roger: Or a doctor. She says one of those, and not us.",
+      "Roger: She has drawn a question mark in the air. || Mike: Does she know? || Roger: No. Nor do I, and neither of us will guess.",
     ],
     body: [
-      "Roger: She has drawn you, and used the whole page. || Bob: Is there room for dinner? || Roger: She has drawn dinner. She would also like you to tell a doctor, or someone who loves you, about this.",
+      "Roger: She has drawn you, and used the whole page. || Bob: Is there room for dinner? || Roger: She has drawn dinner. It goes over the edge.",
     ],
     stuck: [
       "Roger: She says do the first word. || Lord Edworthy: I have done the title. || Roger: She says the title is lovely.",
@@ -1155,14 +1156,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Death: An early night’s a fine thing. || Bob: I’ve had three today.",
     ],
     sick: [
-      "Death: I only do tea. If it’s bad, or it’s worrying you, get a doctor to look. || Roger: You have brought soup. || Death: I only do tea and soup.",
-      "Death: Ring somebody medical if it isn’t easing. They’re very good. || Robert: I could always… || Death: They’re very good, Robert.",
+      "Death: I only do tea. || Roger: You have brought soup. || Death: I only do tea and soup.",
+      "Death: Feet up. I’ll see to the kettle. || Robert: I could always… || Death: Feet up, Robert.",
     ],
     medical: [
-      "Death: Not one for me. A pharmacist, or your doctor. || Mike: You must have picked something up. || Death: I’ve picked up a crumble recipe.",
+      "Death: Not one for me, and I won’t guess. || Mike: You must have picked something up. || Death: I’ve picked up a crumble recipe.",
     ],
     body: [
-      "Death: You’re allowed toast, and you’re allowed the chair. || Bob: I’m in the chair. || Death: You’re both allowed the chair. Do tell a doctor, or someone who cares about you, about this one.",
+      "Death: You’re allowed toast, and you’re allowed the chair. || Bob: I’m in the chair. || Death: You’re both allowed the chair.",
     ],
     stuck: [
       "Death: I’ll put the kettle on while you don’t start. || Roger: That is not helping. || Death: No, but there’ll be tea.",
@@ -1189,7 +1190,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Death: Just a man in an apron. || Roger: It says “World’s Best Dad”. || Death: There’s no need to read it out. (He’s pleased.)",
     ],
     real: [
-      "Death: No, I’m a character. The lines were written beforehand, the app picks one, and what you type stays on your device. || Mike: So there’s nobody there? || Death: Not at this end. “Find a local helpline” is where the people are.",
+      "Death: No, I’m a character. The lines were written beforehand, the app picks one, and what you type stays on your device. || Mike: So there’s nobody there? || Death: Not at this end. I’ve still put a cup out.",
     ],
     love: [
       "Death: (straightens his apron) || Bob: He’s gone red. || Death: It’s the oven.",
@@ -1284,14 +1285,14 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Botty: I RECOMMEND STANDBY MODE. || Mike: (is in standby mode) || Botty: AN EARLY ADOPTER.",
     ],
     sick: [
-      "Botty: I AM NOT A DOCTOR. PLEASE ASK A REAL ONE IF IT IS BAD OR GETTING WORSE. || Mike: What are you, then? || Botty: OBLONG.",
-      "Botty: I HAVE TAKEN YOUR TEMPERATURE. || Roger: That is the teapot. || Botty: THE TEAPOT IS VERY ILL. PLEASE ASK A DOCTOR ABOUT YOURSELF, IF IT GETS WORSE.",
+      "Botty: I AM NOT A MEDICAL DEVICE. || Mike: What are you, then? || Botty: OBLONG.",
+      "Botty: I HAVE TAKEN YOUR TEMPERATURE. || Roger: That is the teapot. || Botty: THE TEAPOT IS VERY ILL. I HAVE PUT IT TO BED. THERE IS ROOM.",
     ],
     medical: [
-      "Botty: I REFUSE TO CALCULATE THIS. ASK A PHARMACIST OR A DOCTOR. || Roger: You calculate everything. || Botty: I HAVE SEEN MY RESULTS.",
+      "Botty: I REFUSE TO CALCULATE THIS. || Roger: You calculate everything. || Botty: I HAVE SEEN MY RESULTS.",
     ],
     body: [
-      "Botty: A NUMBER IS NOT A PERSON. I AM MADE OF NUMBERS AND I KNOW THIS. || Bob: Is there dinner? || Botty: THERE IS DINNER FOR EVERYBODY. PLEASE ALSO TELL A DOCTOR, OR SOMEONE WHO LOVES YOU, ABOUT THIS.",
+      "Botty: A NUMBER IS NOT A PERSON. I AM MADE OF NUMBERS AND I KNOW THIS. || Bob: Is there dinner? || Botty: THERE IS DINNER FOR EVERYBODY.",
     ],
     stuck: [
       "Botty: I MADE A NINETY-STEP PLAN. || Bob: What’s step one? || Botty: RAISE CAPITAL.",
@@ -1408,11 +1409,55 @@ export const THIRD_THING = [
 export const WINGS = ["(her wings flash gold)", "(she loops once round the lamp)", "(she lands on the edge of the screen)", "(her wings flicker like a candle)", "(she claps, without a sound)"]
 export const SOFT_WINGS = ["(her light goes low and warm)", "(she settles close by, wings folded)", "(her wings beat very slowly)"]
 
-/** The app itself, never a character, when a message sounds like real danger. */
-export const CRISIS_SPEAKER = "The Raven app"
-export const CRISIS_LINES = [
-  "This is the app now, not one of the crew. What you wrote sounds serious, and I’m glad you put it into words.",
-  "The crew are made up and nothing you type is sent anywhere, so nobody else has seen this. Please tell a real person now: someone near you, or a free helpline from the link below.",
-  "If you or someone else is in danger or badly hurt, call your local emergency number straight away.",
-]
-export const CRISIS_AGAIN = ["I’m the app, and I still think this needs a real person. Please use the link below, or call your local emergency number if anyone is in danger right now."]
+/**
+ * When a message sounds like real danger: the first answer, then every one
+ * after it. Short, warm, in their own voice, and never a joke. Each says that
+ * nobody else has seen the message, because that is true and it matters, and
+ * points at the helpline box, which opens under the chat at the same moment.
+ * That box is the only thing here that names help outside the app. It must
+ * also make sense to somebody who is hurt, or being hurt by somebody else.
+ */
+export const DANGER_REPLIES: Record<ChatId, readonly [string, string]> = {
+  otto: [
+    "I am glad you told me, and I take it seriously. I am a made-up captain, so nobody else has seen this. The box below is open. Please use it now.",
+    "I still take this seriously. The box below is open. Please use it now.",
+  ],
+  mike: [
+    "I’m really glad you told me, dude. This matters. I’m made up, so nobody else has seen it, and I can’t come and get you. The box below is open. Please use it now.",
+    "Still here, dude, and it still matters. The box below is open. Please use it now.",
+  ],
+  bob: [
+    "I’m awake. I’m glad you told me. I’m a made-up cat, so nobody else has seen this, and I can’t get to you. The box below is open. Please use it now.",
+    "I’m still awake. The box below is open. Please use it now.",
+  ],
+  roger: [
+    "I have heard you, and I am glad you told me. This is important. I am only part of an app, so nobody else has seen it. The box below is open. Please use it now.",
+    "I have heard you again, and it is still important. The box below is open. Please use it now.",
+  ],
+  robert: [
+    "I’ve put the orb away. I’m so glad you told me. I’m made up, so nobody else has seen this, and I’ve no spell for it. The box below is open. Please use it now.",
+    "The orb’s still away, and I’m still listening. The box below is open. Please use it now.",
+  ],
+  edworthy: [
+    "Dear friend, I am so very glad you told me. This is serious. I am a work of fiction, so nobody else has seen it. The box below is open. Please use it now.",
+    "Dear friend, it is every bit as serious as before. The box below is open. Please use it now.",
+  ],
+  dan: [
+    "Thank you for telling me. That’s a lot to hold. I’m made up, so nobody else has seen it, and I can’t hold it with you. The box below is open. Please use it now.",
+    "It’s still a lot to hold. The box below is open. Please use it now.",
+  ],
+  // Roger says hers for her.
+  storyella: [
+    "She is so glad you told her, and so am I. This is serious. We are both made up, so nobody else has seen it. The box below is open. Please use it now.",
+    "She has not moved, and nor have I. The box below is open. Please use it now.",
+  ],
+  death: [
+    "I’m glad you told me. I’d like you to stay. I’m made up, so nobody else has seen this. The box below is open. Please use it now.",
+    "I’d still like you to stay. The box below is open. Please use it now.",
+  ],
+  // The one time he isn't in capitals.
+  botty: [
+    "(quietly) I am glad you told me. This is important. I am a list of sentences, so nobody else has seen it. The box below is open. Please use it now.",
+    "(quietly) It is still important. The box below is open. Please use it now.",
+  ],
+}

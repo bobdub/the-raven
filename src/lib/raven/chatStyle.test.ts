@@ -37,8 +37,8 @@ describe("how the crew talk", () => {
     expect(Object.values(PEP).flatMap((p) => [...p.story, ...p.nudge, ...p.closer.map((l) => l.text)]).filter((t) => pep.test(t))).toEqual([])
   })
 
-  it("names somebody real wherever a body is concerned", () => {
-    expect(bad(({ list, scene }) => ["sick", "medical", "body"].includes(list) && !/doctor|pharmacist|physician|medical/i.test(scene))).toEqual([])
+  it("says it doesn't know when asked about medicine", () => {
+    expect(bad(({ list, scene }) => list === "medical" && !/not (one|guessing)|guess|don[’']t know|must not|beyond me|refuse/i.test(scene))).toEqual([])
   })
 
   it("keeps Botty in capitals, and Death out of rooms he wasn't asked into", () => {

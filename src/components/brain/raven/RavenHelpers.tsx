@@ -32,8 +32,6 @@ interface Props {
   book?: HelperBook
   onChange: (c: HelperChange) => void
   motion: boolean
-  /** The real help, already open. */
-  help?: ReactNode
   onFriends?: () => void
 }
 
@@ -110,15 +108,12 @@ function Practice({ moments, onDone, last }: { moments: readonly Moment[]; onDon
   )
 }
 
-const Danger = ({ help }: { help?: ReactNode }) => (
-  <>
-    <ul className="raven-join__steps">
-      {DANGER.map((s) => (
-        <li key={s}>{s}</li>
-      ))}
-    </ul>
-    {help}
-  </>
+const Danger = () => (
+  <ul className="raven-join__steps">
+    {DANGER.map((s) => (
+      <li key={s}>{s}</li>
+    ))}
+  </ul>
 )
 
 function Message({ make, label, testId }: { make: (name: string) => string; label: string; testId: string }) {
@@ -136,7 +131,7 @@ function Message({ make, label, testId }: { make: (name: string) => string; labe
   )
 }
 
-function Seat({ helper: h, book, onChange, motion, help, onFriends }: Props & { helper: Helper }) {
+function Seat({ helper: h, book, onChange, motion, onFriends }: Props & { helper: Helper }) {
   const first = drillDone(book, "first")
   const [again, setAgain] = useState(false)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -157,7 +152,7 @@ function Seat({ helper: h, book, onChange, motion, help, onFriends }: Props & { 
           {FIRST.title}
         </h4>
         <p>{FIRST.about}</p>
-        <Practice key="first" moments={FIRST.moments} onDone={() => onChange({ do: "done", drill: "first" })} last={<Danger help={help} />} />
+        <Practice key="first" moments={FIRST.moments} onDone={() => onChange({ do: "done", drill: "first" })} last={<Danger />} />
       </>
     )
   if (stage === "scene")
@@ -198,7 +193,7 @@ function Seat({ helper: h, book, onChange, motion, help, onFriends }: Props & { 
       </ul>
       <details className="raven-panel__more">
         <summary>If somebody is in danger</summary>
-        <Danger help={help} />
+        <Danger />
       </details>
       <div className="raven-panel__row">
         <button type="button" onClick={() => onChange({ do: "up", role: h.id, on: !up })}>
@@ -242,7 +237,7 @@ function AskForOne() {
         ))}
       </div>
       {h && <Message make={(name) => askMessage(h, name, appAddress())} label="Copy the question" testId="ask" />}
-      <p className="raven-panel__giver">A helper is a friend, not a counsellor. They’ll never need your password, your recovery phrase or any money.</p>
+      <p className="raven-panel__giver">A helper is a friend. They’ll never need your password, your recovery phrase or any money.</p>
     </>
   )
 }

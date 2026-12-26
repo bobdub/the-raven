@@ -25,7 +25,6 @@ import {
   COMPANY,
   FRIEND_MORE,
   FRIEND_SECRETS,
-  LOW_MOOD_HELP,
   MOODS,
   PROMPTS,
   WELCOME,
@@ -469,7 +468,6 @@ export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
         {answered && (
           <>
             <Lines lines={moodLines(answered, moods.length)} motion={motion} label="What the crew say" />
-            {answered <= 2 && <p>{LOW_MOOD_HELP}</p>}
           </>
         )}
       </div>
@@ -650,7 +648,7 @@ export function Reflections({ voyage, onAction, motion, draft, onDraft }: CarePr
         </div>
       </form>
       <p role="status" className="raven-panel__giver">
-        {saved ? "Kept. Only you can read it here, and nobody aboard has peeked." : "Your pages stay on this device. The crew don’t read them. If something you write sounds like danger, the app shows the way to real help."}
+        {saved ? "Kept. Only you can read it here, and nobody aboard has peeked." : "Your pages stay on this device. The crew don’t read them. The app checks the words here, on this device, in case something sounds like danger."}
       </p>
       {pages.length > 0 && (
         <details className="raven-panel__more">

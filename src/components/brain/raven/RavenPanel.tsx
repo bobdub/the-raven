@@ -12,7 +12,7 @@
  * first goal is always the first control after the heading, so a tired player
  * can tick it in one action with no dialogue or animation in the way.
  */
-import { Fragment, useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
+import { Fragment, createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useReducer, useRef, useState, type FormEvent, type ReactNode } from "react"
 import {
   gentleOn,
   isComplete,
@@ -455,8 +455,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         </Tuck>
       </>
     ),
-    friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} />,
-    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp open />} onFriends={() => turnTo("friends")} />,
+    friends: <Friends voyage={voyage} onAction={onAction} motion={prefs.motion} help={<HelpBroughtUp />} />,
+    join: <JoinCrew voyage={voyage} onAction={onAction} motion={prefs.motion} onFriends={() => turnTo("friends")} />,
     wallet: <PracticeWallet voyage={voyage} onAction={onAction} motion={prefs.motion} />,
     care: (
       <>
@@ -473,7 +473,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           onChats={setChats}
           onTalk={(crew) => onAction({ type: "care", change: { do: "talk", crew } })}
           motion={prefs.motion}
-          help={(open) => <RealHelp key={String(open)} open={open} />}
+          help={<HelpBroughtUp />}
         />
         <MeetCrew
           voyage={voyage}
@@ -578,10 +578,13 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
 
   const menu = useMenuRoom()
   const { heard, hush, listening } = useDangerHeard(page)
+  /** How many places have brought the helpline box up. While one has, it isn't at the bottom too. */
+  const [helpUp, moveHelp] = useReducer((n: number, by: 1 | -1) => n + by, 0)
   const pageInfo = PAGES.find((p) => p.id === page) ?? MORE
   if (app && !voyage.care?.met) return <BobWelcome voyage={voyage} onAction={onAction} motion={prefs.motion} help={<RealHelp />} onRestore={restore} />
 
   return (
+    <HelpMoved.Provider value={moveHelp}>
     <section className={`raven-panel raven-panel--${layout}`} aria-labelledby="raven-log-title" {...listening}>
       {app && (
         <nav ref={menu} className="raven-app__bar" aria-label="Pages">
@@ -613,7 +616,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           </>
         ))}
       {app && page === home && walk}
-      {heard && <HeardDanger onClose={hush} help={<RealHelp open />} toFriend={page === "friends"} />}
+      {heard && <HeardDanger onClose={hush} help={<HelpBroughtUp />} toFriend={page === "friends"} />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} voyage={voyage} onAction={onAction} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
       {cinema && <Cinema onClose={() => setCinema(false)} />}
@@ -696,8 +699,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       ) : (
         rest
       )}
-      {!heard && <RealHelp />}
+      {!helpUp && <RealHelp />}
     </section>
+    </HelpMoved.Provider>
   )
 }
 
@@ -1622,11 +1626,11 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
 }
 
 /**
- * The way to real people, outside the story. Always at the bottom of the page,
- * and never opened, suggested or hidden because of anything in the player's log.
- * The exceptions are about words as they're typed, never the log: the chat shows
- * it beside a heavy message, and it opens when what somebody types sounds like
- * danger, in the chat (RavenChat.tsx) or anywhere else (RavenDanger.tsx).
+ * The helpline box, at the bottom of every page. It is the only place in the
+ * app that mentions help from outside (bobdub, 26 December 2026), and
+ * selfContained.test.ts checks that. It never opens or moves because of
+ * anything in the player's log. When words sound like danger as they're typed,
+ * or in a friend's note, HelpBroughtUp shows it there and open instead.
  */
 export function RealHelp({ open = false }: { open?: boolean }) {
   return (
@@ -1646,6 +1650,18 @@ export function RealHelp({ open = false }: { open?: boolean }) {
       <p className="raven-panel__giver">The link opens a separate website. Nothing from your voyage goes with it.</p>
     </details>
   )
+}
+
+const HelpMoved = createContext<(by: 1 | -1) => void>(() => {})
+
+/** The same box, brought up from the bottom of the page for as long as this is on screen. */
+function HelpBroughtUp() {
+  const move = useContext(HelpMoved)
+  useLayoutEffect(() => {
+    move(1)
+    return () => move(-1)
+  }, [move])
+  return <RealHelp open />
 }
 
 function Reset({ onReset }: { onReset: () => void | Promise<void> }) {

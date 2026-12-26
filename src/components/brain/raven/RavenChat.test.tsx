@@ -36,13 +36,26 @@ it("answers, keeps the chat between pages, counts as a talk, and never reaches t
   expect(screen.getByRole("log", { name: "Your chat with Botty" })).not.toHaveTextContent("marmalade")
 })
 
-it("answers danger at once, as the app, with real help open", async () => {
+it("answers danger at once, in character, and brings up the one helpline box", async () => {
   render(<App />)
   await page("Crew")
   await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "I want to die{Enter}")
-  expect(screen.getByRole("log")).toHaveTextContent("This is the app now, not one of the crew.")
-  const help = screen.getAllByText("Find a local helpline").map((x) => x.closest("details")!)
-  expect(help.some((d) => d.open)).toBe(true)
+  expect(screen.getByRole("log")).toHaveTextContent("I’m really glad you told me, dude.")
+  const help = screen.getByText("Find a local helpline").closest("details")!
+  expect(help).toHaveAttribute("open")
+  expect(help.closest(".raven-chat")).not.toBeNull()
+  await page("Today")
+  expect(screen.getByText("Find a local helpline").closest("details")).not.toHaveAttribute("open")
+})
+
+it("leaves the box where it is on an ordinary sad day", async () => {
+  render(<App />)
+  await page("Crew")
+  await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "I had a rough day{Enter}")
+  await waitFor(() => expect(screen.queryByText(/getting round to it/)).toBeNull(), { timeout: 3000 })
+  const help = screen.getByText("Find a local helpline").closest("details")!
+  expect(help).not.toHaveAttribute("open")
+  expect(help.closest(".raven-chat")).toBeNull()
 })
 
 it("lets you hand Dan two things, ask Robert's orb, and play Otto's bass, without keeping any of it", async () => {
