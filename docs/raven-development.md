@@ -12,6 +12,12 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
   - **Kept, on Claude's recommendation:** words that sound like danger are still noticed, on the device. The character answers in their own voice, and the one box comes up open. Don't remove it without asking bobdub.
   - `selfContained.test.ts` fails if any other part of the app mentions outside help.
 
+- **A guide to joining the Swarm community** (bobdub, 26 December 2026: “we want to make it so that we have a guide to joining the swarm community on swarm-space”). Six steps at the top of the Join page: make an account, save the way back in, look round, say hello, join a project, and come back.
+  - It works for somebody who knows nobody there. The visit with a friend is still below it, one button away.
+  - The sign-up link goes to Swarm Space's own form and then its shared feed, not the 3D world.
+  - A tick keeps somebody's place, in the optional `paths.community`. It earns nothing and can be taken off.
+  - Words in `community.ts`, screen in `RavenCommunity.tsx`. Every step was tried first ([what was tried](plan/swarm-space-steps.md)). Browser check: `node scripts/community-check.cjs`.
+
 - **The menu is at the top** (bobdub, 26 December 2026: “the menu should be at the top”). Today, Care, Crew, Stars and More sit above the page instead of under it, and stay in view while the page scrolls. Beside the 3D room they are at the top of the pages, and on a phone at the top of the half under the room. With the keyboard and a screen reader the menu now comes before the page. Whatever scrolls keeps room for it, so a heading that Find lands on isn't behind it. Browser check: `scripts/menu-check.cjs [base] [folder]`.
 - **Episode quests and quizzes** (bobdub, 25 December 2026: “a little quiz that is funny and teaches something”). 18 videos on the creator shelves each have a quest from their story and three questions, open to everyone from the first visit. Watching still earns nothing and isn't asked about. Quests are catalogue jobs with the room `episode`, kept in `episodeLines.ts` and found by `catalogueQuest`. A finished quiz adds its video id to the optional `episodes.stubs`. Facts and their sources are in [`episode-quests.md`](episode-quests.md). Browser check: `scripts/episodes-check.cjs`.
 

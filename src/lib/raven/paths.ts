@@ -17,6 +17,7 @@
  */
 import { isLocked, type Locked } from "./lockbox"
 import { isLesson, type LessonId } from "./lessons"
+import { isCommunityStep, type CommunityId } from "./community"
 import type { LocalDay, Voyage } from "./voyage"
 import { isWent, type Went } from "./visitLines"
 import { changeHelpers, type HelperBook, type HelperChange } from "./helpers"
@@ -48,6 +49,8 @@ export interface PathBook {
   box?: BottyBox
   /** The practice visit has been done, and how the first real one went. Neither unlocks anything. */
   visit?: { practised?: true; went?: Went }
+  /** Steps ticked in the guide to the Swarm community. They only keep somebody's place. */
+  community?: CommunityId[]
   /** Helping somebody new: the practices done, and the patches being worn. */
   helper?: HelperBook
   /** The practice wallet, its gems and its trophies. */
@@ -60,6 +63,7 @@ export type PathChange =
   | { do: "box"; box: BottyBox | null }
   | { do: "practised" }
   | { do: "went"; went: Went }
+  | { do: "community"; id: CommunityId; on: boolean }
   | { do: "helper"; change: HelperChange }
   | { do: "wallet"; change: WalletChange }
 
@@ -88,6 +92,11 @@ export function changePaths(v: Voyage, c: PathChange): Voyage {
       return book.visit?.practised ? v : { ...v, paths: { ...book, visit: { ...book.visit, practised: true } } }
     case "went":
       return !isWent(c.went) || book.visit?.went === c.went ? v : { ...v, paths: { ...book, visit: { ...book.visit, went: c.went } } }
+    case "community": {
+      const had = book.community ?? []
+      if (!isCommunityStep(c.id) || had.includes(c.id) === c.on) return v
+      return { ...v, paths: { ...book, community: c.on ? [...had, c.id] : had.filter((id) => id !== c.id) } }
+    }
     case "helper": {
       const helper = changeHelpers(book.helper, c.change)
       return helper === book.helper ? v : { ...v, paths: { ...book, helper } }

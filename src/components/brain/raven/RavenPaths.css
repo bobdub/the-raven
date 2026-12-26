@@ -5,6 +5,7 @@
 .raven-panel .raven-copy input[type="file"] { background: none; color: inherit; }
 .raven-copy input[type="file"]::file-selector-button { max-width: 100%; font: inherit; font-size: min(1em, 1.25rem); }
 .raven-copy .raven-panel__check { display: flex; margin: 0 0 0.5rem; white-space: normal; }
+.raven-copy + .raven-copy { margin-top: 0.75rem; }
 .raven-copy p { overflow-wrap: anywhere; }
 .raven-copy p:empty { margin: 0; }
 .raven-copy button[aria-disabled="true"] { opacity: 0.5; cursor: default; }
