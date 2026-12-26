@@ -4,92 +4,94 @@
 <meta charset="utf-8">
 <title>The Raven</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="The Raven is a free, private self-care app for adults: one small thing at a time, with the crew of Dude, Where's My Wallet? for company.">
-<meta name="keywords" content="The Raven, self-care, DWMW, Dude Where's My Wallet, Bob the Green Cat, crew, breathing, goals, wallet, bobdub">
+<meta name="description" content="Come aboard The Raven: do one small thing, breathe with Bob the Green Cat, talk to the crew of Dude, Where's My Wallet? or take a silly quiz. For adults.">
+<meta name="keywords" content="The Raven, self-care, DWMW, Dude Where's My Wallet, Bob the Green Cat, crew, breathing, quiz, chat, bobdub">
 <style>
-:root { color-scheme: dark; --ink: #f6ead6; --soft: #cdb797; --amber: #f0a848; --line: #6b4f2e; --card: #231a14; --go: #6ee59a }
+:root { color-scheme: dark; --ink: #f6ead6; --soft: #cdb797; --amber: #f0a848; --line: #6b4f2e; --card: #231a14; --deep: #120e0b; --go: #6ee59a }
 * { box-sizing: border-box }
-body { margin: 0; overflow-wrap: anywhere; background: #120e0b; color: var(--ink); font: 1.0625rem/1.6 Inter, system-ui, sans-serif }
-.art { display: block; width: 100%; height: min(56.25vw, 62vh); object-fit: cover; object-position: 50% 40% }
-main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem }
-h1, h2 { color: var(--amber); line-height: 1.15; text-wrap: balance }
-h1 { font-size: clamp(2.5rem, 9vw, 4rem); letter-spacing: -.02em; margin: 0 }
-h2 { font-size: 1.5rem; margin: 3rem 0 .75rem }
-p { margin: .75rem 0; max-width: 38rem }
-.lead { font-size: 1.25rem; line-height: 1.5 }
+[hidden] { display: none !important }
+body { margin: 0; overflow-wrap: anywhere; background: var(--deep); color: var(--ink); font: 1.0625rem/1.55 Inter, system-ui, sans-serif }
+.ship { max-width: 1880px; margin: 0 auto; padding: 0 0 2.5rem }
+.view { position: relative; overflow: hidden }
+.view img { display: block; width: 100%; height: auto }
+.star { position: absolute; width: 4.2%; aspect-ratio: 1; translate: -50% -50%; fill: #ffe2a0; filter: drop-shadow(0 0 .5rem #ffc34d) drop-shadow(0 0 .15rem #fff); animation: light 1.2s ease-out }
+@keyframes light { from { scale: 3; opacity: 0 } }
+main { padding: 1.25rem 1.25rem 0 }
+h1, h2 { color: var(--amber); line-height: 1.15; text-wrap: balance; margin: 0; outline: none }
+h1 { font-size: clamp(2.25rem, 8vw, 3.25rem); letter-spacing: -.02em }
+h2 { font-size: 1.5rem }
+p { margin: .6rem 0 }
 .soft { color: var(--soft) }
-.board { margin: 1.75rem 0 0; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px }
-.board p { margin: 0 0 .75rem }
-.row { display: flex; flex-wrap: wrap; gap: .6rem }
-input, button { font: inherit; min-height: 3rem; border-radius: 10px }
-input { flex: 1 1 17rem; min-width: 0; width: 100%; padding: .5rem .6rem; font-size: 1rem; color: var(--ink); background: #120e0b; border: 1px solid var(--line) }
-button { flex: 0 1 auto; max-width: 100%; padding: .5rem 1.2rem; font-weight: 700; color: #0f2418; background: var(--go); border: 0; cursor: pointer }
+button, input { font: inherit; min-height: 3rem; border-radius: 10px }
+button { max-width: 100%; padding: .55rem 1.1rem; color: var(--ink); background: #32271d; border: 1px solid var(--line); cursor: pointer; text-align: left }
+button:hover { border-color: var(--amber) }
+button.go { color: #0f2418; background: var(--go); border-color: var(--go); font-weight: 700 }
+button[aria-pressed=true] { border-color: var(--amber); background: #573d1c }
 :focus-visible { outline: 3px solid var(--amber); outline-offset: 3px }
-.board .said { margin: .75rem 0 0; min-height: 1.6em }
-.scene { margin: 0; padding: 0; list-style: none }
-.scene li { display: flex; gap: 1rem; align-items: center; margin: .9rem 0 }
-.scene img { width: 4.5rem; height: 4.5rem; flex: none; border-radius: 50%; border: 2px solid var(--amber) }
-dl { margin: 0 }
-dt { font-weight: 700; margin-top: 1rem }
-dd { margin: 0; color: var(--soft) }
-.crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; text-align: center }
-.crew img { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: .4rem }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0 0 }
+.menu { display: grid; gap: .6rem; margin: 1rem 0 0 }
+.menu button { display: flex; gap: .9rem; align-items: center; padding: .55rem .8rem }
+.menu img, .menu .dot { width: 3rem; height: 3rem; flex: none; border-radius: 50% }
+.menu small { display: block; color: var(--soft); font-size: .95rem }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; margin: .75rem 0 }
+.scene { margin: .9rem 0 0; padding: 0; list-style: none }
+.scene li { display: flex; gap: .8rem; align-items: center; margin: .7rem 0; animation: say .35s ease-out both; animation-delay: calc(var(--n) * .45s) }
+.scene img { width: 3.25rem; height: 3.25rem; flex: none; border-radius: 50%; border: 2px solid var(--amber) }
+@keyframes say { from { opacity: 0; transform: translateY(.4rem) } }
+.job { margin: 1rem 0 0; font-size: 1.5rem; font-weight: 700; line-height: 1.25 }
+.crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(5.4rem, 100%), 1fr)); gap: .5rem; margin: .9rem 0 0 }
+.crew button { padding: .4rem; text-align: center; font-size: .9rem; line-height: 1.2 }
+.crew img { display: block; width: 100%; max-width: 5.5rem; height: auto; margin: 0 auto .35rem; border-radius: 8px }
+.breath { display: grid; grid-template-columns: 100%; place-items: center; height: 15rem; margin: 1rem 0 0 }
+.breath > * { grid-area: 1 / 1 }
+.moon { width: min(14rem, 100%); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #f7cf86, #b8702a 58%, #5a3417); transform: scale(.5); transition: transform linear }
+.count { z-index: 1; text-align: center; font-weight: 700; font-size: 1.25rem; line-height: 1.2; text-shadow: 0 1px 6px #000, 0 0 2px #000 }
+.count b { display: block; font-size: 2.25rem }
+.answers { display: grid; gap: .55rem; margin: .9rem 0 0 }
+.fact { margin: 1rem 0 0; padding: .8rem 1rem; background: var(--card); border: 1px solid var(--line); border-radius: 12px }
+.stub { margin: 1rem 0 0; padding: 1.1rem; text-align: center; color: #2a1a08; background: #f3cf8b; border: 3px dashed var(--deep); outline: 3px solid #f3cf8b; outline-offset: 0; border-radius: 6px; font: 700 1.15rem/1.35 ui-monospace, Consolas, monospace }
+.whole { margin: 2.25rem 0 0; padding: 1.1rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px }
+.whole h2 { font-size: 1.2rem }
+.whole input { flex: 1 1 15rem; min-width: 0; width: 100%; padding: .5rem .6rem; font-size: 1rem; color: var(--ink); background: var(--deep); border: 1px solid var(--line) }
+@media (min-width: 60rem) {
+  .ship { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(23rem, 1fr); gap: 2.25rem; padding: 2rem; align-items: start }
+  .view { position: sticky; top: 2rem; border-radius: 16px }
+  main { padding: 0 }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, .scene li, .star { animation: none !important; transition: none !important }
+  .moon { transform: scale(.8) }
+}
 </style>
 </head>
 <body>
-<img class="art" src="art/ramp.webp" alt="The Raven, a dark ship with a beak and an amber eye, landed in a meadow at dusk. Bob the Green Cat walks down the ramp while the crew wait around her.">
+<div class="ship">
+<div class="view" id="view"><img src="art/ramp.avif" width="1040" height="585" alt="The Raven, a dark ship with a beak and an amber eye, landed in a meadow at dusk. Bob the Green Cat walks down the ramp while the crew wait around her."></div>
 <main>
 <h1>The Raven</h1>
-<p class="lead">A self-care app for adults. You do one small thing at a time, and the crew of <em>Dude, Where’s My Wallet?</em> keep you company.</p>
-
-<div class="board">
-<p id="how">She opens in your ordinary web browser. Copy her address and paste it there.</p>
+<section id="stage">
+<p>One small thing at a time, with the crew of <em>Dude, Where’s My Wallet?</em> for company.</p>
+<p id="adult">The Raven is for adults.</p>
+<div class="row" id="gate">
+<button type="button" class="go" id="aboard">I’m 18 or over. Come aboard</button>
+<button type="button" id="young">I’m under 18</button>
+</div>
+</section>
+<section class="whole" aria-labelledby="whole">
+<h2 id="whole">The whole ship</h2>
+<p>This page is a small piece of The Raven, and it can’t save anything. Your stars go out when you close it.</p>
+<p>In the full app they’re kept, on your own device. She also has a ship to walk around, your own list of goals, and a little blue dragon called Ember to look after. It’s free, with no account.</p>
+<p class="soft" id="how">Copy her address and paste it into your ordinary web browser.</p>
 <div class="row">
 <input id="address" readonly value="https://bobdub.github.io/the-raven/" aria-label="The Raven’s address" aria-describedby="how">
 <button type="button" id="copy">Copy address</button>
 </div>
-<p class="said soft" id="said" role="status"></p>
-</div>
-
-<h2>Getting out of bed</h2>
-<ul class="scene">
-<li><img src="art/roger.webp" alt=""><span><strong>Roger:</strong> Distance from bunk to floor: one bunk.</span></li>
-<li><img src="art/mike.webp" alt=""><span><strong>Mike:</strong> Dude. The floor’s right there. It’s pretty much waiting for you.</span></li>
-</ul>
-
-<h2>Three things to do aboard</h2>
-<p>Pick any of them, all of them or none.</p>
-<dl>
-<dt>My voyage</dt><dd>Look after yourself, one small thing at a time.</dd>
-<dt>Join the crew</dt><dd>Learn to use Swarm Space with a friend.</dd>
-<dt>Dude, Where’s My Wallet?</dt><dd>Learn about money by handling a practice wallet.</dd>
-</dl>
-
-<h2>Who’s aboard</h2>
-<ul class="crew">
-<li><img src="art/bob.webp" alt="">Bob the Green Cat</li>
-<li><img src="art/mike.webp" alt="">Mike</li>
-<li><img src="art/otto.webp" alt="">Captain Otto</li>
-<li><img src="art/roger.webp" alt="">Roger</li>
-<li><img src="art/edworthy.webp" alt="">Lord Edworthy</li>
-<li><img src="art/death.webp" alt="">Death</li>
-</ul>
-
-<h2>Before you board</h2>
-<p>The Raven is free. There’s no account to make, and what you write stays on your own device. If you miss a day, or a month, nothing is lost.</p>
-<p class="soft">The crew are made up. Mike’s wallet is still missing. The Raven is by bobdub and the DWMW crew, shared under CC BY 4.0.</p>
+<p class="soft" id="said" role="status"></p>
+</section>
+<p class="soft">The crew are made up. The Raven is by bobdub and the DWMW crew, shared under CC BY 4.0.</p>
 </main>
-<script>
-document.getElementById('copy').addEventListener('click', function () {
-  var address = document.getElementById('address'), copied = false;
-  address.focus();
-  address.select();
-  address.setSelectionRange(0, address.value.length);
-  try { copied = document.execCommand('copy'); } catch (e) {}
-  document.getElementById('said').textContent = copied
-    ? 'Copied. Now paste it into your web browser.'
-    : 'The address is selected. Copy it, then paste it into your web browser.';
-});
-</script>
+</div>
+<script src="data"></script>
+<script src="page.js"></script>
 </body>
 </html>
