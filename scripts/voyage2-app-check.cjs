@@ -104,6 +104,17 @@ const check = (name, ok) => {
   await page.getByText("The Sick Bay", { exact: true }).click()
   await shot("5-sick-bay-closed", ".raven-sick")
   await button("Open the Sick Bay").click()
+  await button("Add a person").click()
+  await page.getByLabel("Name", { exact: true }).fill("Made-up Sam")
+  await page.getByLabel("Who they are to you").fill("Support worker")
+  await page.getByLabel("Phone number").fill("021 555 0199")
+  await shot("6a-person-form", ".raven-sick")
+  await button("Save").click()
+  await button("Add an appointment with Made-up Sam").click()
+  await page.getByRole("form", { name: "Appointment with Made-up Sam" }).getByLabel("Date").fill("2099-01-05")
+  await button("Save appointment").click()
+  check("a person has a number to press and their next appointment", (await page.getByRole("link", { name: /Ring Made-up Sam/ }).getAttribute("href")) === "tel:0215550199" && await page.getByText(/^Next: 2099-01-05/).isVisible())
+  await shot("6b-people", ".raven-sick")
   await button("Add a reading").click()
   await page.getByLabel("What was measured").selectOption("pressure")
   await page.getByLabel("Upper number").fill("120")
@@ -131,6 +142,10 @@ const check = (name, ok) => {
   const [file] = await Promise.all([page.waitForEvent("download"), button("Save it as a file").click()])
   check("it saves as a plain file", fs.readFileSync(await file.path(), "utf8") === summary)
 
+  for (const p of ["Today", "Crew", "Stars", "Care"]) {
+    await go(p)
+    check(`the Sick Bay is at the bottom of ${p}, folded shut`, await page.locator("details.raven-sick:not([open]) + details.raven-panel__help").count() === 1)
+  }
   await go("Today")
   await page.getByText("You asked to be reminded").waitFor()
   await shot("8-reminder", "#raven-reminders")
@@ -152,7 +167,7 @@ const check = (name, ok) => {
     }
     return text
   })
-  check("nothing written there is readable in the browser's storage", !/throat|tablets|120\/80|sickBay/.test(stored))
+  check("nothing written there is readable in the browser's storage", !/throat|tablets|0199|120\/80|sickBay/.test(stored))
   const del = page.getByRole("button", { name: /^Delete: Blood pressure/ })
   await del.click()
   check("deleting asks first", await page.getByText("120/80 mmHg").isVisible())
@@ -169,7 +184,7 @@ const check = (name, ok) => {
   await go("Care")
   await button("Empty the Sick Bay").or(page.getByText("The Sick Bay", { exact: true })).first().click()
   await button("Empty the Sick Bay").click()
-  await button("Yes, delete every note and reminder").click()
+  await button("Yes, delete every note, reminder and number").click()
   check("emptying it closes it again", await button("Open the Sick Bay").isVisible())
   check("nothing talks to another server", outside.length === 0)
   check("no page errors", errors.length === 0)

@@ -12,6 +12,9 @@
  * - It is closed until the player opens it, and one button empties it.
  * - Nothing leaves it except a summary the player builds, reads and saves.
  *
+ * It also holds the player's own people and their numbers (bobdub, 26 December
+ * 2026). The app rings nobody and suggests nobody: it keeps what is typed.
+ *
  * Dates here are plain calendar dates, not the voyage's 4 am day: a reading
  * taken at 2 am belongs to the date on the clock.
  */
@@ -77,11 +80,29 @@ export interface Reminder {
   repeat: Repeat
   /** The last date the player put it away. Not a record of anything being done. */
   seen?: string
+  /** The person an appointment is with, by id. */
+  who?: string
+}
+
+/** What somebody might be to the player. Only suggestions: any words will do. */
+export const ROLES: readonly string[] = ["Doctor", "Mental health worker", "Social worker", "Therapist", "Counsellor", "Support worker", "Nurse", "Pharmacist", "Dentist", "Family", "Friend"]
+
+export interface Person {
+  id: string
+  name: string
+  /** What they are to the player, in the player's words. May be empty. */
+  role: string
+  /** Kept as typed. May be empty. */
+  phone: string
+  /** Anything else, such as when they're in. May be empty. */
+  note: string
 }
 
 export interface SickBayBook {
   entries: HealthEntry[]
   reminders: Reminder[]
+  /** Missing in saves from before 26 December 2026. */
+  people?: Person[]
 }
 
 export type SickBayChange =
@@ -91,6 +112,9 @@ export type SickBayChange =
   | { do: "remind"; reminder: Reminder }
   | { do: "forget"; id: string }
   | { do: "seen"; id: string; date: string }
+  /** Adds somebody, or changes the one with the same id. */
+  | { do: "person"; person: Person }
+  | { do: "part"; id: string }
   | { do: "empty" }
 
 export const MAX_NOTE = 1000
@@ -103,6 +127,19 @@ const NUMBER = String.raw`-?\d+(?:[.,]\d+)?`
 export function readingValue(text: string, pair = false): string | null {
   const t = text.replace(/\s+/g, "")
   return new RegExp(pair ? `^${NUMBER}/${NUMBER}$` : `^${NUMBER}$`).test(t) ? t : null
+}
+
+/** What a phone needs to ring a number, or null when there aren't enough digits. The number itself is kept as typed. */
+export function dialled(phone: string): string | null {
+  // Anything after the number, such as “ext 4” or “ask for Jo”, is for the player to read.
+  const number = /^[\s(]*\+?[\d\s().\-/]*/.exec(phone)![0].replace(/\(0\)/, phone.includes("+") ? "" : "0")
+  const digits = number.replace(/[^\d+]/g, "")
+  return digits.replace("+", "").length >= 3 ? `tel:${digits}` : null
+}
+
+function cleanPerson(p: Person): Person | null {
+  const name = p.name.trim().slice(0, 60)
+  return p.id && name ? { id: p.id, name, role: p.role.trim().slice(0, 60), phone: p.phone.trim().slice(0, 40), note: p.note.trim().slice(0, 200) } : null
 }
 
 function cleanEntry(e: HealthEntry): HealthEntry | null {
@@ -140,6 +177,15 @@ export function changeSickBay(v: Voyage, change: SickBayChange): Voyage {
       return b.reminders.some((r) => r.id === change.id && r.seen !== change.date)
         ? set({ reminders: b.reminders.map((r) => (r.id === change.id ? { ...r, seen: change.date } : r)) })
         : v
+    case "person": {
+      const person = cleanPerson(change.person)
+      if (!person) return v
+      const people = b.people ?? []
+      return set({ people: people.some((p) => p.id === person.id) ? people.map((p) => (p.id === person.id ? person : p)) : [...people, person] })
+    }
+    // Their appointments stay in the reminders, where each has its own Delete.
+    case "part":
+      return b.people?.some((p) => p.id === change.id) ? set({ people: b.people.filter((p) => p.id !== change.id) }) : v
     case "empty": {
       const { sickBay: _gone, ...rest } = v
       return rest
@@ -189,6 +235,10 @@ export function reminderWhen(r: Reminder): string {
   return `${r.date} at ${r.time}`
 }
 
+/** What is still to come with somebody, soonest first. */
+export const appointments = (book: SickBayBook, who: string, now: Date): Reminder[] =>
+  book.reminders.filter((r) => r.who === who && r.repeat === "once" && `${r.date} ${r.time}` >= `${clockDate(now)} ${clockTime(now)}`).sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
+
 /** Newest first, by the date and time the player gave. */
 export const history = (book: SickBayBook): HealthEntry[] => [...book.entries].sort((a, b) => `${b.date} ${b.time}`.localeCompare(`${a.date} ${a.time}`))
 
@@ -211,6 +261,7 @@ export function entryText(e: HealthEntry): string {
 export interface SummaryChoice {
   headings: readonly string[]
   reminders: boolean
+  people?: boolean
   from: LocalDay
   to: LocalDay
 }
@@ -225,6 +276,7 @@ export function summary(book: SickBayBook, pick: SummaryChoice): string | null {
     if (rows.length) parts.push([h, ...rows.map((e) => `${e.date} ${e.time}  ${entryText(e)}`)].join("\n"))
   }
   if (pick.reminders && book.reminders.length) parts.push(["Reminders", ...book.reminders.map((r) => `${reminderWhen(r)}  ${r.text}`)].join("\n"))
+  if (pick.people && book.people?.length) parts.push(["My people", ...book.people.map((p) => [p.name, p.role, p.phone, p.note].filter(Boolean).join(", "))].join("\n"))
   if (!parts.length) return null
   return [`My health notes, ${pick.from} to ${pick.to}`, "Written down by me. Nobody has checked them.", ...parts].join("\n\n") + "\n"
 }

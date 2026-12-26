@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { pawsToday } from "./care"
 import { responseFor } from "./scenes"
-import { dueReminders, headings, history, readingValue, summary, type HealthEntry, type Reminder, type SickBayChange } from "./sickBay"
+import { appointments, dialled, dueReminders, headings, history, readingValue, summary, type HealthEntry, type Reminder, type SickBayChange } from "./sickBay"
 import { sigils } from "./sigils"
 import { treasures } from "./treasures"
 import { applyAction, finish, startVoyage, type Voyage } from "./voyage"
@@ -111,5 +111,45 @@ describe("the summary", () => {
     expect(text).not.toMatch(/36\.5|Private|Clinic|Raven/)
     expect(summary(v.sickBay!, { headings: ["Symptoms and notes"], reminders: true, ...range })).toMatch(/Private thing \(bothers me: a lot\)[^]*Every day at 08:00 {2}Clinic/)
     expect(summary(v.sickBay!, { headings: [], reminders: false, ...range })).toBeNull()
+  })
+})
+
+describe("the player's own people", () => {
+  const sam = { id: "p", name: " Sam ", role: "Support worker", phone: "021 555 0199", note: "" }
+
+  it("adds, changes and removes somebody, and leaves older books alone", () => {
+    expect(open().sickBay!.people).toBeUndefined()
+    let v = change(open(), { do: "person", person: sam })
+    expect(v.sickBay!.people).toEqual([{ ...sam, name: "Sam" }])
+    v = change(v, { do: "person", person: { ...sam, phone: "0800 1" } })
+    expect(v.sickBay!.people).toHaveLength(1)
+    expect(v.sickBay!.people![0].phone).toBe("0800 1")
+    expect(change(v, { do: "person", person: { ...sam, name: "  " } })).toBe(v)
+    v = change(v, { do: "remind", reminder: reminder("a", { repeat: "once", who: "p" }) })
+    v = change(v, { do: "part", id: "p" })
+    expect(v.sickBay!.people).toEqual([])
+    expect(v.sickBay!.reminders).toHaveLength(1)
+  })
+
+  it("lists what is still to come, soonest first", () => {
+    let v = open()
+    for (const [id, date] of [["later", "2026-12-31"], ["gone", "2026-12-01"], ["soon", "2026-12-28"]]) v = change(v, { do: "remind", reminder: reminder(id, { repeat: "once", date, who: "p" }) })
+    expect(appointments(v.sickBay!, "p", new Date(2026, 11, 24, 12)).map((r) => r.id)).toEqual(["soon", "later"])
+  })
+
+  it("dials the number and leaves the words around it", () => {
+    expect(dialled("021 555 0199")).toBe("tel:0215550199")
+    expect(dialled("(09) 555-0199 ext 4")).toBe("tel:095550199")
+    expect(dialled("+44 (0)20 7946 0000")).toBe("tel:+442079460000")
+    expect(dialled("111")).toBe("tel:111")
+    expect(dialled("ask at the desk")).toBeNull()
+    expect(dialled("")).toBeNull()
+  })
+
+  it("goes in the summary only when ticked", () => {
+    const v = change(open(), { do: "person", person: sam })
+    const pick = { headings: [], reminders: false, from: "2026-12-01", to: "2026-12-31" }
+    expect(summary(v.sickBay!, pick)).toBeNull()
+    expect(summary(v.sickBay!, { ...pick, people: true })).toContain("My people\nSam, Support worker, 021 555 0199")
   })
 })
