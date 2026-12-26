@@ -727,6 +727,10 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `node scripts/voyage3-company-check.cjs`: 25 browser checks for company, with two players in two tabs: signals, asking, ten minutes, a star, a no, blocking, a reload, the pretend crewmates on a phone, and the cabin.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
+## The crew's order and Bob's name
+
+bobdub, 26 December 2026: “Death and Storyella should be between bob and Roger” and “Bob is Bob the Cat”. `CREW_ROSTER` in `talk.ts` holds the order and the names, and the app's lists, the chat and the Swarm Browser page all follow it.
+
 ## The page in Swarm Browser
 
 `swarm-page/the-raven.html` is a small working piece of The Raven, published as a Swarm Space site at `swarm://the-raven~6b85c57b9c1f50a5`. Version 1, on 26 December 2026, was only a front page. bobdub found nothing to do on it, so version 2 has five things to do.

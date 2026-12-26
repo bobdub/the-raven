@@ -18,7 +18,7 @@ One place to check a character, a place or an episode before writing a line for 
 4. **Every fact names its source,** so anyone can see which telling it belongs to: bobdub, an episode, a script, the world guide or the app.
 5. **bobdub's own rulings hold in every timeline aboard.** They are below.
 
-**The rulings.** Bob is she. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike is sometimes a dragon, but never Ember. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
+**The rulings.** Bob is she. Her name on a list, a button or a chat is “Bob the Cat” (bobdub, 26 December 2026). The crew say “Bob”, and “Bob the Green Cat” still suits a story. Lord Edworthy always gets his title. Robert has an orb and no wand. Mike is sometimes a dragon, but never Ember. Death comes only when invited, and an absence never summons him. The wallet is never found for good: a story may let somebody glimpse it or hold it, and by the end it's missing again. The crew are clearly made up, and a story never gives medical advice.
 
 **Three kinds of thing live here, and they stay apart.**
 

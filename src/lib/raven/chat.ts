@@ -27,7 +27,7 @@ export const MAX_MESSAGE = 500
 export const CHAT_CREW: ReadonlyArray<{ id: ChatId; name: string; short: string }> = CREW_ROSTER.map((c) => ({
   id: c.id,
   name: c.name,
-  short: c.name.replace(/^Captain | the .*$/g, ""),
+  short: c.name.replace(/^Captain | the Wizard$/g, ""),
 }))
 
 const SPEAKER: Record<ChatId, string> = {

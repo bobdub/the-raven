@@ -68,7 +68,7 @@ export const PORTRAITS: readonly CrewPortrait[] = [
   {
     id: "bob",
     name: "Bob the Green Cat",
-    names: ["Bob the Green Cat", "Bob"],
+    names: ["Bob the Cat", "Bob the Green Cat", "Bob"],
     alt: "Bob the Green Cat, a large fluffy green cat, aboard The Raven.",
     clips: [clip("green-cat", 2, "45% 35%"), clip("green-cat", 3, "45% 35%"), clip("green-cat", 1, "40% 40%"), still("green-cat", 4, "50% 35%")],
   },

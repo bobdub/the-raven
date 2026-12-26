@@ -44,7 +44,7 @@ async function words() {
       topics: TOPICS.map(([ask]) => ask),
       crew: CHAT_CREW.map(({ id, name }) => {
         const says = TOPICS.map(([, list]) => VOICES[id][list].map((s) => (id === "storyella" ? [["Storyella", "oooooooooo"], ...split(s)] : split(s))))
-        return { name: name.replace(/ the .*$/, ""), says }
+        return { name: name.replace(/ the Wizard$/, ""), says }
       }),
       quizzes: QUIZZES.map(episode).map(({ quiz, stub }) => ({
         stub,

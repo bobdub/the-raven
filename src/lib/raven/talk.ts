@@ -36,17 +36,18 @@ export interface CrewMember {
   aboard: boolean
 }
 
+/** In the order the crew are shown. Death and Storyella go between Bob and Roger (bobdub, 26 December 2026). */
 export const CREW_ROSTER: readonly CrewMember[] = [
   { id: "otto", name: "Captain Otto", role: "Sets the course. Takes the smallest journey seriously.", aboard: true },
   { id: "mike", name: "Mike", role: "Understands inertia. Small starts, walks and rest.", aboard: true },
-  { id: "bob", name: "Bob the Green Cat", role: "Everyday care, company and the only dry towel.", aboard: true },
+  { id: "bob", name: "Bob the Cat", role: "Everyday care, company and the only dry towel.", aboard: true },
+  { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
+  { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
   { id: "roger", name: "Roger", role: "The voice of The Raven. Remembers your order. Knows when to be quiet.", aboard: true },
   { id: "robert", name: "Robert the Wizard", role: "Turns big jobs into little spells, and occasionally reverses time.", aboard: true },
   { id: "edworthy", name: "Lord Edworthy", role: "Correspondence, lists and exceedingly important unfinished business.", aboard: true },
   { id: "dan", name: "Dan", role: "The lil bee shaman. Flower-Song quests and greetings.", aboard: true },
-  { id: "storyella", name: "Storyella", role: "The Fairy. Her wings say what she means.", aboard: true },
   { id: "botty", name: "Botty", role: "A small artificial agent with large conclusions. Keeps the chest marked SAFE.", aboard: true },
-  { id: "death", name: "Death", role: "Visits only by invitation, for tea or quiet company. Never because you missed something.", aboard: false },
 ]
 
 type Talk = (v: Voyage) => Line[][]

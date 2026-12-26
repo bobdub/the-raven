@@ -127,7 +127,7 @@ export const CREW: Readonly<Record<"bed" | "wash" | "galley" | "work" | "greetin
     cues: [{ id: "bunkLight", text: "The bunk light is on.", animated: false }],
   },
   wash: {
-    giver: "Bob the Green Cat",
+    giver: "Bob the Cat",
     ask: [
       { speaker: "Roger", text: "I’ve located a second towel." },
       { speaker: "Mike", text: "Cool. Where?" },

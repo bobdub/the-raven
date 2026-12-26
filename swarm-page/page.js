@@ -4,7 +4,7 @@
   var stage = document.getElementById("stage")
   var view = document.getElementById("view")
   var calm = matchMedia("(prefers-reduced-motion: reduce)")
-  var FACES = { Bob: "bob", Mike: "mike", "Captain Otto": "otto", Roger: "roger", "Lord Edworthy": "edworthy", Death: "death", Robert: "robert", Dan: "dan", Storyella: "storyella", Botty: "botty" }
+  var FACES = { Bob: "bob", "Bob the Cat": "bob", Mike: "mike", "Captain Otto": "otto", Roger: "roger", "Lord Edworthy": "edworthy", Death: "death", Robert: "robert", Dan: "dan", Storyella: "storyella", Botty: "botty" }
   /** Where stars appear in the picture's sky, in percent. */
   var SKY = [[95, 8], [73, 5], [97, 24], [79, 11], [91, 17], [68, 3], [98, 38], [85, 5], [93, 31], [76, 17]]
   var stars = 0

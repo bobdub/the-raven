@@ -96,7 +96,7 @@ describe("RavenPanel", () => {
     expect(screen.getAllByRole("img", { name: /^Roger, the voice/ }).length).toBeGreaterThan(0)
     expect(screen.getByText(/The floor’s right there/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Get out of bed" }))
-    expect(screen.getByText("From Bob the Green Cat")).toBeInTheDocument()
+    expect(screen.getByText("From Bob the Cat")).toBeInTheDocument()
     expect(screen.getAllByRole("img", { name: /^Bob the Green Cat/ }).length).toBeGreaterThan(0)
   })
 
@@ -367,8 +367,8 @@ describe("Voyage 1 play", () => {
     render(<Harness />)
     const said: string[] = []
     for (let i = 0; i < 6; i++) {
-      await user.click(screen.getByRole("button", { name: "Talk to Bob the Green Cat" }))
-      const scene = screen.getByRole("region", { name: "Talking with Bob the Green Cat" })
+      await user.click(screen.getByRole("button", { name: "Talk to Bob the Cat" }))
+      const scene = screen.getByRole("region", { name: "Talking with Bob the Cat" })
       expect(scene.querySelector('[data-crew="bob"]')).not.toBeNull()
       said.push(within(scene).getByRole("list", { name: "What the crew says" }).textContent ?? "")
     }
