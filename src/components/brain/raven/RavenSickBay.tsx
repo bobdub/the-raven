@@ -3,6 +3,9 @@
  * notes, reminders, and a summary they can choose to take with them. The rules
  * are in sickBay.ts and the review behind them in docs/sick-bay-privacy.md.
  *
+ * It sits at the bottom of every page. The crew never mention it and nothing
+ * suggests using it: people will if they need it (bobdub, 26 December 2026).
+ *
  * It opens folded shut on every visit, so nothing shows to someone glancing at
  * the page. Fields switch autocomplete off, so the browser doesn't keep a copy
  * of what was typed.
@@ -12,8 +15,11 @@ import {
   BOTHER,
   MAX_NOTE,
   READINGS,
+  ROLES,
+  appointments,
   clockDate,
   clockTime,
+  dialled,
   dueReminders,
   entryText,
   headingOf,
@@ -23,6 +29,7 @@ import {
   reminderWhen,
   summary,
   type HealthEntry,
+  type Person,
   type ReadingId,
   type Repeat,
   type SickBayBook,
@@ -43,12 +50,18 @@ export function SickBay({ voyage, onAction, motion }: RavenPanelProps & { motion
   const send: Send = (change) => onAction({ type: "sickBay", change })
   return (
     <details className="raven-panel__more raven-sick">
-      <summary id="raven-sick">The Sick Bay</summary>
+      <summary id="raven-sick">
+        <span className="raven-sick__sign" aria-hidden="true">
+          ✚
+        </span>
+        <span>The Sick Bay</span>
+      </summary>
       {book ? (
         <>
           <p className="raven-panel__giver">
             Somewhere to write things down. It can’t tell you what’s wrong, and it never says what a number means.
           </p>
+          <People book={book} send={send} />
           <AddEntry send={send} />
           <Reminders book={book} send={send} />
           <History book={book} send={send} />
@@ -60,7 +73,7 @@ export function SickBay({ voyage, onAction, motion }: RavenPanelProps & { motion
           <ul className="raven-panel__lines" aria-label="What Roger says">
             <Speaker line={{ speaker: "Roger", text: "This is the Sick Bay. I keep the door. I do not read the notes, and I have asked Robert to stay out." }} motion={motion} />
           </ul>
-          <p>A private place for symptoms, readings and appointments, with reminders in your own words and a summary you can keep.</p>
+          <p>A private place for the people who help you, their numbers and your appointments. Symptoms and readings too, with reminders in your own words and a summary you can keep.</p>
           <ul className="raven-panel__clues">
             <li>It never tells you what a number means, and it earns no stars. Nothing you write changes anything else here, except that the app checks the words, on this device, in case something sounds like danger.</li>
             <li>It’s saved on this device only. Someone who can use this device and open this app could read it.</li>
@@ -125,6 +138,158 @@ function When({ label = "When", now }: { label?: string; now: Date }) {
       <label htmlFor={`${id}-t`}>Time</label>
       <input id={`${id}-t`} name="time" type="time" required defaultValue={clockTime(now)} autoComplete="off" />
     </div>
+  )
+}
+
+/** The player's own people: who they are, their numbers, and what's coming up with them. */
+function People({ book, send }: { book: SickBayBook; send: Send }) {
+  /** Whose form is open: an id, or "new". */
+  const [editing, setEditing] = useState<string | null>(null)
+  const [booking, setBooking] = useState<string | null>(null)
+  const [said, setSaid] = useState("")
+  const id = useId()
+  const people = book.people ?? []
+  const save = (person: Person) => {
+    send({ do: "person", person })
+    setEditing(null)
+    setSaid(`${person.name.trim()} is saved.`)
+  }
+  const open = (which: string | null, appointment = false) => {
+    setEditing(appointment ? null : which)
+    setBooking(appointment ? which : null)
+    setSaid("")
+  }
+  return (
+    <section aria-labelledby={`${id}-h`}>
+      <h4 id={`${id}-h`}>Your people</h4>
+      <p className="raven-panel__giver">Anyone you might want to reach, with their number and your next appointment. Only you put names here, and the app never contacts them.</p>
+      {people.length > 0 && (
+        <ul className="raven-panel__list" aria-label="Your people">
+          {people.map((p) => {
+            const tel = dialled(p.phone)
+            return (
+              <li key={p.id} className="raven-panel__item">
+                {editing === p.id ? (
+                  <PersonForm person={p} onSave={save} onCancel={() => open(null)} />
+                ) : (
+                  <>
+                    <p className="raven-sick__person">
+                      <strong>{p.name}</strong>
+                      {p.role && <span className="raven-panel__giver"> {p.role}</span>}
+                    </p>
+                    {p.phone && (
+                      <p className="raven-sick__person">
+                        {tel ? (
+                          <a className="raven-panel__link" href={tel} aria-label={`Ring ${p.name}, ${p.phone}`}>
+                            {p.phone}
+                          </a>
+                        ) : (
+                          p.phone
+                        )}
+                      </p>
+                    )}
+                    {p.note && <p className="raven-care__text raven-sick__person">{p.note}</p>}
+                    {appointments(book, p.id, new Date()).map((r) => (
+                      <p key={r.id} className="raven-sick__person">
+                        Next: {reminderWhen(r)}
+                      </p>
+                    ))}
+                    {booking === p.id ? (
+                      <AppointmentForm
+                        person={p}
+                        onCancel={() => open(null)}
+                        onSave={(text, date, time) => {
+                          send({ do: "remind", reminder: { id: newId(), text, date, time, repeat: "once", who: p.id } })
+                          open(null)
+                          setSaid("Appointment saved. It’s in your reminders too, where you can put it in your calendar.")
+                        }}
+                      />
+                    ) : (
+                      <div className="raven-panel__row">
+                        <button type="button" aria-label={`Add an appointment with ${p.name}`} onClick={() => open(p.id, true)}>
+                          Add an appointment
+                        </button>
+                        <button type="button" aria-label={`Change ${p.name}`} onClick={() => open(p.id)}>
+                          Change
+                        </button>
+                        <SureButton label="Delete" name={p.name} onSure={() => send({ do: "part", id: p.id })} />
+                      </div>
+                    )}
+                  </>
+                )}
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {editing === "new" ? (
+        <PersonForm onSave={save} onCancel={() => open(null)} />
+      ) : (
+        <button type="button" onClick={() => open("new")}>
+          Add a person
+        </button>
+      )}
+      <p role="status" className="raven-panel__giver">
+        {said}
+      </p>
+    </section>
+  )
+}
+
+function PersonForm({ person, onSave, onCancel }: { person?: Person; onSave: (p: Person) => void; onCancel: () => void }) {
+  const id = useId()
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const get = (name: string) => String(data.get(name) ?? "")
+    if (get("name").trim()) onSave({ id: person?.id ?? newId(), name: get("name"), role: get("role"), phone: get("phone"), note: get("note") })
+  }
+  return (
+    <form onSubmit={submit} autoComplete="off" className="raven-sick__form">
+      <label htmlFor={`${id}-name`}>Name</label>
+      <input id={`${id}-name`} name="name" required maxLength={60} defaultValue={person?.name} autoComplete="off" autoFocus />
+      <label htmlFor={`${id}-role`}>Who they are to you</label>
+      <input id={`${id}-role`} name="role" maxLength={60} defaultValue={person?.role} list={`${id}-roles`} placeholder="Pick one, or use your own words" autoComplete="off" />
+      <datalist id={`${id}-roles`}>
+        {ROLES.map((r) => (
+          <option key={r} value={r} />
+        ))}
+      </datalist>
+      <label htmlFor={`${id}-phone`}>Phone number</label>
+      <input id={`${id}-phone`} name="phone" type="tel" maxLength={40} defaultValue={person?.phone} autoComplete="off" />
+      <label htmlFor={`${id}-note`}>Anything else</label>
+      <input id={`${id}-note`} name="note" maxLength={200} defaultValue={person?.note} placeholder="In on Tuesdays, ask for Jo" autoComplete="off" />
+      <div className="raven-panel__row">
+        <button type="submit">Save</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function AppointmentForm({ person, onSave, onCancel }: { person: Person; onSave: (text: string, date: string, time: string) => void; onCancel: () => void }) {
+  const id = useId()
+  const submit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    const data = new FormData(e.currentTarget)
+    const get = (name: string) => String(data.get(name) ?? "").trim()
+    if (get("text") && get("date") && get("time")) onSave(get("text"), get("date"), get("time"))
+  }
+  return (
+    <form onSubmit={submit} autoComplete="off" className="raven-sick__form" aria-label={`Appointment with ${person.name}`}>
+      <When now={new Date()} />
+      <label htmlFor={`${id}-text`}>What the reminder should say</label>
+      <input id={`${id}-text`} name="text" required maxLength={120} defaultValue="Appointment" autoComplete="off" />
+      <p className="raven-panel__giver">These words show on your first page, the day before and on the day.</p>
+      <div className="raven-panel__row">
+        <button type="submit">Save appointment</button>
+        <button type="button" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }
 
@@ -253,7 +418,7 @@ function Reminders({ book, send }: { book: SickBayBook; send: Send }) {
     <section aria-labelledby={`${id}-h`}>
       <h4 id={`${id}-h`}>Reminders</h4>
       <p className="raven-panel__giver">
-        They show on your Today page while the app is open. They can’t ring by themselves, but your own calendar can: use the button beside one. For anything you mustn’t miss, set an alarm as well.
+        They show on your first page while the app is open. They can’t ring by themselves, but your own calendar can: use the button beside one. For anything you mustn’t miss, set an alarm as well.
       </p>
       {book.reminders.length > 0 && (
         <ul className="raven-panel__list" aria-label="Your reminders">
@@ -274,7 +439,7 @@ function Reminders({ book, send }: { book: SickBayBook; send: Send }) {
             <label htmlFor={`${id}-text`}>Remind me about</label>
             <input id={`${id}-text`} name="text" required maxLength={120} placeholder="Appointment, medicine, anything" autoComplete="off" />
           </div>
-          <p className="raven-panel__giver">These words show on Today, so pick ones you don’t mind on the screen.</p>
+          <p className="raven-panel__giver">These words show on your first page, so pick ones you don’t mind on the screen.</p>
           <When now={new Date()} label="From" />
           <div className="raven-panel__row">
             <label htmlFor={`${id}-repeat`}>How often</label>
@@ -349,15 +514,16 @@ function Summary({ book }: { book: SickBayBook }) {
   const id = useId()
   const [picked, setPicked] = useState<string[]>([])
   const [reminders, setReminders] = useState(false)
+  const [people, setPeople] = useState(false)
   const [from, setFrom] = useState(() => {
     const d = new Date()
     return clockDate(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 30))
   })
   const [to, setTo] = useState(() => clockDate(new Date()))
   const [said, setSaid] = useState("")
-  if (!book.entries.length && !book.reminders.length) return null
-  const chosen = picked.length > 0 || reminders
-  const text = chosen && from && to ? summary(book, { headings: picked, reminders, from, to }) : null
+  if (!book.entries.length && !book.reminders.length && !book.people?.length) return null
+  const chosen = picked.length > 0 || reminders || people
+  const text = chosen && from && to ? summary(book, { headings: picked, reminders, people, from, to }) : null
   const copy = () => navigator.clipboard.writeText(text!).then(() => setSaid("Copied."), () => setSaid("This browser wouldn’t copy it. Save it as a file instead."))
   const save = () => {
     const url = URL.createObjectURL(new Blob([text!], { type: "text/plain" }))
@@ -381,6 +547,11 @@ function Summary({ book }: { book: SickBayBook }) {
         {book.reminders.length > 0 && (
           <label className="raven-panel__check">
             <input type="checkbox" checked={reminders} onChange={() => setReminders(!reminders)} /> Reminders
+          </label>
+        )}
+        {!!book.people?.length && (
+          <label className="raven-panel__check">
+            <input type="checkbox" checked={people} onChange={() => setPeople(!people)} /> Your people
           </label>
         )}
       </div>
@@ -420,7 +591,7 @@ function Summary({ book }: { book: SickBayBook }) {
 function Empty({ send }: { send: Send }) {
   return (
     <p className="raven-sick__empty">
-      <SureButton label="Empty the Sick Bay" sure="Yes, delete every note and reminder" onSure={() => send({ do: "empty" })} />
+      <SureButton label="Empty the Sick Bay" sure="Yes, delete every note, reminder and number" onSure={() => send({ do: "empty" })} />
     </p>
   )
 }

@@ -68,7 +68,7 @@ export function SaveCopy({ voyage, onSaved }: { voyage: Voyage; onSaved?: () => 
   return (
     <form onSubmit={save} className="raven-copy">
       <p>
-        <strong>This file holds everything:</strong> your stars, written pages and Sick Bay notes. It’s locked with a phrase you choose.
+        <strong>This file holds everything:</strong> your stars, written pages, Sick Bay notes and your people’s numbers. It’s locked with a phrase you choose.
       </p>
       <p>
         <strong>Nobody can reset the phrase.</strong> If you forget it, the file can’t be opened.

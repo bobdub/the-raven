@@ -6,6 +6,8 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **Your people, in the Sick Bay** (bobdub, 26 December 2026: “a place there for someone to record all theri numbers”). Each person has a name, what they are to the player, a number to press and a note, and appointments that also show in the reminders. Kept as the optional `sickBay.people`, and `who` on a reminder, so older saves and copies open as before. The suggested roles in `ROLES` are the one place outside the helpline box that names people like doctors. See [the privacy review](sick-bay-privacy.md).
+  - It moved from the Care page to the bottom of every page, on every path, so “people always have it withinn eyesight”. No line, crew member or notice points at it: “we will not harass people about it” (bobdub, 26 December 2026).
 - **The app is self-contained** (bobdub, 26 December 2026: “apart from the one box at the bottom of the page that offers to find a local helpline - there must be no other mentions of external help”).
   - **Taken out:** doctors and pharmacists in the crew's replies, breathing, the Sick Bay and Life Support; Bob's pointer after a low check-in; the closed box beside a heavy chat; emergency numbers and helplines in the helpers' guides and beside a friend's worrying note; money advice links; scam reporting links and “tell your bank”.
   - **Changed to fit:** asked about medicine, the crew say they don't know and won't guess. Life Support's message about tablets is now about washing-up, because there was no safe answer to give without sending somebody elsewhere.

@@ -21,7 +21,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 5. **Saves are never lost.** Older saves and copies must always open.
 6. **3D is never required.** Everything also works without it, offline, at 200% text and with motion off.
 7. **Canon comes from [`../dwmw-canon.md`](../dwmw-canon.md).** New stories are welcome, and versions may disagree, as alternative timelines. Mike and blue Ember are separate. The wallet is never found for good.
-8. **The app is self-contained** (bobdub, 26 December 2026). One box at the bottom of every page, “Find a local helpline”, is the only mention of help from outside, and `selfContained.test.ts` checks that. A message that sounds like danger brings that same box up. The crew are clearly made up.
+8. **The app is self-contained** (bobdub, 26 December 2026). One box at the bottom of every page, “Find a local helpline”, is the only mention of help from outside, apart from the people somebody adds for themselves in the Sick Bay, which sits folded at the bottom of every page and is never suggested or commented on, and `selfContained.test.ts` checks that. A message that sounds like danger brings that same box up. The crew are clearly made up.
 
 ## What earns what
 

@@ -13,16 +13,26 @@ They are saved as `voyage.sickBay`, inside the same encrypted save as goals and 
 | Can someone using this device see it? | **Yes**, if they can open this browser. There is no passcode. The app says so before the Sick Bay is opened. |
 | Does the browser remember what is typed? | Autocomplete is off on the fields where health words are typed. A phone keyboard may still learn words. |
 | Do device backups hold it? | They may. A full copy of the browser profile holds the save and its key together. |
-| Does the rest of the app use it? | Only the player's own reminders appear on Today. A test checks that entries change no star, treasure, mark or adventure. |
+| Does the rest of the app use it? | Only the player's own reminders appear on the first page. A test checks that entries change no star, treasure, mark or adventure. |
 | Can it be deleted? | One entry at a time, all at once, or with **Start again**. The browser may keep old encrypted blocks on disk for a while. |
 
 ## What was decided
 
-- Closed until the player opens it, and folded shut on every visit.
+- Closed until the player opens it, and folded shut on every visit and every page. Since 26 December 2026 its name is at the bottom of every page, never what's in it.
 - No ranges, warnings, trends, diagnosis or dosing. Readings are kept as written.
 - “Put away” hides a reminder for the day. It isn't recorded as a medicine taken or missed.
 - Weight has no entry of its own. “Something else” takes any name and unit.
 - A summary starts with nothing ticked, is shown in full first, and is a plain file once saved.
+
+## Your people (added 26 December 2026)
+
+bobdub asked for a place for the people somebody relies on, such as a support worker or therapist, with phone numbers and appointments.
+
+- Name, what they are to the player, phone number, a note, and appointments. All typed by the player, kept in the same encrypted save, and in saved copies.
+- These are details of other people, so the same warning applies: somebody who can open the app here can read them.
+- Pressing a number hands it to the phone's own dialler. The app never rings or contacts anybody, and doesn't record that a number was pressed.
+- An appointment is a one-off reminder. The first page shows only the words the player chose, which start as “Appointment”, with no name.
+- Deleting a person leaves their appointments in the reminders.
 
 ## Risks that remain
 
