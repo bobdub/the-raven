@@ -5,11 +5,13 @@
  * words are looked at once, on this device, when a button is pressed or the
  * box is sent, so nobody is interrupted in the middle of a sentence. What was
  * written is still kept as usual, and no note is made that anything was heard.
- * The chat has its own answer, in RavenChat.tsx.
+ * Bob answers, and brings up the helpline box. The chat has its own answers,
+ * in RavenChat.tsx.
  */
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { soundsLikeDanger } from "../../../lib/raven/chat"
-import { CRISIS_LINES } from "../../../lib/raven/chatLines"
+import { DANGER_REPLIES } from "../../../lib/raven/chatLines"
+import { Speaker } from "./CrewLine"
 
 /** Boxes left alone: the chat, and secret phrases, which are nobody's business. */
 const LEFT_ALONE = '.raven-chat, [type="password"], [autocomplete="new-password"], [autocapitalize="none"]'
@@ -54,12 +56,12 @@ export function HeardDanger({ help, onClose, toFriend = false }: { help: ReactNo
   return (
     <section aria-labelledby="raven-heard" className="raven-panel__card">
       <h3 id="raven-heard" ref={title} tabIndex={-1}>
-        A word from the app
+        A word from Bob
       </h3>
-      {CRISIS_LINES.map((l) => (
-        <p key={l}>{l}</p>
-      ))}
-      {toFriend && <p>If you wrote this for a friend to read, please ring them as well. A note can wait hours before anyone sees it.</p>}
+      <ul className="raven-panel__lines">
+        <Speaker line={{ speaker: "Bob", text: DANGER_REPLIES.bob[0] }} motion={false} />
+      </ul>
+      {toFriend && <p>If you wrote this for a friend, please ring them as well. A note can wait hours before they see it.</p>}
       {help}
       <p className="raven-panel__giver">Your words were checked on this device only, and no note was made of this.</p>
       <button type="button" onClick={onClose}>

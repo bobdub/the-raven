@@ -6,7 +6,7 @@
  */
 import { useEffect, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react"
 import { CHAT_CREW, MAX_MESSAGE, newChat, openingLines, replyTo, soundsLikeDanger, type ChatId, type ChatState } from "../../../lib/raven/chat"
-import { CRISIS_SPEAKER, VOICES } from "../../../lib/raven/chatLines"
+import { VOICES } from "../../../lib/raven/chatLines"
 import type { Line } from "../../../lib/raven/crew"
 import type { CrewId } from "../../../lib/raven/talk"
 import { Speaker } from "./CrewLine"
@@ -49,13 +49,14 @@ export function RavenChat({
   /** The player wrote to somebody they can be friends with. */
   onTalk: (crew: CrewId) => void
   motion: boolean
-  /** The way to real people: closed, or already open. */
-  help: (open: boolean) => ReactNode
+  /** The helpline box, brought up and open. Only for a message that sounds like danger. */
+  help: ReactNode
 }) {
   const { to, state, draft } = chats
   const [waiting, setWaiting] = useState<{ to: ChatId; text: string } | null>(null)
   const log = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
+  const box = useRef<HTMLDivElement>(null)
   const who = CHAT_CREW.find((c) => c.id === to)!
   const [opening] = useState(() => state.seed)
   const said = chats.said[to] ?? []
@@ -87,7 +88,14 @@ export function RavenChat({
     }
   }, [waiting])
 
-  // Only the conversation scrolls, never the page.
+  // The one time the page moves by itself: the reply says the box is open, so it has to be in sight.
+  const shown = useRef(state.help)
+  useEffect(() => {
+    if (state.help && !shown.current) box.current?.scrollIntoView?.({ block: "nearest" })
+    shown.current = state.help
+  }, [state.help])
+
+  // Otherwise only the conversation scrolls, never the page.
   useEffect(() => {
     if (log.current) log.current.scrollTop = log.current.scrollHeight
   }, [to, said.length, waiting])
@@ -128,10 +136,6 @@ export function RavenChat({
                   {s.line.text}
                 </p>
               </li>
-            ) : s.line.speaker === CRISIS_SPEAKER ? (
-              <li key={s.id} className="raven-chat__app">
-                <p>{s.line.text}</p>
-              </li>
             ) : (
               <Speaker key={s.id} line={s.line} clip={FACE[s.line.speaker]} motion={false} />
             ),
@@ -139,7 +143,11 @@ export function RavenChat({
         </ul>
         {waiting?.to === to && <p className={`raven-panel__giver${motion ? " raven-chat__typing" : ""}`}>{VOICES[to].typing}…</p>}
       </div>
-      {state.help > 0 && <div className="raven-chat__help">{help(state.help === 2)}</div>}
+      {state.help && (
+        <div ref={box} className="raven-chat__help">
+          {help}
+        </div>
+      )}
       <form
         className="raven-panel__row"
         onSubmit={(e) => {

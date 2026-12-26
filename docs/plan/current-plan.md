@@ -21,7 +21,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 5. **Saves are never lost.** Older saves and copies must always open.
 6. **3D is never required.** Everything also works without it, offline, at 200% text and with motion off.
 7. **Canon comes from [`../dwmw-canon.md`](../dwmw-canon.md).** New stories are welcome, and versions may disagree, as alternative timelines. Mike and blue Ember are separate. The wallet is never found for good.
-8. **Real help is always one press away**, and the crew are clearly made up.
+8. **The app is self-contained** (bobdub, 26 December 2026). One box at the bottom of every page, “Find a local helpline”, is the only mention of help from outside, and `selfContained.test.ts` checks that. A message that sounds like danger brings that same box up. The crew are clearly made up.
 
 ## What earns what
 
@@ -113,7 +113,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 
 **Wallet learning**
 - [x] A use for Raven Gems: small things for the practice wallet, on Botty's shelf (PR 75)
-- [x] Links to money advice in five countries (PR 75)
+- [x] Links to money advice in five countries (PR 75). Taken out on 26 December 2026, because the app is self-contained
 - [x] Token rewards, bounties and the donation board, to practise with (bobdub, 25 December 2026). The words and numbers are Proposed. How it follows Swarm Space is in [`../wallet-learning.md`](../wallet-learning.md#the-tavern-a-token-economy-to-practise-in)
 - [ ] The checklist for the real steps in Swarm Space, after bobdub and a friend have done them by hand
 - [ ] The small pilot, once bobdub has chosen who and when

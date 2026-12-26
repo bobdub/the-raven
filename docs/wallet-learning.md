@@ -65,10 +65,6 @@ When the vault runs low, some of the crew's bounties can't go up. Giving is what
 
 **Where it is simpler:** the crew answer at once, where a real maker may take a while. The crew's bounties are paid in SW🐝RM from the vault, where a real one is paid by a creator in their own Creator Token. Real donations support the Market Vault and don't pay for bounties directly. Airdrops, drops and mining aren't in it.
 
-## Real money help
-
-The page links to a public or not-for-profit service for New Zealand, Australia, the United Kingdom, the United States and Canada. The American and Canadian pages explain how to find a counsellor, and some of those charge, so the links say so. Checked on 25 December 2026. Look at them again before a public release.
-
 ## Acceptance tests
 
 Unit tests: `npx vitest run src/lib/raven/wallet src/components/brain/raven/RavenWallet`.

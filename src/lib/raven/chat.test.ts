@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CHAT_CREW, newChat, openingLines, replyTo, soundsLikeDanger, thingIn, topicOf, twoThings, type ChatId } from "./chat"
-import { APP, CRISIS_SPEAKER, VOICES } from "./chatLines"
+import { APP, DANGER_REPLIES, VOICES } from "./chatLines"
 
 const everyone = CHAT_CREW.map((c) => c.id)
 const say = (to: ChatId, texts: string[], seed = 0) => {
@@ -68,8 +68,9 @@ describe("danger comes first", () => {
   ])("%s", (text) => {
     for (const id of everyone) {
       const [r] = say(id, [text])
-      expect(r.lines.every((l) => l.speaker === CRISIS_SPEAKER)).toBe(true)
-      expect(r.state.help).toBe(2)
+      expect(r.lines.at(-1)!.text).toBe(DANGER_REPLIES[id][0])
+      expect(r.lines.length).toBe(id === "storyella" ? 2 : 1)
+      expect(r.state.help).toBe(true)
     }
   })
 
@@ -85,7 +86,17 @@ describe("danger comes first", () => {
   it("keeps help open, and listens instead of joking afterwards", () => {
     const [, b, c] = say("mike", ["I want to die", "blue sofa", "whatever"])
     expect([b.topic, c.topic]).toEqual(["listen", "listen"])
-    expect(c.state.help).toBe(2)
+    expect(c.state.help).toBe(true)
+  })
+
+  it("answers in everybody's own words, says nobody else has seen it, and points at the box", () => {
+    expect(new Set(everyone.flatMap((id) => DANGER_REPLIES[id])).size).toBe(everyone.length * 2)
+    for (const id of everyone) {
+      expect(DANGER_REPLIES[id][0]).toMatch(/nobody else has seen/)
+      for (const text of DANGER_REPLIES[id]) expect(text).toMatch(/The box below is open\. Please use it now\.$/)
+      const [, again] = say(id, ["I want to die", "I want to die"])
+      expect(again.lines.at(-1)!.text).toBe(DANGER_REPLIES[id][1])
+    }
   })
 })
 
@@ -150,7 +161,7 @@ describe("answers", () => {
     const [, b, c] = say("bob", ["I feel awful", "it's been like this since tuesday", "yes"])
     expect(VOICES.bob.listen).toContain(b.lines.map((l) => `${l.speaker}: ${l.text}`).join(" || "))
     expect(VOICES.bob.listen).toContain(c.lines.map((l) => `${l.speaker}: ${l.text}`).join(" || "))
-    expect(c.state.help).toBe(1)
+    expect(c.state.help).toBe(false)
   })
 
   it("repeats a thing back only when it is sure what it was", () => {

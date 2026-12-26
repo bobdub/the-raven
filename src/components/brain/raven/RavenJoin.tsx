@@ -38,14 +38,14 @@ import { PracticeVisit } from "./RavenPractice"
 import { Says } from "./RavenPaths"
 import "./RavenPaths.css"
 
-type JoinProps = RavenPanelProps & { motion: boolean; /** The real help, already open. */ help?: ReactNode; onFriends?: () => void }
+type JoinProps = RavenPanelProps & { motion: boolean; onFriends?: () => void }
 
 /** Words between asterisks are the ones on Swarm Space's own buttons. */
 export const bold = (text: string): ReactNode[] => text.split("*").map((s, i) => (i % 2 ? <strong key={i}>{s}</strong> : s))
 
 export function JoinCrew(props: JoinProps) {
   const [open, setOpen] = useState<LessonId | null>(null)
-  const { voyage, onAction, motion, help, onFriends } = props
+  const { voyage, onAction, motion, onFriends } = props
   const show = (id: LessonId) => {
     setOpen(id)
     requestAnimationFrame(() => {
@@ -101,7 +101,7 @@ export function JoinCrew(props: JoinProps) {
           )
         })}
       </section>
-      <Helpers book={voyage.paths?.helper} onChange={(change) => onAction({ type: "paths", change: { do: "helper", change } })} motion={motion} help={help} onFriends={onFriends} />
+      <Helpers book={voyage.paths?.helper} onChange={(change) => onAction({ type: "paths", change: { do: "helper", change } })} motion={motion} onFriends={onFriends} />
     </>
   )
 }

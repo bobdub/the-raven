@@ -156,6 +156,6 @@ describe("Join the crew", () => {
     for (const b of screen.getAllByRole("button", { name: "Seems fine" })) await userEvent.click(b)
     for (const g of GROUP) expect(screen.getByText(g.because)).toBeInTheDocument()
     expect(document.body).not.toHaveTextContent(/score|\d of 5 right|wrong/i)
-    for (const a of screen.getAllByRole("link")) expect(a).toHaveAttribute("rel", "noopener noreferrer")
+    expect(screen.queryAllByRole("link")).toEqual([])
   })
 })

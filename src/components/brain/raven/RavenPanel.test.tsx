@@ -511,7 +511,7 @@ describe("/raven route", () => {
     expect(screen.getByRole("button", { name: "Breathe for a minute" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     await userEvent.click(screen.getByRole("button", { name: "Rough" }))
-    expect(screen.getByText(/she’s a made-up cat/)).toBeInTheDocument()
+    expect(screen.getByRole("list", { name: "What the crew say" })).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))
     expect(screen.getByText(/These are the others/)).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Next" }))

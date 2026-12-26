@@ -167,7 +167,7 @@ describe("the wallet page", () => {
     expect(net).not.toHaveBeenCalled()
   }, 30000)
 
-  it("spends gems on Botty's shelf and gives them back, and links only to outside money help", async () => {
+  it("spends gems on Botty's shelf and gives them back", async () => {
     render(<Wallet />)
     await activity("There and back")
     await press("Swap them for beans")
@@ -179,9 +179,6 @@ describe("the wallet page", () => {
     expect(screen.getByText(/It says PAID/)).toBeInTheDocument()
     await press("Put back a receipt")
     expect(screen.getByText("Raven Gems 10")).toBeInTheDocument()
-    await userEvent.click(screen.getByText("Talk to someone about real money"))
-    const link = screen.getByRole("link", { name: "MoneyTalks" })
-    expect(link).toHaveAttribute("rel", "noopener noreferrer")
     expect(now.stars).toHaveLength(0)
   })
 

@@ -96,7 +96,7 @@ interface At {
   kind?: string
 }
 
-export function Friends({ voyage, onAction, motion, help }: Props & { /** The real help, already open. */ help: ReactNode }) {
+export function Friends({ voyage, onAction, motion, help }: Props & { /** The helpline box, brought up and open. */ help: ReactNode }) {
   const change: Change = (c) => onAction({ type: "friends", change: c })
   const [at, setAt] = useState<At | null>(null)
   /** Wrapped, and waiting for the player to send it. */
@@ -320,7 +320,7 @@ function Ready({ parcel, voyage, onClose }: { parcel: Parcel; voyage: Voyage; on
         </button>
       </div>
       <p role="status">{said}</p>
-      {parcel.k === "ask" && <p>They may not see it for a while. If you need somebody now, ring them, or use “Find a local helpline” at the bottom of this page.</p>}
+      {parcel.k === "ask" && <p>They may not see it for a while.</p>}
       <details className="raven-panel__more">
         <summary>See the message</summary>
         <p className="raven-friends__message">{text}</p>
@@ -866,7 +866,7 @@ function FriendInDanger({ name, help }: { name: string; help: ReactNode }) {
     <div className="raven-friends__danger">
       <h4>A word from the app</h4>
       <p>What {name} wrote sounds serious. Please don’t answer it with a note. Ring them now, or go to them if you can, and ask them straight out if they’re thinking about suicide. Asking doesn’t put the idea in anyone’s head.</p>
-      <p>If they may be in danger, call the emergency number for where they are, and stay with them or on the phone. You don’t have to handle it alone: helplines also talk to people who are worried about a friend.</p>
+      <p>Stay with them, there or on the phone. The box below is for you to use as well.</p>
       {help}
     </div>
   )

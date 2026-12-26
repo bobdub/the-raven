@@ -88,9 +88,10 @@ describe("the Friends page", () => {
     const card = screen.getByRole("region", { name: "A message from Anna" })
     expect(within(card).getByText(/Ring them now/)).toBeInTheDocument()
     expect(within(card).getByText("Find a local helpline").closest("details")).toHaveAttribute("open")
+    expect(screen.getAllByText("Find a local helpline")).toHaveLength(1)
     expect(within(card).queryByRole("list", { name: "What the crew say" })).toBeNull()
     // It was the friend's words, not the player's.
-    expect(screen.getAllByText("A word from the app")).toHaveLength(1)
+    expect(screen.queryByText("A word from Bob")).toBeNull()
   })
 
   it("hears danger in the player’s own note, and asks them to ring as well", async () => {

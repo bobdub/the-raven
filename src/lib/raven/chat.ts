@@ -7,14 +7,15 @@
  * saved, and closing the app forgets it.
  *
  * Rules it keeps:
- * - A message that sounds like real danger is never answered in character. The
- *   app speaks for itself and opens the way to real help. This check comes
- *   first and would rather be wrong than miss one.
+ * - A message that sounds like real danger gets a short, warm answer in the
+ *   character's own voice, with no joke, and brings up the helpline box. This
+ *   check comes first and would rather be wrong than miss one.
+ * - Nothing else they say mentions help outside the app.
  * - While somebody is telling a character something heavy, an answer the rules
  *   don't understand is met with listening, not with a joke.
  * - No medical answers, and never a word for eating less.
  */
-import { APP, CRISIS_AGAIN, CRISIS_LINES, CRISIS_SPEAKER, JOB, PUZZLES, PUZZLE_NOT, PUZZLE_RIGHT, PUZZLE_TOLD, SOFT_WINGS, THIRD_THING, TWO_THINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
+import { APP, DANGER_REPLIES, JOB, PUZZLES, PUZZLE_NOT, PUZZLE_RIGHT, PUZZLE_TOLD, SOFT_WINGS, THIRD_THING, TWO_THINGS, VOICES, WINGS, type ChatId, type ChatVoice } from "./chatLines"
 import type { Line } from "./crew"
 import { PEP } from "./pep"
 import { CREW_ROSTER } from "./talk"
@@ -45,7 +46,7 @@ const SPEAKER: Record<ChatId, string> = {
 type Lists = Exclude<keyof ChatVoice, "typing" | "about" | "aboutAnyone">
 export type Topic = Lists | "crisis" | "app" | "job" | "story" | "advice" | "crewmate" | "puzzle" | "twoThings" | "thirdThing"
 
-/** Heavy topics: the character listens, and real help is shown beside the chat. */
+/** Heavy topics: the character listens. */
 const HEAVY: ReadonlySet<Topic> = new Set<Topic>(["sad", "anxious", "lonely", "angry", "grief", "job", "listen", "body"])
 
 export interface ChatState {
@@ -58,11 +59,11 @@ export interface ChatState {
   name?: string
   /** Which of Robert's puzzles is waiting for an answer. */
   puzzle?: number
-  /** 1: real help is worth showing. 2: it is open. Never goes down in a conversation. */
-  help: 0 | 1 | 2
+  /** Something sounded like danger, so the helpline box is up. Stays up for the conversation. */
+  help: boolean
 }
 
-export const newChat = (seed = 0): ChatState => ({ seed, used: {}, last: {}, help: 0 })
+export const newChat = (seed = 0): ChatState => ({ seed, used: {}, last: {}, help: false })
 
 // ── What a message is about ────────────────────────────────────────────
 
@@ -233,7 +234,7 @@ export interface ChatReply {
 export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   const voice = VOICES[to]
   const before = state.last[to]
-  const heavyBefore = (!!before && HEAVY.has(before)) || state.help === 2
+  const heavyBefore = (!!before && HEAVY.has(before)) || state.help
   let topic = topicOf(text, to)
   const used = { ...state.used }
   const next = (key: string, list: readonly string[]): string => {
@@ -242,15 +243,16 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
     used[k] = n + 1
     return list[(state.seed + n) % list.length]
   }
-  const finish = (lines: Line[], help: ChatState["help"], extra: Partial<ChatState> = {}): ChatReply => ({
+  const finish = (lines: Line[], extra: Partial<ChatState> = {}): ChatReply => ({
     topic,
     lines,
-    state: { ...state, ...extra, used, last: { ...state.last, [to]: topic }, help: Math.max(state.help, help) as ChatState["help"] },
+    state: { ...state, ...extra, used, last: { ...state.last, [to]: topic }, help: state.help || topic === "crisis" },
   })
 
   if (topic === "crisis") {
-    const words = state.help === 2 ? CRISIS_AGAIN : CRISIS_LINES
-    return finish(words.map((w) => ({ speaker: CRISIS_SPEAKER, text: w })), 2)
+    const words = DANGER_REPLIES[to][state.help ? 1 : 0]
+    if (to !== "storyella") return finish([{ speaker: SPEAKER[to], text: words }])
+    return finish([{ speaker: "Storyella", text: `oooooooooo ${SOFT_WINGS[0]}` }, { speaker: "Roger", text: words }])
   }
 
   // Still telling them something heavy: listen rather than guess.
@@ -259,7 +261,7 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   const orb = to === "robert" ? robertsPuzzle(text, topic, state, next) : null
   if (orb) {
     topic = "puzzle"
-    return finish([{ speaker: SPEAKER.robert, text: orb.said }], 0, { puzzle: orb.puzzle })
+    return finish([{ speaker: SPEAKER.robert, text: orb.said }], { puzzle: orb.puzzle })
   }
   // Only Robert has the orb. The others tell a story instead.
   if (topic === "puzzle") topic = "story"
@@ -268,11 +270,11 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   if (pair) {
     topic = "twoThings"
     const said = next("two", TWO_THINGS).replaceAll("{a}", pair[0]).replaceAll("{b}", pair[1])
-    return finish([{ speaker: SPEAKER.dan, text: said.replace(/(^|[.] )(\p{Ll})/gu, (_, before: string, c: string) => before + c.toUpperCase()) }], 0)
+    return finish([{ speaker: SPEAKER.dan, text: said.replace(/(^|[.] )(\p{Ll})/gu, (_, before: string, c: string) => before + c.toUpperCase()) }])
   }
   if (to === "dan" && before === "twoThings" && topic === "other") {
     topic = "thirdThing"
-    return finish([{ speaker: SPEAKER.dan, text: next("third", THIRD_THING) }], 0)
+    return finish([{ speaker: SPEAKER.dan, text: next("third", THIRD_THING) }])
   }
 
   let said: string
@@ -303,11 +305,11 @@ export function replyTo(to: ChatId, text: string, state: ChatState): ChatReply {
   const heavy = HEAVY.has(topic) || topic === "sick"
   if (to === "storyella") {
     // Her own stories in pep.ts are already "oooooooooo (…)".
-    if (topic === "story") return finish([{ speaker: "Storyella", text: said }], 0)
+    if (topic === "story") return finish([{ speaker: "Storyella", text: said }])
     const wings = next("wings", heavy ? SOFT_WINGS : WINGS)
-    return finish([{ speaker: "Storyella", text: `oooooooooo ${wings}` }, ...split("Roger", said)], heavy ? 1 : 0, extra)
+    return finish([{ speaker: "Storyella", text: `oooooooooo ${wings}` }, ...split("Roger", said)], extra)
   }
-  return finish(split(SPEAKER[to], said), heavy ? 1 : 0, extra)
+  return finish(split(SPEAKER[to], said), extra)
 }
 
 /** Robert's puzzles: a new one when asked, then whatever the player says until it's solved or given up. */

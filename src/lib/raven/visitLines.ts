@@ -199,17 +199,8 @@ export const CAUGHT: { says: string; steps: readonly string[] } = {
   says: "This happens to careful people. Those who do it have had a lot of practice, and what they did is theirs to answer for. Acting soon helps, and it’s still worth doing if it was a while ago.",
   steps: [
     "Stop replying, and pay nothing more. That includes a fee to leave, or to get your money back.",
-    "Tell your bank, card company, payment app or token exchange straight away. Ask if they can stop it or reverse it. They can’t always.",
+    "Stop what you can, straight away. Freeze the card, and cancel any payment, transfer or trade that hasn’t finished. Some can’t be undone.",
     "Change any password you shared, everywhere you use it. If you shared a wallet’s recovery phrase, move what’s left to a new wallet.",
-    "Keep the messages, and report it. Tell somebody you trust, so you aren’t sorting it out alone.",
+    "Block them, and keep the messages in case you need them.",
   ],
 }
-
-/** Official places to report a scam, read on 25 December 2026. */
-export const REPORT: ReadonlyArray<{ where: string; name: string; href: string }> = [
-  { where: "New Zealand", name: "Consumer Protection", href: "https://www.consumerprotection.govt.nz/general-help/scamwatch/scammed-take-action/" },
-  { where: "Australia", name: "Scamwatch", href: "https://www.scamwatch.gov.au/stop-check-protect/what-to-do-if-youve-been-scammed" },
-  { where: "United Kingdom", name: "Report Fraud", href: "https://www.reportfraud.police.uk/" },
-  { where: "United States", name: "Federal Trade Commission", href: "https://consumer.ftc.gov/articles/what-do-if-you-were-scammed" },
-  { where: "Canada", name: "Canadian Anti-Fraud Centre", href: "https://antifraudcentre-centreantifraude.ca/scams-fraudes/victim-victime-eng.htm" },
-]

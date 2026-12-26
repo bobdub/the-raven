@@ -1,0 +1,21 @@
+/** One box offers to find a local helpline. Nothing else in the app mentions help from outside (bobdub, 26 December 2026). */
+import { expect, it } from "vitest"
+
+const OUTSIDE = /helpline|\bdoctors?\b|\bGPs?\b|pharmac|physician|counsell?or|counsell?ing|therap(y|ist)|psycholog|psychiatr|samaritans|emergency (number|service)|real (help|person|people) (can|now|under|beside)|someone real|somebody real|professional help|moneyhelper|scamwatch|money advice|report (it|a scam) to|\b(your|a) bank\b/i
+
+it("mentions outside help only in the helpline box", () => {
+  const files = import.meta.glob<string>(["./**/*.{ts,tsx}", "../../components/brain/raven/**/*.{ts,tsx}", "../../*.{ts,tsx}", "!../../**/*.test.*", "!../../**/*.testing.*"], { query: "?raw", import: "default", eager: true })
+  expect(Object.keys(files).length).toBeGreaterThan(80)
+  const box = /export function RealHelp\([\s\S]*?\n\}\n/
+  expect(files["../../components/brain/raven/RavenPanel.tsx"]).toMatch(box)
+  const found = Object.entries(files).flatMap(([file, text]) =>
+    text
+      .replace(box, "")
+      .replace(/^const HELPLINES = .*$/m, "")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .split("\n")
+      .filter((l) => !/^\s*\/\//.test(l) && OUTSIDE.test(l))
+      .map((l) => `${file}: ${l.trim().slice(0, 160)}`),
+  )
+  expect(found).toEqual([])
+})
