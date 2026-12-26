@@ -72,12 +72,12 @@ describe("RavenPanel", () => {
     expect(screen.getByText(/You’ve asked the crew to keep it gentle/)).toBeInTheDocument()
   })
 
-  it("offers real help in both layouts, after the first goal, and only as a link", () => {
+  it("offers real help in both layouts, at the bottom, and only as a link", () => {
     for (const layout of ["log", "aboard"] as const) {
       const { unmount } = render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} layout={layout} />)
-      const help = screen.getByText("Talk to a real person")
+      const help = screen.getByText("Find a local helpline")
       expect(help.closest("details")).not.toHaveAttribute("open")
-      expect(screen.getByRole("button", { name: "Get out of bed" }).compareDocumentPosition(help) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+      expect(help.closest("section")!.lastElementChild).toBe(help.closest("details"))
       const link = screen.getByText("Find a Helpline")
       expect(link).toHaveAttribute("href", "https://findahelpline.com")
       expect(link).toHaveAttribute("rel", "noopener noreferrer")
@@ -451,7 +451,7 @@ describe("/raven route", () => {
     // Adults only, here as well as at the front door, and nothing of the game is shown before the answer.
     const yes = await screen.findByRole("button", { name: "I’m 18 or over. Carry on" })
     expect(screen.queryByText(/Voyage 1/)).toBeNull()
-    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
     await userEvent.click(yes)
     expect(await screen.findByRole("heading", { name: "Ship log" })).toBeInTheDocument()
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()
@@ -470,13 +470,13 @@ describe("/raven route", () => {
     // Adults only, asked once.
     await userEvent.click(screen.getByRole("button", { name: "I’m under 18" }))
     expect(screen.queryByRole("button", { name: /Step aboard/ })).toBeNull()
-    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Back" }))
     await userEvent.click(screen.getByRole("button", { name: "I’m 18 or over. Step aboard" }))
     await userEvent.click(screen.getByRole("button", { name: "Go straight in" }))
     // Bob says hello once, and one button always goes straight to the day.
     expect(await screen.findByText(/I’m Bob/)).toBeInTheDocument()
-    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
     await userEvent.click(screen.getByRole("button", { name: "Straight to my day" }))
     expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /3D/ })).toBeNull()
@@ -492,7 +492,7 @@ describe("/raven route", () => {
       if (page === "Friends" || page === "You") expect(nav.getByRole("button", { name: "More" })).toHaveAttribute("aria-current", "true")
       else expect(nav.getByRole("button", { name: page })).toHaveAttribute("aria-current", "page")
       expect(screen.getByRole("heading", { level: 2, name: page })).toBeInTheDocument()
-      expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+      expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
       expect(document.body).not.toHaveTextContent(/token|practice reward|simulated/i)
       if (page !== "You") expect(document.body).not.toHaveTextContent(/Swarm Space/i)
     }

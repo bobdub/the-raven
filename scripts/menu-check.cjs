@@ -65,7 +65,7 @@ async function walk(screen, errors) {
 
   await turnPage(page, "You")
   if (!(await page.getByRole("button", { name: "The Sick Bay and reminders" }).count())) await turnPage(page, "More")
-  for (const d of await page.locator("details:not([open]) > summary", { hasText: /find/i }).all()) await d.click()
+  for (const d of await page.locator("details:not([open]) > summary", { hasText: "Find anything" }).all()) await d.click()
   await press("The Sick Bay and reminders")
   const heading = page.locator("#raven-sick")
   await heading.waitFor()

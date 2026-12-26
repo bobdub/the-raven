@@ -87,7 +87,7 @@ describe("the Friends page", () => {
     await paste({ ...base, i: "parcelnumber1", k: "ask", h: "listen", x: "I want to die" })
     const card = screen.getByRole("region", { name: "A message from Anna" })
     expect(within(card).getByText(/Ring them now/)).toBeInTheDocument()
-    expect(within(card).getByText("Talk to a real person").closest("details")).toHaveAttribute("open")
+    expect(within(card).getByText("Find a local helpline").closest("details")).toHaveAttribute("open")
     expect(within(card).queryByRole("list", { name: "What the crew say" })).toBeNull()
     // It was the friend's words, not the player's.
     expect(screen.getAllByText("A word from the app")).toHaveLength(1)

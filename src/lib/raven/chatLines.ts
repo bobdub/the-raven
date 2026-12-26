@@ -1189,7 +1189,7 @@ export const VOICES: Record<ChatId, ChatVoice> = {
       "Death: Just a man in an apron. || Roger: It says “World’s Best Dad”. || Death: There’s no need to read it out. (He’s pleased.)",
     ],
     real: [
-      "Death: No, I’m a character. The lines were written beforehand, the app picks one, and what you type stays on your device. || Mike: So there’s nobody there? || Death: Not at this end. “Talk to a real person” is where the people are.",
+      "Death: No, I’m a character. The lines were written beforehand, the app picks one, and what you type stays on your device. || Mike: So there’s nobody there? || Death: Not at this end. “Find a local helpline” is where the people are.",
     ],
     love: [
       "Death: (straightens his apron) || Bob: He’s gone red. || Death: It’s the oven.",

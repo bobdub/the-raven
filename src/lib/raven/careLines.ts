@@ -83,7 +83,7 @@ export const COMPANY: ReadonlyArray<readonly Line[]> = [
 ]
 
 /** Shown with the two lowest moods. Points at real people and never guesses at a reason. */
-export const LOW_MOOD_HELP = "Bob is good company, but she’s a made-up cat. If this feels like too much to carry, open “Talk to a real person” on this page."
+export const LOW_MOOD_HELP = "Bob is good company, but she’s a made-up cat. If this feels like too much to carry, open “Find a local helpline” at the bottom of this page."
 
 // ── Breathing ──────────────────────────────────────────────────────────
 

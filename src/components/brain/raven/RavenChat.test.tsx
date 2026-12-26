@@ -41,7 +41,7 @@ it("answers danger at once, as the app, with real help open", async () => {
   await page("Crew")
   await userEvent.type(screen.getByRole("textbox", { name: "Write to Mike" }), "I want to die{Enter}")
   expect(screen.getByRole("log")).toHaveTextContent("This is the app now, not one of the crew.")
-  const help = screen.getAllByText("Talk to a real person").map((x) => x.closest("details")!)
+  const help = screen.getAllByText("Find a local helpline").map((x) => x.closest("details")!)
   expect(help.some((d) => d.open)).toBe(true)
 })
 

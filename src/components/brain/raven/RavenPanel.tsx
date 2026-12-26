@@ -613,7 +613,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
           </>
         ))}
       {app && page === home && walk}
-      {heard ? <HeardDanger onClose={hush} help={<RealHelp open />} toFriend={page === "friends"} /> : <RealHelp />}
+      {heard && <HeardDanger onClose={hush} help={<RealHelp open />} toFriend={page === "friends"} />}
       {company && friendsShown(voyage) && <CompanyNow voyage={voyage} company={company} />}
       {scene.current && <CrewScene scene={scene.current.scene} voyage={voyage} onAction={onAction} motion={prefs.motion} onClose={scene.clear} reveal={scene.reveal} />}
       {cinema && <Cinema onClose={() => setCinema(false)} />}
@@ -696,6 +696,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       ) : (
         rest
       )}
+      {!heard && <RealHelp />}
     </section>
   )
 }
@@ -1621,8 +1622,8 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
 }
 
 /**
- * The way to real people, outside the story. Always in the same place, and
- * never opened, suggested or hidden because of anything in the player's log.
+ * The way to real people, outside the story. Always at the bottom of the page,
+ * and never opened, suggested or hidden because of anything in the player's log.
  * The exceptions are about words as they're typed, never the log: the chat shows
  * it beside a heavy message, and it opens when what somebody types sounds like
  * danger, in the chat (RavenChat.tsx) or anywhere else (RavenDanger.tsx).
@@ -1630,7 +1631,7 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
 export function RealHelp({ open = false }: { open?: boolean }) {
   return (
     <details className="raven-panel__more raven-panel__help" open={open || undefined}>
-      <summary>Talk to a real person</summary>
+      <summary>Find a local helpline</summary>
       <p>The crew are good company, but they’re made up. If things are too much, someone real can help.</p>
       <ul>
         <li>If you or someone else is in danger right now, call your local emergency number.</li>
