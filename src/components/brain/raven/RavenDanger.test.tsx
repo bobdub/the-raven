@@ -26,12 +26,12 @@ describe("danger written outside the chat", () => {
     expect(notice()).toBeNull()
     await press("Keep this page")
     expect(notice()).toHaveFocus()
-    expect(screen.getAllByText("Talk to a real person")).toHaveLength(1)
-    expect(screen.getByText("Talk to a real person").closest("details")).toHaveAttribute("open")
+    expect(screen.getAllByText("Find a local helpline")).toHaveLength(1)
+    expect(screen.getByText("Find a local helpline").closest("details")).toHaveAttribute("open")
     expect(screen.getByText("Your pages (1)")).toBeInTheDocument()
     await press("Close this")
     expect(notice()).toBeNull()
-    expect(screen.getByText("Talk to a real person").closest("details")).not.toHaveAttribute("open")
+    expect(screen.getByText("Find a local helpline").closest("details")).not.toHaveAttribute("open")
   })
 
   it("opens real help after a Sick Bay note", async () => {

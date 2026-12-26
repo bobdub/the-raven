@@ -39,7 +39,7 @@ const check = (name, ok) => {
     await say("I had a rough day")
     await say("my boss shouted at me")
     check(`${label}: Mike answers three times, with company`, (await log.locator(".raven-line").count()) >= opened + 6)
-    check(`${label}: real help is offered beside a heavy chat`, await card.getByText("Talk to a real person").isVisible())
+    check(`${label}: real help is offered beside a heavy chat`, await card.getByText("Find a local helpline").isVisible())
     if (SHOTS) await card.screenshot({ path: `${SHOTS}/chat-mike-${label}.png` })
     for (const [who, text] of [["Bob the Green Cat", "I can't get started on the washing up"], ["Lord Edworthy", "I cleaned the kitchen!"], ["Botty", "Where is the wallet?"], ["Storyella", "what do you think of Roger?"]]) {
       await card.getByRole("button", { name: who, exact: true }).click()

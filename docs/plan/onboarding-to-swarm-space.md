@@ -89,7 +89,7 @@ None of the seven lessons needs a star, a finished task or a check-in.
 - **No test.** Lessons can be skipped and repeated. Each person decides when they’re ready.
 - **Nothing private crosses.** Goals, moods, writing and stars stay in the app. The only thing that travels is an ordinary web link.
 - **No reward for crossing.** A finished lesson raises a signal flag on the **Join the crew** page. It earns no star, and tokens are never offered as a prize.
-- **Help stays close.** **Talk to a real person** is on every screen, whichever path someone is on.
+- **Help stays close.** **Find a local helpline** is on every screen, whichever path someone is on.
 
 ### Join the crew, stage 1: the seven lessons
 

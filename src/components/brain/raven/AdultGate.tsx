@@ -18,7 +18,7 @@ export function AdultQuestion({ yes, onYes, ask }: { yes: string; onYes: () => v
   if (young)
     return (
       <div className="raven-arrival__adult">
-        <p id="raven-young">The Raven is only for adults, so this is as far as she goes for now. If you came for some help, there are real people under “Talk to a real person”.</p>
+        <p id="raven-young">The Raven is only for adults, so this is as far as she goes for now. If you came for some help, there are real people under “Find a local helpline”.</p>
         <button
           type="button"
           autoFocus

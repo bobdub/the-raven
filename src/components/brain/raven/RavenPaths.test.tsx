@@ -37,7 +37,7 @@ describe("the two paths", () => {
     expect(screen.getByRole("heading", { level: 2, name: "Join the crew" })).toBeInTheDocument()
     expect(tabs()).toEqual(["Join", "Crew", "Friends", "You"])
     expect(screen.getByRole("heading", { name: "Your first visit to Swarm Space" })).toBeInTheDocument()
-    expect(screen.getByText("Talk to a real person")).toBeInTheDocument()
+    expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
     for (const page of ["Join", "Crew", "You"]) {
       await go(page)
       expect(screen.queryByRole("button", { name: "Get out of bed" })).toBeNull()

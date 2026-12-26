@@ -320,7 +320,7 @@ function Ready({ parcel, voyage, onClose }: { parcel: Parcel; voyage: Voyage; on
         </button>
       </div>
       <p role="status">{said}</p>
-      {parcel.k === "ask" && <p>They may not see it for a while. If you need somebody now, ring them, or use “Talk to a real person” on this page.</p>}
+      {parcel.k === "ask" && <p>They may not see it for a while. If you need somebody now, ring them, or use “Find a local helpline” at the bottom of this page.</p>}
       <details className="raven-panel__more">
         <summary>See the message</summary>
         <p className="raven-friends__message">{text}</p>
