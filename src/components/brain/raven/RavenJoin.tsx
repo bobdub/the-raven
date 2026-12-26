@@ -1,8 +1,8 @@
 /**
- * The Raven · Join the crew: getting ready to use Swarm Space with a friend.
- * Eight short lessons, a practice visit, the steps of a first one, what comes
- * after it, and helping somebody new. The words are in lessons.ts, visitLines.ts
- * and helpers.ts.
+ * The Raven · Join the crew: getting ready to use Swarm Space.
+ * The guide to its community, eight short lessons, a practice visit, the steps
+ * of a first one, what comes after it, and helping somebody new. The words are
+ * in community.ts, lessons.ts, visitLines.ts and helpers.ts.
  *
  * Nothing here opens an account, connects to anyone or sends anything. The
  * player reads, practises and copies; Swarm Space is a link they follow
@@ -31,6 +31,7 @@ import { lessonDone } from "../../../lib/raven/paths"
 import type { RavenPanelProps } from "../../../lib/raven/voyage"
 import { OpenCopy, SaveCopy } from "./RavenBackup"
 import { AfterVisit } from "./RavenAfter"
+import { Community } from "./RavenCommunity"
 import { Helpers } from "./RavenHelpers"
 import { Groups } from "./RavenGroups"
 import { CopyWords, HostGuide } from "./RavenHost"
@@ -43,20 +44,30 @@ type JoinProps = RavenPanelProps & { motion: boolean; onFriends?: () => void }
 /** Words between asterisks are the ones on Swarm Space's own buttons. */
 export const bold = (text: string): ReactNode[] => text.split("*").map((s, i) => (i % 2 ? <strong key={i}>{s}</strong> : s))
 
+const land = (id: string) => {
+  const el = document.getElementById(id)
+  el?.scrollIntoView?.({ block: "start" })
+  el?.focus({ preventScroll: true })
+}
+
 export function JoinCrew(props: JoinProps) {
   const [open, setOpen] = useState<LessonId | null>(null)
   const { voyage, onAction, motion, onFriends } = props
   const show = (id: LessonId) => {
     setOpen(id)
-    requestAnimationFrame(() => {
-      const summary = document.getElementById(`raven-lesson-${id}`)
-      summary?.scrollIntoView?.({ block: "start" })
-      summary?.focus({ preventScroll: true })
-    })
+    requestAnimationFrame(() => land(`raven-lesson-${id}`))
   }
   return (
     <>
       <Says lines={JOIN_LINES} motion={motion} label="What Captain Otto says" />
+      <Community
+        done={voyage.paths?.community ?? []}
+        onDone={(id, on) => onAction({ type: "paths", change: { do: "community", id, on } })}
+        onFriend={() => land("raven-visit")}
+        onGroups={() => show("groups")}
+        bold={bold}
+        motion={motion}
+      />
       <Visit {...props} onLesson={show} />
       <section aria-labelledby="raven-lessons" className="raven-panel__card">
         <h3 id="raven-lessons">Eight things worth knowing</h3>
@@ -110,7 +121,7 @@ function Visit({ voyage, onAction, motion, onLesson }: JoinProps & { onLesson: (
   const visit = voyage.paths?.visit
   return (
     <section aria-labelledby="raven-visit" className="raven-panel__card">
-      <h3 id="raven-visit">Your first visit to Swarm Space</h3>
+      <h3 id="raven-visit" tabIndex={-1}>Your first visit to Swarm Space</h3>
       <p>Go with one friend who already uses it. You don’t need an account or any of the lessons. It takes about 20 minutes.</p>
       <ol className="raven-join__steps">
         {FIRST_VISIT.map((s) => (

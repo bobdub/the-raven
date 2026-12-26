@@ -3,6 +3,7 @@ import { render, screen, within, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { JoinCrew } from "./RavenJoin"
 import { HOST_GUIDE, LESSONS, LETTERS, NOES, hostGuideText } from "../../../lib/raven/lessons"
+import { COMMUNITY, EXPLORE, SIGN_UP } from "../../../lib/raven/community"
 import { GROUP, NEXT, STOPS, WENT } from "../../../lib/raven/visitLines"
 import { applyAction, startVoyage, type Voyage } from "../../../lib/raven/voyage"
 
@@ -19,6 +20,37 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.restoreAllMocks())
 
 describe("Join the crew", () => {
+  it("walks through joining the community, keeps the place, and earns nothing", async () => {
+    const net = vi.spyOn(globalThis, "fetch")
+    render(<Join />)
+    await userEvent.click(screen.getByText(COMMUNITY[0].title))
+    expect(screen.getByRole("link", { name: "Open the Swarm Space sign-up form" })).toHaveAttribute("href", SIGN_UP)
+    for (const [i, s] of COMMUNITY.entries()) {
+      expect(screen.getByText(s.title).closest("details")).toHaveAttribute("open")
+      if (s.id === "look") expect(screen.getByRole("link", { name: "Open Explore" })).toHaveAttribute("href", EXPLORE)
+      await press("I’ve done this")
+      const next = COMMUNITY[i + 1]
+      await waitFor(() => expect(document.getElementById(next ? `raven-community-${next.id}` : "raven-community-in")).toHaveFocus())
+    }
+    expect(now.paths?.community).toEqual(COMMUNITY.map((s) => s.id))
+    expect(screen.getByText("You’re part of it.")).toBeInTheDocument()
+    expect(now.stars).toHaveLength(0)
+    await userEvent.click(screen.getByText("Say hello"))
+    await press("Take the tick off")
+    expect(now.paths?.community).not.toContain("hello")
+    expect(screen.queryByText("You’re part of it.")).toBeNull()
+    expect(applyAction(now, { type: "paths", change: { do: "community", id: "nonsense" as never, on: true } })).toBe(now)
+    expect(net).not.toHaveBeenCalled()
+  })
+
+  it("offers a friend instead, and the lesson on groups", async () => {
+    render(<Join />)
+    await press("I’d rather go with a friend")
+    expect(screen.getByRole("heading", { name: "Your first visit to Swarm Space" })).toHaveFocus()
+    await press("How to tell a good group")
+    await waitFor(() => expect(document.getElementById("raven-lesson-groups")).toHaveFocus())
+  })
+
   it("raises a flag for each lesson, in any order, with no star and nothing sent", async () => {
     const net = vi.spyOn(globalThis, "fetch")
     render(<Join />)

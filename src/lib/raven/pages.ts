@@ -31,7 +31,7 @@ export interface PageInfo {
 export const PAGES: readonly PageInfo[] = [
   { id: "today", label: "Today", icon: "☀", about: "Your list, and Bob", path: "voyage" },
   { id: "care", label: "Care", icon: "♥", about: "How you are, breathing, writing and the Sick Bay", path: "voyage" },
-  { id: "join", label: "Join", icon: "⚑", about: "Visiting Swarm Space with a friend", path: "crew", title: "Join the crew" },
+  { id: "join", label: "Join", icon: "⚑", about: "Joining Swarm Space, by yourself or with a friend", path: "crew", title: "Join the crew" },
   { id: "wallet", label: "Wallet", icon: "◈", about: "A practice wallet, and things to do with it", path: "wallet", title: "Dude, Where’s My Wallet?" },
   { id: "crew", label: "Crew", icon: "☕", about: "People to talk to, and their show to watch" },
   { id: "stars", label: "Stars", icon: "★", about: "Everything you’ve done, your treasures and your sea chest", path: "voyage" },
@@ -78,6 +78,7 @@ export const FINDS: readonly Find[] = [
   { label: "Breathe", page: "care", at: "raven-breathe" },
   { label: "Write something down", page: "care", at: "raven-write" },
   { label: "The Sick Bay and reminders", page: "care", at: "raven-sick" },
+  { label: "Join the Swarm community, step by step", page: "join", at: "raven-community" },
   { label: "A first visit to Swarm Space", page: "join", at: "raven-visit" },
   { label: "Practise the visit with the crew", page: "join", at: "raven-practise" },
   { label: "A guide for the friend who hosts", page: "join", at: "raven-host" },

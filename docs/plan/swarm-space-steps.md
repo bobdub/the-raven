@@ -20,6 +20,26 @@
 
 **Not tried:** the live site with two people, real phones, two different home networks, voice, the 3D world, a locked wallet (read in the code: private messages wait until it's unlocked), and a guest without an account in a private project.
 
+## Joining the community, 26 December 2026, release 0.331
+
+The words in `community.ts` follow this. Same method: four separate browsers on one computer, a private connection server and made-up accounts. The live site was only asked for its front page, its sign-up address and its version, which was also 0.331.
+
+| Step | What happened |
+| --- | --- |
+| Sign up from the front page | Lands in the 3D world, asking for a character. **Cancel** there goes back to whatever page was open before Swarm Space |
+| Sign up at `/auth?signup=1&redirect=%2Fexplore` | Lands on **Explore**, with other people's posts about six seconds after pressing **Accept & Create Account** |
+| Finding people with no link and no friend | Worked by itself on **Swarm Mesh**. **People** listed everybody connected |
+| Mining | Starts by itself. **Node**, **Mining**, **Pause** is there; pressing it wasn't tried |
+| **Settings**, **Security** | The recovery link, **Download identity .md**, and the three others connected listed as holding the copy |
+| A new post | One arrived in under four seconds. An earlier one didn't arrive for several minutes, until the writer's page was reloaded |
+| First comment | Came from “Ξ Imagination”, which is Infinity, Swarm Space's own program |
+| A public project | **Join** made the newcomer a member at once, and a message in its chat arrived in under a second |
+| **Entangle** on a profile | Followed them, and asked them for Q Encryption too |
+| **Chat**, **Peers** | A private message showed as delivered |
+| Three dots, **Block User** | Their post was gone after reloading |
+
+**Not tried:** the live site with real people, real phones, different home networks, sending a comment (only writing one), and **Public Cells**, because none were online. The guide doesn't mention those. The connect link and the other steps above weren't tried again.
+
 ## For Swarm Space
 
 Nothing was changed there. Two things were seen:

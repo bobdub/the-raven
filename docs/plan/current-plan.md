@@ -48,7 +48,7 @@ A free, private app for adults, with the crew of *Dude, Where's My Wallet?* for 
 
 ### The build under way: parts A to D
 
-From 25 December 2026, while these four parts are being built, this split replaces the shared-files rule below for the files it names. bobdub chose suggestions 1 and 3 to 12 from [How The Raven could improve](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr). Numbers 2 (a way in for people who know nobody) and 13 (five people try it) are not being built.
+From 25 December 2026, while these four parts are being built, this split replaces the shared-files rule below for the files it names. bobdub chose suggestions 1 and 3 to 12 from [How The Raven could improve](https://claude.ai/artifact/3GYfmfTfZKJWuS4dwFBjNr). Number 13 (five people try it) is not being built. Number 2 (a way in for people who know nobody) wasn't chosen then, and the guide to the Swarm community now covers it (bobdub, 26 December 2026).
 
 | Part | Suggestions | Only this part edits |
 | --- | --- | --- |
@@ -105,6 +105,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] A way for fans to write crew stories and send them to bobdub, who chooses ([how it works](../fan-stories.md))
 - [x] Co-Pilot, Navigator and Life Support, three ways to help somebody new, on the Join page (bobdub, 25 December 2026). The words are new for The Raven
 - [x] Showing a friend a constellation by a name and shape, and never the goals behind it (bobdub, 25 December 2026). The words and shapes are Proposed
+- [x] A guide to joining the Swarm Space community, by yourself or with a friend, at the top of the Join page (bobdub, 26 December 2026). The words are new for The Raven
 - [x] Check the six new parts together, with a save from the version before, then publish
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)

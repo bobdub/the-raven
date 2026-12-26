@@ -202,7 +202,7 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
             )}
             {joining && (
               <li>
-                <strong>Join:</strong> how to visit Swarm Space with a friend.
+                <strong>Join:</strong> how to join Swarm Space, by yourself or with a friend.
               </li>
             )}
             {wallet && (
