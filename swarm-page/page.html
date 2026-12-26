@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Raven</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="The Raven is a free, private self-care app for adults: one small thing at a time, with the crew of Dude, Where's My Wallet? for company.">
+<meta name="keywords" content="The Raven, self-care, DWMW, Dude Where's My Wallet, Bob the Green Cat, crew, breathing, goals, wallet, bobdub">
+<style>
+:root { color-scheme: dark; --ink: #f6ead6; --soft: #cdb797; --amber: #f0a848; --line: #6b4f2e; --card: #231a14; --go: #6ee59a }
+* { box-sizing: border-box }
+body { margin: 0; overflow-wrap: anywhere; background: #120e0b; color: var(--ink); font: 1.0625rem/1.6 Inter, system-ui, sans-serif }
+.art { display: block; width: 100%; height: min(56.25vw, 62vh); object-fit: cover; object-position: 50% 40% }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem }
+h1, h2 { color: var(--amber); line-height: 1.15; text-wrap: balance }
+h1 { font-size: clamp(2.5rem, 9vw, 4rem); letter-spacing: -.02em; margin: 0 }
+h2 { font-size: 1.5rem; margin: 3rem 0 .75rem }
+p { margin: .75rem 0; max-width: 38rem }
+.lead { font-size: 1.25rem; line-height: 1.5 }
+.soft { color: var(--soft) }
+.board { margin: 1.75rem 0 0; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 14px }
+.board p { margin: 0 0 .75rem }
+.row { display: flex; flex-wrap: wrap; gap: .6rem }
+input, button { font: inherit; min-height: 3rem; border-radius: 10px }
+input { flex: 1 1 17rem; min-width: 0; width: 100%; padding: .5rem .6rem; font-size: 1rem; color: var(--ink); background: #120e0b; border: 1px solid var(--line) }
+button { flex: 0 1 auto; max-width: 100%; padding: .5rem 1.2rem; font-weight: 700; color: #0f2418; background: var(--go); border: 0; cursor: pointer }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px }
+.board .said { margin: .75rem 0 0; min-height: 1.6em }
+.scene { margin: 0; padding: 0; list-style: none }
+.scene li { display: flex; gap: 1rem; align-items: center; margin: .9rem 0 }
+.scene img { width: 4.5rem; height: 4.5rem; flex: none; border-radius: 50%; border: 2px solid var(--amber) }
+dl { margin: 0 }
+dt { font-weight: 700; margin-top: 1rem }
+dd { margin: 0; color: var(--soft) }
+.crew { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(6rem, 100%), 1fr)); gap: 1rem; margin: 1rem 0 0; padding: 0; list-style: none; text-align: center }
+.crew img { display: block; width: 100%; height: auto; border-radius: 12px; margin-bottom: .4rem }
+</style>
+</head>
+<body>
+<img class="art" src="art/ramp.webp" alt="The Raven, a dark ship with a beak and an amber eye, landed in a meadow at dusk. Bob the Green Cat walks down the ramp while the crew wait around her.">
+<main>
+<h1>The Raven</h1>
+<p class="lead">A self-care app for adults. You do one small thing at a time, and the crew of <em>Dude, Where’s My Wallet?</em> keep you company.</p>
+
+<div class="board">
+<p id="how">She opens in your ordinary web browser. Copy her address and paste it there.</p>
+<div class="row">
+<input id="address" readonly value="https://bobdub.github.io/the-raven/" aria-label="The Raven’s address" aria-describedby="how">
+<button type="button" id="copy">Copy address</button>
+</div>
+<p class="said soft" id="said" role="status"></p>
+</div>
+
+<h2>Getting out of bed</h2>
+<ul class="scene">
+<li><img src="art/roger.webp" alt=""><span><strong>Roger:</strong> Distance from bunk to floor: one bunk.</span></li>
+<li><img src="art/mike.webp" alt=""><span><strong>Mike:</strong> Dude. The floor’s right there. It’s pretty much waiting for you.</span></li>
+</ul>
+
+<h2>Three things to do aboard</h2>
+<p>Pick any of them, all of them or none.</p>
+<dl>
+<dt>My voyage</dt><dd>Look after yourself, one small thing at a time.</dd>
+<dt>Join the crew</dt><dd>Learn to use Swarm Space with a friend.</dd>
+<dt>Dude, Where’s My Wallet?</dt><dd>Learn about money by handling a practice wallet.</dd>
+</dl>
+
+<h2>Who’s aboard</h2>
+<ul class="crew">
+<li><img src="art/bob.webp" alt="">Bob the Green Cat</li>
+<li><img src="art/mike.webp" alt="">Mike</li>
+<li><img src="art/otto.webp" alt="">Captain Otto</li>
+<li><img src="art/roger.webp" alt="">Roger</li>
+<li><img src="art/edworthy.webp" alt="">Lord Edworthy</li>
+<li><img src="art/death.webp" alt="">Death</li>
+</ul>
+
+<h2>Before you board</h2>
+<p>The Raven is free. There’s no account to make, and what you write stays on your own device. If you miss a day, or a month, nothing is lost.</p>
+<p class="soft">The crew are made up. Mike’s wallet is still missing. The Raven is by bobdub and the DWMW crew, shared under CC BY 4.0.</p>
+</main>
+<script>
+document.getElementById('copy').addEventListener('click', function () {
+  var address = document.getElementById('address'), copied = false;
+  address.focus();
+  address.select();
+  address.setSelectionRange(0, address.value.length);
+  try { copied = document.execCommand('copy'); } catch (e) {}
+  document.getElementById('said').textContent = copied
+    ? 'Copied. Now paste it into your web browser.'
+    : 'The address is selected. Copy it, then paste it into your web browser.';
+});
+</script>
+</body>
+</html>
