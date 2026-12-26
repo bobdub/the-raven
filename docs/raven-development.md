@@ -719,6 +719,16 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `node scripts/voyage3-company-check.cjs`: 25 browser checks for company, with two players in two tabs: signals, asking, ten minutes, a star, a no, blocking, a reload, the pretend crewmates on a phone, and the cabin.
 - `node scripts/voyage1-check.cjs`: 25 browser checks against `vite preview` (Chromium with SwiftShader WebGL): boarding, first tick and crew lines, a double tap earning one star, the cabin extras opening one at a time, leaving and reloading, welcome back, the whole morning, one practice reward, the course persisting, the log and the cabin sharing a save, reset (and it sticking), a second member starting clean, a cold offline start of the log and the 3D dock, ticks offline, the no-WebGL fallback, 360 px, reduced motion, 200% text and a first tick from the phone cabin.
 
+## The page in Swarm Browser
+
+`swarm-page/the-raven.html` is a front page for The Raven, to publish as a Swarm Space site (`swarm://the-raven`). Asked for by bobdub on 26 December 2026.
+
+- It's a front page and not the app. A Swarm Space site is one file of at most 256 KB, with no network, saves or links out, and the app is over 9 MB and keeps people's stars in the browser. So the page gives the app's address to copy. The app stays at its own address, and nobody's save moves.
+- Edit `swarm-page/page.html` or the pictures in `swarm-page/art/`, then run `node scripts/swarm-page.cjs`. It puts the pictures inside the page and refuses one that is too big.
+- Publishing is by hand, from bobdub's own Swarm Space account: paste the built file into the HTML box at `/sites/edit`. A change here doesn't reach Swarm Space until somebody publishes it there again.
+- Tried in Swarm Space's own editor and preview, release 331, run locally in Chromium. Not yet tried in the installed Swarm Browser for Windows, Linux or Android.
+- Its words come from the app. The Roger and Mike lines are the ones for “Get out of bed”.
+
 ## Remaining work
 
 Moved to [the current plan](plan/current-plan.md#remaining-work), which has the only list. What this section said about the earlier game is kept below as history, not as work to do.
