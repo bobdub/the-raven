@@ -64,9 +64,9 @@ async function walk(screen, errors) {
   check(`${screen.name}: the menu comes before the page with the keyboard`, await nav.evaluate((n) => n.contains(document.activeElement)))
 
   await turnPage(page, "You")
-  if (!(await page.getByRole("button", { name: "The Sick Bay and reminders" }).count())) await turnPage(page, "More")
+  if (!(await page.getByRole("button", { name: "The Sick Bay: your people’s numbers, appointments and reminders" }).count())) await turnPage(page, "More")
   for (const d of await page.locator("details:not([open]) > summary", { hasText: "Find anything" }).all()) await d.click()
-  await press("The Sick Bay and reminders")
+  await press("The Sick Bay: your people’s numbers, appointments and reminders")
   const heading = page.locator("#raven-sick")
   await heading.waitFor()
   await page.waitForTimeout(200)

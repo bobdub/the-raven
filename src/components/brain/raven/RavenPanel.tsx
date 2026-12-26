@@ -463,7 +463,6 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         <MoodCheckIn voyage={voyage} onAction={onAction} motion={prefs.motion} />
         <Breathing onAction={onAction} motion={prefs.motion} />
         <Reflections voyage={voyage} onAction={onAction} motion={prefs.motion} draft={draft} onDraft={setDraft} />
-        <SickBay voyage={voyage} onAction={onAction} motion={prefs.motion} />
       </>
     ),
     crew: (
@@ -607,7 +606,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {scene.current?.announce ?? ""}
       </p>
 
-      {app && page === "today" && <RemindersNow voyage={voyage} onAction={onAction} />}
+      {app && page === home && <RemindersNow voyage={voyage} onAction={onAction} />}
       {(!app || page === "today") &&
         (resting ? <CompanyFirst motion={prefs.motion} onWrite={() => turnTo("crew")} onBreathe={() => turnTo("care")} onList={() => setListFor(low)} friend={<ReadOne voyage={voyage} label="Read something a friend wrote" />} /> : (
           <>
@@ -699,6 +698,8 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
       ) : (
         rest
       )}
+      {/* On every page, folded shut, and nothing else ever points at it (bobdub, 26 December 2026). */}
+      {app && <SickBay key={page} voyage={voyage} onAction={onAction} motion={prefs.motion} />}
       {!helpUp && <RealHelp />}
     </section>
     </HelpMoved.Provider>

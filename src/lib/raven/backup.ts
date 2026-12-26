@@ -112,7 +112,8 @@ const voyageShape = shape({
   sickBay: opt(
     shape({
       entries: list((x) => shape({ id: str, date: day, time: str })(x) && ((x as Obj).kind === "reading" ? shape({ what: str, value: str, unit: str })(x) : (x as Obj).kind === "note" && shape({ text: str, bother: opt(num) })(x))),
-      reminders: list(shape({ id: str, text: str, date: day, time: str, repeat: (x) => x === "once" || x === "day" || x === "week", seen: opt(str) })),
+      reminders: list(shape({ id: str, text: str, date: day, time: str, repeat: (x) => x === "once" || x === "day" || x === "week", seen: opt(str), who: opt(str) })),
+      people: opt(list(shape({ id: str, name: str, role: str, phone: str, note: str }))),
     }),
   ),
   doubloons: opt(
@@ -176,6 +177,7 @@ export function contents(v: Voyage): string {
   if (v.sky?.length) parts.push(count(v.sky.length, "constellation"))
   if (v.care?.reflections?.length) parts.push(count(v.care.reflections.length, "written page"))
   if (v.sickBay?.entries.length) parts.push(count(v.sickBay.entries.length, "Sick Bay note"))
+  if (v.sickBay?.people?.length) parts.push(count(v.sickBay.people.length, "person in the Sick Bay", "people in the Sick Bay"))
   const prizes = v.sailings?.filter((s) => s.home).length
   if (prizes) parts.push(count(prizes, "voyage prize"))
   if (v.friends?.buddies?.length) parts.push(count(v.friends.buddies.length, "buddy", "buddies"))
