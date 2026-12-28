@@ -6,6 +6,7 @@
  * needs an explicit tap on the prompt or the E key: walking into range never
  * boards on its own.
  */
+import { useSkin } from "./RavenLight"
 import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react"
 import { useFrame, useThree } from "@react-three/fiber"
 import { Html } from "@react-three/drei"
@@ -96,6 +97,7 @@ export function RavenDock({
     return () => window.removeEventListener("keydown", onKey)
   }, [status.lobby, active])
 
+  const { meadow } = useSkin()
   if (!status.lobby) return null
 
   return (
@@ -103,7 +105,7 @@ export function RavenDock({
       {/* Dock boards */}
       <mesh position={[0, 0.05, 0]} receiveShadow>
         <boxGeometry args={[3.2, 0.1, 2.2]} />
-        <meshStandardMaterial color="#6b4f35" />
+        <meshStandardMaterial color={meadow.wood} />
       </mesh>
       {/* Range ring, drawn at the same anchor the proximity check uses */}
       <mesh ref={ring} rotation-x={-Math.PI / 2} position={[0, 0.12, 0]}>
@@ -113,7 +115,7 @@ export function RavenDock({
       {/* Beacon post and lamp, emissive so it reads at night */}
       <mesh position={[-1.2, 0.7, 0.8]}>
         <cylinderGeometry args={[0.06, 0.08, 1.3, 8]} />
-        <meshStandardMaterial color="#2c2450" />
+        <meshStandardMaterial color={meadow.post} />
       </mesh>
       <mesh position={[-1.2, 1.45, 0.8]}>
         <sphereGeometry args={[0.16, 16, 12]} />
@@ -127,7 +129,7 @@ export function RavenDock({
       </group>
       <mesh position={[shipOffset[0], shipHeight / 2, shipOffset[1]]}>
         <cylinderGeometry args={[0.35 * shipScale * 0.1, radius * 0.9, shipHeight, 24, 1, true]} />
-        <meshBasicMaterial color="#ffb347" transparent opacity={0.08} depthWrite={false} side={2} toneMapped={false} />
+        <meshBasicMaterial color="#ffb347" transparent opacity={0.22} depthWrite={false} side={2} toneMapped={false} />
       </mesh>
       {active && <Html position={[0, 2.8, 0]} center zIndexRange={[20, 0]}>
         <div style={promptStyle}>
@@ -151,35 +153,34 @@ export function RavenDock({
  * by its amber lights at night.
  */
 export function RavenMiniature() {
-  const hull = "#191512"
-  const plate = "#2a221b"
+  const [hull, plate] = useSkin().meadow.hull
   const amber = "#ffb347"
   return (
     <group scale={1.05} rotation-y={Math.PI / 6} name="raven-miniature">
       {/* Long low hull */}
       <mesh scale={[1.6, 0.42, 0.55]}>
         <sphereGeometry args={[0.6, 24, 16]} />
-        <meshStandardMaterial color={hull} metalness={0.55} roughness={0.45} />
+        <meshStandardMaterial color={hull} metalness={0.1} roughness={0.6} />
       </mesh>
       {/* Overlapping feather plates along the back */}
       {Array.from({ length: 6 }, (_, i) => (
         <mesh key={i} position={[0.55 - i * 0.24, 0.2, 0]} rotation-z={-0.25} scale={[1, 0.25, 0.9]}>
           <sphereGeometry args={[0.22, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2]} />
-          <meshStandardMaterial color={i % 2 ? plate : hull} metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color={i % 2 ? plate : hull} metalness={0.1} roughness={0.6} />
         </mesh>
       ))}
       {/* Head and hooked beak */}
       <mesh position={[0.95, 0.06, 0]} scale={[1, 0.7, 0.7]}>
         <sphereGeometry args={[0.26, 16, 12]} />
-        <meshStandardMaterial color={hull} metalness={0.55} roughness={0.45} />
+        <meshStandardMaterial color={hull} metalness={0.1} roughness={0.6} />
       </mesh>
       <mesh position={[1.3, -0.02, 0]} rotation-z={-Math.PI / 2 - 0.35}>
         <coneGeometry args={[0.13, 0.55, 12]} />
-        <meshStandardMaterial color={plate} metalness={0.6} roughness={0.35} />
+        <meshStandardMaterial color={plate} metalness={0.1} roughness={0.55} />
       </mesh>
       <mesh position={[1.52, -0.14, 0]} rotation-z={-0.9}>
         <coneGeometry args={[0.05, 0.16, 8]} />
-        <meshStandardMaterial color={plate} metalness={0.6} roughness={0.35} />
+        <meshStandardMaterial color={plate} metalness={0.1} roughness={0.55} />
       </mesh>
       {/* Amber eye on each side */}
       {[-1, 1].map((s) => (
@@ -192,7 +193,7 @@ export function RavenMiniature() {
       {[-1, 1].map((s) => (
         <mesh key={`w${s}`} position={[-0.2, -0.05, s * 0.55]} rotation-y={s * 0.5} scale={[1, 0.08, 1]}>
           <boxGeometry args={[0.9, 0.5, 0.55]} />
-          <meshStandardMaterial color={plate} metalness={0.55} roughness={0.45} />
+          <meshStandardMaterial color={plate} metalness={0.1} roughness={0.6} />
         </mesh>
       ))}
       {/* Rows of small amber windows */}
@@ -215,9 +216,9 @@ export function RavenMiniature() {
 
 const promptStyle: CSSProperties = {
   font: "15px system-ui, sans-serif",
-  color: "#ece8f7",
-  background: "rgba(26,20,48,0.92)",
-  border: "1px solid #332a52",
+  color: "var(--raven-ink)",
+  background: "var(--raven-bar)",
+  border: "1px solid var(--raven-edge)",
   borderRadius: 10,
   padding: "8px 12px",
   width: "max-content",

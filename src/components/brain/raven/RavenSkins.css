@@ -1,0 +1,214 @@
+/* The Raven · skins: the ship's colours, one set for each look somebody can choose (skins.ts).
+   The first is the one everybody starts with. bobdub asked for a lighter, airier feeling after
+   the ship in Swarm Space, and passed on the idea of skins (28 December 2026).
+   Words stand out from what is behind them by at least 4.5 to 1 in every skin, and stars by 3 to 1:
+   scripts/skins-check.cjs measures it. */
+:root {
+  /* Morning */
+  color-scheme: light;
+  --raven-bg: #f9f3e7;
+  --raven-card: #fffdf8;
+  --raven-edge: #dfcdaa;
+  --raven-line: #96764a;
+  --raven-soft: #f8edd8;
+  --raven-soft-2: #f0dfbf;
+  --raven-on: #ffe3a8;
+  --raven-ink: #2c2118;
+  --raven-muted: #67543d;
+  --raven-amber: #8a4b00;
+  --raven-accent: #1f7a4d;
+  --raven-go: #86e5ac;
+  --raven-focus: #1f5fae;
+  --raven-card-top: #fffefb;
+  --raven-bar-app: #fffaf0;
+  --raven-well: #fbf5e9;
+  --raven-go-hover: #a9f0c4;
+  --raven-danger: #fde3dd;
+  --raven-danger-line: #b23a3a;
+  --raven-warn: #c2482a;
+  --raven-mine: #cdeedb;
+  --raven-breath: #eafaf0;
+  --raven-breath-2: #a8e2c2;
+  --raven-right: #2f8a4c;
+  --raven-sky: #e3f0fb;
+  --raven-sky-2: #f3f8fd;
+  --raven-sky-line: #5b83ba;
+  --raven-sky-shape: #4a78b5;
+  --raven-sky-hover: #d7e7f7;
+  --raven-sky-on: #cfe2f7;
+  --raven-post: #f6eafa;
+  --raven-post-line: #9a5fb5;
+  --raven-sail: #e6f0fb;
+  --raven-sail-line: #4f76c4;
+  --raven-ember-line: #c0632a;
+  --raven-company-line: #9a6a24;
+  --raven-today: #c25a00;
+  --raven-mark: #c98a12;
+  --raven-star-green: #249352;
+  --raven-star-silver: #7f8aa1;
+  --raven-star-gold: #b87f00;
+  --raven-star-cluster: #3a7bc8;
+  --raven-star-pollen: #c27a00;
+  --raven-star-spell: #8457d0;
+  --raven-star-flask: #a5672c;
+  --raven-star-mispriced: #1d8a9f;
+  --raven-star-friend: #cf5a2e;
+  --raven-star-day: #a86f00;
+  --raven-moss: #e4efd6;
+  --raven-moss-2: #f3f8ec;
+  --raven-moss-line: #5f8040;
+  --raven-brass: #f8e3b0;
+  --raven-brass-2: #fff6de;
+  --raven-brass-line: #a87412;
+  --raven-patch-ink: #5a3108;
+  --raven-patch: #ffd9a0;
+  --raven-patch-navigator: #c6e6f2;
+  --raven-patch-life: #d3ebc6;
+  --raven-outside: #dcecf6;
+  --raven-dawn-glow: #ffe2b8;
+  --raven-dawn-1: #8cc6ec;
+  --raven-dawn-2: #cfe8f6;
+  --raven-dawn-3: #fdf0dc;
+  --raven-field: #fff;
+  --raven-sky-button: #fff;
+  --raven-veil: rgba(249, 243, 231, 0.94);
+  --raven-sheet: rgba(255, 252, 245, 0.93);
+  --raven-log: rgba(249, 243, 231, 0.98);
+  --raven-bar: rgba(255, 250, 240, 0.96);
+  --raven-pad: rgba(255, 250, 240, 0.88);
+  --raven-pad-line: #96764a;
+}
+
+/* The first colours The Raven had: dark plates and amber lamps. */
+:root[data-raven-skin="lamplight"] {
+  color-scheme: dark;
+  --raven-bg: #120e0b;
+  --raven-card: #1f1914;
+  --raven-edge: #4a3a26;
+  --raven-line: #7d6240;
+  --raven-soft: #2d241a;
+  --raven-soft-2: #3a2e20;
+  --raven-on: #5a4322;
+  --raven-ink: #f6ecd9;
+  --raven-muted: #d2bf9f;
+  --raven-amber: #e9a94c;
+  --raven-accent: #6fe39a;
+  --raven-go: #6fe39a;
+  --raven-focus: #ffd166;
+  --raven-card-top: #241d16;
+  --raven-bar-app: #1a140f;
+  --raven-well: #15100c;
+  --raven-go-hover: #8cf0b2;
+  --raven-danger: #6e2222;
+  --raven-danger-line: #c25b5b;
+  --raven-warn: #ff9d80;
+  --raven-mine: #35684a;
+  --raven-breath: #35684a;
+  --raven-breath-2: #1d3a2b;
+  --raven-right: #7fbf8a;
+  --raven-sky: #161a2c;
+  --raven-sky-2: #120f1c;
+  --raven-sky-line: #6f8fbd;
+  --raven-sky-shape: #8fb4e8;
+  --raven-sky-hover: #28304f;
+  --raven-sky-on: #33406a;
+  --raven-post: #2f2136;
+  --raven-post-line: #c9a0dc;
+  --raven-sail: #1d2438;
+  --raven-sail-line: #6d8fd6;
+  --raven-ember-line: #b8622c;
+  --raven-company-line: #b98a4a;
+  --raven-today: #fff3cf;
+  --raven-mark: #ffd166;
+  --raven-star-green: #4cd07d;
+  --raven-star-silver: #d9dde8;
+  --raven-star-gold: #ffcf4a;
+  --raven-star-cluster: #8fc4ff;
+  --raven-star-pollen: #ffb02e;
+  --raven-star-spell: #b993ff;
+  --raven-star-flask: #e8b98a;
+  --raven-star-mispriced: #7fd6e8;
+  --raven-star-friend: #ff9f7a;
+  --raven-star-day: #ffd166;
+  --raven-moss: #2c3b1e;
+  --raven-moss-2: #1a2612;
+  --raven-moss-line: #7fa05f;
+  --raven-brass: #4a3512;
+  --raven-brass-2: #2a1d08;
+  --raven-brass-line: #d9a441;
+  --raven-patch-ink: #fff4dc;
+  --raven-patch: #7a4312;
+  --raven-patch-navigator: #1d4a5c;
+  --raven-patch-life: #355a2c;
+  --raven-outside: #0a0806;
+  --raven-dawn-glow: #8a6470;
+  --raven-dawn-1: #28235a;
+  --raven-dawn-2: #37307c;
+  --raven-dawn-3: #241f4a;
+  --raven-field: #16110d;
+  --raven-sky-button: #1b2138;
+  --raven-veil: rgba(10, 7, 16, 0.85);
+  --raven-sheet: rgba(14, 10, 26, 0.8);
+  --raven-log: rgba(18, 14, 11, 0.94);
+  --raven-bar: rgba(18, 14, 11, 0.92);
+  --raven-pad: rgba(26, 20, 48, 0.8);
+  --raven-pad-line: #332a52;
+}
+
+/* Violet and silver, after the Memory Garden. */
+:root[data-raven-skin="garden"] {
+  --raven-bg: #f5f0fa;
+  --raven-card: #fefcff;
+  --raven-card-top: #ffffff;
+  --raven-edge: #d8cce8;
+  --raven-line: #83719f;
+  --raven-soft: #efe6f8;
+  --raven-soft-2: #e2d4f1;
+  --raven-on: #e0c9fa;
+  --raven-ink: #281f38;
+  --raven-muted: #5c4f73;
+  --raven-amber: #6c3aa0;
+  --raven-focus: #1f5fae;
+  --raven-bar-app: #fbf7ff;
+  --raven-well: #f7f2fc;
+  --raven-outside: #e6dcf5;
+  --raven-dawn-glow: #ffdcea;
+  --raven-dawn-1: #a99be2;
+  --raven-dawn-2: #d9cdf3;
+  --raven-dawn-3: #fbe9f2;
+  --raven-veil: rgba(245, 240, 250, 0.94);
+  --raven-sheet: rgba(254, 252, 255, 0.93);
+  --raven-log: rgba(245, 240, 250, 0.98);
+  --raven-bar: rgba(252, 249, 255, 0.96);
+  --raven-pad: rgba(252, 249, 255, 0.88);
+  --raven-pad-line: #83719f;
+}
+
+/* Glass, moss and pale water, after the Sea of Green. */
+:root[data-raven-skin="sea"] {
+  --raven-bg: #edf6f1;
+  --raven-card: #fbfefc;
+  --raven-card-top: #ffffff;
+  --raven-edge: #c3dcd0;
+  --raven-line: #5b8573;
+  --raven-soft: #dff0e8;
+  --raven-soft-2: #cbe4d9;
+  --raven-on: #b9ebd6;
+  --raven-ink: #17292a;
+  --raven-muted: #43605a;
+  --raven-amber: #0f6257;
+  --raven-focus: #1f5fae;
+  --raven-bar-app: #f6fcf9;
+  --raven-well: #f0f8f4;
+  --raven-outside: #d3ece8;
+  --raven-dawn-glow: #fff3c9;
+  --raven-dawn-1: #7cc9cf;
+  --raven-dawn-2: #c4e9e4;
+  --raven-dawn-3: #f1f8e2;
+  --raven-veil: rgba(237, 246, 241, 0.94);
+  --raven-sheet: rgba(251, 254, 252, 0.93);
+  --raven-log: rgba(237, 246, 241, 0.98);
+  --raven-bar: rgba(247, 253, 250, 0.96);
+  --raven-pad: rgba(247, 253, 250, 0.88);
+  --raven-pad-line: #5b8573;
+}

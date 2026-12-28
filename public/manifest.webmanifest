@@ -6,8 +6,8 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#120e0b",
-  "theme_color": "#120e0b",
+  "background_color": "#f9f3e7",
+  "theme_color": "#f9f3e7",
   "icons": [
     {
       "src": "icons/raven-192.png",

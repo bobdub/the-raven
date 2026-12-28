@@ -11,7 +11,7 @@
 .raven-stories__form > * { margin: 0; min-width: 0; }
 .raven-stories__form > button { justify-self: start; }
 .raven-panel .raven-stories__form textarea, .raven-panel .raven-stories__form input, .raven-panel .raven-stories__form select { width: 100%; max-width: 100%; box-sizing: border-box; font: inherit; min-height: 44px; }
-.raven-panel .raven-stories__form textarea { padding: 0.625rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; background: #17110c; color: var(--raven-ink); }
+.raven-panel .raven-stories__form textarea { padding: 0.625rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; background: var(--raven-field); color: var(--raven-ink); }
 .raven-panel .raven-stories__form input[type="file"] { background: none; color: inherit; border: 0; padding-inline: 0; }
 .raven-stories__scene { min-width: 0; margin: 0.75rem 0; padding: 0.25rem 0.75rem 0.75rem; border: 1px solid var(--raven-edge); border-radius: 0.5rem; }
 .raven-stories__scene > legend { padding: 0 0.375rem; font-weight: 600; color: var(--raven-amber); }
@@ -28,6 +28,6 @@
 .raven-stories__end { font-style: italic; text-align: center; }
 .raven-stories__tick { display: flex; gap: 0.75rem; align-items: flex-start; padding: 0.5rem 0; min-height: 2.75rem; box-sizing: border-box; cursor: pointer; }
 .raven-panel .raven-stories__tick input { flex: none; width: 1.5rem; height: 1.5rem; min-height: 0; margin: 0; }
-.raven-stories__desk { display: block; box-sizing: border-box; min-height: 2.75rem; margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: var(--raven-accent); color: #0d2516; font-weight: 700; font-size: 1.125rem; text-align: center; text-decoration: none; }
+.raven-stories__desk { display: block; box-sizing: border-box; min-height: 2.75rem; margin: 0 0 0.75rem; padding: 0.625rem 0.875rem; border-radius: 0.5rem; background: var(--raven-go); border: 1px solid var(--raven-accent); color: #0d2516; font-weight: 700; font-size: 1.125rem; text-align: center; text-decoration: none; }
 .raven-stories__words { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.9375rem; user-select: all; }
 .raven-stories a:not(.raven-stories__desk) { color: var(--raven-amber); }

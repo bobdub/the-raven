@@ -1,7 +1,9 @@
 /**
- * The Raven · the meadow you arrive in, at dusk. The Raven hovers over a dock
+ * The Raven · the meadow you arrive in, in the light of the skin
+ * the person has chosen (skins.ts). The Raven hovers over a dock
  * by the water with her beam down to the beacon, as bobdub's screenshots of
- * 21 December 2026 show it. Bob walks there with you.
+ * 21 December 2026 show it. It was dusk there until bobdub asked for a lighter,
+ * airier feeling on 28 December 2026. Bob walks there with you.
  *
  * Its own small scene: it needs no village, server or other players. Walking is
  * optional, because the page always has a button that goes straight aboard.
@@ -11,6 +13,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { Vector3, type Group, type PerspectiveCamera } from "three"
 import type { WalkDir } from "./RavenCabin"
 import { RavenDock } from "./RavenDock"
+import { useSkin } from "./RavenLight"
 
 const DOCK: [number, number] = [-5, -50]
 const SPEED = 9
@@ -19,11 +22,12 @@ const EDGE = { minX: -9, maxX: 26, minZ: -56, maxZ: 6 }
 
 export default function RavenMeadow({ onBoard, held, motion }: { onBoard: () => void; held: MutableRefObject<Set<WalkDir>>; motion: boolean }) {
   const bob = useRef(new Vector3(0, 0, 0))
+  const { meadow } = useSkin()
   return (
     <Canvas className="raven-meadow" gl={{ alpha: true }} camera={{ position: [0, 2.6, 6], fov: 55, far: 400 }}>
-      <fog attach="fog" args={["#2c2748", 45, 190]} />
-      <ambientLight intensity={1.1} color="#8a80c8" />
-      <directionalLight position={[60, 14, 10]} intensity={1.5} color="#ffc0a0" />
+      <fog attach="fog" args={[meadow.fog, 55, 210]} />
+      <ambientLight intensity={meadow.light[0]} color={meadow.light[1]} />
+      <directionalLight position={[40, 40, 30]} intensity={meadow.sun[0]} color={meadow.sun[1]} />
       <Ground />
       <Growth />
       <Walker at={bob} held={held} motion={motion} />
@@ -62,8 +66,8 @@ function Walker({ at, held, motion }: { at: MutableRefObject<Vector3>; held: Mut
     cam.position.set(p.x, 2.6, p.z + 6)
     cam.lookAt(p.x, 6.2, p.z - 20)
   })
-  const fur = "#2f9a3c"
-  const dark = "#23782f"
+  const fur = "#4bb04f"
+  const dark = "#35903e"
   return (
     <group ref={cat} name="bob-walking">
       <mesh position={[0, 0.55, 0]}>
@@ -102,40 +106,41 @@ function Walker({ at, held, motion }: { at: MutableRefObject<Vector3>; held: Mut
 
 /** Grass with earth showing through, a strip of sand, and the sea beyond the dock. */
 function Ground() {
+  const { meadow } = useSkin()
   const patches = useMemo(() => scatter(90, 5, [-14, 45], [-75, 8]), [])
   return (
     <group name="meadow-ground">
       <mesh rotation-x={-Math.PI / 2} position={[0, -0.02, -60]}>
         <planeGeometry args={[500, 320]} />
-        <meshStandardMaterial color="#1f4a26" roughness={1} />
+        <meshStandardMaterial color={meadow.grass[0]} roughness={1} />
       </mesh>
       {patches.map(([x, z, r], i) => (
         <mesh key={i} rotation={[-Math.PI / 2, 0, r * 3]} position={[x, 0, z]} scale={[1 + r * 1.6, 0.5 + r * 0.5, 1]}>
           <circleGeometry args={[0.55, 10]} />
-          <meshStandardMaterial color={i % 3 ? "#3a3a22" : "#285a2c"} roughness={1} />
+          <meshStandardMaterial color={i % 3 ? meadow.grass[1] : meadow.grass[2]} roughness={1} />
         </mesh>
       ))}
       {/* The shore runs away past the dock on the left */}
       <group rotation-y={-0.12} position={[-14, 0, -50]}>
         <mesh rotation-x={-Math.PI / 2} position={[-2, 0.01, 0]}>
           <planeGeometry args={[9, 260]} />
-          <meshStandardMaterial color="#5a4a34" roughness={1} />
+          <meshStandardMaterial color={meadow.sand} roughness={1} />
         </mesh>
         <mesh rotation-x={-Math.PI / 2} position={[-105, 0.03, 0]}>
           <planeGeometry args={[200, 320]} />
-          <meshStandardMaterial color="#3d5a9a" roughness={0.35} metalness={0.2} />
+          <meshStandardMaterial color={meadow.water} roughness={0.35} metalness={0.2} />
         </mesh>
       </group>
       {/* A jetty out over the water from the dock */}
       <group position={[DOCK[0] - 9, 0, DOCK[1]]}>
         <mesh position={[0, 0.12, 0]}>
           <boxGeometry args={[16, 0.1, 1.8]} />
-          <meshStandardMaterial color="#5a4230" />
+          <meshStandardMaterial color={meadow.wood} />
         </mesh>
         {Array.from({ length: 9 }, (_, i) => (
           <mesh key={i} position={[-8 + i * 2, 0.4, -0.85]}>
             <boxGeometry args={[0.12, 0.9, 0.12]} />
-            <meshStandardMaterial color="#3a2a20" />
+            <meshStandardMaterial color={meadow.post} />
           </mesh>
         ))}
       </group>
@@ -148,6 +153,7 @@ const PINES: ReadonlyArray<[number, number, number]> = [
 ]
 
 function Growth() {
+  const { meadow } = useSkin()
   const puffs = useMemo(() => scatter(26, 11, [-9, 26], [-44, 0]).filter(([x, z]) => Math.hypot(x, z) > 3), [])
   return (
     <group name="meadow-growth">
@@ -155,12 +161,12 @@ function Growth() {
         <group key={i} position={[x, 0, z]} scale={s}>
           <mesh position={[0, 1.1, 0]}>
             <cylinderGeometry args={[0.2, 0.26, 2.2, 8]} />
-            <meshStandardMaterial color="#4a3524" roughness={1} />
+            <meshStandardMaterial color={meadow.trunk} roughness={1} />
           </mesh>
           {[[2.7, 1.5, 2.2], [3.9, 1.1, 1.9]].map(([y, r, h]) => (
             <mesh key={y} position={[0, y, 0]}>
               <coneGeometry args={[r, h, 8]} />
-              <meshStandardMaterial color="#5a5f86" roughness={0.95} flatShading />
+              <meshStandardMaterial color={meadow.pine} roughness={0.95} flatShading />
             </mesh>
           ))}
         </group>
@@ -169,7 +175,7 @@ function Growth() {
         i % 3 === 2 ? (
           <mesh key={i} position={[x, 0.18, z]}>
             <coneGeometry args={[0.07, 0.36, 6]} />
-            <meshStandardMaterial color="#8a80b8" />
+            <meshStandardMaterial color={meadow.spike} />
           </mesh>
         ) : (
           <group key={i} position={[x, 0, z]}>
@@ -187,7 +193,7 @@ function Growth() {
       {[[28, -26, 1.4], [13, -45, 0.8]].map(([x, z, s]) => (
         <mesh key={x} position={[x, 0.3 * s, z]} scale={[1.5 * s, 0.7 * s, s]}>
           <dodecahedronGeometry args={[1, 0]} />
-          <meshStandardMaterial color="#2c2a3c" roughness={1} flatShading />
+          <meshStandardMaterial color={meadow.rock} roughness={1} flatShading />
         </mesh>
       ))}
     </group>

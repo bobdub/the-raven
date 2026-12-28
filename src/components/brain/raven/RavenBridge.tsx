@@ -2,8 +2,8 @@
  * The Raven · the control room (Voyage 2).
  *
  * After `bridge-crew.webp` and `bridge-portal.webp` in the art pack: a wide
- * window onto open space, a long console of amber screens, Captain Otto's
- * chair with its two control sticks, dark plated walls and amber strip light.
+ * window onto the morning, a long console of amber screens, Captain Otto's
+ * chair with its two control sticks, pale panels, timber ribs and a glass roof.
  * Against the right wall stands Botty's old sea chest, SAFE stencilled on the
  * lid. The brass key from under the tavern floorboard opens it; inside is the
  * star book.
@@ -26,10 +26,8 @@ import { Botty } from "./RavenBotty"
 import { Robert } from "./RavenRobert"
 import { Mike } from "./RavenMike"
 import { TavernDoor } from "./RavenTavernDoor"
+import { Daylight, GlassRoof, useSkin, useSky } from "./RavenLight"
 
-const METAL = "#1d1813"
-const PLATE = "#2a221a"
-const RIB = "#3a2e22"
 const AMBER = "#e9a94c"
 const BRASS = "#d9a84a"
 
@@ -48,10 +46,7 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
   const dim = pressed === "dim"
   return (
     <group name="raven-bridge">
-      <color attach="background" args={["#05040a"]} />
-      <ambientLight intensity={dim ? 0.3 : 1.0} color="#f0d9b5" />
-      <hemisphereLight args={["#ffe2b0", "#1a1208", dim ? 0.15 : 0.5]} />
-      <pointLight position={[0, 2.9, 0.5]} intensity={dim ? 1.6 : 7} distance={11} decay={1.6} color="#ffd9a0" />
+      <Daylight dim={dim} />
       <Shell />
       <Pickable onPick={() => pick({ kind: "look", target: "bridge" })}>
         <Window animate={animate} />
@@ -138,12 +133,13 @@ export function BridgeRoom({ scene, animate, pick, tavernOpen }: { scene: CabinS
 
 /** A ship's door set in an angled bulkhead at the port (-1) or starboard (1) end of the console, with a lamp over it. */
 function CornerDoor({ side, sign, lamp, teleporter }: { side: -1 | 1; sign: string; lamp: string | null; teleporter?: { green: boolean; animate: boolean } }) {
+  const { ship } = useSkin()
   return (
     <group position={[side * 2.0, 0, -1.0]} rotation-y={-side * DOOR_ANGLE} name={`door-${sign.toLowerCase()}`}>
       {/* The bulkhead runs from the door's inner edge out to the side wall */}
       <mesh position={[side * 0.17, 1.7, -0.06]}>
         <boxGeometry args={[1.45, 3.4, 0.06]} />
-        <meshStandardMaterial color={PLATE} metalness={0.5} roughness={0.55} />
+        <meshStandardMaterial color={ship.panel2} roughness={0.75} />
       </mesh>
       {teleporter ? (
         <TavernDoor sign={sign} {...teleporter} />
@@ -161,30 +157,32 @@ function CornerDoor({ side, sign, lamp, teleporter }: { side: -1 | 1; sign: stri
   )
 }
 
-/** Dark plated walls, ribs and amber strip light, like the cabin but wider. */
+/** Pale panels, ribs, amber strip light and a glass roof, like the cabin but wider. */
 function Shell() {
+  const { ship } = useSkin()
   return (
     <group name="bridge-shell">
+      <GlassRoof radius={2.55} squash={0.85} base={1.0} from={WINDOW_Z + 0.1} to={5.2} />
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0.8]}>
         <planeGeometry args={[5.2, 9]} />
-        <meshStandardMaterial color="#231b14" roughness={0.85} />
+        <meshStandardMaterial color={ship.floor} roughness={0.85} />
       </mesh>
       {[-1.5, -0.5, 0.5, 1.5].map((x) => (
         <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.004, 0.8]}>
           <planeGeometry args={[0.03, 9]} />
-          <meshBasicMaterial color="#2c241b" />
+          <meshBasicMaterial color={ship.seam} />
         </mesh>
       ))}
       <mesh position={[0, 1.7, 0.8]}>
         <boxGeometry args={[5.2, 3.6, 9]} />
-        <meshStandardMaterial color={METAL} side={1} metalness={0.4} roughness={0.7} />
+        <meshStandardMaterial color={ship.wall} side={1} roughness={0.8} />
       </mesh>
       {[-2.58, 2.58].map((x) => (
         <group key={x}>
           {Array.from({ length: 7 }, (_, i) => (
             <mesh key={i} position={[x * 0.995, 1.5, -2.6 + i * 1.05]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
               <planeGeometry args={[1.0, 2.6]} />
-              <meshStandardMaterial color={i % 2 ? PLATE : "#241d16"} metalness={0.5} roughness={0.55} />
+              <meshStandardMaterial color={i % 2 ? ship.panel2 : ship.panel} roughness={0.75} />
             </mesh>
           ))}
           <mesh position={[x * 0.99, 0.35, 0.8]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
@@ -196,54 +194,17 @@ function Shell() {
       {[-2.6, 0.9, 3.4].map((z) => (
         <mesh key={z} position={[0, 1.0, z]} scale={[1, 0.85, 1]}>
           <torusGeometry args={[2.55, 0.07, 6, 40, Math.PI]} />
-          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color={ship.rib} roughness={0.65} />
         </mesh>
       ))}
     </group>
   )
 }
 
-/** A field of stars, drawn once. */
-function starfield(): CanvasTexture {
-  const c = document.createElement("canvas")
-  c.width = 1024
-  c.height = 512
-  const g = c.getContext("2d")!
-  const grad = g.createLinearGradient(0, 0, 1024, 512)
-  grad.addColorStop(0, "#05040f")
-  grad.addColorStop(0.5, "#0d0a22")
-  grad.addColorStop(1, "#05040f")
-  g.fillStyle = grad
-  g.fillRect(0, 0, 1024, 512)
-  // A faint band of the galaxy, as in the art pack
-  g.globalAlpha = 0.07
-  g.filter = "blur(24px)"
-  for (let i = 0; i < 40; i++) {
-    g.fillStyle = i % 2 ? "#6b4ab0" : "#c08ad8"
-    g.beginPath()
-    g.ellipse(500 + i * 12, 120 + i * 2, 120, 26, -0.25, 0, Math.PI * 2)
-    g.fill()
-  }
-  g.globalAlpha = 1
-  g.filter = "none"
-  let seed = 7
-  const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647)
-  for (let i = 0; i < 520; i++) {
-    const r = rnd() < 0.93 ? 0.6 + rnd() : 1.6 + rnd()
-    g.fillStyle = rnd() < 0.15 ? "#ffd98a" : "#e8ecff"
-    g.beginPath()
-    g.arc(rnd() * 1024, rnd() * 512, r, 0, Math.PI * 2)
-    g.fill()
-  }
-  const t = new CanvasTexture(c)
-  t.colorSpace = SRGBColorSpace
-  return t
-}
-
 /** The wide window, its frame, and now and then an umbrella drifting by. */
 function Window({ animate }: { animate: boolean }) {
-  const stars = useMemo(starfield, [])
-  useEffect(() => () => stars.dispose(), [stars])
+  const { ship } = useSkin()
+  const sky = useSky(true)
   const umbrella = useRef<Group>(null)
   useFrame(({ clock }) => {
     const u = umbrella.current
@@ -263,7 +224,7 @@ function Window({ animate }: { animate: boolean }) {
       {/* Just inside the room's outer shell, behind the frame */}
       <mesh position={[0, 1.95, WINDOW_Z - 0.25]}>
         <planeGeometry args={[5.2, 3.6]} />
-        <meshBasicMaterial map={stars} toneMapped={false} />
+        <meshBasicMaterial map={sky} toneMapped={false} />
       </mesh>
       {/* Frame: a dark wall with a wide opening, and struts across it */}
       {[
@@ -274,13 +235,13 @@ function Window({ animate }: { animate: boolean }) {
       ].map(([x, y, w, h], i) => (
         <mesh key={i} position={[x, y, WINDOW_Z]}>
           <boxGeometry args={[w, h, 0.12]} />
-          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.45} />
+          <meshStandardMaterial color={ship.rib} roughness={0.65} />
         </mesh>
       ))}
       {[-0.85, 0.85].map((x) => (
         <mesh key={x} position={[x, 2.15, WINDOW_Z]} rotation-z={x < 0 ? -0.08 : 0.08}>
           <boxGeometry args={[0.1, 2.4, 0.1]} />
-          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.45} />
+          <meshStandardMaterial color={ship.rib} roughness={0.65} />
         </mesh>
       ))}
       <mesh position={[0, 3.18, WINDOW_Z + 0.07]}>
@@ -395,6 +356,7 @@ function screenTexture(kind: number): CanvasTexture {
 
 /** The long console under the window, its amber screens and the three job lamps. */
 function Console({ lamps, animate, paws, dim }: { lamps: number; animate: boolean; paws: boolean; dim: boolean }) {
+  const { ship } = useSkin()
   const screens = useMemo(() => [0, 1, 2, 3, 4].map(screenTexture), [])
   useEffect(() => () => screens.forEach((t) => t.dispose()), [screens])
   const lampRefs = useRef<(Mesh | null)[]>([])
@@ -409,11 +371,11 @@ function Console({ lamps, animate, paws, dim }: { lamps: number; animate: boolea
     <group position={[0, 0, WINDOW_Z + 0.75]} name="console">
       <mesh position={[0, 0.5, 0]}>
         <boxGeometry args={[4.6, 1.0, 0.9]} />
-        <meshStandardMaterial color="#1a1510" metalness={0.6} roughness={0.45} />
+        <meshStandardMaterial color={ship.cabinet} roughness={0.7} />
       </mesh>
       <mesh position={[0, 1.02, 0.15]} rotation-x={-0.5}>
         <boxGeometry args={[4.6, 0.06, 0.8]} />
-        <meshStandardMaterial color="#2b2219" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color="#8f6640" roughness={0.6} />
       </mesh>
       {screens.map((tex, i) => (
         <mesh key={i} position={[-1.7 + i * 0.85, 1.06, 0.16]} rotation-x={-0.5}>
@@ -505,7 +467,7 @@ function ButtonPanel({ pressed }: { pressed?: string }) {
     <group position={[-0.72, 0, 0.75]} rotation-y={0.25} name="button-panel" userData={{ pressed }}>
       <mesh position={[0, 0.37, 0]}>
         <cylinderGeometry args={[0.04, 0.12, 0.74, 12]} />
-        <meshStandardMaterial color="#2b2219" metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color="#8f6640" roughness={0.6} />
       </mesh>
       <group position={[0, 0.78, 0]} rotation-x={-0.55}>
         <mesh>
@@ -697,7 +659,7 @@ function CreatorRack() {
     <group position={[-1.72, 0, 0.75]} rotation-y={Math.PI / 2 - 0.45} name="creator-rack">
       <mesh position={[0, 0.5, -0.12]}>
         <boxGeometry args={[1.3, 1.0, 0.04]} />
-        <meshStandardMaterial color="#2e2017" roughness={0.85} />
+        <meshStandardMaterial color="#b98a5a" roughness={0.85} />
       </mesh>
       {[0.03, 0.98].map((y) => (
         <mesh key={y} position={[0, y, 0]}>

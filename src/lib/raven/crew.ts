@@ -16,6 +16,7 @@
  * - Repeat days get different lines (`doneMore`), so a routine never turns
  *   into the same congratulation.
  */
+import type { SkinId } from "./skins"
 import { PRACTICE_REWARD_LABEL, progress } from "./rewards"
 import { catalogueQuest } from "./questCatalogue"
 import {
@@ -47,6 +48,8 @@ export interface CrewPrefs {
   quiet?: boolean
   /** The whole list, not one task at a time. */
   list?: boolean
+  /** How the ship looks (skins.ts). */
+  skin?: SkinId
 }
 
 export const DEFAULT_PREFS: CrewPrefs = { dialogue: true, motion: true }

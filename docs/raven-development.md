@@ -725,7 +725,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 742 tests.
+- `npm test`: 745 tests.
 - `node scripts/intro-check.cjs [base] [folder]`: Bob, Otto and all thirteen introductions lived over four weeks, on a phone and with 200% text, and the first day beside the 3D room.
 - `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
@@ -747,6 +747,17 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 ## The crew's order and Bob's name
 
 bobdub, 26 December 2026: “Death and Storyella should be between bob and Roger” and “Bob is Bob the Cat”. `CREW_ROSTER` in `talk.ts` holds the order and the names, and the app's lists, the chat and the Swarm Browser page all follow it.
+
+## Lighter, and skins to choose from (28 December 2026)
+
+Two people's comments, passed on by bobdub: the app was too dark, not inviting and not a pleasant place to be, and the ship could have different skins. bobdub asked for a lighter, airier feeling, perhaps based on the ship in Swarm Space.
+
+- **What came from that ship:** her big openings to the sky, honey-coloured beams and pale timber. She is brown herself, so the light comes from her windows by day rather than from her paint. Nothing in Swarm Space was changed.
+- **Four skins:** Morning, which everybody starts with, Lamplight, which is close to how she looked before, Memory Garden and Sea of Green. They are in Settings, change straight away, and are kept with the other switches in `prefs.ts`, never in the save. They are free and earned by nothing.
+- **To add one:** colours for the rooms, sky and meadow in `skins.ts`, colours for the pages in `RavenSkins.css`, and a picture for arriving without 3D (`arrive-<id>.webp`).
+- **The rooms** share their daylight, sky and glass roof (`RavenLight.tsx`). The tavern stays an evening pub in every skin. Films still play on a dark page.
+- **Not changed:** the crew's own portraits and the art pack's scenes, which are dark pictures.
+- **Checks:** `node scripts/skins-check.cjs` measures every word on every page in every skin, on a new save. Only Chromium has been tested.
 
 ## The page in Swarm Browser
 

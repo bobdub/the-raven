@@ -73,6 +73,7 @@ import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/pat
 import { journeyStates, sailingStates } from "../../../lib/raven/sailings"
 import { wayBack } from "../../../lib/raven/longRun"
 import { usePrefs } from "../../../lib/raven/prefs"
+import { RavenSkinPicker } from "./RavenSkinPicker"
 import { speaksAt, talkativeOf, talkativePrefs, TALKATIVE } from "../../../lib/raven/talkative"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
@@ -1656,6 +1657,7 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
           </button>
         )}
       </div>
+      <RavenSkinPicker />
       <h4 id="raven-talkative">How much the crew talk</h4>
       <div className="raven-panel__row" role="group" aria-labelledby="raven-talkative" aria-describedby="raven-talkative-about">
         {TALKATIVE.map((t) => (

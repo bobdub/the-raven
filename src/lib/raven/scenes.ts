@@ -5,6 +5,7 @@
  * voyage and a thing the player looked at. The ship log and the 3D cabin both
  * call these, so a tick in either place produces the same scene.
  */
+import type { Skin } from "./skins"
 import { asset } from "./asset"
 import { doubloonsFound } from "./doubloons"
 import { lowToday } from "./care"
@@ -78,6 +79,10 @@ export const SCENE_ART = {
   morning: { src: asset("/raven/ship/vortex-flight.webp"), video: asset("/raven/ship/vortex-flight.mp4"), alt: "The Raven flying out of a swirling golden and violet vortex among drifting rocks." },
   homecoming: { src: asset("/raven/ship/cruise.webp"), video: asset("/raven/ship/cruise.mp4"), alt: "The Raven cruising quietly through a field of stars, her windows lit amber." },
 } satisfies Record<string, SceneArt>
+
+/** The picture you arrive to without 3D: the same meadow, in the skin the person has chosen. */
+export const arrivalArt = (skin: Skin): SceneArt =>
+  skin.id === "lamplight" ? SCENE_ART.boarding : { src: asset(`/raven/scenes/arrive-${skin.id}.webp`), alt: `The Raven hovering over a dock beside the sea, ${skin.meadow.words}, with a beam of light down to a beacon.` }
 
 /** Voyage 2: the scene when a chapter opens, the morning after the course is chosen. */
 export function chapterOpeningScene(course: Course, prefs: CrewPrefs = DEFAULT_PREFS): Scene {

@@ -41,6 +41,8 @@ import { doubloonsShown, grandShown, onShow, purse } from "../../../lib/raven/do
 import { EmberCushion } from "./RavenEmberFigure"
 import { CrewLedge, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { GrandThings } from "./RavenGrandThings"
+import { Daylight, GlassRoof, useSkin } from "./RavenLight"
+import type { Skin } from "../../../lib/raven/skins"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
@@ -49,9 +51,6 @@ const RANK_SCALE = { 1: 0.8, 2: 1, 3: 1.3 } as const
 const STAR_COLOURS: Record<StarLook, string> = { green: "#5fe08a", silver: "#d9dde8", gold: "#ffcf4a", cluster: "#8fc4ff" }
 
 const AMBER = "#e9a94c"
-const METAL = "#1d1813"
-const PLATE = "#2a221a"
-const RIB = "#3a2e22"
 
 export type RoomId = "cabin" | "tavern" | "bridge" | "galley"
 
@@ -322,11 +321,7 @@ function CabinRoom({ scene, animate, pick, bob }: { scene: CabinScene; animate: 
   const look = (target: LookTarget) => () => pick({ kind: "look", target })
   return (
     <group name="raven-cabin">
-      <color attach="background" args={["#0a0806"]} />
-      <ambientLight intensity={0.9} color="#f0d9b5" />
-      <hemisphereLight args={["#ffe2b0", "#2a1c10", 0.6]} />
-      <pointLight position={[0, 2.7, 0.4]} intensity={10} distance={10} decay={1.6} color="#ffd9a0" />
-      <pointLight position={[0, 1.4, 2.8]} intensity={4} distance={7} decay={1.6} color="#ffe6c0" />
+      <Daylight />
       <Shell />
       <Pickable onPick={look("bunk")}>
         <Bunk lit={scene.bunkLight} />
@@ -544,6 +539,7 @@ export function EpisodeScreen({
   rotationY?: number
   scale?: number
 }) {
+  const { ship } = useSkin()
   const still = useMemo(() => {
     const t = new TextureLoader().load(asset("raven/scenes/raven-hull.webp"))
     t.colorSpace = SRGBColorSpace
@@ -562,7 +558,7 @@ export function EpisodeScreen({
     <group position={position} rotation-y={rotationY} scale={scale} name="episode-screen">
       <mesh position={[0, 0, -0.02]}>
         <boxGeometry args={[1.2, 0.72, 0.03]} />
-        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color={ship.rib} roughness={0.65} />
       </mesh>
       <mesh>
         <planeGeometry args={[1.1, 0.62]} />
@@ -594,15 +590,16 @@ export function DoorSign({ text, position }: { text: string; position: [number, 
 
 /** A ship's door in plated metal with a sign on it naming the room beyond. */
 export function ShipDoor({ position, rotationY = 0, sign }: { position: [number, number, number]; rotationY?: number; sign: string }) {
+  const { ship } = useSkin()
   return (
     <group position={position} rotation-y={rotationY} name="ship-door">
       <mesh position={[0, 1.08, 0]}>
         <boxGeometry args={[1.05, 2.15, 0.06]} />
-        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color={ship.rib} roughness={0.65} />
       </mesh>
       <mesh position={[0, 1.06, 0.035]}>
         <planeGeometry args={[0.9, 2.0]} />
-        <meshStandardMaterial color="#2f261d" metalness={0.45} roughness={0.55} />
+        <meshStandardMaterial color={ship.door} roughness={0.7} />
       </mesh>
       <mesh position={[0.32, 1.0, 0.06]}>
         <boxGeometry args={[0.05, 0.25, 0.03]} />
@@ -614,48 +611,49 @@ export function ShipDoor({ position, rotationY = 0, sign }: { position: [number,
   )
 }
 
-/** Dark metal walls with overlapping plates, curved ribs and amber strip lights. */
+/** Pale walls with overlapping plates, honey-coloured ribs, amber strip lights and a glass roof. */
 function Shell() {
+  const { ship } = useSkin()
   return (
     <group name="shell">
       <mesh rotation-x={-Math.PI / 2}>
         <planeGeometry args={[5, 10]} />
-        <meshStandardMaterial color="#2a2018" roughness={0.85} />
+        <meshStandardMaterial color={ship.floor} roughness={0.85} />
       </mesh>
       {/* Floor plates */}
       {[-2, -1, 0, 1, 2].map((x) => (
         <mesh key={x} rotation-x={-Math.PI / 2} position={[x, 0.004, 0.5]}>
           <planeGeometry args={[0.03, 6]} />
-          <meshBasicMaterial color="#2c241b" />
+          <meshBasicMaterial color={ship.seam} />
         </mesh>
       ))}
       {/* Enclosure: the cabin is a closed room, so nothing of the village shows through */}
       <mesh position={[0, 1.6, 1.8]}>
         <boxGeometry args={[5, 3.4, 10]} />
-        <meshStandardMaterial color={METAL} side={1} metalness={0.4} roughness={0.7} />
+        <meshStandardMaterial color={ship.wall} side={1} roughness={0.8} />
       </mesh>
       <mesh position={[0, 1.6, -2]}>
         <planeGeometry args={[5, 3.4]} />
-        <meshStandardMaterial color={METAL} metalness={0.45} roughness={0.6} />
+        <meshStandardMaterial color={ship.wall} roughness={0.8} />
       </mesh>
       {/* Overlapping wall plates, like flight feathers */}
       {Array.from({ length: 6 }, (_, i) => (
         <mesh key={i} position={[-2.1 + i * 0.84, 1.3, -1.985]} rotation-z={0.05}>
           <planeGeometry args={[0.9, 2.4]} />
-          <meshStandardMaterial color={i % 2 ? PLATE : "#241d16"} metalness={0.5} roughness={0.55} />
+          <meshStandardMaterial color={i % 2 ? ship.panel2 : ship.panel} roughness={0.75} />
         </mesh>
       ))}
       {[-2.48, 2.48].map((x) => (
         <mesh key={x} position={[x, 1.5, 0.5]} rotation-y={x < 0 ? Math.PI / 2 : -Math.PI / 2}>
           <planeGeometry args={[7, 3]} />
-          <meshStandardMaterial color="#211b15" metalness={0.45} roughness={0.6} />
+          <meshStandardMaterial color={ship.panel} roughness={0.75} />
         </mesh>
       ))}
       {/* Ribs arching over the cabin */}
       {[-1.9, -0.2, 1.5].map((z) => (
         <mesh key={z} position={[0, 0.9, z]} scale={[1, 0.8, 1]}>
           <torusGeometry args={[2.45, 0.07, 6, 40, Math.PI]} />
-          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color={ship.rib} roughness={0.65} />
         </mesh>
       ))}
       {/* Amber strip lights along the walls */}
@@ -665,8 +663,9 @@ function Shell() {
           <meshBasicMaterial color={AMBER} toneMapped={false} />
         </mesh>
       ))}
-      <mesh position={[0, 2.95, -1.97]}>
-        <planeGeometry args={[4.8, 0.04]} />
+      <GlassRoof radius={2.45} squash={0.8} base={0.9} from={-2} to={6.8} />
+      <mesh position={[0, 2.62, -1.97]}>
+        <planeGeometry args={[2.6, 0.04]} />
         <meshBasicMaterial color={AMBER} toneMapped={false} />
       </mesh>
       {/* Small amber instrument lights on the back wall */}
@@ -681,30 +680,31 @@ function Shell() {
 }
 
 function Bunk({ lit }: { lit: boolean }) {
+  const { ship } = useSkin()
   return (
     <group position={[-1.72, 0, -1.2]} name="bunk">
       <mesh position={[0, 0.25, 0]}>
         <boxGeometry args={[1.45, 0.5, 1.5]} />
-        <meshStandardMaterial color="#2b231b" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial color={ship.cabinet} roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.58, 0]}>
         <boxGeometry args={[1.38, 0.16, 1.4]} />
-        <meshStandardMaterial color="#6b4a3a" roughness={0.9} />
+        <meshStandardMaterial color="#f1e6d2" roughness={0.9} />
       </mesh>
       {/* Pillow */}
       <mesh position={[-0.42, 0.72, -0.1]}>
         <boxGeometry args={[0.45, 0.14, 0.9]} />
-        <meshStandardMaterial color="#e8dcc4" roughness={0.9} />
+        <meshStandardMaterial color="#ffffff" roughness={0.9} />
       </mesh>
       {/* Blanket: over the bunk until the player is up, then thrown back */}
       <mesh position={lit ? [0.45, 0.7, 0] : [0.12, 0.74, 0]} rotation-z={lit ? 0.12 : 0}>
         <boxGeometry args={lit ? [0.45, 0.12, 1.42] : [1.0, 0.14, 1.42]} />
-        <meshStandardMaterial color="#8c2f2a" roughness={0.95} />
+        <meshStandardMaterial color="#d0594c" roughness={0.95} />
       </mesh>
       {/* Bunk light */}
       <mesh position={[0, 1.95, -0.7]}>
         <boxGeometry args={[0.5, 0.1, 0.12]} />
-        <meshStandardMaterial color={lit ? "#ffd98a" : "#3a2e22"} emissive={lit ? "#ffb347" : "#000000"} emissiveIntensity={lit ? 2 : 0} />
+        <meshStandardMaterial color={lit ? "#ffd98a" : ship.rib} emissive={lit ? "#ffb347" : "#000000"} emissiveIntensity={lit ? 2 : 0} />
       </mesh>
       {lit && <pointLight position={[0, 1.7, -0.3]} intensity={3} distance={3} color="#ffc773" />}
     </group>
@@ -772,17 +772,18 @@ function starShape(r: number) {
 
 /** The cabin door, covered in paper star charts. The new chart hangs at eye level. */
 function CabinDoor({ stars, ranks }: { stars: StarLook[]; ranks: (Rank | null)[] }) {
+  const { ship } = useSkin()
   const shape = useMemo(() => starShape(0.07), [])
   return (
     <group position={[-0.25, 0, -1.97]} name="chart">
       {/* Door frame and leaf */}
       <mesh position={[0, 1.1, 0]}>
         <boxGeometry args={[1.2, 2.25, 0.04]} />
-        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color={ship.rib} roughness={0.65} />
       </mesh>
       <mesh position={[0, 1.08, 0.025]}>
         <planeGeometry args={[1.05, 2.1]} />
-        <meshStandardMaterial color="#2f261d" metalness={0.4} roughness={0.6} />
+        <meshStandardMaterial color={ship.door} roughness={0.7} />
       </mesh>
       {/* Older charts pinned around the edges, slightly crooked */}
       {[[-0.32, 0.55, 0.08], [0.33, 0.6, -0.06], [-0.3, 1.95, -0.05]].map(([x, y, r], i) => (
@@ -834,12 +835,13 @@ const BLOOMS: Record<string, { colour: string; angle: number }> = {
 }
 
 function Porthole({ view, blooms = [], animate }: { view: CabinScene["porthole"]; blooms?: string[]; animate: boolean }) {
+  const { ship, sky } = useSkin()
   const swaying = useRef<Group>(null)
   useFrame(({ clock }) => {
     if (swaying.current) swaying.current.rotation.z = animate ? Math.sin(clock.getElapsedTime() * 0.8) * 0.03 : 0
   })
-  const orbitSky = useMemo(() => portholeSky(false), [])
-  const tavernSky = useMemo(() => portholeSky(true), [])
+  const orbitSky = useMemo(() => portholeSky(false, sky), [sky])
+  const tavernSky = useMemo(() => portholeSky(true, sky), [sky])
   useEffect(() => () => {
     orbitSky.dispose()
     tavernSky.dispose()
@@ -857,7 +859,7 @@ function Porthole({ view, blooms = [], animate }: { view: CabinScene["porthole"]
       {/* Frame: riveted amber-brass ring */}
       <mesh position={[0, 0, 0.012]}>
         <ringGeometry args={[0.42, 0.53, 40]} />
-        <meshStandardMaterial color="#6b5230" metalness={0.8} roughness={0.35} />
+        <meshStandardMaterial color={ship.rib} roughness={0.5} />
       </mesh>
       {Array.from({ length: 12 }, (_, i) => {
         const a = (i * Math.PI) / 6
@@ -931,34 +933,32 @@ function Porthole({ view, blooms = [], animate }: { view: CabinScene["porthole"]
 }
 
 /**
- * The view out of the porthole, painted once: deep space with amber stars, the
+ * The view out of the porthole, painted once: the skin's sky with its stars, the
  * curve of the planet below and the village lights. Drawn in 2D so it is
  * clipped to the round glass. The tavern course picks out its warm light.
  */
-function portholeSky(tavern: boolean): CanvasTexture {
+function portholeSky(tavern: boolean, sky: Skin["sky"]): CanvasTexture {
   const c = document.createElement("canvas")
   c.width = c.height = 256
   const g = c.getContext("2d")
   if (g) {
     const bg = g.createRadialGradient(150, 70, 10, 128, 128, 180)
-    bg.addColorStop(0, "#2a1a3a")
-    bg.addColorStop(1, "#05040a")
+    for (const [at, colour] of sky.porthole) bg.addColorStop(at, colour)
     g.fillStyle = bg
     g.fillRect(0, 0, 256, 256)
     for (let i = 0; i < 70; i++) {
       const x = (i * 97) % 256
       const y = (i * 61) % 170
-      g.fillStyle = i % 5 ? "#fff1d6" : "#ffb347"
+      g.fillStyle = "#ffffff"
       g.fillRect(x, y, i % 7 ? 1.5 : 2.5, i % 7 ? 1.5 : 2.5)
     }
     const planet = g.createLinearGradient(0, 170, 0, 256)
-    planet.addColorStop(0, "#2f6a8f")
-    planet.addColorStop(1, "#0d2234")
+    for (const [at, colour] of sky.planet) planet.addColorStop(at, colour)
     g.fillStyle = planet
     g.beginPath()
     g.arc(128, 470, 300, 0, Math.PI * 2)
     g.fill()
-    g.strokeStyle = "rgba(160,210,255,0.5)"
+    g.strokeStyle = "rgba(255,255,255,0.8)"
     g.lineWidth = 3
     g.stroke()
     const lights = [[100, 186], [118, 182], [132, 180], [146, 183], [160, 188]]
@@ -991,12 +991,12 @@ function Desk({ listRolled, animate }: { listRolled: boolean; animate: boolean }
     <group position={[1.68, 0, -1.45]} name="desk">
       <mesh position={[0, 0.8, 0]}>
         <boxGeometry args={[1.3, 0.08, 0.75]} />
-        <meshStandardMaterial color="#4a3324" roughness={0.7} />
+        <meshStandardMaterial color="#c08e58" roughness={0.7} />
       </mesh>
       {[-0.58, 0.58].map((x) => (
         <mesh key={x} position={[x, 0.4, 0]}>
           <boxGeometry args={[0.07, 0.8, 0.65]} />
-          <meshStandardMaterial color="#2e2017" />
+          <meshStandardMaterial color="#a87848" />
         </mesh>
       ))}
       {/* Lamp */}
@@ -1043,6 +1043,7 @@ function Desk({ listRolled, animate }: { listRolled: boolean; animate: boolean }
 
 /** The galley hatch on the right wall. Robert's spell briefly brings back yesterday's washing-up. */
 function GalleyHatch({ open, animate }: { open: boolean; animate: boolean }) {
+  const { ship } = useSkin()
   const [flicker, setFlicker] = useState(false)
   const was = useRef(open)
   useEffect(() => {
@@ -1062,17 +1063,17 @@ function GalleyHatch({ open, animate }: { open: boolean; animate: boolean }) {
     <group position={[2.25, 0, -0.35]} rotation-y={-Math.PI / 3.2} name="hatch">
       <mesh position={[0, 1.1, 0]}>
         <boxGeometry args={[1.2, 2.25, 0.05]} />
-        <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+        <meshStandardMaterial color={ship.rib} roughness={0.65} />
       </mesh>
       <mesh position={[0, 1.08, 0.02]}>
         <planeGeometry args={[1.0, 2.05]} />
-        <meshBasicMaterial color={open ? "#2a1a0c" : "#0c0a08"} />
+        <meshBasicMaterial color={open ? "#ffe9c2" : "#7a5a38"} />
       </mesh>
       {open && <pointLight position={[0, 1.4, -0.5]} intensity={2.5} distance={3.5} color="#ffb347" />}
       <Ease to={open ? [0.98, 1.08, 0.05] : [0, 1.08, 0.05]} animate={animate} speed={2.5}>
         <mesh>
           <boxGeometry args={[0.98, 2.04, 0.05]} />
-          <meshStandardMaterial color="#3d3126" metalness={0.55} roughness={0.45} />
+          <meshStandardMaterial color={ship.door} roughness={0.7} />
         </mesh>
         <mesh position={[-0.32, 0, 0.03]}>
           <boxGeometry args={[0.05, 0.3, 0.03]} />
@@ -1104,11 +1105,12 @@ function GalleyHatch({ open, animate }: { open: boolean; animate: boolean }) {
 
 /** A bench with the only clean towel and, underneath it all along, a second towel. */
 function TowelBench() {
+  const { ship } = useSkin()
   return (
     <group position={[-1.75, 0, 0.75]} name="towels">
       <mesh position={[0, 0.25, 0]}>
         <boxGeometry args={[0.7, 0.5, 1.6]} />
-        <meshStandardMaterial color="#2b231b" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial color={ship.cabinet} roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.53, -0.35]}>
         <boxGeometry args={[0.55, 0.06, 0.6]} />
@@ -1364,11 +1366,11 @@ export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call
   return (
     <div role="region" aria-label="Aboard The Raven" style={overlayStyle}>
       <div ref={bar} style={barStyle} {...block}>
-        <strong style={{ fontSize: 17, color: "#e9a94c" }}>{title}</strong>
+        <strong style={{ fontSize: 17, color: "var(--raven-amber)" }}>{title}</strong>
         <span style={{ flex: 1 }} />
         {call && (
           <span style={callStyle} role="status" aria-live="polite">
-            <span aria-hidden style={{ color: call.muted ? "#e0565f" : "#5fe08a" }}>●</span> {call.label}
+            <span aria-hidden style={{ color: call.muted ? "var(--raven-danger-line)" : "var(--raven-accent)" }}>●</span> {call.label}
             {call.muted ? " · muted" : ""}
             <button type="button" style={buttonStyle} aria-pressed={call.muted} onClick={call.onToggleMute}>
               {call.muted ? "Unmute" : "Mute"}
@@ -1399,7 +1401,7 @@ const overlayStyle: CSSProperties = {
   display: "flex",
   flexDirection: "column",
   font: "15px system-ui, sans-serif",
-  color: "#ece8f7",
+  color: "var(--raven-ink)",
   zIndex: 30,
   pointerEvents: "none",
 }
@@ -1412,13 +1414,13 @@ const barStyle: CSSProperties = {
   padding: "10px 12px",
   minHeight: 64,
   boxSizing: "border-box",
-  background: "rgba(18,14,11,0.92)",
-  borderBottom: "1px solid #4a3a26",
-  color: "#f6ecd9",
+  background: "var(--raven-bar)",
+  borderBottom: "1px solid var(--raven-edge)",
+  color: "var(--raven-ink)",
   pointerEvents: "auto",
 }
 
-const callStyle: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, color: "#d2bf9f" }
+const callStyle: CSSProperties = { display: "inline-flex", alignItems: "center", gap: 6, color: "var(--raven-muted)" }
 
 const buttonStyle: CSSProperties = {
   font: "inherit",
@@ -1426,13 +1428,13 @@ const buttonStyle: CSSProperties = {
   minWidth: 44,
   padding: "8px 14px",
   borderRadius: 8,
-  border: "1px solid #6b5230",
-  background: "#2d241a",
-  color: "#f6ecd9",
+  border: "1px solid var(--raven-line)",
+  background: "var(--raven-soft)",
+  color: "var(--raven-ink)",
   cursor: "pointer",
 }
 
-const leaveStyle: CSSProperties = { background: "#5fe08a", color: "#0b2414", border: "none", fontWeight: 600 }
+const leaveStyle: CSSProperties = { background: "var(--raven-go)", color: "#0b2414", border: "1px solid var(--raven-accent)", fontWeight: 600 }
 
 const panelStyle: CSSProperties = {
   position: "absolute",
@@ -1440,10 +1442,10 @@ const panelStyle: CSSProperties = {
   padding: 12,
   overflow: "auto",
   overscrollBehavior: "contain",
-  background: "rgba(18,14,11,0.94)",
-  borderTop: "1px solid #4a3a26",
-  borderLeft: "1px solid #4a3a26",
-  color: "#f6ecd9",
+  background: "var(--raven-log)",
+  borderTop: "1px solid var(--raven-edge)",
+  borderLeft: "1px solid var(--raven-edge)",
+  color: "var(--raven-ink)",
   pointerEvents: "auto",
   touchAction: "auto",
 }

@@ -482,7 +482,7 @@ describe("/raven route", () => {
       </MemoryRouter>,
     )
     // The ship first, then through the portal.
-    expect(await screen.findByRole("img", { name: /The Raven landed at night/ })).toBeInTheDocument()
+    expect(await screen.findByRole("img", { name: /The Raven hovering over a dock/ })).toBeInTheDocument()
     expect(screen.queryByText(/I’m Bob/)).toBeNull()
     // Adults only, asked once.
     await userEvent.click(screen.getByRole("button", { name: "I’m under 18" }))

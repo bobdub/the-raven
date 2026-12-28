@@ -8,7 +8,9 @@
  */
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react"
 import { confirmAdult, isAdult } from "../../../lib/raven/paths"
-import { SCENE_ART } from "../../../lib/raven/scenes"
+import { usePrefs } from "../../../lib/raven/prefs"
+import { arrivalArt } from "../../../lib/raven/scenes"
+import { skinFor } from "../../../lib/raven/skins"
 import { RealHelp } from "./RavenPanel"
 import "./RavenPanel.css"
 
@@ -56,6 +58,7 @@ export function AdultQuestion({ yes, onYes, ask }: { yes: string; onYes: () => v
 
 /** Nothing inside is drawn, and no save is opened, until the question is answered. */
 export function AdultGate({ children }: { children: ReactNode }) {
+  const art = arrivalArt(skinFor(usePrefs()[0].skin))
   const [adult, setAdult] = useState(isAdult)
   const [answered, setAnswered] = useState(false)
   const ask = useRef<HTMLButtonElement>(null)
@@ -72,7 +75,7 @@ export function AdultGate({ children }: { children: ReactNode }) {
     )
   return (
     <main className="raven-arrival">
-      <img className="raven-arrival__art" src={SCENE_ART.boarding.src} alt={SCENE_ART.boarding.alt} />
+      <img className="raven-arrival__art" src={art.src} alt={art.alt} />
       <div className="raven-arrival__words">
         <h1>The Raven</h1>
         <AdultQuestion

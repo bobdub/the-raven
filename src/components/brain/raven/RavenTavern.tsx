@@ -27,12 +27,13 @@ import { Otto } from "./RavenOtto"
 import { Roger } from "./RavenRoger"
 import { Storyella } from "./RavenStoryella"
 import { TavernDoor } from "./RavenTavernDoor"
+import { useSkin } from "./RavenLight"
 import { Candles, Fire, Mug, SkyCharts } from "./RavenTavernDressing"
 
-const WOOD = "#5a3a22"
-const WOOD_DARK = "#3a2414"
-const PLANK = ["#6b4528", "#5e3c22", "#73492a", "#61401f"]
-const STONE = "#6d655c"
+const WOOD = "#9a6a3e"
+const WOOD_DARK = "#8a5c34"
+const PLANK = ["#c0905c", "#b48350", "#c99a66", "#b98a56"]
+const STONE = "#b5aa9b"
 
 /** Rows of floorboards from the hearth wall towards the door; the third is the one. */
 const BOARD_DEPTH = 0.45
@@ -44,12 +45,14 @@ export const TAVERN_BOUNDS = { minX: -2.6, maxX: 2.2, minZ: -0.8, maxZ: 5.2 }
 export const TAVERN_START: [number, number, number] = [0, 1.7, 4.6]
 
 export function TavernRoom({ scene, animate, pick }: { scene: CabinScene; animate: boolean; pick: (p: CabinPick) => void }) {
+  // An evening pub in every skin, with the lamps turned down in the darker one.
+  const k = useSkin().light.tavern
   return (
     <group name="raven-tavern">
       <color attach="background" args={["#120a05"]} />
-      <ambientLight intensity={0.7} color="#ffd9a8" />
-      <hemisphereLight args={["#ffcf8a", "#2a1408", 0.55]} />
-      <pointLight position={[0, 2.8, 1.5]} intensity={6} distance={12} decay={1.5} color="#ffcf8a" />
+      <ambientLight intensity={1.35 * k} color="#ffe9cc" />
+      <hemisphereLight args={["#fff0d6", "#b98a56", 1.1 * k]} />
+      <pointLight position={[0, 2.8, 1.5]} intensity={5} distance={12} decay={1.5} color="#ffcf8a" />
       <Walls />
       <Floor clues={scene.tavernClues} lifted={scene.floorboardLifted} animate={animate} pick={pick} />
       <Pickable onPick={() => pick({ kind: "look", target: "hearth" })}>
@@ -129,7 +132,7 @@ function Walls() {
       {Array.from({ length: 14 }, (_, i) => (
         <mesh key={i} position={[-3.25 + i * 0.5, 1.7, HEARTH_Z - 0.01]}>
           <planeGeometry args={[0.48, 3.6]} />
-          <meshStandardMaterial color={i % 2 ? "#4a2e19" : "#43291a"} roughness={0.9} />
+          <meshStandardMaterial color={i % 2 ? "#dcbb8c" : "#d1ad7c"} roughness={0.9} />
         </mesh>
       ))}
       {/* Beams overhead */}
@@ -186,7 +189,7 @@ function Floor({ clues, lifted, animate, pick }: { clues: number; lifted: boolea
           <group ref={board} name="floorboard">
             <mesh rotation-x={-Math.PI / 2} position={[0, 0, -BOARD_DEPTH / 2]}>
               <planeGeometry args={[1.6, BOARD_DEPTH - 0.02]} />
-              <meshStandardMaterial ref={glow} color="#7a4e2c" emissive="#ffb347" emissiveIntensity={0} roughness={0.8} side={2} />
+              <meshStandardMaterial ref={glow} color="#a9713f" emissive="#ffb347" emissiveIntensity={0} roughness={0.8} side={2} />
             </mesh>
           </group>
         </group>
@@ -235,7 +238,7 @@ function Hearth({ animate }: { animate: boolean }) {
       {Array.from({ length: 10 }, (_, i) => (
         <mesh key={i} position={[-1.05 + (i % 5) * 0.52, 0.3 + Math.floor(i / 5) * 1.15, 0.31]}>
           <boxGeometry args={[0.42, 0.22, 0.02]} />
-          <meshStandardMaterial color={i % 2 ? "#7b7268" : "#5d564e"} roughness={1} />
+          <meshStandardMaterial color={i % 2 ? "#c9beb0" : "#a2978a"} roughness={1} />
         </mesh>
       ))}
       <mesh position={[0, 0.55, 0.31]}>
