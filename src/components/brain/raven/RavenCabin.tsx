@@ -159,7 +159,7 @@ function Rooms({ voyage, onPick, motion = true, room = "cabin", walk, home = fal
       />
       {home && <Keepsakes voyage={voyage} animate={animate} pick={pick} />}
       <Pickable onPick={() => pick({ kind: "talk", crew: giverId })}>
-        <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} sign={home ? `TALK TO ${(CREW_ROSTER.find((c) => c.id === giverId)?.name ?? giver).toUpperCase()}` : undefined} />
+        <CrewScreen who={giver} clipKey={next ?? "done"} animate={animate} scale={0.76} sign={home ? `TALK TO ${(CREW_ROSTER.find((c) => c.id === giverId)?.name ?? giver).toUpperCase()}` : undefined} />
       </Pickable>
     </Hud>
   )
@@ -1205,7 +1205,8 @@ export function PawTrail({ from, to, colour, glow = false }: { from: [number, nu
 }
 
 /**
- * The intercom screen on the back wall: whoever gives the next task, playing
+ * The intercom screen. In the cabin it is on the back wall over the desk, between
+ * the porthole and the galley door, just in front of the rib. It shows whoever gives the next task, playing
  * their clip (or their still with reduced motion). Crew without a portrait yet
  * show the view from the bridge. If media cannot load the screen stays dark;
  * it never throws, so a missing file cannot push the player off the ship.
@@ -1214,8 +1215,9 @@ export function CrewScreen({
   who,
   clipKey,
   animate,
-  position = [-1.72, 1.55, -1.95],
+  position = [1.81, 1.72, -1.8],
   rotationY = 0,
+  scale = 1,
   sign,
 }: {
   who: string
@@ -1223,6 +1225,7 @@ export function CrewScreen({
   animate: boolean
   position?: [number, number, number]
   rotationY?: number
+  scale?: number
   /** Lettering above the screen, saying what pressing it does. */
   sign?: string
 }) {
@@ -1230,7 +1233,7 @@ export function CrewScreen({
   const clip = portrait ? clipFor(portrait, clipKey) : SHIP_VIEW
   const texture = useClipTexture(clip, animate)
   return (
-    <group position={position} rotation-y={rotationY} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
+    <group position={position} rotation-y={rotationY} scale={scale} name="crew-screen" userData={{ crew: portrait?.id ?? null }}>
       <mesh position={[0, 0, -0.01]}>
         <boxGeometry args={[0.92, 0.56, 0.03]} />
         <meshStandardMaterial color="#3a2a14" metalness={0.6} roughness={0.4} emissive="#e0a64a" emissiveIntensity={0.15} />
@@ -1240,7 +1243,7 @@ export function CrewScreen({
         {texture ? <meshBasicMaterial map={texture} toneMapped={false} /> : <meshBasicMaterial color="#07051a" />}
       </mesh>
       <pointLight position={[0, 0, 0.4]} intensity={0.8} distance={1.6} color="#ffcf8a" />
-      {sign && <DoorSign text={sign} position={[0.16, 0.4, 0.14]} />}
+      {sign && <DoorSign text={sign} position={[0, 0.4, 0.02]} />}
     </group>
   )
 }
