@@ -6,6 +6,14 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **Friend codes, and liking each other's achievements** (bobdub, 28 December 2026: “allow the profile to assign a 8 digit id code that you can send to a friend so the you can like each other's achievements on the app”).
+  - **The code** is on the You page and under “Add a friend by code” on Friends. It is eight digits, made on the device when somebody asks for one, and the last digit catches a slip. Two codes together make the friendship's id, so both apps reach the same one without a link, and only one of the two people has to type.
+  - **What a code can't do:** there is no server, so it finds nobody and shows nothing, even to somebody who guesses it.
+  - **Showing and liking:** “Show an achievement” wraps up to twelve prizes, treasures, ticket stubs, flags, trophies or Ember's ages. They travel in a link the player sends, as notes do, and so does the like that comes back. Likes say who and never how many, and earn nothing.
+  - **In the link:** ids that the friend's app looks up, a note if there is one, and the friendship's id, which for these friendships contains both codes. Never goals, days or what a star was for. A numbered treasure does hint at roughly how many days somebody has been aboard, and the player chooses whether to show it.
+  - **Put right on the way:** somebody added from a message, who had never given their own name, could press “Come along” and have nothing kept. They are asked for the name first now.
+  - An older version of the app says that these messages came from a newer one. The save has one new optional field, `friends.code`.
+  - Rules in `friendCode.ts`, `achievements.ts` and `friends.ts`. Browser check: `node scripts/friend-codes-check.cjs`.
 - **Everyday help in the helpline box** (bobdub, 28 December 2026: “a list of helpful resources not just mental health, also parenting, finance or budgeting, mechanic, learning help and stuff”). Under the urgent help, the box lists money, parenting, cars, learning, work, home and food, rights, and who to ask when you're not sure.
   - Five countries, the same ones the old money links covered, and a short list for anywhere. The first country shown is a guess from the device's time zone. Nothing is looked up, sent or kept.
   - When words sound like danger, the box comes up with the urgent help alone.

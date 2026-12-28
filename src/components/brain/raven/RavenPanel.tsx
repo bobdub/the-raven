@@ -44,7 +44,7 @@ import {
 import { clusterInToday, practiceRewards, progress, rewardFor, silverTarget } from "../../../lib/raven/rewards"
 import { Logbook } from "./RavenLogbook"
 import { Doubloons, SupplyBoat } from "./RavenDoubloons"
-import { Friends, ReadOne, TogetherNow, useWaitingParcel } from "./RavenFriends"
+import { Friends, MyCode, ReadOne, TogetherNow, useWaitingParcel } from "./RavenFriends"
 import { JourneyToday, JourneysCard, PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
 import { IDEAS } from "../../../lib/raven/goalIdeas"
 import { HELP_ANYWHERE, HELP_PLACES, LOCAL_HELP, guessPlace, type HelpPlace, type HelpTopic } from "../../../lib/raven/localHelp"
@@ -67,7 +67,7 @@ import { lowToday, friendLabel } from "../../../lib/raven/care"
 import { nextTalk } from "../../../lib/raven/talkCount"
 import { PROGRAMMES, programmeUrl, uploader } from "../../../lib/raven/creators"
 import { DWMW_CHANNEL, SCREENING_LINES, episodesPlayerUrl } from "../../../lib/raven/screenings"
-import { allKnown, introduced, introducing, knows } from "../../../lib/raven/intro"
+import { allKnown, introduced, introducing, knows, pageOpen } from "../../../lib/raven/intro"
 import { OTTO_ASKS, OTTO_DONES } from "../../../lib/raven/introLines"
 import { MORE, PAGES, barFor, pagesFor, type Page, type TuckId } from "../../../lib/raven/pages"
 import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/paths"
@@ -560,6 +560,12 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
         {/* Until Otto has been through them, only somebody who has changed a path has a use for the switches. */}
         {(has("swarm") || voyage.paths) && <PathsCard voyage={voyage} onAction={onAction} />}
         <Settings storage={storage} voyage={voyage} onAction={onAction} ship />
+        {pageOpen(voyage, "friends") && (
+          <section aria-labelledby="raven-my-code" className="raven-panel__card">
+            <h3 id="raven-my-code">Your friend code</h3>
+            <MyCode voyage={voyage} change={(change) => onAction({ type: "friends", change })} />
+          </section>
+        )}
         {has("edworthy") && <CalendarCard />}
         <BackupCard voyage={voyage} onRestore={restore} />
         {!behind.length && <FindAnything voyage={voyage} onFind={find} />}

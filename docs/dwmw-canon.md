@@ -187,6 +187,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | What Roger and Bob say when a friend shows you a constellation, and the twelve shapes one can have from a friend’s ship | `friendLines.ts`, `sharedSky.ts` |
 | The six grand things for the cabin, a golden raven and a coloured window of her among them | `doubloons.ts`, `RavenGrandThings.tsx` |
 | Four more things each crew member tells a friend, at 30, 100, 250 and 500 days | `careLines.ts` |
+| What Edworthy and Mike say when a friend shows you an achievement, and Botty, Roger and Bob when one is liked | `friendLines.ts` |
 | 24 constellation legends and 44 treasures | `legends.ts`, `treasures.ts` |
 | Dubbloons in Bob's fur, the sea chest, the ten things for the cabin, and what each crew member says when given some | `doubloons.ts` |
 | What each of the crew says when a message sounds like danger, and Life Support's washing-up | `chatLines.ts`, `helpers.ts` |

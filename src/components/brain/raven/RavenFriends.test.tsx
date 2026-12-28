@@ -27,6 +27,91 @@ const paste = async (p: Parcel) => {
   await press("Open it")
 }
 
+describe("friend codes and likes", () => {
+  beforeEach(clearParcel)
+  const ANNA = "12345674"
+  const typeCode = async (code: string) => {
+    await userEvent.click(screen.getByText("Add a friend by code"))
+    await userEvent.clear(screen.getByLabelText("Your friend’s code"))
+    await userEvent.type(screen.getByLabelText("Your friend’s code"), code)
+    await userEvent.type(screen.getByLabelText("Who is it?"), "Anna")
+    await userEvent.type(screen.getByLabelText("Your name, as they know you"), "Ben")
+    await press("Add them")
+  }
+
+  it("adds a friend by code, and gives the player one of their own", async () => {
+    render(<App from={met()} />)
+    await go("Friends")
+    await typeCode("1234 5674")
+    expect(saved.friends?.code).toMatch(/^\d{8}$/)
+    expect(saved.friends?.me).toBe("Ben")
+    expect(saved.friends?.buddies).toMatchObject([{ name: "Anna" }])
+    expect(screen.getByRole("button", { name: /^Anna/ })).toHaveAttribute("aria-pressed", "true")
+  })
+
+  it("notices a slip in a code, and adds nobody", async () => {
+    render(<App from={met()} />)
+    await go("Friends")
+    await typeCode("1234 5675")
+    expect(screen.getByText(/one of them may have slipped/)).toBeInTheDocument()
+    expect(saved.friends).toBeUndefined()
+  })
+
+  it("fills in a code that was pasted as a whole message", async () => {
+    render(<App from={met()} />)
+    await go("Friends")
+    await userEvent.click(screen.getByText("Open something a friend sent"))
+    await userEvent.click(screen.getByLabelText("Paste the whole message here"))
+    await userEvent.paste("My friend code in The Raven is 1234 5674. See you!")
+    await press("Open it")
+    expect(screen.getByLabelText("Your friend’s code")).toHaveValue("1234 5674")
+  })
+
+  it("shows what a friend sent and wraps a like for the chosen ones", async () => {
+    render(<App from={withAnna()} />)
+    await go("Friends")
+    await paste({ ...base, i: "parcelnumber1", k: "proud", a: ["treasure.0", "treasure.1"], x: "Look!" })
+    const card = screen.getByRole("region", { name: "Anna has something to show you" })
+    await userEvent.click(within(card).getByRole("button", { name: "Like The forty-fourth teaspoon" }))
+    await userEvent.click(within(card).getByRole("button", { name: "Wrap your like for Anna" }))
+    expect(screen.getByRole("heading", { name: "Your like is ready" })).toHaveFocus()
+    expect(saved.friends?.out?.[0].parcel).toMatchObject({ k: "like", a: ["treasure.0"] })
+    expect(screen.getByText("You liked this")).toBeInTheDocument()
+  })
+
+  it("asks for the player’s name before anything goes to somebody added from a message", async () => {
+    render(<App from={met()} />)
+    await go("Friends")
+    await paste({ ...base, i: "parcelnumber1", k: "proud", a: ["treasure.0"] })
+    await press("Add Anna as a buddy")
+    const card = screen.getByRole("region", { name: "Anna has something to show you" })
+    await userEvent.click(within(card).getByRole("button", { name: /^Like / }))
+    expect(within(card).queryByRole("button", { name: /^Wrap/ })).toBeNull()
+    await userEvent.type(within(card).getByLabelText("What does Anna call you?"), "Ben")
+    await userEvent.click(within(card).getByRole("button", { name: "That’s me" }))
+    await userEvent.click(within(card).getByRole("button", { name: "Wrap your like for Anna" }))
+    expect(saved.friends?.out?.[0].parcel).toMatchObject({ k: "like", n: "Ben" })
+  })
+
+  it("asks for the player’s name before they come along on a voyage", async () => {
+    render(<App from={met()} />)
+    await go("Friends")
+    await paste({ ...base, i: "parcelnumber1", k: "sail", t: "sharedvoyage", w: 0, d: 5 })
+    await press("Add Anna as a buddy")
+    const card = screen.getByRole("region", { name: "Anna has asked you on a voyage" })
+    await userEvent.type(within(card).getByLabelText("What does Anna call you?"), "Ben")
+    await userEvent.click(within(card).getByRole("button", { name: "That’s me" }))
+    await userEvent.click(within(card).getByRole("button", { name: "Come along" }))
+    expect(saved.friends?.out?.[0].parcel).toMatchObject({ k: "aboard", n: "Ben" })
+  })
+
+  it("shows the player’s code on the You page", async () => {
+    render(<App from={met({ code: ANNA })} />)
+    await go("You")
+    expect(screen.getByText("1234 5674")).toBeInTheDocument()
+  })
+})
+
 describe("the Friends page", () => {
   beforeEach(clearParcel)
   afterEach(() => void vi.unstubAllGlobals())
