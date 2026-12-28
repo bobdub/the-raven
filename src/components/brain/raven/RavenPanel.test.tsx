@@ -85,6 +85,21 @@ describe("RavenPanel", () => {
     }
   })
 
+  it("lists everyday help under the urgent help, for the country somebody picks", async () => {
+    render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} />)
+    await userEvent.click(screen.getByText("Find a local helpline"))
+    const urgent = screen.getByText("Find a Helpline")
+    expect(urgent.compareDocumentPosition(screen.getByText("Everyday help"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+    await userEvent.selectOptions(screen.getByLabelText("Where are you?"), "New Zealand")
+    expect(screen.getByRole("link", { name: "MoneyTalks" })).toHaveAttribute("rel", "noopener noreferrer")
+    await userEvent.selectOptions(screen.getByLabelText("Where are you?"), "Canada")
+    expect(screen.queryByRole("link", { name: "MoneyTalks" })).toBeNull()
+    expect(screen.getByRole("link", { name: "211" })).toHaveAttribute("href", "https://211.ca")
+    await userEvent.selectOptions(screen.getByLabelText("Where are you?"), "Somewhere else")
+    expect(screen.queryByRole("link", { name: "211" })).toBeNull()
+    expect(screen.getByRole("link", { name: "Khan Academy" })).toBeInTheDocument()
+  })
+
   it("lets the player begin without a canvas", () => {
     render(<RavenPanel voyage={startVoyage("2026-12-19")} onAction={vi.fn()} />)
     expect(screen.getByRole("button", { name: "Get out of bed" })).toBeEnabled()

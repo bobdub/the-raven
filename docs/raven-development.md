@@ -14,6 +14,10 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
   - **Put right on the way:** somebody added from a message, who had never given their own name, could press “Come along” and have nothing kept. They are asked for the name first now.
   - An older version of the app says that these messages came from a newer one. The save has one new optional field, `friends.code`.
   - Rules in `friendCode.ts`, `achievements.ts` and `friends.ts`. Browser check: `node scripts/friend-codes-check.cjs`.
+- **Everyday help in the helpline box** (bobdub, 28 December 2026: “a list of helpful resources not just mental health, also parenting, finance or budgeting, mechanic, learning help and stuff”). Under the urgent help, the box lists money, parenting, cars, learning, work, home and food, rights, and who to ask when you're not sure.
+  - Five countries, the same ones the old money links covered, and a short list for anywhere. The first country shown is a guess from the device's time zone. Nothing is looked up, sent or kept.
+  - When words sound like danger, the box comes up with the urgent help alone.
+  - Links and words in `localHelp.ts`, which only `RealHelp` may use. `selfContained.test.ts` checks that. How the links were checked: [`everyday-help.md`](everyday-help.md).
 - **How much the crew talk** (bobdub, 28 December 2026, passing on a user's suggestion: “you should be able to choose the level of talkativeness of the crew”). Four levels in Settings on the You page, in place of the old “Crew dialogue” switch: Only if I ask, A few words, Chatty (as before, and the default) and Never stop.
   - The rules are in `talkative.ts`. It changes only what the crew say by themselves. Chats, stories, lessons and journeys come in full at every level, and the danger replies and the helpline box never look at it.
   - An exchange is told whole or not at all. “A few words” keeps one exchange for each thing done. “Never stop” adds one overheard from the next room, and puts “Aboard just now” out on Today, but not on a Rough or Low day.
