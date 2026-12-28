@@ -6,6 +6,7 @@
  * sends it from there. PLACES in stories.ts can add buttons that lead somewhere.
  */
 import { useEffect, useId, useRef, useState, type Dispatch, type SetStateAction } from "react"
+import { hasShareMenu } from "../../../lib/raven/share"
 import { COMMUNITY } from "../../../lib/raven/communityStories"
 import {
   CAST,
@@ -625,7 +626,7 @@ export function Send({ draft, onBack, places = PLACES }: { draft: Draft; onBack:
   const all = ticks.every(Boolean)
   const look = worthALook(draft)
   const words = writeOut(draft, cleanCredit(name) || null)
-  const canShare = typeof navigator.share === "function"
+  const canShare = hasShareMenu()
   const copy = (text: string, done: string) => {
     const no = () => setSaid("This browser wouldn’t copy it. Open “See what you’re sending” below, then select the words and copy them yourself.")
     if (!navigator.clipboard) return no()

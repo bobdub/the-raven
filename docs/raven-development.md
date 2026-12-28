@@ -6,6 +6,11 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **The link for a friend is always on show** (bobdub, 28 December 2026: “when I make an invitation to my friend and click the send button it does not make me a link”).
+  - **Why:** in a computer's browser that has a share box, **Send it to** opened it and did nothing else. If the box closed or listed no useful app, no link was left behind, and the only copy of it was inside “See the message”.
+  - **Now:** invitations, notes, presents, constellations, achievements, likes and voyages all show their link with **Copy the link**. If the browser won't copy, the link is selected to copy by hand.
+  - The device's share menu is only offered on phones and tablets (`share.ts`). That covers friend codes and fan stories too.
+  - Browser check: `node scripts/invite-link-check.cjs`. The share box is simulated, so Windows' own hasn't been tried.
 - **Friend codes, and liking each other's achievements** (bobdub, 28 December 2026: “allow the profile to assign a 8 digit id code that you can send to a friend so the you can like each other's achievements on the app”).
   - **The code** is on the You page and under “Add a friend by code” on Friends. It is eight digits, made on the device when somebody asks for one, and the last digit catches a slip. Two codes together make the friendship's id, so both apps reach the same one without a link, and only one of the two people has to type.
   - **What a code can't do:** there is no server, so it finds nobody and shows nothing, even to somebody who guesses it.
