@@ -5,7 +5,7 @@
  * crew. Usage: node scripts/together-check.cjs [base] [screenshot folder] [desktop|phone]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRound, lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
@@ -54,6 +54,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     const a = await visit(browser, at(0))
     await a.button("Step aboard").click()
     await a.page.clock.runFor(2500)
+    await lookRoundMyVoyage(a.page)
     await a.button("Straight to my day").click()
     for (let n = 0; n < 7; n++) {
       if (n) {
@@ -135,6 +136,7 @@ const seen = (locator, timeout = 10000) => locator.first().waitFor({ timeout }).
     await c.button("Step aboard").click()
     if (ship) await c.button("Go straight in").click({ timeout: 8000 }).catch(() => {})
     await c.button("Hello, Bob").click({ timeout: 40000 })
+    await lookRound(c.page)
     await c.button(/^Join the crew/).click()
     await c.button("Carry on").click()
     await c.button("Next").click()

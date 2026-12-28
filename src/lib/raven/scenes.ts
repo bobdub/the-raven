@@ -38,6 +38,7 @@ import { crewmateName } from "./lights"
 import { BACK_LINES, PACE_NOT_NOW, PACE_YES, SEND_OFFS } from "./goalLines"
 import { secondNature } from "./longRun"
 import { CHEST_ART } from "./chestArt"
+import { allKnown } from "./intro"
 import { overheard, speaksAt } from "./talkative"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, lookOf, type Course, type GoalId, type LocalDay, type StarLook, type Voyage } from "./voyage"
 
@@ -283,13 +284,15 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const heard = speaksAt(prefs, "chatty") ? said : stories.length ? stories : said.slice(0, 1)
   // Nobody chatters over a story, or on a day somebody has said is hard.
   const more = speaksAt(prefs, "nonstop") && !stories.length && !lowToday(after) && (newDone.length > 0 || after.steps.length > before.steps.length)
+  // Nobody is overheard before they've been introduced.
+  const next = more ? overheard(after.completed.length + after.steps.length, (lines) => allKnown(after, lines)) : []
   // The first practice token gets the MTCG flight; later star clusters keep the bridge crew.
   const firstToken = !standalone && reached && progress(after).milestones === 1
   const art = chapterArt ?? (after.course && !before.course ? SCENE_ART[after.course] : undefined) ?? (firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined)
   return {
     title: title || "Ship’s log",
     lines: heard.flatMap((x) => x.lines),
-    ...(more ? { overheard: overheard(after.completed.length + after.steps.length) } : {}),
+    ...(next.length ? { overheard: next } : {}),
     result: results.join(" "),
     stars: newStars.map(lookOf),
     reward: reached,

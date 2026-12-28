@@ -5,7 +5,7 @@
  * Usage: node scripts/friends-check.cjs [base] [screenshot folder] [phone|large|desktop|ship]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173/"
 const SHOTS = process.argv[3]
 const MODE = process.argv[4] || "phone"
@@ -77,6 +77,7 @@ const check = (name, ok) => {
   await Promise.all([a.at(0), b.at(0)])
   await a.page.goto(BASE)
   await a.board()
+  await lookRoundMyVoyage(a.page)
   await a.button("Straight to my day").click()
 
   await a.go("Friends")
@@ -93,6 +94,7 @@ const check = (name, ok) => {
   check("the link says something is waiting", await b.sees("Something from a friend is waiting for you aboard."))
   check("and leaves the address bar", !(await b.page.evaluate(() => location.href)).includes("RVN1"))
   await b.board()
+  await lookRoundMyVoyage(b.page)
   await b.button("Straight to my day").click()
   check("it opens after Bob’s welcome", await b.sees("Anna would like to be your buddy"))
   await b.button("Add Anna as a buddy").click()

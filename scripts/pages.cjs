@@ -18,4 +18,18 @@ async function unfold(page, title) {
   await fold.locator("xpath=following-sibling::*").first().waitFor() // filled a moment after it opens
 }
 
-module.exports = { turnPage, unfold }
+/** After “Hello, Bob”: the whole ship from the first day, instead of Captain Otto's introductions (intro-check.cjs has those). */
+async function lookRound(page) {
+  await page.getByText("I’d rather look round by myself").click()
+  await page.getByRole("button", { name: "Show me everything now" }).click()
+}
+
+/** The same from Bob's hello, with My voyage chosen, as far as “Straight to my day”. */
+async function lookRoundMyVoyage(page) {
+  await page.getByRole("button", { name: "Hello, Bob" }).click()
+  await lookRound(page)
+  await page.getByRole("button", { name: /^My voyage/ }).click()
+  await page.getByRole("button", { name: "Carry on" }).click()
+}
+
+module.exports = { lookRound, lookRoundMyVoyage, turnPage, unfold }

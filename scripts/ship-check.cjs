@@ -4,7 +4,7 @@
  * Usage: node scripts/ship-check.cjs [base] [screenshot folder] [desktop|phone]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const PHONE = process.argv[4] === "phone"
@@ -69,6 +69,7 @@ const check = (name, ok) => {
   const bob = (test) => page.waitForFunction(test, null, { timeout: 40000 }).then(() => true, () => false)
   check("Bob gets up, comes over and sits facing you", await bob(() => window.__ravenBob?.phase === "greet" && window.__ravenBob.toYou > 0.98))
   await shot("2-cabin-bob")
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
   check("the first task is ready", await button("Get out of bed").isVisible())
   // Walk the cabin with the pad, then back with the keys.

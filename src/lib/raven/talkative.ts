@@ -86,5 +86,8 @@ export const OVERHEARD: ReadonlyArray<readonly Line[]> = [
   o(["Bob", "I did the washing-up."], ["Mike", "The plates are still dirty."], ["Bob", "They’re up, though."]),
 ]
 
-/** The n-th thing to overhear. All of them come round before any comes back. */
-export const overheard = (n: number): Line[] => [...OVERHEARD[Math.abs(Math.floor(n)) % OVERHEARD.length]]
+/** The n-th thing to overhear, from the exchanges that `ok` lets through. All of them come round before any comes back. */
+export function overheard(n: number, ok: (lines: readonly Line[]) => boolean = () => true): Line[] {
+  const list = OVERHEARD.filter(ok)
+  return list.length ? [...list[Math.abs(Math.floor(n)) % list.length]] : []
+}

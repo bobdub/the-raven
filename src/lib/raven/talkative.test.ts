@@ -31,6 +31,16 @@ describe("how much the crew talk", () => {
     expect(bedDone("nonstop", v).overheard).toBeUndefined()
   })
 
+  it("only overhears people who have been introduced", () => {
+    let v: Voyage = { ...startVoyage("2026-12-28"), intro: { from: "2026-12-28", had: [] } }
+    for (const id of ["bed", "wash", "galley", "work", "greeting"]) {
+      const after = applyAction(v, { type: "finish", id })
+      const s = responseFor(v, after, at("nonstop"), true)!
+      for (const l of s.overheard ?? []) expect(["Bob", "Captain Otto"]).toContain(l.speaker)
+      v = after
+    }
+  })
+
   it("keeps older choices: on is chatty, and off is only if asked", () => {
     for (const [dialogue, level] of [[true, "chatty"], [false, "asked"]] as const) {
       localStorage.setItem("raven.prefs", JSON.stringify({ dialogue, motion: true }))

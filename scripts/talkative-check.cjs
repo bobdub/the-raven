@@ -3,7 +3,7 @@
  * 200% text and a computer. Usage: node scripts/talkative-check.cjs [address] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -47,9 +47,7 @@ const SIZES = [
       await page.goto(`${BASE}/`)
       await big()
       await button("Step aboard").click()
-      await button("Hello, Bob").click()
-      await button(/^My voyage/).click()
-      await button("Carry on").click()
+      await lookRoundMyVoyage(page)
       await button("Straight to my day").click()
       await page.locator("#raven-next").waitFor()
 
