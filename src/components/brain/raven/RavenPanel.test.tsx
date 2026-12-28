@@ -477,7 +477,7 @@ describe("/raven route", () => {
     // Bob says hello once, and one button always goes straight to the day.
     expect(await screen.findByText(/I’m Bob/)).toBeInTheDocument()
     expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
-    await userEvent.click(screen.getByRole("button", { name: "Straight to my day" }))
+    for (const name of ["Hello, Bob", "Show me everything now", /^My voyage/, "Carry on", "Straight to my day"]) await userEvent.click(screen.getByRole("button", { name }))
     expect(screen.getByRole("heading", { name: "Today" })).toBeInTheDocument()
     expect(screen.queryByRole("link", { name: /3D/ })).toBeNull()
     for (const name of ["Get out of bed", "Shower and put on clean clothes", "Clean the kitchen", "Start work", "Send a greeting"]) {
@@ -506,6 +506,7 @@ describe("/raven route", () => {
     render(<AppHarness />)
     const go = turnPage
     await userEvent.click(screen.getByRole("button", { name: "Hello, Bob" }))
+    await userEvent.click(screen.getByRole("button", { name: "Show me everything now" }))
     await userEvent.click(screen.getByRole("button", { name: /^My voyage/ }))
     await userEvent.click(screen.getByRole("button", { name: "Carry on" }))
     expect(screen.getByRole("button", { name: "Breathe for a minute" })).toBeInTheDocument()

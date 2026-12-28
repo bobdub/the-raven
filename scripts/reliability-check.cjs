@@ -6,7 +6,7 @@
  * Usage: node scripts/reliability-check.cjs [base] [screenshot folder] [phone|desktop]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, lookRoundMyVoyage, turnPage } = require("./pages.cjs")
 const fs = require("node:fs")
 const os = require("node:os")
 const path = require("node:path")
@@ -72,6 +72,7 @@ const records = () =>
   const { ctx, page, button, nav } = await visit(flat)
   await page.goto(`${BASE}/`)
   await button("Step aboard").click()
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
   await button("Get out of bed").click()
   await turnPage(page, "You")
@@ -135,6 +136,7 @@ const records = () =>
     }
     await morning(4)
     await button("Step aboard").click()
+    await lookRoundMyVoyage(page)
     await button("Straight to my day").click()
     const before = await page.evaluate(() => window.asks)
     await button("Get out of bed").click()
@@ -179,6 +181,7 @@ const records = () =>
   await button("Step aboard").click()
   await lands("and so does coming aboard", "The Raven")
   await button("Hello, Bob").click()
+  await lookRound(page)
   await lands("Bob's question", "What would you like to do here?")
   check("Bob is described once, not beside every line", (await page.getByRole("img", { name: /^Bob the Green Cat/ }).count()) === 1)
   await page.getByRole("button", { name: /^My voyage/ }).click()
@@ -237,6 +240,7 @@ const records = () =>
   await s.page.goto(`${BASE}/`)
   await s.button("Step aboard").click()
   await s.page.locator(".raven-ship canvas").waitFor()
+  await lookRoundMyVoyage(s.page)
   await s.button("Straight to my day").click()
   await s.button("Get out of bed").click()
   await s.page.waitForTimeout(1500)

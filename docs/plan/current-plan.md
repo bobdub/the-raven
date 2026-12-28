@@ -82,6 +82,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 **Improvements from the research** (numbers from the suggestions above)
 - [x] A. Community: 1, 3, 4, 5, 6. The steps were tried on Swarm Space 0.302, on one computer ([what was tried](swarm-space-steps.md))
 - [x] B. Calmer pages: 7. New pages go in `pages.ts`, which also holds the list behind “Find anything in the app”
+- [x] Bob, then Captain Otto, then the rest of the crew and the app a little at a time over four weeks (bobdub, 28 December 2026). A new part of the app needs a place in `INTRO_STEPS` or a line saying why it's there from the first day
 - [x] C. Goals: 8, 9, 10, 11 (PR 94 and the one that put them on the pages)
 - [x] D. Protect stars from being lost: 12. Tried only in Chromium, with the browser's answers simulated
 - [x] Check all four parts together, including that older saves open (`scripts/everything-check.cjs`), then publish

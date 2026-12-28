@@ -82,7 +82,7 @@ function HarbourLamps() {
 
 function SeaGlobe({ animate }: { animate: boolean }) {
   return (
-    <Moving animate={animate} bob={0.03} position={[1.75, 1.95, -1.1]}>
+    <Moving animate={animate} bob={0.03} position={[-1.5, 1.72, -1.1]}>
       <group name="grand-fishbowl">
         <mesh>
           <sphereGeometry args={[0.24, 28, 20]} />

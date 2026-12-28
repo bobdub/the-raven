@@ -10,7 +10,7 @@ const { webcrypto: crypto } = require("node:crypto")
 const fs = require("node:fs")
 const http = require("node:http")
 const path = require("node:path")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const NEW = path.resolve(process.argv[2] || "dist")
 const OLD = path.resolve(process.argv[3] || NEW)
 const SHOTS = process.argv[4]
@@ -205,6 +205,7 @@ async function copy() {
     await come(0)
     await button("Step aboard").click()
     await button("Hello, Bob").click()
+    await lookRound(page)
     for (const p of [/^My voyage/, /^Join the crew/, /^Dude, Where/]) {
       const b = button(p)
       if ((await b.getAttribute("aria-pressed")) !== "true") await b.click()

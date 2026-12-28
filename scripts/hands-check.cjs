@@ -4,7 +4,7 @@
  * Usage: node scripts/hands-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -40,6 +40,7 @@ const check = (name, ok) => {
 
   if (SHIP) {
     await button("Go straight in").click()
+    await lookRoundMyVoyage(page)
     await button("Straight to my day").click()
     await page.waitForTimeout(3500)
     await page.mouse.click(472, 389)
@@ -90,6 +91,7 @@ const check = (name, ok) => {
     await shot("4-galley")
   } else {
     await page.waitForTimeout(2500)
+    await lookRoundMyVoyage(page)
     await button("Straight to my day").click()
     for (const n of [0, 1, 2]) {
       await page.waitForTimeout(700)

@@ -20,6 +20,7 @@ import { answerBack, bringBack, setAside, tieGoal, type BackChoice, type SetAsid
 import { COMPANY_GOAL, changeCompany, countsForStar, type CompanyBook, type CompanyChange } from "./company"
 import { changeCare, friendDays, tripsHeard, type CareBook, type CareChange } from "./care"
 import { placeKnown } from "./careLines"
+import { changeIntro, type IntroBook, type IntroChange } from "./intro"
 import { changePaths, type PathBook, type PathChange } from "./paths"
 import { changeDoubloons, type DoubloonBook, type DoubloonChange } from "./doubloons"
 import { changeEpisodes, type EpisodeBook, type EpisodeChange } from "./episodes"
@@ -158,6 +159,8 @@ export interface Voyage {
   sickBay?: SickBayBook
   /** Which of the two paths are on, and Join the crew's lessons (paths.ts). */
   paths?: PathBook
+  /** Captain Otto is still introducing the crew (intro.ts). Missing means everybody has been met. */
+  intro?: IntroBook
   /** The self-care app: dubbloons spent and given (doubloons.ts). What was found is worked out, not kept. */
   doubloons?: DoubloonBook
   /** The self-care app: harder versions of the voyages, and journeys with the crew (sailings.ts). */
@@ -207,6 +210,7 @@ export type VoyageAction =
   | { type: "care"; change: CareChange }
   | { type: "sickBay"; change: SickBayChange }
   | { type: "paths"; change: PathChange }
+  | { type: "intro"; change: IntroChange }
   | { type: "doubloons"; change: DoubloonChange }
   | { type: "sailings"; change: SailingChange }
   | { type: "friends"; change: FriendChange }
@@ -701,6 +705,7 @@ export function applyAction(v: Voyage, a: VoyageAction): Voyage {
     case "care": return changeCare(v, a.change)
     case "sickBay": return changeSickBay(v, a.change)
     case "paths": return changePaths(v, a.change)
+    case "intro": return changeIntro(v, a.change)
     case "doubloons": return changeDoubloons(v, a.change)
     case "sailings": return changeSailings(v, a.change)
     case "friends": return changeFriends(v, a.change)

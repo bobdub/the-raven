@@ -7,6 +7,7 @@
  */
 import { skiesHad } from "./friends"
 import { emberState } from "./care"
+import { introduced, introducing, pageOpen, type IntroId } from "./intro"
 import { doubloonsShown } from "./doubloons"
 import { treasures } from "./treasures"
 import { pathOn, type Path } from "./paths"
@@ -43,9 +44,15 @@ export const MORE: PageInfo = { id: "more", label: "More", icon: "☰", about: "
 
 const BAR = 5
 
-/** The buttons in the bar, and the pages that wait behind More when they don't all fit. */
-export function barFor(v: Pick<Voyage, "paths">): { bar: PageInfo[]; behind: PageInfo[] } {
-  const mine = PAGES.filter((p) => !p.path || pathOn(v, p.path))
+/** Every page the player's paths have, whether or not Otto has got to it. */
+export const pagesFor = (v: Pick<Voyage, "paths">): PageInfo[] => PAGES.filter((p) => !p.path || pathOn(v, p.path))
+
+/**
+ * The buttons in the bar, and the pages that wait behind More when they don't all fit.
+ * `here` is the page on show, which has its button even if somebody got there before Otto did.
+ */
+export function barFor(v: Voyage, here?: Page): { bar: PageInfo[]; behind: PageInfo[] } {
+  const mine = pagesFor(v).filter((p) => p.id === here || pageOpen(v, p.id))
   return mine.length <= BAR ? { bar: mine, behind: [] } : { bar: [...mine.slice(0, BAR - 1), MORE], behind: mine.slice(BAR - 1) }
 }
 
@@ -64,19 +71,21 @@ export interface Find {
   until?: string
   /** For things on a page everybody has that belong to one path. */
   path?: Path
+  /** Comes with this introduction, for somebody Otto is still showing round. */
+  intro?: IntroId
 }
 
 export const FINDS: readonly Find[] = [
   { label: "Your list", page: "today", at: "raven-next" },
   { label: "Goals off the list", page: "today", at: "raven-aside", ready: (v) => !!v.aside?.length, until: "after you’ve let a goal rest" },
-  { label: "Two easy ways to start", page: "today", at: "raven-where", tuck: "start" },
-  { label: "Bob", page: "today", at: "raven-bob" },
-  { label: "Ember", page: "today", at: "raven-ember", ready: (v) => emberState(v).stage !== "none", until: "after a few of Bob’s adventures" },
-  { label: "Look around the ship", page: "today", at: "raven-look", tuck: "ship" },
-  { label: "Harder voyages", page: "today", at: "raven-sailings", tuck: "harder", ready: (v) => sailingStates(v).length > 0, until: "after you’ve finished a voyage once" },
+  { label: "Two easy ways to start", page: "today", at: "raven-where", tuck: "start", intro: "robert" },
+  { label: "Bob", page: "today", at: "raven-bob", intro: "bob" },
+  { label: "Ember", page: "today", at: "raven-ember", ready: (v) => emberState(v).stage !== "none", until: "after a few of Bob’s adventures", intro: "bob" },
+  { label: "Look around the ship", page: "today", at: "raven-look", tuck: "ship", intro: "roger" },
+  { label: "Harder voyages", page: "today", at: "raven-sailings", tuck: "harder", ready: (v) => sailingStates(v).length > 0, until: "after you’ve finished a voyage once", intro: "voyages" },
   { label: "Say how you are", page: "care", at: "raven-mood" },
   { label: "Breathe", page: "care", at: "raven-breathe" },
-  { label: "Write something down", page: "care", at: "raven-write" },
+  { label: "Write something down", page: "care", at: "raven-write", intro: "dan" },
   { label: "The Sick Bay: your people’s numbers, appointments and reminders", page: "you", at: "raven-sick" },
   { label: "Join the Swarm community, step by step", page: "join", at: "raven-community" },
   { label: "A first visit to Swarm Space", page: "join", at: "raven-visit" },
@@ -90,12 +99,12 @@ export const FINDS: readonly Find[] = [
   { label: "Practice bounties, token rewards and the donation board", page: "wallet", at: "raven-tavern-board" },
   { label: "Write to the crew", page: "crew", at: "raven-chat" },
   { label: "Talk to the crew", page: "crew", at: "raven-talk" },
-  { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage" },
-  { label: "Other timelines", page: "crew", at: "raven-timelines", tuck: "journeys", ready: timelinesOpen, until: "after your first journey home with the crew", path: "voyage" },
-  { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch" },
-  { label: "Episode quests and quizzes", page: "crew", at: "raven-after-episodes", tuck: "watch" },
-  { label: "Read or write a crew story", page: "crew", at: "raven-stories", tuck: "stories" },
-  { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage" },
+  { label: "Journeys with the crew", page: "crew", at: "raven-journeys", tuck: "journeys", ready: (v) => journeyStates(v).length > 0, until: "once you’ve talked to one of the crew", path: "voyage", intro: "voyages" },
+  { label: "Other timelines", page: "crew", at: "raven-timelines", tuck: "journeys", ready: timelinesOpen, until: "after your first journey home with the crew", path: "voyage", intro: "voyages" },
+  { label: "Videos to watch", page: "crew", at: "raven-creators", tuck: "watch", intro: "storyella" },
+  { label: "Episode quests and quizzes", page: "crew", at: "raven-after-episodes", tuck: "watch", intro: "storyella" },
+  { label: "Read or write a crew story", page: "crew", at: "raven-stories", tuck: "stories", intro: "storyella" },
+  { label: "The crew’s jobs and stories", page: "crew", at: "raven-aboard", tuck: "jobs", path: "voyage", intro: "voyages" },
   { label: "Look back", page: "stars", at: "raven-lookback", ready: (v) => v.completed.length > 0, until: "after your first star" },
   { label: "Your treasure shelf", page: "stars", at: "raven-treasures", ready: (v) => treasures(v).length > 0, until: "after a couple of days" },
   { label: "Your sea chest and the shop", page: "stars", at: "raven-doubloons", ready: doubloonsShown, until: "after Bob’s first adventure" },
@@ -104,12 +113,13 @@ export const FINDS: readonly Find[] = [
   { label: "Your sky", page: "stars", at: "raven-sky", tuck: "charts", ready: (v) => progress(v).milestones > 0 || !!v.lanterns?.length, until: "after your first star cluster" },
   { label: "Buddies, notes and presents", page: "friends", at: "raven-buddies" },
   { label: "Constellations your friends have shown you", page: "friends", at: "raven-their-sky", ready: (v) => skiesHad(v).length > 0, until: "after a friend shows you one" },
-  { label: "Your paths", page: "you", at: "raven-paths" },
+  { label: "Your paths", page: "you", at: "raven-paths", intro: "swarm" },
   { label: "Settings", page: "you", at: "raven-settings" },
   { label: "How the ship looks", page: "you", at: "raven-skins" },
-  { label: "A reminder in your calendar", page: "you", at: "raven-calendar" },
+  { label: "A reminder in your calendar", page: "you", at: "raven-calendar", intro: "edworthy" },
   { label: "Save or open a copy", page: "you", at: "raven-backup" },
 ]
 
-/** Everything on the paths somebody has. */
-export const findsFor = (v: Voyage): Find[] => FINDS.filter((f) => [f.path, PAGES.find((p) => p.id === f.page)!.path].every((p) => !p || pathOn(v, p)))
+/** Everything on the paths somebody has, that they have been shown. */
+export const findsFor = (v: Voyage): Find[] =>
+  FINDS.filter((f) => [f.path, PAGES.find((p) => p.id === f.page)!.path].every((p) => !p || pathOn(v, p)) && (!introducing(v) || (pageOpen(v, f.page) && (!f.intro || introduced(v, f.intro)))))

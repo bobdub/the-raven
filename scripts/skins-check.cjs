@@ -9,7 +9,7 @@
  * Usage: node scripts/skins-check.cjs [base]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 let failed = 0
 const check = (name, ok) => {
@@ -81,6 +81,8 @@ async function walk(browser, skin, errors) {
   await press(/18 or over/)
   await look("Bob's hello", title("Hello"))
   await press("Hello, Bob")
+  await look("Captain Otto takes over", page.getByText("I’d rather look round by myself"))
+  await press("Show me everything now")
   for (const path of [/^My voyage/, /^Join the crew/, /^Dude/]) await press(path)
   await look("Bob's question", title("What would you like to do here?"))
   await press("Carry on")
@@ -103,9 +105,7 @@ async function choose(browser) {
   const worn = () => page.evaluate(() => document.documentElement.dataset.ravenSkin)
   await page.goto(`${BASE}/`)
   await press(/18 or over/)
-  await press("Hello, Bob")
-  await press(/^My voyage/)
-  await press("Carry on")
+  await lookRoundMyVoyage(page)
   for (let i = 0; i < 3; i++) await press("Next")
   await press("Start my day")
   check("everybody starts in Morning", (await worn()) === "morning")

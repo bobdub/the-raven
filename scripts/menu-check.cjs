@@ -6,7 +6,7 @@
  * Usage: node scripts/menu-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SCREENS = [
@@ -31,6 +31,7 @@ async function walk(screen, errors) {
   await page.goto(`${BASE}/`)
   await press(/18 or over/)
   await press("Hello, Bob")
+  await lookRound(page)
   await press(/^My voyage/)
   await press("Carry on")
   for (let i = 0; i < 3; i++) await press("Next")

@@ -6,7 +6,7 @@
  */
 const { chromium } = require("playwright")
 const { webcrypto: crypto } = require("node:crypto")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173/"
 const SHOTS = process.argv[3]
 const MODE = process.argv[4] || "phone"
@@ -105,6 +105,7 @@ async function copy() {
   await b.page.goto(/https?:\S+/.exec(message)[0])
   await b.button("Step aboard").click()
   await b.button("Go straight in").click({ timeout: 2500 }).catch(() => {})
+  await lookRoundMyVoyage(b.page)
   await b.button("Straight to my day").click()
   check("it opens after Bob’s welcome", await b.sees("Anna has shown you a constellation"))
   await b.button("Add Anna as a buddy").click()

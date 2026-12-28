@@ -4,7 +4,7 @@
  * Usage: node scripts/stories-check.cjs [base] [screenshot folder] [phone|large|desktop]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173/"
 const SHOTS = process.argv[3]
 const MODE = process.argv[4] || "phone"
@@ -44,6 +44,7 @@ const check = (name, ok) => {
   await page.goto(BASE)
   await button("Step aboard").click()
   await button("Go straight in").click({ timeout: 2500 }).catch(() => {})
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
   await stories()
   await page.locator("#raven-stories").scrollIntoViewIfNeeded()
