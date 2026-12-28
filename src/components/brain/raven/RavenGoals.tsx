@@ -12,6 +12,7 @@ import { PACE, paceAgreedToday, paceOffer, paceOn, type PaceTier } from "../../.
 import { usePrefs } from "../../../lib/raven/prefs"
 import { MAX_GOALS, dueOn, labelFor, repeatOf, type Goal, type GoalId, type RavenPanelProps, type Voyage } from "../../../lib/raven/voyage"
 import { CalendarReminder } from "./RavenCalendar"
+import { speaksAt } from "../../../lib/raven/talkative"
 import { Speaker } from "./CrewLine"
 
 type Send = Pick<RavenPanelProps, "onAction">
@@ -38,7 +39,7 @@ export function PaceAsk({ voyage, onAction, motion }: RavenPanelProps & { motion
   return (
     <section aria-labelledby={id} className="raven-panel__card">
       <h3 id={id}>Would you like a bigger pace?</h3>
-      {prefs.dialogue && (
+      {speaksAt(prefs, "chatty") && (
         <ul className="raven-panel__lines" aria-label="What the crew say">
           {PACE_ASK[to].map((l) => (
             <Speaker key={l.text} line={l} motion={motion} />
@@ -201,7 +202,7 @@ function TieForm({ goal, onAction, onDone }: { goal: Goal; onDone: () => void } 
           Cancel
         </button>
       </div>
-      {prefs.dialogue && (
+      {speaksAt(prefs, "chatty") && (
         <ul className="raven-panel__lines" aria-label="What the crew say">
           {TIE_LINES.map((l) => (
             <Speaker key={l.text} line={l} motion={prefs.motion} />

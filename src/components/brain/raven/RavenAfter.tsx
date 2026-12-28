@@ -4,6 +4,7 @@
  * visitLines.ts. The answer is kept in the save on this device and goes nowhere.
  */
 import { useId, useState, type ReactNode } from "react"
+import { Unasked } from "./CrewLine"
 import { ASK_LINES, NEXT, WENT, againMessage, type NextStep, type Went } from "../../../lib/raven/visitLines"
 import { CopyWords } from "./RavenHost"
 import { Says } from "./RavenPaths"
@@ -15,7 +16,7 @@ export function AfterVisit({ went, onWent, yours, bold, motion }: { went?: Went;
   const mine = WENT.find((w) => w.id === went)
   return (
     <>
-      <Says lines={ASK_LINES} motion={motion} label="What the crew say" />
+      <Unasked><Says lines={ASK_LINES} motion={motion} label="What the crew say" /></Unasked>
       <div className="raven-panel__row" role="group" aria-label="How it went">
         {WENT.map((w) => (
           <button

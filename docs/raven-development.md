@@ -6,6 +6,11 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **How much the crew talk** (bobdub, 28 December 2026, passing on a user's suggestion: “you should be able to choose the level of talkativeness of the crew”). Four levels in Settings on the You page, in place of the old “Crew dialogue” switch: Only if I ask, A few words, Chatty (as before, and the default) and Never stop.
+  - The rules are in `talkative.ts`. It changes only what the crew say by themselves. Chats, stories, lessons and journeys come in full at every level, and the danger replies and the helpline box never look at it.
+  - An exchange is told whole or not at all. “A few words” keeps one exchange for each thing done. “Never stop” adds one overheard from the next room, and puts “Aboard just now” out on Today, but not on a Rough or Low day.
+  - Wrap a new unasked line in `Unasked` (`CrewLine.tsx`), with plain words in `instead` if it carries news.
+  - Kept in this browser with the motion switch, not in the save. Somebody who had dialogue off now has “Only if I ask”.
 - **Meeting the crew a little at a time** (bobdub, 28 December 2026: “perhaps we are starting with too much information down the side of the app - perhaps we start off with being greeted by bob and then she introduces you to Otto and he takes care of you and slowly over the next two to four week he introduces you to the rest of the crew and other tasks”). Bob says hello and hands over to Captain Otto. The first day has Today, Care and You, with one task. Then Otto's card on the first page introduces one person or thing at a time.
   - **The order, by day aboard:** the star door 2, Bob's adventures 3, Mike and the Crew page 5, Roger and looking round the ship 7, Dan and somewhere to write 9, Friends 11, Lord Edworthy and calendar reminders 13, Robert and two easy ways to start 15, Storyella with videos and stories 17, Botty and the practice wallet 19, Death (mentioned, never present) 21, the crew's jobs and journeys 23, Swarm Space 25. The numbers are in `INTRO_STEPS`.
   - **At most one a day, and never late.** After time away the next one is simply next. “Not today” asks again another day. On a Rough or Low day it waits.
@@ -720,10 +725,11 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 734 tests.
+- `npm test`: 745 tests.
 - `node scripts/intro-check.cjs [base] [folder]`: Bob, Otto and all thirteen introductions lived over four weeks, on a phone and with 200% text, and the first day beside the 3D room.
 - `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
+- `node scripts/talkative-check.cjs [address] [screenshot folder]`: 36 browser checks for how much the crew talk, at three sizes, one with 200% text.
 - `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 31 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.

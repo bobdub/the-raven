@@ -1,5 +1,5 @@
 /**
- * The Raven · presentation preferences (crew dialogue, motion and how the ship looks).
+ * The Raven · presentation preferences (how much the crew talk, motion, and how the ship looks).
  *
  * Not private game data: just a few switches, kept in this browser's local
  * storage and shared by the ship log and the cabin. Reduced-motion systems
@@ -21,7 +21,7 @@ function read(): CrewPrefs {
     const raw = localStorage.getItem(KEY)
     if (!raw) return base
     const p = JSON.parse(raw) as Partial<CrewPrefs>
-    return { dialogue: typeof p.dialogue === "boolean" ? p.dialogue : base.dialogue, motion: typeof p.motion === "boolean" ? p.motion : base.motion, ship: p.ship !== false, quiet: p.quiet === true, list: p.list === true, skin: skinFor(p.skin).id }
+    return { dialogue: typeof p.dialogue === "boolean" ? p.dialogue : base.dialogue, motion: typeof p.motion === "boolean" ? p.motion : base.motion, ship: p.ship !== false, quiet: p.quiet === true, list: p.list === true, skin: skinFor(p.skin).id, ...(p.talk === "few" || p.talk === "chatty" || p.talk === "nonstop" ? { talk: p.talk } : {}) }
   } catch {
     return base
   }

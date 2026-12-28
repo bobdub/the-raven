@@ -37,7 +37,10 @@ export interface Line {
 
 /** Player preferences for presentation. Both default to on. */
 export interface CrewPrefs {
+  /** False is “Only if I ask” in talkative.ts. */
   dialogue: boolean
+  /** How much the crew say by themselves while dialogue is on. Chatty unless chosen. */
+  talk?: "few" | "chatty" | "nonstop"
   motion: boolean
   /** The self-care app's 3D ship. On unless switched off. */
   ship?: boolean

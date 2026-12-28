@@ -116,6 +116,7 @@ export const FINDS: readonly Find[] = [
   { label: "Your paths", page: "you", at: "raven-paths", intro: "swarm" },
   { label: "Settings", page: "you", at: "raven-settings" },
   { label: "How the ship looks", page: "you", at: "raven-skins" },
+  { label: "How much the crew talk", page: "you", at: "raven-talkative" },
   { label: "A reminder in your calendar", page: "you", at: "raven-calendar", intro: "edworthy" },
   { label: "Save or open a copy", page: "you", at: "raven-backup" },
 ]
