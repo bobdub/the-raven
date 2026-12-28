@@ -43,6 +43,7 @@ import { CrewLedge, KeepsakeShelf, SeaChest } from "./RavenKeepsakes"
 import { GrandThings } from "./RavenGrandThings"
 import { Daylight, GlassRoof, useSkin } from "./RavenLight"
 import type { Skin } from "../../../lib/raven/skins"
+import { MoodLights } from "./RavenSkinPicker"
 import { BRIDGE_BOUNDS, BRIDGE_START, BridgeRoom } from "./RavenBridge"
 import { GALLEY_BOUNDS, GALLEY_START, GalleyRoom } from "./RavenGalley"
 
@@ -1365,7 +1366,7 @@ export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call
   // clickable); only the bar and the log catch them, so nothing reaches world tools.
   return (
     <div role="region" aria-label="Aboard The Raven" style={overlayStyle}>
-      <div ref={bar} style={barStyle} {...block}>
+      <div ref={bar} className="raven-aboard__strip" style={barStyle} {...block}>
         <strong style={{ fontSize: 17, color: "var(--raven-amber)" }}>{title}</strong>
         <span style={{ flex: 1 }} />
         {call && (
@@ -1382,6 +1383,7 @@ export function RavenAboard({ onLeave, title = "Aboard The Raven", onCabin, call
             Back to cabin
           </button>
         )}
+        <MoodLights style={buttonStyle} />
         <button ref={leaveButton} type="button" style={{ ...buttonStyle, ...leaveStyle }} onClick={onLeave}>
           Leave the ship
         </button>
@@ -1407,6 +1409,8 @@ const overlayStyle: CSSProperties = {
 }
 
 const barStyle: CSSProperties = {
+  position: "relative",
+  zIndex: 10, // Mood lights opens over the log and its menu
   display: "flex",
   flexWrap: "wrap",
   alignItems: "center",

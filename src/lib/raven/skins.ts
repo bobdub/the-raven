@@ -9,13 +9,15 @@
  * The pages' colours are in RavenSkins.css under the same id; the rooms' are
  * here. To add a skin, add it in both, and scripts/skins-check.cjs finds it.
  */
-export type SkinId = "morning" | "lamplight" | "garden" | "sea"
+export type SkinId = "morning" | "rosewood" | "lamplight" | "garden" | "sea"
 
 type Stops = readonly (readonly [at: number, colour: string])[]
 
 export interface Skin {
   id: SkinId
   name: string
+  /** The mood it suits, for the Mood lights button. */
+  mood: string
   about: string
   /** Behind the app while its own styles are still arriving. */
   page: { back: string; ink: string }
@@ -33,6 +35,7 @@ export const SKINS: readonly Skin[] = [
   {
     id: "morning",
     name: "Morning",
+    mood: "Bright and cheery",
     about: "Cream, pale timber and the sky through a glass roof.",
     page: { back: "#f9f3e7", ink: "#2c2118" },
     ship: { wall: "#efe2ca", panel: "#f8f0e0", panel2: "#ecdec4", rib: "#c4935a", door: "#dcb884", floor: "#d9b98c", seam: "#b88f5c", cabinet: "#cfa673", cupboard: "#a9c7cf", top: "#fbf4e6" },
@@ -48,8 +51,27 @@ export const SKINS: readonly Skin[] = [
     meadow: { fog: "#dcebf2", light: [1.5, "#eaf4ff"], sun: [2.4, "#ffe9c4"], grass: ["#7fb35e", "#94bd66", "#6ca552"], sand: "#ecd8a8", water: "#5fb0d8", wood: "#b98a5a", post: "#8f6640", trunk: "#8a6240", pine: "#5f9a78", spike: "#b79be0", rock: "#a9a59c", hull: ["#3b332e", "#55493f"], words: "in the morning" },
   },
   {
+    id: "rosewood",
+    name: "Rosewood",
+    mood: "Warm and mellow",
+    about: "Burgundy timbers, soft pinks and a sunset overhead. Halfway between Morning and Lamplight.",
+    page: { back: "#ecd3d3", ink: "#34141d" },
+    ship: { wall: "#c98d97", panel: "#e2b3b6", panel2: "#d09aa2", rib: "#6f2439", door: "#8a3348", floor: "#a8736f", seam: "#74404a", cabinet: "#8f3d50", cupboard: "#b5cfc0", top: "#f6e0d9" },
+    light: { all: [1.25, "#ffe9e2"], above: "#ffe0e6", below: "#a8636a", soft: 1, sun: [0.9, "#ffd0b0"], lamp: 2, tavern: 0.7 },
+    sky: {
+      roof: [[0, "#6f5a9c"], [0.45, "#c48fb8"], [0.8, "#f5c0b4"], [1, "#ffdcb4"]],
+      window: [[0, "#3a2a66"], [0.38, "#7a4f8c"], [0.54, "#cf86a4"], [0.66, "#ffc2a4"], [0.76, "#ffb07c"]],
+      porthole: [[0, "#ffd9b0"], [0.45, "#eba6b0"], [1, "#7d62a4"]],
+      planet: [[0, "#a8536a"], [1, "#5f2a4a"]],
+      stars: 120,
+      cloud: 0.14,
+    },
+    meadow: { fog: "#ebc4c2", light: [1.3, "#ffe2ea"], sun: [2, "#ffc89c"], grass: ["#b5798c", "#c78f98", "#8f9a72"], sand: "#e8c4a8", water: "#8a7fb8", wood: "#8a4a4e", post: "#5f2a38", trunk: "#5f3038", pine: "#7a8a70", spike: "#e0a0b8", rock: "#a08890", hull: ["#33161f", "#542a36"], words: "at sunset, in a field of pink heather" },
+  },
+  {
     id: "lamplight",
     name: "Lamplight",
+    mood: "Dark and cosy",
     about: "Dark plates, amber lamps and the stars overhead. How she looked at first, and easy on the eyes at night.",
     page: { back: "#120e0b", ink: "#f6ecd9" },
     ship: { wall: "#1d1813", panel: "#241d16", panel2: "#2a221a", rib: "#4a3826", door: "#3a2d20", floor: "#2a2018", seam: "#3a2d20", cabinet: "#2f251b", cupboard: "#3a2f24", top: "#5a4a38" },
@@ -67,6 +89,7 @@ export const SKINS: readonly Skin[] = [
   {
     id: "garden",
     name: "Memory Garden",
+    mood: "Dreamy",
     about: "Violet sky, silver timbers and grass that shines.",
     page: { back: "#f5f0fa", ink: "#281f38" },
     ship: { wall: "#e4daf0", panel: "#f3ecfa", panel2: "#ded1ee", rib: "#a99bc4", door: "#c6b4e0", floor: "#cfc6de", seam: "#a698c0", cabinet: "#b8a6d6", cupboard: "#e3b9d2", top: "#fbf7ff" },
@@ -84,6 +107,7 @@ export const SKINS: readonly Skin[] = [
   {
     id: "sea",
     name: "Sea of Green",
+    mood: "Fresh and calm",
     about: "Sea glass, moss and pale water.",
     page: { back: "#edf6f1", ink: "#17292a" },
     ship: { wall: "#d3e8de", panel: "#eaf6f0", panel2: "#c9e2d6", rib: "#6fa58e", door: "#a5d0bd", floor: "#c9d6b8", seam: "#8faa86", cabinet: "#8dbfa9", cupboard: "#f0dcae", top: "#f6fcf9" },
