@@ -18,14 +18,20 @@
  *   browser never sends to a website. It isn't locked: whoever has the message
  *   can read it, and the app says so.
  * - Each friendship has its own id, so two friends comparing messages learn
- *   nothing about each other.
+ *   nothing about each other. One made with friend codes (friendCode.ts) has
+ *   both codes in its id, and a code says nothing but which app it belongs to.
+ * - Achievements go as ids the friend's app looks up (achievements.ts), and a
+ *   like sends the same ids back. Likes show who, and never a total, and
+ *   nobody is told what hasn't been liked.
  * - Nothing is counted, and no star or dubbloon comes from sending a note.
  *   Being kind isn't a job, and nobody is told who hasn't written back.
  * - A present is paid for in full by whoever sends it, so presents never make
  *   more treasure than Bob brought home.
  */
+import { achievementOf, myAchievements } from "./achievements"
 import { owns, purse, stock, wareOf } from "./doubloons"
 import { caredDays } from "./care"
+import { isCode, pairId } from "./friendCode"
 import { ASK_KINDS, NOTE_KINDS, PAIR_VOYAGES } from "./friendLines"
 import { isOttosName, sharedShape } from "./sharedSky"
 import { MAX_SKY_NAME } from "./sky"
@@ -35,6 +41,9 @@ import { unwrapData, wrapData } from "./wrap"
 export const MAX_TEXT = 500
 export const MAX_NAME = 30
 export const MAX_BUDDIES = 50
+
+/** Achievements shown or liked at once. It keeps the link short enough to send anywhere. */
+export const MAX_SHOWN = 12
 
 /** Different days of looking after yourself. */
 export const TOGETHER_DAYS = [5, 10, 20] as const
@@ -63,6 +72,10 @@ export type Parcel = Base &
     | { k: "gift"; w: string; x?: string }
     /** A constellation: its name for this friend, and one of SHARED_SHAPES. */
     | { k: "sky"; c: string; s: string; x?: string }
+    /** Achievements, by their ids in achievements.ts. */
+    | { k: "proud"; a: string[]; x?: string }
+    /** The ones the sender likes, out of what they were shown. */
+    | { k: "like"; a: string[] }
     /** Will you come? */
     | ({ k: "sail" } & Together)
     /** I'm coming. */
@@ -108,6 +121,8 @@ export interface TogetherSail extends Together {
 
 export interface FriendBook {
   me?: string
+  /** The player's own friend code. It stays the same for good. */
+  code?: string
   buddies?: Buddy[]
   out?: Sent[]
   in?: Had[]
@@ -116,7 +131,11 @@ export interface FriendBook {
 
 export type FriendChange =
   | { do: "me"; name: string }
+  /** Take a friend code. Only the first one is kept. */
+  | { do: "code"; code: string }
   | { do: "add"; id: string; name: string }
+  /** Add somebody by their friend code. The player needs one of their own first. */
+  | { do: "addCode"; code: string; name: string }
   | { do: "rename"; id: string; name: string }
   | { do: "drop"; id: string }
   | { do: "send"; parcel: Parcel }
@@ -139,6 +158,8 @@ export const cleanText = (s: string) => clean(s, MAX_TEXT, true)
 
 const ID = /^[a-z0-9]{8,24}$/
 const str = (x: unknown): x is string => typeof x === "string"
+/** Each one once, and only those this version knows. */
+const readyShown = (x: unknown): string[] => (Array.isArray(x) ? [...new Set(x.slice(0, MAX_SHOWN).filter(str))].filter((a) => achievementOf(a)) : [])
 
 /** A parcel with only the parts it should have, or null. Anything might be in a link, so nothing is taken on trust. */
 export function readyParcel(x: unknown): Parcel | null {
@@ -161,6 +182,14 @@ export function readyParcel(x: unknown): Parcel | null {
     case "sky": {
       const c = str(o.c) ? cleanSkyName(o.c) : ""
       return c && str(o.s) && sharedShape(o.s) ? { ...base, k: "sky", c, s: o.s, ...maybe } : null
+    }
+    case "proud": {
+      const a = readyShown(o.a)
+      return a.length ? { ...base, k: "proud", a, ...maybe } : null
+    }
+    case "like": {
+      const a = readyShown(o.a)
+      return a.length ? { ...base, k: "like", a } : null
     }
     case "sail":
     case "aboard":
@@ -212,6 +241,10 @@ export function parcelMessage(parcel: Parcel, app: string): string {
       return `${n} has sent you a present for your cabin in The Raven:\n${link}\n\n${again}`
     case "sky":
       return `${n} has shown you one of the constellations in their sky. It’s in The Raven:\n${link}\n\n${again}`
+    case "proud":
+      return `${n} has something to show you in The Raven:\n${link}\n\n${again}`
+    case "like":
+      return `${n} liked what you showed them in The Raven:\n${link}\n\n${again}`
     case "sail":
       return `${n} would like you to come on a voyage in The Raven. You each look after yourselves on ${parcel.d} different days, and there’s a prize in two halves:\n${link}\n\n${again}`
     case "aboard":
@@ -224,6 +257,7 @@ export function parcelMessage(parcel: Parcel, app: string): string {
 // ── What is in the book ────────────────────────────────────────────────
 
 export const myName = (v: Voyage): string => bookOf(v).me ?? ""
+export const myCode = (v: Voyage): string => bookOf(v).code ?? ""
 export const buddies = (v: Voyage): readonly Buddy[] => bookOf(v).buddies ?? []
 export const buddyOf = (v: Voyage, id: string): Buddy | undefined => buddies(v).find((b) => b.id === id)
 /** The player's own name for a friend, or the one on the parcel if they have since gone. */
@@ -254,6 +288,30 @@ export const notesHad = (v: Voyage): Note[] => (bookOf(v).in ?? []).filter((s): 
 export type ShownSky = Had & { parcel: Extract<Parcel, { k: "sky" }> }
 /** Constellations friends have shown the player, newest first. */
 export const skiesHad = (v: Voyage): ShownSky[] => (bookOf(v).in ?? []).filter((s): s is ShownSky => s.parcel.k === "sky" && !!sharedShape(s.parcel.s)).reverse()
+
+export type Shown = Had & { parcel: Extract<Parcel, { k: "proud" }> }
+/** Achievements friends have shown the player, newest first. */
+export const shownHad = (v: Voyage): Shown[] => (bookOf(v).in ?? []).filter((s): s is Shown => s.parcel.k === "proud").reverse()
+
+const idsIn = (list: readonly (Sent | Had)[] | undefined, friend: string, k: "proud" | "like"): Set<string> =>
+  new Set((list ?? []).flatMap(({ parcel }) => (parcel.p === friend && parcel.k === k ? parcel.a : [])))
+/** What the player has shown a friend, and which of the friend's they have liked. */
+export const shownTo = (v: Voyage, friend: string): Set<string> => idsIn(bookOf(v).out, friend, "proud")
+export const likedOf = (v: Voyage, friend: string): Set<string> => idsIn(bookOf(v).out, friend, "like")
+
+/** The player's own achievements that friends have liked, and who. The latest first. */
+export function likesHad(v: Voyage): { id: string; by: string[] }[] {
+  const found = new Map<string, string[]>()
+  for (const { parcel } of [...(bookOf(v).in ?? [])].reverse()) {
+    if (parcel.k !== "like") continue
+    const name = senderName(v, parcel)
+    for (const id of parcel.a) {
+      const by = found.get(id) ?? []
+      if (!by.includes(name)) found.set(id, [...by, name])
+    }
+  }
+  return [...found].map(([id, by]) => ({ id, by }))
+}
 
 /** Dubbloons spent on presents, and had for presents the player already owned. */
 export const presentsPaid = (v: Voyage): number => (bookOf(v).out ?? []).reduce((n, s) => n + (s.paid ?? 0), 0)
@@ -298,6 +356,10 @@ export function changeFriends(v: Voyage, c: FriendChange): Voyage {
       const me = cleanName(c.name)
       return me && me !== b.me ? set({ me }) : v
     }
+    case "code":
+      return isCode(c.code) && !b.code ? set({ code: c.code }) : v
+    case "addCode":
+      return b.code && isCode(c.code) && c.code !== b.code ? changeFriends(v, { do: "add", id: pairId(b.code, c.code), name: c.name }) : v
     case "add": {
       const name = cleanName(c.name)
       if (!name || !ID.test(c.id) || buddyOf(v, c.id) || buddies(v).length >= MAX_BUDDIES) return v
@@ -345,6 +407,14 @@ function send(v: Voyage, raw: Parcel): Voyage {
     }
     case "sky":
       return v.sky?.length && !isOttosName(parcel.c) ? wrapped() : v
+    case "proud": {
+      const mine = new Set(myAchievements(v).map((x) => x.id))
+      return parcel.a.every((id) => mine.has(id)) ? wrapped() : v
+    }
+    case "like": {
+      const theirs = idsIn(b.in, parcel.p, "proud")
+      return parcel.a.every((id) => theirs.has(id)) ? wrapped() : v
+    }
     case "sail": {
       if (sailsWith(v, parcel.p).length || sails(v).some((s) => s.t === parcel.t)) return v
       return wrapped({}, { sails: [...sails(v), { t: parcel.t, p: parcel.p, w: parcel.w, d: parcel.d, day: v.day }] })

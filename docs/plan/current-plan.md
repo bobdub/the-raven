@@ -109,6 +109,7 @@ This is the only list. Everything in the first four groups can go ahead without 
 - [x] A guide to joining the Swarm Space community, by yourself or with a friend, at the top of the Join page (bobdub, 26 December 2026). The words are new for The Raven
 - [x] A lighter ship, five skins to choose from, and Mood lights to change them from any page (bobdub, 28 December 2026). The skins’ names and words are new for The Raven
 - [x] Choosing how much the crew talk, in four levels (bobdub, 28 December 2026). The overheard scenes are new for The Raven
+- [x] Friend codes of eight digits, showing friends achievements, and liking them (bobdub, 28 December 2026). The words are new for The Raven
 - [x] Check the six new parts together, with a save from the version before, then publish
 - [ ] The creators' own logos, if they would like them used
 - [x] Moving clips for Roger, Robert, Edworthy, Dan, Botty, Death and Storyella (PR 77)

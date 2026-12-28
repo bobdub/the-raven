@@ -70,7 +70,7 @@ const count0 = (x: unknown) => Number.isSafeInteger(x) && (x as number) >= 0
 
 const price = (x: unknown) => num(x) && (x as number) >= 0
 /** Loose, so a kind of parcel from a newer version is kept. */
-const parcel = shape({ i: str, p: str, n: str, k: str, x: opt(str) })
+const parcel = shape({ i: str, p: str, n: str, k: str, x: opt(str), a: opt(list(str)) })
 const letter = { day, s: num, parcel }
 
 const said = shape({ speaker: str, text: str })
@@ -132,6 +132,7 @@ const voyageShape = shape({
   friends: opt(
     shape({
       me: opt(str),
+      code: opt(str),
       buddies: opt(list(shape({ id: str, name: str, day }))),
       out: opt(list(shape({ ...letter, paid: opt(price) }))),
       in: opt(list(shape({ ...letter, worth: opt(price) }))),
