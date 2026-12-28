@@ -35,6 +35,7 @@ import {
   notesHad,
   pairPrizes,
   parcelIs,
+  parcelLink,
   parcelMessage,
   sailDays,
   sails,
@@ -53,6 +54,7 @@ import {
   type TogetherSail,
 } from "../../../lib/raven/friends"
 import { pathOn } from "../../../lib/raven/paths"
+import { hasShareMenu } from "../../../lib/raven/share"
 import { constellations } from "../../../lib/raven/constellations"
 import { SHARED_SHAPES, isOttosName, sharedShape } from "../../../lib/raven/sharedSky"
 import { MAX_SKY_NAME } from "../../../lib/raven/sky"
@@ -351,7 +353,7 @@ export function MyCode({ voyage, change }: { voyage: Voyage; change: Change }) {
         Your friend code is <strong>{showCode(code)}</strong>
       </p>
       <div className="raven-panel__row">
-        {typeof navigator.share === "function" && (
+        {hasShareMenu() && (
           <button type="button" onClick={share}>
             Send my code
           </button>
@@ -407,9 +409,22 @@ const READY: Record<Parcel["k"], string> = {
 }
 
 function Ready({ parcel, voyage, onClose }: { parcel: Parcel; voyage: Voyage; onClose: () => void }) {
+  const id = useId()
+  const field = useRef<HTMLInputElement>(null)
   const [said, setSaid] = useState("")
+  const canShare = hasShareMenu()
   const name = senderName(voyage, parcel)
   const text = parcelMessage(parcel, appAddress())
+  const link = parcelLink(parcel, appAddress())
+  const copyLink = () => {
+    const no = () => {
+      field.current?.focus()
+      field.current?.select()
+      setSaid("This browser wouldn’t copy it. The link is selected above, so copy it yourself.")
+    }
+    if (!navigator.clipboard) return no()
+    navigator.clipboard.writeText(link).then(() => setSaid(`Copied. Paste the link wherever you normally talk to ${name}.`), no)
+  }
   const copy = () => {
     const no = () => setSaid("This browser wouldn’t copy it. Open “See the message” below, then select the words and copy them yourself.")
     if (!navigator.clipboard) return no()
@@ -427,13 +442,20 @@ function Ready({ parcel, voyage, onClose }: { parcel: Parcel; voyage: Voyage; on
       <CardTitle id="raven-ready">{READY[parcel.k]}</CardTitle>
       {home && <PairPrize sail={home} voyage={voyage} />}
       <p>It hasn’t gone yet. Send it to {name} yourself, however you normally talk.</p>
+      <div className="raven-friends__form">
+        <label htmlFor={id}>The link for {name}</label>
+        <input id={id} ref={field} value={link} readOnly onFocus={(e) => e.currentTarget.select()} />
+      </div>
       <div className="raven-panel__row">
-        {typeof navigator.share === "function" && (
+        {canShare && (
           <button type="button" className="raven-panel__primary" onClick={share}>
             Send it to {name}
           </button>
         )}
-        <button type="button" className={typeof navigator.share === "function" ? undefined : "raven-panel__primary"} onClick={copy}>
+        <button type="button" className={canShare ? undefined : "raven-panel__primary"} onClick={copyLink}>
+          Copy the link
+        </button>
+        <button type="button" onClick={copy}>
           Copy the message
         </button>
         <button type="button" onClick={onClose}>
