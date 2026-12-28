@@ -47,6 +47,7 @@ import { Doubloons, SupplyBoat } from "./RavenDoubloons"
 import { Friends, ReadOne, TogetherNow, useWaitingParcel } from "./RavenFriends"
 import { JourneyToday, JourneysCard, PrizeCard, SailingPanel, SailingsCard } from "./RavenSailings"
 import { IDEAS } from "../../../lib/raven/goalIdeas"
+import { HELP_ANYWHERE, HELP_PLACES, LOCAL_HELP, guessPlace, type HelpPlace, type HelpTopic } from "../../../lib/raven/localHelp"
 import { SHELF_PLACES, treasures, type Treasure } from "../../../lib/raven/treasures"
 import { paceSuggestion } from "../../../lib/raven/pace"
 import { PORTRAITS } from "../../../lib/raven/portraits"
@@ -1700,12 +1701,16 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
  * app that mentions help from outside (bobdub, 26 December 2026), and
  * selfContained.test.ts checks that. It never opens or moves because of
  * anything in the player's log. When words sound like danger as they're typed,
- * or in a friend's note, HelpBroughtUp shows it there and open instead.
+ * or in a friend's note, HelpBroughtUp shows it there and open instead, with
+ * the urgent help alone.
  */
 export function RealHelp({ open = false }: { open?: boolean }) {
   return (
     <details className="raven-panel__more raven-panel__help" open={open || undefined}>
-      <summary>Find a local helpline</summary>
+      <summary>
+        Find a local helpline
+        {!open && <span className="raven-help__also">and help with money, parenting, cars, learning and more</span>}
+      </summary>
       <p>The crew are good company, but they’re made up. If things are too much, someone real can help.</p>
       <ul>
         <li>If you or someone else is in danger right now, call your local emergency number.</li>
@@ -1717,8 +1722,51 @@ export function RealHelp({ open = false }: { open?: boolean }) {
         </li>
         <li>A doctor or someone you trust is a good place to start too.</li>
       </ul>
-      <p className="raven-panel__giver">The link opens a separate website. Nothing from your voyage goes with it.</p>
+      {!open && <EverydayHelp />}
+      <p className="raven-panel__giver">{open ? "The link opens a separate website." : "Links open separate websites."} Nothing from your voyage goes with {open ? "it" : "them"}.</p>
     </details>
+  )
+}
+
+/** Money, parenting, cars, learning and the rest. Under the urgent help, and never beside words that sound like danger. */
+function EverydayHelp() {
+  const id = useId()
+  const [place, setPlace] = useState<HelpPlace>(guessPlace)
+  return (
+    <section className="raven-help" aria-labelledby={`${id}-title`}>
+      <h3 id={`${id}-title`}>Everyday help</h3>
+      <label htmlFor={`${id}-place`}>Where are you?</label>
+      <select id={`${id}-place`} value={place} onChange={(e) => setPlace(e.target.value as HelpPlace)}>
+        {HELP_PLACES.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.label}
+          </option>
+        ))}
+      </select>
+      {place !== "other" && <HelpTopics topics={LOCAL_HELP[place]} />}
+      <h4>Anywhere in the world</h4>
+      <HelpTopics topics={HELP_ANYWHERE} />
+    </section>
+  )
+}
+
+function HelpTopics({ topics }: { topics: readonly HelpTopic[] }) {
+  return (
+    <ul className="raven-help__topics">
+      {topics.map((t) => (
+        <li key={t.topic}>
+          <strong>{t.topic}</strong>
+          {t.links.map((l) => (
+            <p key={l.href}>
+              <a href={l.href} target="_blank" rel="noopener noreferrer">
+                {l.name}
+              </a>
+              <span>{l.about}</span>
+            </p>
+          ))}
+        </li>
+      ))}
+    </ul>
   )
 }
 

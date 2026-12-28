@@ -47,7 +47,7 @@ Pages follow the player's paths. **Today**, **Care** and **Stars** belong to **M
 | **Wallet** | A practice wallet, three things to do with it, and trophies |
 | **You** | The paths, settings, “Keep it gentle”, saving or opening a copy, and starting again |
 
-**Find a local helpline** is at the bottom of every page.
+**Find a local helpline** is at the bottom of every page. Under the urgent help it lists [everyday help](everyday-help.md) by country.
 
 ## Bob, the crew and Ember
 

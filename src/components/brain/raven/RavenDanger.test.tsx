@@ -28,6 +28,7 @@ describe("danger written outside the chat", () => {
     expect(notice()).toHaveFocus()
     expect(screen.getAllByText("Find a local helpline")).toHaveLength(1)
     expect(screen.getByText("Find a local helpline").closest("details")).toHaveAttribute("open")
+    expect(screen.queryByText("Everyday help")).toBeNull()
     expect(screen.getByText("Your pages (1)")).toBeInTheDocument()
     await press("Close this")
     expect(notice()).toBeNull()

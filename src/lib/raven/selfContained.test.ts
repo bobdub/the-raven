@@ -1,5 +1,6 @@
 /**
  * One box offers to find a local helpline. Nothing else in the app mentions help from outside (bobdub, 26 December 2026).
+ * The same box lists everyday help, from localHelp.ts (bobdub, 28 December 2026).
  * The exception, bobdub's too: the Sick Bay suggests who the player's own people might be (ROLES).
  */
 import { expect, it } from "vitest"
@@ -11,7 +12,10 @@ it("mentions outside help only in the helpline box", () => {
   expect(Object.keys(files).length).toBeGreaterThan(80)
   const box = /export function RealHelp\([\s\S]*?\n\}\n/
   expect(files["../../components/brain/raven/RavenPanel.tsx"]).toMatch(box)
-  const found = Object.entries(files).flatMap(([file, text]) =>
+  const LIST = "./localHelp.ts"
+  expect(files[LIST]).toBeTruthy()
+  expect(Object.keys(files).filter((f) => /from "[^"]*localHelp"/.test(files[f]))).toEqual(["../../components/brain/raven/RavenPanel.tsx"])
+  const found = Object.entries(files).filter(([file]) => file !== LIST).flatMap(([file, text]) =>
     text
       .replace(box, "")
       .replace(/^const HELPLINES = .*$/m, "")
