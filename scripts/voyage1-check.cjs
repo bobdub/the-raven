@@ -74,7 +74,7 @@ async function board(page) {
     // Each extra opens on its own, and opening one closes the others.
     await page.getByText("Settings", { exact: true }).click()
     check("cabin extras open one at a time",
-      (await seen(page.getByRole("button", { name: /Crew dialogue/ }))) && (await page.getByText(/Course set:/).count()) === 0)
+      (await seen(page.getByRole("button", { name: "Only if I ask" }))) && (await page.getByText(/Course set:/).count()) === 0)
     check("no page errors", errors.length === 0, errors.join(" | "))
     // The ship log shares the same save.
     await page.goto(`${BASE}/raven?member=crew-a`)

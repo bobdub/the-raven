@@ -6,6 +6,11 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **How much the crew talk** (bobdub, 28 December 2026, passing on a user's suggestion: “you should be able to choose the level of talkativeness of the crew”). Four levels in Settings on the You page, in place of the old “Crew dialogue” switch: Only if I ask, A few words, Chatty (as before, and the default) and Never stop.
+  - The rules are in `talkative.ts`. It changes only what the crew say by themselves. Chats, stories, lessons and journeys come in full at every level, and the danger replies and the helpline box never look at it.
+  - An exchange is told whole or not at all. “A few words” keeps one exchange for each thing done. “Never stop” adds one overheard from the next room, and puts “Aboard just now” out on Today, but not on a Rough or Low day.
+  - Wrap a new unasked line in `Unasked` (`CrewLine.tsx`), with plain words in `instead` if it carries news.
+  - Kept in this browser with the motion switch, not in the save. Somebody who had dialogue off now has “Only if I ask”.
 - **Your people, in the Sick Bay** (bobdub, 26 December 2026: “a place there for someone to record all theri numbers”). Each person has a name, what they are to the player, a number to press and a note, and appointments that also show in the reminders. Kept as the optional `sickBay.people`, and `who` on a reminder, so older saves and copies open as before. The suggested roles in `ROLES` are the one place outside the helpline box that names people like doctors. See [the privacy review](sick-bay-privacy.md).
   - It moved from the Care page to the bottom of every page, on every path, so “people always have it withinn eyesight”. No line, crew member or notice points at it: “we will not harass people about it” (bobdub, 26 December 2026).
 - **The app is self-contained** (bobdub, 26 December 2026: “apart from the one box at the bottom of the page that offers to find a local helpline - there must be no other mentions of external help”).
@@ -713,6 +718,7 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 - `npm test`: 643 tests.
 - `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
+- `node scripts/talkative-check.cjs [address] [screenshot folder]`: 36 browser checks for how much the crew talk, at three sizes, one with 200% text.
 - `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 31 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
 - `node scripts/together-check.cjs`: 19 browser checks for the paths and the DWMW additions together: a copy holding friendships, trips, a keepsake and Ember opened on a new device, and a Join the crew only player in 3D and without it.
 - `node scripts/world-check.cjs`: 34 browser checks for the creator shelves, life aboard and Bob's places, on a phone and a desktop, including reduced motion, 200% text and offline.

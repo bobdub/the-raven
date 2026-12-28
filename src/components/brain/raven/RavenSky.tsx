@@ -11,6 +11,7 @@ import { usePrefs } from "../../../lib/raven/prefs"
 import { DAYS_PER_CONSTELLATION, MAX_LIGHT_LINE, MAX_SKY_NAME, SILVERS_PER_CONSTELLATION, canReceiveLight, skyProgress } from "../../../lib/raven/sky"
 import { starBook, starTotals } from "../../../lib/raven/starBook"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
+import { speaksAt } from "../../../lib/raven/talkative"
 import { Speaker } from "./CrewLine"
 
 type OnAction = RavenPanelProps["onAction"]
@@ -56,7 +57,7 @@ export function NameSky({ constellation: c, onAction }: { constellation: Constel
     <section aria-labelledby="raven-name-sky" className="raven-panel__card raven-panel__card--sky">
       <h3 id="raven-name-sky">A constellation of your own</h3>
       <p>Most of its stars came from {areaAbout(c.area)}. What shall we call it?</p>
-      {prefs.dialogue && (
+      {speaksAt(prefs, "chatty") && (
         <ul className="raven-panel__lines" aria-label="What Captain Otto says">
           <Speaker line={{ speaker: "Captain Otto", text: "Here’s what I can see in it. Squint with me." }} motion={prefs.motion} />
         </ul>

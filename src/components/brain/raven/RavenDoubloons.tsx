@@ -5,7 +5,7 @@ import { presents } from "../../../lib/raven/friends"
 import type { Line } from "../../../lib/raven/crew"
 import { CREW_ROSTER, type CrewId } from "../../../lib/raven/talk"
 import { deathInvited, type RavenPanelProps } from "../../../lib/raven/voyage"
-import { Speaker } from "./CrewLine"
+import { Speaker, Unasked } from "./CrewLine"
 
 type Props = RavenPanelProps & { motion: boolean }
 
@@ -132,11 +132,13 @@ export function SupplyBoat({ voyage, onAction, motion, onChest }: Props & { onCh
   return (
     <section aria-labelledby="raven-boat" className="raven-panel__card raven-panel__card--boat">
       <h3 id="raven-boat">{n === 1 ? "A supply boat has come" : "The supply boat is back"}</h3>
-      <ul className="raven-panel__lines" aria-label="What the crew say">
-        {scene.map((l) => (
-          <Speaker key={l.text} line={l} motion={motion} />
-        ))}
-      </ul>
+      <Unasked>
+        <ul className="raven-panel__lines" aria-label="What the crew say">
+          {scene.map((l) => (
+            <Speaker key={l.text} line={l} motion={motion} />
+          ))}
+        </ul>
+      </Unasked>
       <ul className="raven-treasures">
         <WareRow ware={ware}>
           <span className="raven-doubloons__yours">{owns(voyage, ware.id) ? "You’ve already got this one" : doubloonWords(ware.price)}</span>

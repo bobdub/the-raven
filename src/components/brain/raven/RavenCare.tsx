@@ -42,7 +42,7 @@ import { barFor } from "../../../lib/raven/pages"
 import { SCENE_ART } from "../../../lib/raven/scenes"
 import type { CrewId } from "../../../lib/raven/talk"
 import type { RavenPanelProps, Voyage } from "../../../lib/raven/voyage"
-import { Speaker } from "./CrewLine"
+import { Speaker, Unasked } from "./CrewLine"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { EmberCard } from "./RavenEmber"
 import { SailingPanel } from "./RavenSailings"
@@ -278,11 +278,11 @@ export function BobCard({ voyage, onAction, motion, onCare }: CareProps & { onCa
           ) : state === "out" ? (
             <p>Bob is out on a small adventure. She’ll be home in a while, with a story. No need to wait up.</p>
           ) : state === "back" ? (
-            <Lines lines={[{ speaker: "Bob", text: "I’m back. I went somewhere. Do you want to hear?" }]} motion={motion} label="What Bob says" />
+            <Unasked reply instead={<p>Bob is back, with a story.</p>}><Lines lines={[{ speaker: "Bob", text: "I’m back. I went somewhere. Do you want to hear?" }]} motion={motion} label="What Bob says" /></Unasked>
           ) : state === "ready" ? (
-            <Lines lines={[{ speaker: "Bob", text: "You did some things. Now I feel like doing a thing. Can I go out?" }]} motion={motion} label="What Bob says" />
+            <Unasked reply instead={<p>Bob would like to go out on an adventure.</p>}><Lines lines={[{ speaker: "Bob", text: "You did some things. Now I feel like doing a thing. Can I go out?" }]} motion={motion} label="What Bob says" /></Unasked>
           ) : (
-            <Lines lines={[{ speaker: "Bob", text: ofTheDay(BOB_HOME, voyage.day) }]} motion={motion} label="What Bob says" />
+            <Unasked instead={<p>Bob is at home.</p>}><Lines lines={[{ speaker: "Bob", text: ofTheDay(BOB_HOME, voyage.day) }]} motion={motion} label="What Bob says" /></Unasked>
           )}
         </div>
         {!story && state === "home" && !outToday && (
@@ -467,7 +467,7 @@ export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
       <div role="status">
         {answered && (
           <>
-            <Lines lines={moodLines(answered, moods.length)} motion={motion} label="What the crew say" />
+            <Unasked reply instead={<p>Logged. Thank you for saying.</p>}><Lines lines={moodLines(answered, moods.length)} motion={motion} label="What the crew say" /></Unasked>
           </>
         )}
       </div>
@@ -549,7 +549,7 @@ export function Breathing({ onAction, motion, short = false }: Pick<CareProps, "
       <h3 id="raven-breathe">Breathe with Bob</h3>
       {start === null ? (
         <>
-          <div role="status">{ended > 0 && <Lines lines={[BREATH_DONE[(ended - 1) % BREATH_DONE.length]]} motion={motion} label="What Bob says" />}</div>
+          <div role="status">{ended > 0 && <Unasked reply instead={<p>That’s the breathing done.</p>}><Lines lines={[BREATH_DONE[(ended - 1) % BREATH_DONE.length]]} motion={motion} label="What Bob says" /></Unasked>}</div>
           {!short && (
             <>
               <div className="raven-care__breaths" role="group" aria-label="Exercise">

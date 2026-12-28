@@ -11,6 +11,7 @@ import { SIGIL_DAYS, SIGIL_LINES, sigils } from "../../../lib/raven/sigils"
 import type { Edition } from "../../../lib/raven/starBook"
 import { trailStates } from "../../../lib/raven/trails"
 import { MAX_GOALS, type Rank, type RavenPanelProps, type StarLook, type Voyage } from "../../../lib/raven/voyage"
+import { speaksAt } from "../../../lib/raven/talkative"
 import { Speaker } from "./CrewLine"
 import { CrewPortrait } from "./CrewPortrait"
 
@@ -195,7 +196,7 @@ export function QuestOffers({ offers, unit, voyage, onAction }: { offers: { ques
                 From {quest.giver} · {LIFE_AREAS[quest.area]}
                 {done ? ` · ${unit} found` : ""}
               </p>
-              {prefs.dialogue && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
+              {speaksAt(prefs, "chatty") && quest.ask.map((l) => <p key={l.text} className="raven-panel__say">{l.text}</p>)}
               <button type="button" disabled={full} onClick={() => onAction({ type: "acceptQuest", id: quest.id })}>
                 Add “{quest.label}” to my list
               </button>

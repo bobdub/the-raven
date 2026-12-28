@@ -9,6 +9,7 @@
  * themselves. No lesson is needed for the visit, and none is scored.
  */
 import { useId, useState, type FormEvent, type ReactNode } from "react"
+import { Unasked } from "./CrewLine"
 import {
   FIRST_VISIT,
   FIXES,
@@ -59,7 +60,7 @@ export function JoinCrew(props: JoinProps) {
   }
   return (
     <>
-      <Says lines={JOIN_LINES} motion={motion} label="What Captain Otto says" />
+      <Unasked><Says lines={JOIN_LINES} motion={motion} label="What Captain Otto says" /></Unasked>
       <Community
         done={voyage.paths?.community ?? []}
         onDone={(id, on) => onAction({ type: "paths", change: { do: "community", id, on } })}
