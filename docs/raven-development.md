@@ -15,6 +15,7 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
   - Until somebody has been introduced, Otto and Bob say the lines on Today that would have been theirs. Botty and the last introduction ask whether to add the wallet and Swarm Space paths, once, and no is an answer.
   - Rules in `intro.ts`, words in `introLines.ts`, screen in `RavenIntro.tsx`. Browser check: `node scripts/intro-check.cjs`.
 
+- **The crew's screen is on the other side of the cabin** (bobdub, 28 December 2026: “in the cabin put the screen to talk to crew on the opposite side of the room”). It hangs over the desk, between the porthole and the galley door, and **Watch DWMW** stays by the bunk. It is about three quarters of its old size, to fit that gap. The globe of sea with three fish, for those who have it, moved to the crew screen's old place so that it isn't in front of it.
 - **Your people, in the Sick Bay** (bobdub, 26 December 2026: “a place there for someone to record all theri numbers”). Each person has a name, what they are to the player, a number to press and a note, and appointments that also show in the reminders. Kept as the optional `sickBay.people`, and `who` on a reminder, so older saves and copies open as before. The suggested roles in `ROLES` are the one place outside the helpline box that names people like doctors. See [the privacy review](sick-bay-privacy.md).
   - It moved from the Care page to the bottom of every page, on every path, so “people always have it withinn eyesight”. No line, crew member or notice points at it: “we will not harass people about it” (bobdub, 26 December 2026).
 - **The app is self-contained** (bobdub, 26 December 2026: “apart from the one box at the bottom of the page that offers to find a local helpline - there must be no other mentions of external help”).
@@ -279,7 +280,7 @@ This repository is now bobdub's own self-care app. The plan is [`self-care-app.m
 **Three things players noticed, fixed (24 December 2026, waiting for bobdub's review):**
 - *You couldn't walk in the cabin, but could in the other rooms.* The pad, WASD and arrow keys now work in the cabin too, and the doors can still be pressed.
 - *The chest wouldn't open, and nothing said why.* Pressing it now brings Botty, who says it is locked and that there is no hurry. Under it is the plain next step towards the brass key, whatever stage someone is at (`keyHint` in `rooms.ts`). It is also under **Look around** from the first day. bobdub suggested that a crew member explain; Botty's words are drafts.
-- *Two screens on the left of the cabin.* The big one plays episodes. The small one is the intercom, showing whoever has the next job. It now has a sign, such as TALK TO ROGER, and **Look at the intercom** explains both.
+- *Two screens on the left of the cabin* (since 28 December 2026 the small one is on the right). The big one plays episodes. The small one is the intercom, showing whoever has the next job. It now has a sign, such as TALK TO ROGER, and **Look at the intercom** explains both.
 
 What remains is in [the current plan](plan/current-plan.md#remaining-work).
 
