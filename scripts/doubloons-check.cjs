@@ -5,7 +5,7 @@
  * `phone` is the pages alone; `ship` draws the 3D cabin on a desktop.
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -34,10 +34,12 @@ const check = (name, ok) => {
       if (SHIP) {
         await button("Step aboard").click()
         await button("Go straight in").click()
+        await lookRoundMyVoyage(page)
         await button("Straight to my day").click()
       } else {
         await button("Step aboard").click()
         await page.waitForTimeout(2500)
+        await lookRoundMyVoyage(page)
         await button("Straight to my day").click()
       }
       await page.waitForTimeout(700) // the save is written before the next reload

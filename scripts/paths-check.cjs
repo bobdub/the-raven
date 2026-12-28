@@ -4,7 +4,7 @@
  * Usage: node scripts/paths-check.cjs [base] [screenshot folder] [desktop|phone] [3d]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const fs = require("fs")
 const os = require("os")
 const path = require("path")
@@ -64,6 +64,7 @@ const check = (name, ok) => {
   await a.button("Back").click()
   await a.button("I’m 18 or over. Step aboard").click()
   await a.button("Hello, Bob").click()
+  await lookRound(a.page)
   await a.shot("2-choose")
   await a.noScroll("Bob's question")
   await a.button(/^Join the crew/).click()

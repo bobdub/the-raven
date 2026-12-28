@@ -4,7 +4,7 @@
  * Every size runs at once: phone, desktop, and a small phone with 200% text.
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -27,6 +27,7 @@ async function run(browser, [label, width, height, text]) {
   await page.goto(BASE)
   await button("Step aboard").click()
   await button("Go straight in").click()
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
   await larger()
   await turnPage(page, "Crew")

@@ -43,6 +43,7 @@ export function RavenChat({
   onTalk,
   motion,
   help,
+  met = () => true,
 }: {
   chats: Chats
   onChats: Dispatch<SetStateAction<Chats>>
@@ -51,8 +52,11 @@ export function RavenChat({
   motion: boolean
   /** The helpline box, brought up and open. Only for a message that sounds like danger. */
   help: ReactNode
+  /** Whether somebody has been introduced yet. The others aren’t listed. */
+  met?: (crew: CrewId) => boolean
 }) {
-  const { to, state, draft } = chats
+  const { state, draft } = chats
+  const to: ChatId = met(chats.to) ? chats.to : "otto"
   const [waiting, setWaiting] = useState<{ to: ChatId; text: string } | null>(null)
   const log = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLInputElement>(null)
@@ -114,7 +118,7 @@ export function RavenChat({
     <section aria-labelledby="raven-chat" className="raven-panel__card raven-chat">
       <h3 id="raven-chat">Write to the crew</h3>
       <div className="raven-chat__who" role="group" aria-label="Who to write to">
-        {CHAT_CREW.map((c) => (
+        {CHAT_CREW.filter((c) => met(c.id)).map((c) => (
           <button key={c.id} type="button" aria-pressed={c.id === to} aria-label={c.name} onClick={() => onChats((x) => ({ ...x, to: c.id }))}>
             <span aria-hidden="true">
               <CrewPortrait who={c.name} size={2.75} clip={FACE[c.name]} motion={false} />

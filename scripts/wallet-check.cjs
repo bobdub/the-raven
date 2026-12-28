@@ -4,6 +4,7 @@
  * Usage: node scripts/wallet-check.cjs [base] [screenshot folder] [desktop|phone|large]
  */
 const { chromium } = require("playwright")
+const { lookRound } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const kind = process.argv[4] || "phone"
@@ -25,6 +26,7 @@ const check = (name, ok) => {
   const start = async () => {
     await page.getByRole("button", { name: "I’m 18 or over. Step aboard" }).click()
     await page.getByRole("button", { name: "Hello, Bob" }).click()
+    await lookRound(page)
     await page.getByRole("button", { name: /^Dude, Where’s My Wallet\?/ }).click()
     await page.getByRole("button", { name: "Carry on" }).click()
     await page.getByRole("button", { name: "Next" }).click()

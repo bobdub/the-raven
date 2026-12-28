@@ -6,6 +6,15 @@ Last updated 25 December 2026 · Save and restore, the two paths and Join the cr
 
 ## Newest entries (25 December 2026)
 
+- **Meeting the crew a little at a time** (bobdub, 28 December 2026: “perhaps we are starting with too much information down the side of the app - perhaps we start off with being greeted by bob and then she introduces you to Otto and he takes care of you and slowly over the next two to four week he introduces you to the rest of the crew and other tasks”). Bob says hello and hands over to Captain Otto. The first day has Today, Care and You, with one task. Then Otto's card on the first page introduces one person or thing at a time.
+  - **The order, by day aboard:** the star door 2, Bob's adventures 3, Mike and the Crew page 5, Roger and looking round the ship 7, Dan and somewhere to write 9, Friends 11, Lord Edworthy and calendar reminders 13, Robert and two easy ways to start 15, Storyella with videos and stories 17, Botty and the practice wallet 19, Death (mentioned, never present) 21, the crew's jobs and journeys 23, Swarm Space 25. The numbers are in `INTRO_STEPS`.
+  - **At most one a day, and never late.** After time away the next one is simply next. “Not today” asks again another day. On a Rough or Low day it waits.
+  - **Nothing is locked.** “I’d rather look round by myself” in the welcome leads to the paths and the full tour as before, and **Show me everything now** is on Otto's card and the You page. The 3D doors stay open, and walking up to somebody counts as meeting them.
+  - **From the first minute:** the helpline box, the Sick Bay, the mood check-in, breathing, and saving a copy.
+  - **Nobody who was here before is affected.** The optional `intro` in the save is only added by the new welcome, and goes when Otto has finished. Without it, everything is open.
+  - Until somebody has been introduced, Otto and Bob say the lines on Today that would have been theirs. Botty and the last introduction ask whether to add the wallet and Swarm Space paths, once, and no is an answer.
+  - Rules in `intro.ts`, words in `introLines.ts`, screen in `RavenIntro.tsx`. Browser check: `node scripts/intro-check.cjs`.
+
 - **Your people, in the Sick Bay** (bobdub, 26 December 2026: “a place there for someone to record all theri numbers”). Each person has a name, what they are to the player, a number to press and a note, and appointments that also show in the reminders. Kept as the optional `sickBay.people`, and `who` on a reminder, so older saves and copies open as before. The suggested roles in `ROLES` are the one place outside the helpline box that names people like doctors. See [the privacy review](sick-bay-privacy.md).
   - It moved from the Care page to the bottom of every page, on every path, so “people always have it withinn eyesight”. No line, crew member or notice points at it: “we will not harass people about it” (bobdub, 26 December 2026).
 - **The app is self-contained** (bobdub, 26 December 2026: “apart from the one box at the bottom of the page that offers to find a local helpline - there must be no other mentions of external help”).
@@ -710,7 +719,8 @@ The 7-day rule means nobody can rush a constellation: the fastest is about one a
 
 ## Checks
 
-- `npm test`: 643 tests.
+- `npm test`: 734 tests.
+- `node scripts/intro-check.cjs [base] [folder]`: Bob, Otto and all thirteen introductions lived over four weeks, on a phone and with 200% text, and the first day beside the 3D room.
 - `node scripts/helpers-check.cjs [base] [folder]`: 17 browser checks for helping somebody new, on a phone and a desktop: the practices, the guide, the patch after a reload, asking for a helper, and 200% text.
 - `node scripts/doubloons-check.cjs [base] [folder] [phone|ship]`: 24 browser checks for dubbloons: three journeys, buying, giving to Mike, a code from one player opened once by another, 200% text, and the sea chest in the 3D cabin.
 - `node scripts/everything-check.cjs [build folder] [an earlier build folder]`: 31 browser checks for the whole app together: an earlier version’s save with something in every part, coming back after weeks, a rough day, a first day with all three paths, and every name in “Find anything in the app”.
