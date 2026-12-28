@@ -10,8 +10,8 @@ import { useEffect, useMemo } from "react"
 import { CanvasTexture, SRGBColorSpace, Shape, ShapeGeometry } from "three"
 import { SHELF_PLACES, onShelf, type Treasure } from "../../../lib/raven/treasures"
 
-const WOOD = "#5a3d28"
-const DARK = "#2e2017"
+const WOOD = "#c99a62"
+const DARK = "#8f6640"
 const PER_ROW = 5
 const ROWS = Math.ceil(SHELF_PLACES / PER_ROW)
 const ROW_HEIGHT = 0.36

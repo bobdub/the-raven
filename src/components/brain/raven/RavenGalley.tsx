@@ -1,8 +1,8 @@
 /**
  * The Raven · the galley (Voyage 2).
  *
- * Through the hatch from your cabin: a small ship's kitchen in the same dark
- * plate and amber light. A counter with a sink and a two-ring stove, a kettle,
+ * Through the hatch from your cabin: a small ship's kitchen in the same pale
+ * panels and morning light. A counter with a sink and a two-ring stove, a kettle,
  * a long shelf that fills up as jobs are done here (Robert's stove lights,
  * Mike's mug, Bob's list jar), Robert's orb by the bread bin, and Bob sitting
  * in the sink because it is there.
@@ -16,11 +16,9 @@ import type { CabinScene } from "../../../lib/raven/boarding"
 import { Death } from "./RavenDeath"
 import { Edworthy } from "./RavenEdworthy"
 import { press, useLastPressed } from "../../../lib/raven/roomThings"
+import { Daylight, GlassRoof, useSkin } from "./RavenLight"
 import { Bob, CrewScreen, Pickable, ShipDoor, type CabinPick } from "./RavenCabin"
 
-const METAL = "#1d1813"
-const PLATE = "#2a221a"
-const RIB = "#3a2e22"
 const AMBER = "#e9a94c"
 const STEEL = "#8d8a84"
 
@@ -35,10 +33,7 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
   const pressed = useLastPressed("galley")
   return (
     <group name="raven-galley">
-      <color attach="background" args={["#0a0806"]} />
-      <ambientLight intensity={0.85} color="#f0d9b5" />
-      <hemisphereLight args={["#ffe2b0", "#2a1c10", 0.55]} />
-      <pointLight position={[0, 2.6, 0]} intensity={8} distance={9} decay={1.6} color="#ffd9a0" />
+      <Daylight />
       <Shell />
       <Pickable onPick={() => pick({ kind: "look", target: "galley" })}>
         <Counter />
@@ -71,10 +66,10 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
         </Pickable>
       )}
       <Pickable onPick={() => pick({ kind: "talk", crew: "robert" })}>
-        <CrewScreen who="Robert" clipKey="galley" animate={animate} position={[-1.05, 2.4, BACK_Z + 0.05]} />
+        <CrewScreen who="Robert" clipKey="galley" animate={animate} position={[-0.9, 2.3, BACK_Z + 0.05]} />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "talk", crew: "mike" })}>
-        <CrewScreen who="Mike" clipKey="galley" animate={animate} position={[1.05, 2.4, BACK_Z + 0.05]} />
+        <CrewScreen who="Mike" clipKey="galley" animate={animate} position={[0.9, 2.3, BACK_Z + 0.05]} />
       </Pickable>
       <Pickable onPick={() => pick({ kind: "room", room: "cabin" })}>
         {/* Angled towards the player so it is in view from where you walk in */}
@@ -85,41 +80,43 @@ export function GalleyRoom({ scene, animate, pick }: { scene: CabinScene; animat
 }
 
 function Shell() {
+  const { ship } = useSkin()
   return (
     <group name="galley-shell">
       <mesh rotation-x={-Math.PI / 2} position={[0, 0, 0.6]}>
         <planeGeometry args={[4.6, 7]} />
-        <meshStandardMaterial color="#2a2018" roughness={0.85} />
+        <meshStandardMaterial color={ship.floor} roughness={0.85} />
       </mesh>
       {/* Checker tiles down the middle, a galley tradition */}
       {Array.from({ length: 24 }, (_, i) => (
         <mesh key={i} rotation-x={-Math.PI / 2} position={[-0.75 + (i % 4) * 0.5, 0.003, -1.6 + Math.floor(i / 4) * 0.5]}>
           <planeGeometry args={[0.48, 0.48]} />
-          <meshStandardMaterial color={(i + Math.floor(i / 4)) % 2 ? "#3a2f24" : "#4a3d2e"} roughness={0.8} />
+          <meshStandardMaterial color={(i + Math.floor(i / 4)) % 2 ? ship.cupboard : ship.panel} roughness={0.8} />
         </mesh>
       ))}
       <mesh position={[0, 1.6, 0.6]}>
         <boxGeometry args={[4.6, 3.3, 7]} />
-        <meshStandardMaterial color={METAL} side={1} metalness={0.4} roughness={0.7} />
+        <meshStandardMaterial color={ship.wall} side={1} roughness={0.8} />
       </mesh>
       <mesh position={[0, 1.6, BACK_Z - 0.01]}>
         <planeGeometry args={[4.6, 3.3]} />
-        <meshStandardMaterial color={METAL} metalness={0.45} roughness={0.6} />
+        <meshStandardMaterial color={ship.wall} roughness={0.8} />
       </mesh>
       {Array.from({ length: 5 }, (_, i) => (
         <mesh key={i} position={[-1.85 + i * 0.92, 2.2, BACK_Z]} rotation-z={0.04}>
           <planeGeometry args={[0.95, 1.6]} />
-          <meshStandardMaterial color={i % 2 ? PLATE : "#241d16"} metalness={0.5} roughness={0.55} />
+          <meshStandardMaterial color={i % 2 ? ship.panel2 : ship.panel} roughness={0.75} />
         </mesh>
       ))}
       {[-1.4, 0.4, 2.2].map((z) => (
-        <mesh key={z} position={[0, 0.9, z]} scale={[1, 0.8, 1]}>
+        <mesh key={z} position={[0, 1.25, z]} scale={[1, 0.8, 1]}>
           <torusGeometry args={[2.25, 0.07, 6, 40, Math.PI]} />
-          <meshStandardMaterial color={RIB} metalness={0.6} roughness={0.4} />
+          <meshStandardMaterial color={ship.rib} roughness={0.65} />
         </mesh>
       ))}
-      <mesh position={[0, 2.9, BACK_Z + 0.02]}>
-        <planeGeometry args={[4.4, 0.04]} />
+      <GlassRoof radius={2.25} squash={0.8} base={1.25} from={BACK_Z + 0.3} to={4} />
+      <mesh position={[0, 2.68, BACK_Z + 0.02]}>
+        <planeGeometry args={[2.6, 0.04]} />
         <meshBasicMaterial color={AMBER} toneMapped={false} />
       </mesh>
     </group>
@@ -128,22 +125,23 @@ function Shell() {
 
 /** The counter along the back wall, with the sink at the left end. */
 function Counter() {
+  const { ship } = useSkin()
   return (
     <group position={[0, 0, BACK_Z + 0.35]} name="counter">
       <mesh position={[0, 0.42, 0]}>
         <boxGeometry args={[3.8, 0.84, 0.7]} />
-        <meshStandardMaterial color="#2b231b" metalness={0.5} roughness={0.5} />
+        <meshStandardMaterial color={ship.cabinet} roughness={0.7} />
       </mesh>
       <mesh position={[0, 0.86, 0]}>
         <boxGeometry args={[3.9, 0.05, 0.76]} />
-        <meshStandardMaterial color="#5a4a38" roughness={0.6} />
+        <meshStandardMaterial color={ship.top} roughness={0.6} />
       </mesh>
       {/* Cupboard doors and amber handles */}
       {[-1.4, -0.47, 0.47, 1.4].map((x) => (
         <group key={x}>
           <mesh position={[x, 0.42, 0.355]}>
             <planeGeometry args={[0.86, 0.7]} />
-            <meshStandardMaterial color="#332a20" metalness={0.45} roughness={0.55} />
+            <meshStandardMaterial color={ship.cupboard} roughness={0.7} />
           </mesh>
           <mesh position={[x + 0.3, 0.6, 0.37]}>
             <boxGeometry args={[0.03, 0.18, 0.02]} />
@@ -163,7 +161,7 @@ function Counter() {
       {/* Bread bin */}
       <mesh position={[1.55, 1.0, -0.05]}>
         <boxGeometry args={[0.4, 0.24, 0.3]} />
-        <meshStandardMaterial color="#6b4a2a" roughness={0.8} />
+        <meshStandardMaterial color="#c08a50" roughness={0.8} />
       </mesh>
     </group>
   )
@@ -256,11 +254,12 @@ function KettleFace({ animate }: { animate: boolean }) {
 
 /** The long shelf: tins from the start, then whatever the jobs here bring. */
 function Shelf({ mug, jar }: { mug: boolean; jar: boolean }) {
+  const { ship } = useSkin()
   return (
     <group position={[0, 1.75, BACK_Z + 0.15]} name="shelf" userData={{ mug, jar }}>
       <mesh>
         <boxGeometry args={[3.4, 0.05, 0.28]} />
-        <meshStandardMaterial color="#5a4a38" roughness={0.7} />
+        <meshStandardMaterial color={ship.rib} roughness={0.7} />
       </mesh>
       {[-1.4, -1.15].map((x, i) => (
         <mesh key={x} position={[x, 0.13, 0]}>

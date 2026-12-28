@@ -23,7 +23,7 @@
 .raven-lesson__body { padding: 0 0 1rem; }
 .raven-lesson__body h4 { margin: 0.75rem 0 0.25rem; font-size: 1rem; }
 .raven-lesson__why { margin: 1rem 0 0.75rem; padding-left: 0.75rem; border-left: 3px solid var(--raven-amber); }
-.raven-lesson__note { margin: 0 0 0.75rem; padding: 0.75rem; border-radius: 0.5rem; background: #2d241a; border: 1px solid var(--raven-edge); overflow-wrap: anywhere; }
+.raven-lesson__note { margin: 0 0 0.75rem; padding: 0.75rem; border-radius: 0.5rem; background: var(--raven-soft); border: 1px solid var(--raven-edge); overflow-wrap: anywhere; }
 .raven-letters { margin: 0; padding-left: 1.5rem; }
 .raven-letters li { margin: 0 0 1rem; }
 .raven-letters p { margin: 0 0 0.375rem; }

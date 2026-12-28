@@ -106,6 +106,7 @@ export const FINDS: readonly Find[] = [
   { label: "Constellations your friends have shown you", page: "friends", at: "raven-their-sky", ready: (v) => skiesHad(v).length > 0, until: "after a friend shows you one" },
   { label: "Your paths", page: "you", at: "raven-paths" },
   { label: "Settings", page: "you", at: "raven-settings" },
+  { label: "How the ship looks", page: "you", at: "raven-skins" },
   { label: "A reminder in your calendar", page: "you", at: "raven-calendar" },
   { label: "Save or open a copy", page: "you", at: "raven-backup" },
 ]

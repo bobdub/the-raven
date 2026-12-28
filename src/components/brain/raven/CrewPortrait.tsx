@@ -59,7 +59,7 @@ function PortraitMedia({
     objectFit: "cover",
     objectPosition: c.focus ?? "50% 30%",
     borderRadius: "50%",
-    border: "2px solid #e0a64a",
+    border: "2px solid #d9a04a",
     background: "#0e0a1a",
     flex: "none",
   }

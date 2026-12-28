@@ -12,7 +12,8 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "rea
 import { SHIP_VIEW } from "../../../lib/raven/portraits"
 import { isAdult } from "../../../lib/raven/paths"
 import { usePrefs } from "../../../lib/raven/prefs"
-import { SCENE_ART } from "../../../lib/raven/scenes"
+import { skinFor } from "../../../lib/raven/skins"
+import { arrivalArt } from "../../../lib/raven/scenes"
 import type { WalkDir } from "./RavenCabin"
 import { AdultQuestion } from "./AdultGate"
 import { usePrefersReducedMotion } from "./CrewPortrait"
@@ -61,11 +62,12 @@ export function RavenArrival({ onAboard, meadow = false, back = false, children 
         </div>
       </main>
     )
-  const picture = <img className="raven-arrival__art" src={SCENE_ART.boarding.src} alt={SCENE_ART.boarding.alt} />
+  const art = arrivalArt(skinFor(prefs.skin))
+  const picture = <img className="raven-arrival__art" src={art.src} alt={art.alt} />
   return (
     <main className={`raven-arrival${walk ? " raven-arrival--meadow" : ""}`}>
       {walk ? (
-        <div className="raven-arrival__view" role="group" aria-label="A meadow at dusk. The Raven, a ship shaped like a raven, hovers over a dock with a beam of light down to a beacon. Bob the Green Cat is with you.">
+        <div className="raven-arrival__view" role="group" aria-label={`A meadow ${skinFor(prefs.skin).meadow.words}. The Raven, a ship shaped like a raven, hovers over a dock with a beam of light down to a beacon. Bob the Green Cat is with you.`}>
           <SceneBoundary onError={() => setFailed(true)}>
             <Suspense fallback={null}>
               <RavenMeadow onBoard={board} held={held} motion={moves} />

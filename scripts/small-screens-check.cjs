@@ -87,8 +87,12 @@ async function walk(browser, screen, errors) {
   await page.goto(`${BASE}/`)
   const line = page.getByText("Opening The Raven…")
   await line.waitFor()
-  const light = await line.evaluate((e) => getComputedStyle(e).color.match(/\d+/g).slice(0, 3).every((n) => n > 180))
-  check("the loading line can be read on the dark page", light)
+  const apart = await line.evaluate((e) => {
+    const sum = (c) => c.match(/\d+/g).slice(0, 3).reduce((n, v) => n + Number(v), 0)
+    const s = getComputedStyle(e)
+    return Math.abs(sum(s.color) - sum(s.backgroundColor))
+  })
+  check("the loading line can be read on the page behind it", apart > 450)
 
   check("no page errors", errors.length === 0)
   console.log(`\n${failed} failed`, errors)

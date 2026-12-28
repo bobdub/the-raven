@@ -85,7 +85,7 @@ export function Prize({ id, level, motion, waiting = false }: { id: SailingId; l
         {grade > 1 && <circle cx="60" cy="60" r="31" fill="none" stroke={colours[1]} strokeWidth="2.5" />}
         {grade > 2 && around(12, 36).map(({ a, x, y }, i) => <circle key={a} cx={x} cy={y} r="3.4" fill={colours[(i + 1) % 3]} stroke="#1a130d" />)}
         {around(stars, 53).map(({ a, x, y }) => (
-          <text key={a} x={x} y={y} fontSize="13" textAnchor="middle" dominantBaseline="central" fill="#fff3cf">
+          <text key={a} x={x} y={y} fontSize="13" textAnchor="middle" dominantBaseline="central" fill="var(--raven-star-gold)">
             ★
           </text>
         ))}

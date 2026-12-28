@@ -80,9 +80,9 @@ const padStyle: CSSProperties = {
   height: 50,
   fontSize: 18,
   borderRadius: 10,
-  border: "1px solid #332a52",
-  background: "rgba(26,20,48,0.8)",
-  color: "#ece8f7",
+  border: "1px solid var(--raven-pad-line)",
+  background: "var(--raven-pad)",
+  color: "var(--raven-ink)",
   touchAction: "none",
 }
 

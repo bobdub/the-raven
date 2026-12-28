@@ -41,9 +41,9 @@ function NoWebGL({ crashed }: { crashed: boolean }) {
   const log = useShipLog()
   const message = statusMessage(log)
   return (
-    <main style={{ position: "fixed", inset: 0, overflow: "auto", background: "#120e0b", color: "#f6ecd9", fontFamily: "system-ui, sans-serif" }}>
+    <main style={{ position: "fixed", inset: 0, overflow: "auto", background: "var(--raven-bg)", color: "var(--raven-ink)", fontFamily: "system-ui, sans-serif" }}>
       <div style={{ maxWidth: "42rem", margin: "0 auto", padding: "1rem 1rem 0" }}>
-        <h1 style={{ margin: 0, color: "#e9a94c" }}>The Raven</h1>
+        <h1 style={{ margin: 0, color: "var(--raven-amber)" }}>The Raven</h1>
         <p role="alert">
           {crashed ? "The 3D ship stopped working on this device." : "The 3D ship can’t start on this device (no WebGL)."} The whole voyage is here in the ship
           log, with the same stars and choices.

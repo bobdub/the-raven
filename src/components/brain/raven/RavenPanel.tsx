@@ -70,6 +70,7 @@ import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/pat
 import { journeyStates, sailingStates } from "../../../lib/raven/sailings"
 import { wayBack } from "../../../lib/raven/longRun"
 import { usePrefs } from "../../../lib/raven/prefs"
+import { RavenSkinPicker } from "./RavenSkinPicker"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
@@ -1601,6 +1602,7 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
           </button>
         )}
       </div>
+      <RavenSkinPicker />
       {(!ship || pathOn(voyage, "voyage")) && (
         <>
           <div className="raven-panel__row">

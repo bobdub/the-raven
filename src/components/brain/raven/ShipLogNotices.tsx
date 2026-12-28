@@ -8,7 +8,7 @@ export function ShipLogNotices({ log }: { log: Pick<ShipLog, "status" | "error" 
   return (
     <>
       {log.status === "temporary" && (
-        <p role="note" style={{ margin: "0.5rem 0", padding: "0.5rem 0.75rem", border: "1px dashed #d2bf9f", borderRadius: "0.5rem" }}>
+        <p role="note" style={{ margin: "0.5rem 0", padding: "0.5rem 0.75rem", border: "1px dashed var(--raven-line)", borderRadius: "0.5rem" }}>
           Demo storage: this browser cannot keep a private save, so this voyage resets when you close the page. Use fictional goals.
         </p>
       )}

@@ -175,6 +175,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | What | Where |
 | --- | --- |
 | The brass key, Botty's three notes (SAFE, SAFER, then a correction: UNKNOWN, BRING A FRIEND), Dan's petal, the chest and star book | `chapters.ts`, `rooms.ts` |
+| The four skins for the ship: Morning, Lamplight, Memory Garden and Sea of Green. The last two borrow the names of the show’s places; how the ship looks in them is new | `skins.ts` |
 | The two slippers and the flower growing in one | `crew.ts`, `talk.ts` |
 | Every crew job and its lines | `questCatalogue.ts` |
 | What Bob does in the five places, their jobs and their keepsakes. The places and scenes are the show's; her visit is new | `careLines.ts`, `questCatalogue.ts` |
