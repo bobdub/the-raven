@@ -4,7 +4,7 @@
  * Usage: node scripts/helpers-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -42,6 +42,7 @@ const check = (name, ok) => {
     await page.goto(`${BASE}/`)
     await button("I’m 18 or over. Step aboard").click()
     await button("Hello, Bob").click()
+    await lookRound(page)
     await button(/^Join the crew/).click()
     await button("Carry on").click()
     await button("Next").click()

@@ -138,6 +138,7 @@ const voyageShape = shape({
       sails: opt(list(shape({ t: str, p: str, w: (x) => Number.isSafeInteger(x) && (x as number) >= 0, d: (x) => Number.isSafeInteger(x) && (x as number) > 0, day: opt(day), theirs: opt((x) => x === "aboard" || x === "done"), told: opt(bool), home: opt(day) }))),
     }),
   ),
+  intro: opt(shape({ from: day, had: list(str), last: opt(day) })),
   episodes: opt(shape({ stubs: opt(list(str)) })),
   stories: opt(list(shape({ id: str, day, title: str, about: opt(str), guests: opt(list(str)), scenes: list(shape({ place: str, lines: list(said), choices: opt(list(shape({ label: str, line: said }))) })) }))),
   paths: opt(shape({ voyage: opt(bool), crew: opt(bool), wallet: opt(bool), purse: opt(shape({ address: str, done: list(str), cards: opt(list(str)), lost: opt(bool), token: opt(shape({ name: str, symbol: str })), things: opt(list(str)), tavern: opt(obj) })), lessons: opt(list(str)), box: opt(shape({ day, locked: isLocked })), visit: opt(shape({ practised: opt(bool), went: opt(str) })), community: opt(list(str)), helper: opt(shape({ done: opt(list(str)), up: opt(list(str)) })) })),

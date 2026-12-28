@@ -17,7 +17,7 @@ const notice = () => screen.queryByRole("heading", { name: "A word from Bob" })
 describe("danger written outside the chat", () => {
   beforeEach(async () => {
     render(<App />)
-    await press("Straight to my day")
+    for (const name of ["Hello, Bob", "Show me everything now", /^My voyage/, "Carry on", "Straight to my day"]) await press(name)
   })
 
   it("opens real help after a page, and still keeps the page", async () => {

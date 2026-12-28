@@ -33,6 +33,8 @@ import {
   moodLines,
 } from "../../../lib/raven/careLines"
 import type { Line } from "../../../lib/raven/crew"
+import { allKnown, introducing } from "../../../lib/raven/intro"
+import { FIRST_COMPANY, FIRST_MOODS, HANDOVER } from "../../../lib/raven/introLines"
 import { journeyFind } from "../../../lib/raven/doubloons"
 import { placesKnown } from "../../../lib/raven/places"
 import { routeFor } from "../../../lib/raven/sailings"
@@ -72,8 +74,10 @@ function Lines({ lines, motion, label }: { lines: readonly Line[]; motion: boole
 // ── Bob's welcome ──────────────────────────────────────────────────────
 
 /**
- * The first visit. Bob says hello and asks which path or paths the player
- * wants, and the rest covers only those. Every step can be skipped.
+ * The first visit. Bob says hello and hands over to Captain Otto, who looks
+ * after the player and introduces everybody and everything else a little at a
+ * time (intro.ts). Anyone who would rather have it all at once is asked which
+ * path or paths they want, and shown round those. Every step can be skipped.
  */
 export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CareProps & { help: ReactNode; onRestore?: Restore }) {
   const [picked, setPicked] = useState<Record<Path, boolean>>({ voyage: false, crew: false, wallet: false })
@@ -86,7 +90,7 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
     onAction({ type: "paths", change: { do: "set", path: "wallet", on: to.wallet } })
   }
   const { bar } = barFor(voyage)
-  const [step, setStep] = useState<"hello" | "choose" | "settle" | "mood" | "crew" | "round">("hello")
+  const [step, setStep] = useState<"hello" | "otto" | "choose" | "settle" | "mood" | "crew" | "round">("hello")
   const title = useRef<HTMLHeadingElement>(null)
   const first = useRef(true)
   useEffect(() => {
@@ -101,18 +105,23 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
     window.scrollTo(0, 0)
     title.current?.closest("[data-raven-log]")?.scrollTo?.(0, 0)
   }
+  /** With one task and Captain Otto to begin with. */
+  const gently = () => {
+    onAction({ type: "intro", change: { do: "start" } })
+    done()
+  }
   return (
     <section className="raven-panel raven-panel--app" aria-labelledby="raven-welcome">
       <div className="raven-care__hello">
-        <CrewPortrait who="Bob" clip={CALM_BOB} size={8} motion={motion} />
+        {step === "otto" ? <CrewPortrait who="Captain Otto" size={8} motion={motion} /> : <CrewPortrait who="Bob" clip={CALM_BOB} size={8} motion={motion} />}
         <h2 id="raven-welcome" ref={title} tabIndex={-1}>
-          {step === "hello" ? "Hello" : step === "choose" ? "What would you like to do here?" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : step === "crew" ? "The crew" : "What’s here"}
+          {step === "hello" ? "Hello" : step === "otto" ? "Captain Otto" : step === "choose" ? "What would you like to do here?" : step === "settle" ? "Settling in" : step === "mood" ? "How are you?" : step === "crew" ? "The crew" : "What’s here"}
         </h2>
       </div>
       {step === "hello" && (
         <section className="raven-panel__card" aria-label="Bob">
           <Lines lines={WELCOME.hello} motion={motion} label="What Bob says" />
-          <button type="button" className="raven-panel__primary" onClick={() => setStep("choose")}>
+          <button type="button" className="raven-panel__primary" onClick={() => setStep("otto")}>
             Hello, Bob
           </button>
           <p className="raven-panel__giver">The crew are made up, and what you tell them stays on this device.</p>
@@ -123,6 +132,22 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
               <OpenCopy voyage={voyage} onRestore={onRestore} />
             </details>
           )}
+        </section>
+      )}
+      {step === "otto" && (
+        <section className="raven-panel__card" aria-label="Bob and Captain Otto">
+          <Lines lines={HANDOVER} motion={motion} label="What they say" />
+          <button type="button" className="raven-panel__primary" onClick={gently}>
+            Hello, Captain
+          </button>
+          <p className="raven-panel__giver">Captain Otto will look after you from here. Over the next few weeks he’ll introduce the crew and the rest of the ship, a little at a time.</p>
+          <details className="raven-panel__more">
+            <summary>I’d rather look round by myself</summary>
+            <p>Choose what you’re here for, such as learning about Swarm Space or a wallet, and have the whole ship open from today.</p>
+            <button type="button" onClick={() => setStep("choose")}>
+              Show me everything now
+            </button>
+          </details>
         </section>
       )}
       {step === "choose" && (
@@ -236,9 +261,9 @@ export function BobWelcome({ voyage, onAction, motion, help, onRestore }: CarePr
           </button>
         </section>
       )}
-      {step !== "round" && step !== "choose" && (
+      {step !== "round" && step !== "choose" && step !== "otto" && (
         <p>
-          <button type="button" onClick={done}>
+          <button type="button" onClick={step === "hello" ? gently : done}>
             {mine && !lowToday(voyage) ? "Straight to my day" : "Straight in"}
           </button>
         </p>
@@ -401,11 +426,13 @@ export function FriendNote({ voyage, crew }: { voyage: Voyage; crew: CrewId }) {
  * After a Rough or Low check-in: somebody to sit with, before anything to do.
  * It asks for nothing, earns nothing and isn't kept.
  */
-export function SitWithCrew({ motion, children }: { motion: boolean; children?: ReactNode }) {
+export function SitWithCrew({ voyage, motion, children }: { voyage: Voyage; motion: boolean; children?: ReactNode }) {
   const [sat, setSat] = useState(0)
+  // Only people they've met come and sit down.
+  const company = introducing(voyage) ? [...FIRST_COMPANY, ...COMPANY.filter((c) => allKnown(voyage, c)).slice(2)] : COMPANY
   return (
     <>
-      <div role="status">{sat > 0 && <Lines lines={COMPANY[(sat - 1) % COMPANY.length]} motion={motion} label="Who’s here" />}</div>
+      <div role="status">{sat > 0 && <Lines lines={company[(sat - 1) % company.length]} motion={motion} label="Who’s here" />}</div>
       <div className="raven-panel__row">
         <button type="button" onClick={() => setSat(sat + 1)}>
           {sat ? "Stay a bit longer" : "Sit with the crew"}
@@ -417,12 +444,12 @@ export function SitWithCrew({ motion, children }: { motion: boolean; children?: 
 }
 
 /** Today, on a day like that. The list is put away until it's asked for. */
-export function CompanyFirst({ motion, onWrite, onBreathe, onList, friend }: { /** A friend’s own words, when there are any. */ friend?: ReactNode; motion: boolean; onWrite: () => void; onBreathe: () => void; onList: () => void }) {
+export function CompanyFirst({ voyage, motion, onWrite, onBreathe, onList, friend }: { voyage: Voyage; /** A friend’s own words, when there are any. */ friend?: ReactNode; motion: boolean; onWrite: () => void; onBreathe: () => void; onList: () => void }) {
   return (
     <section aria-labelledby="raven-company-first" className="raven-panel__card raven-panel__card--next">
       <h3 id="raven-company-first">Company first</h3>
       <p>Your list is put away. Nothing on it is late, and it’s fine if it stays there today.</p>
-      <SitWithCrew motion={motion}>
+      <SitWithCrew voyage={voyage} motion={motion}>
         <button type="button" onClick={onWrite}>
           Write to one of them
         </button>
@@ -443,6 +470,10 @@ export function CompanyFirst({ motion, onWrite, onBreathe, onList, friend }: { /
 export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
   const moods = voyage.care?.moods ?? []
   const last = moods.at(-1)
+  const said = (mood: Mood) => {
+    const lines = moodLines(mood, moods.length)
+    return allKnown(voyage, lines) ? lines : FIRST_MOODS[mood]
+  }
   const [answered, setAnswered] = useState<Mood | null>(null)
   const [sure, setSure] = useState(false)
   return (
@@ -467,11 +498,11 @@ export function MoodCheckIn({ voyage, onAction, motion }: CareProps) {
       <div role="status">
         {answered && (
           <>
-            <Lines lines={moodLines(answered, moods.length)} motion={motion} label="What the crew say" />
+            <Lines lines={said(answered)} motion={motion} label="What the crew say" />
           </>
         )}
       </div>
-      {answered !== null && answered <= 2 && <SitWithCrew key={answered} motion={motion} />}
+      {answered !== null && answered <= 2 && <SitWithCrew key={answered} voyage={voyage} motion={motion} />}
       {!answered && <p className="raven-panel__giver">Every answer counts the same. Check in as often as you like, or not at all.</p>}
       {last && (
         <details className="raven-panel__more" onToggle={() => setSure(false)}>

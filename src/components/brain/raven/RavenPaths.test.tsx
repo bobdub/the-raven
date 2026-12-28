@@ -26,6 +26,7 @@ describe("the two paths", () => {
   it("lets someone learn Swarm Space without a mood, a task or a star", async () => {
     render(<App />)
     await press("Hello, Bob")
+    await press("Show me everything now")
     expect(screen.getByRole("button", { name: "Carry on" })).toBeDisabled()
     await press(/^Join the crew/)
     await press("Carry on")
@@ -50,6 +51,7 @@ describe("the two paths", () => {
   it("takes both, and opens on the one used last", async () => {
     const { unmount } = render(<App />)
     await press("Hello, Bob")
+    await press("Show me everything now")
     await press(/^My voyage/)
     await press(/^Join the crew/)
     await press("Carry on")
@@ -68,6 +70,7 @@ describe("the two paths", () => {
   it("can just look around", async () => {
     render(<App />)
     await press("Hello, Bob")
+    await press("Show me everything now")
     await press("Just look around")
     expect(tabs()).toEqual(["Crew", "Friends", "You"])
     await userEvent.click(screen.getByText("Around the ship"))

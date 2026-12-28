@@ -4,7 +4,7 @@
  * Usage: node scripts/world-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -40,6 +40,7 @@ async function run(browser, size, viewport) {
   await page.goto(`${BASE}/`)
   await button("Step aboard").click()
   await page.clock.runFor(2500)
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
 
   // Free from the first minute.

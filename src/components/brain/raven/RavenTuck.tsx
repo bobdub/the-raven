@@ -1,6 +1,7 @@
 /** The Raven · a calmer page: folds that keep what isn't needed yet out of the way, and the More page that leads to everything. */
 import { useState, type ReactNode } from "react"
 import { findsFor, PAGES, type Find, type Page, type PageInfo, type TuckId } from "../../../lib/raven/pages"
+import { introducing } from "../../../lib/raven/intro"
 import type { Voyage } from "../../../lib/raven/voyage"
 
 export interface TuckState {
@@ -49,6 +50,7 @@ export function FindAnything({ voyage, onFind }: { voyage: Voyage; onFind: (to: 
           </ul>
         </div>
       ))}
+      {introducing(voyage) && <p className="raven-panel__giver">Captain Otto hasn’t got to the rest yet. If you’d rather not wait, there’s a button for that on the You page.</p>}
     </details>
   )
 }

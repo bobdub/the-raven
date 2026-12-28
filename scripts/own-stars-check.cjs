@@ -4,7 +4,7 @@
  * Usage: node scripts/own-stars-check.cjs [base] [screenshot folder] [phone|ship]
  */
 const { chromium } = require("playwright")
-const { turnPage, unfold } = require("./pages.cjs")
+const { lookRoundMyVoyage, turnPage, unfold } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SHIP = process.argv[4] === "ship"
@@ -36,6 +36,7 @@ const check = (name, ok) => {
     await page.waitForTimeout(3000)
     await shot("1-bob-lies-down")
   } else await page.waitForTimeout(2500)
+  await lookRoundMyVoyage(page)
   await button("Straight to my day").click()
 
   await button("More choices").click()

@@ -3,7 +3,7 @@
  * Moves the page's clock to live several days. Usage: node scripts/app-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 let failed = 0
@@ -37,6 +37,7 @@ const check = (name, ok) => {
   await shot("1-hello")
   await noScroll("welcome")
   await button("Hello, Bob").click()
+  await lookRound(page)
   await page.getByRole("button", { name: /^My voyage/ }).click()
   await button("Carry on").click()
   await button("Breathe for a minute").click()
@@ -48,7 +49,7 @@ const check = (name, ok) => {
   check("it ends by itself after a minute", (await button("Breathe for a minute").count()) === 1)
   await button("Next").click()
   await button("Low").click()
-  check("a low mood points at real people", await page.getByText("made-up cat").isVisible())
+  check("the helpline box is there on a low day", (await page.getByText("Find a local helpline").count()) === 1)
   await button("Next").click()
   check("Bob introduces the crew", await page.getByText("These are the others").isVisible())
   await button("Next").click()
@@ -138,6 +139,7 @@ const check = (name, ok) => {
   await calm.goto(`${BASE}/`)
   await calm.getByRole("button", { name: "I’m 18 or over. Step aboard" }).click()
   await calm.getByRole("button", { name: "Hello, Bob" }).click()
+  await lookRound(calm)
   await calm.getByRole("button", { name: /^My voyage/ }).click()
   await calm.getByRole("button", { name: "Carry on" }).click()
   await calm.getByRole("button", { name: "Breathe for a minute" }).click()

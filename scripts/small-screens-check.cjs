@@ -6,7 +6,7 @@
  * Usage: node scripts/small-screens-check.cjs [base] [screenshot folder]
  */
 const { chromium } = require("playwright")
-const { turnPage } = require("./pages.cjs")
+const { lookRound, turnPage } = require("./pages.cjs")
 const BASE = process.argv[2] || "http://localhost:4173"
 const SHOTS = process.argv[3]
 const SCREENS = [
@@ -54,6 +54,7 @@ async function walk(browser, screen, errors) {
   await press(/18 or over/)
   await look("Bob's hello", title("Hello"))
   await press("Hello, Bob")
+  await lookRound(page)
   await look("Bob's question", title("What would you like to do here?"))
   for (const path of [/^My voyage/, /^Join the crew/, /^Dude/]) await press(path)
   await press("Carry on")
