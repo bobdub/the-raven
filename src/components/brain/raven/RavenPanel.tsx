@@ -73,6 +73,7 @@ import { lastPath, pathOn, rememberPath, shipPage } from "../../../lib/raven/pat
 import { journeyStates, sailingStates } from "../../../lib/raven/sailings"
 import { wayBack } from "../../../lib/raven/longRun"
 import { usePrefs } from "../../../lib/raven/prefs"
+import { speaksAt, talkativeOf, talkativePrefs, TALKATIVE } from "../../../lib/raven/talkative"
 import { CrewPortrait, usePrefersReducedMotion } from "./CrewPortrait"
 import { Speaker } from "./CrewLine"
 import { CompanyCard, CompanyNow, friendsShown } from "./CompanyPanel"
@@ -419,6 +420,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
   // From the first star cluster, so nothing social meets a new player on their first morning.
   const friends = company && friendsShown(voyage) && <CompanyCard voyage={voyage} company={company} onAction={onAction} />
 
+  // Somebody who can’t get enough of them finds the crew out on the page, except on a hard day.
+  const nonstop = !resting && !low && speaksAt(prefs, "nonstop")
+
   const pages: Record<Page, ReactNode> = {
     today: (
       <>
@@ -451,8 +455,9 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
             <WhereTo voyage={voyage} onAction={onAction} motion={prefs.motion} onCare={() => turnTo("care")} />
           </Tuck>
         )}
+        {has("roger") && nonstop && <LifeAboard day={voyage.day} motion={prefs.motion} />}
         {has("roger") && <Tuck id="ship" title="Around the ship" tucks={tucks}>
-          <LifeAboard day={voyage.day} motion={prefs.motion} />
+          {!nonstop && <LifeAboard day={voyage.day} motion={prefs.motion} />}
           <LookAround
             voyage={voyage}
             onPick={scene.show}
@@ -811,11 +816,13 @@ function useCrewScene(voyage: Voyage, today: string, inspect: (Inspect & { nonce
       setCurrent({ scene: { title: label, lines: allKnown(voyage, found.lines) ? found.lines : [], result: found.text, stars: [], reward: false, ...(found.art ? { art: found.art } : {}) }, announce: found.text })
     } else {
       const member = CREW_ROSTER.find((c) => c.id === what.crew)!
+      // They were asked, so they answer however little they say by themselves.
+      const asked = { ...prefs, dialogue: true }
       // Counted across visits, so the crew never says the same thing twice.
       let n = nextTalk(what.crew)
       // Stories with somebody they haven't met in them are passed over. After a few, a stranger may look in.
-      for (let i = 0; i < 12 && !allKnown(voyage, talkLines(what.crew, voyage, n, prefs).filter((l) => !member.name.startsWith(l.speaker))); i++) n = nextTalk(what.crew)
-      const lines = talkLines(what.crew, voyage, n, prefs)
+      for (let i = 0; i < 12 && !allKnown(voyage, talkLines(what.crew, voyage, n, asked).filter((l) => !member.name.startsWith(l.speaker))); i++) n = nextTalk(what.crew)
+      const lines = talkLines(what.crew, voyage, n, asked)
       const art = talkArt(what.crew, n)
       const result = what.crew === "death" ? "Death came because you invited him. He’ll leave whenever you like." : `You spoke with ${member.name}.`
       setCurrent({ scene: { title: member.aboard ? `Talking with ${member.name}` : `Tea with ${member.name}`, lines, result, stars: [], reward: false, ...(art ? { art } : {}) }, announce: result })
@@ -908,6 +915,16 @@ function CrewScene({ scene, voyage, onAction, motion, onClose, reveal = 0 }: { s
         </ul>
       )}
       <p className="raven-panel__result">{scene.result}</p>
+      {scene.overheard && (
+        <>
+          <h4>Meanwhile, in the next room</h4>
+          <ul className="raven-panel__lines" aria-label="What you overhear">
+            {scene.overheard.map((l) => (
+              <Speaker key={l.text} line={l} motion={motion} />
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   )
 }
@@ -919,7 +936,7 @@ function CrewAsk({ voyage, goal, motion }: { voyage: Voyage; goal: GoalId; motio
   // Captain Otto asks until whoever usually does has been introduced.
   const known = allKnown(voyage, [...usual, { speaker: giverFor(goal), text: "" }])
   const giver = known ? giverFor(goal) : "Captain Otto"
-  const lines = !prefs.dialogue ? [] : known ? usual : (OTTO_ASKS[goal] ?? [])
+  const lines = !speaksAt(prefs, "chatty") ? [] : known ? usual : (OTTO_ASKS[goal] ?? [])
   return (
     <div className="raven-panel__crew">
       <CrewPortrait who={giver} clipKey={goal} motion={motion} />
@@ -1576,7 +1593,7 @@ function Screening({ reveal = 0 }: { reveal?: number }) {
       ) : (
         <>
           <p>Episodes from {DWMW_CHANNEL.name}, the show this ship sailed out of.</p>
-          {prefs.dialogue && (
+          {speaksAt(prefs, "chatty") && (
             <ul className="raven-panel__lines" aria-label="What the crew says about the show">
               {SCREENING_LINES.map((l) => (
                 <Speaker key={l.text} line={l} motion={prefs.motion} />
@@ -1625,13 +1642,11 @@ function Fold({ id, title, open, onOpen, children }: { id: string; title: string
 function Settings({ storage, voyage, onAction, ship = false }: { storage?: "private" | "demo"; ship?: boolean } & RavenPanelProps) {
   const [prefs, setPrefs] = usePrefs()
   const gentle = gentleOn(voyage)
+  const level = talkativeOf(prefs)
   return (
     <section aria-labelledby="raven-settings" className="raven-panel__card">
       <h3 id="raven-settings">Settings</h3>
       <div className="raven-panel__row" role="group" aria-label="Presentation">
-        <button type="button" aria-pressed={prefs.dialogue} onClick={() => setPrefs({ dialogue: !prefs.dialogue })}>
-          Crew dialogue {prefs.dialogue ? "on" : "off"}
-        </button>
         <button type="button" aria-pressed={prefs.motion} onClick={() => setPrefs({ motion: !prefs.motion })}>
           Motion {prefs.motion ? "on" : "off"}
         </button>
@@ -1641,8 +1656,20 @@ function Settings({ storage, voyage, onAction, ship = false }: { storage?: "priv
           </button>
         )}
       </div>
+      <h4 id="raven-talkative">How much the crew talk</h4>
+      <div className="raven-panel__row" role="group" aria-labelledby="raven-talkative" aria-describedby="raven-talkative-about">
+        {TALKATIVE.map((t) => (
+          <button key={t.id} type="button" aria-pressed={t.id === level} onClick={() => setPrefs(talkativePrefs(t.id))}>
+            {t.label}
+          </button>
+        ))}
+      </div>
+      <p id="raven-talkative-about" className="raven-panel__giver" aria-live="polite">
+        {TALKATIVE.find((t) => t.id === level)!.about} Chats, stories and anything important always come in full.
+      </p>
       {(!ship || pathOn(voyage, "voyage")) && (
         <>
+          <h4>The crew’s pace</h4>
           <div className="raven-panel__row">
             <button type="button" aria-pressed={gentle} onClick={() => onAction({ type: "keepGentle", on: !gentle })}>
               Keep it gentle {gentle ? "on" : "off"}

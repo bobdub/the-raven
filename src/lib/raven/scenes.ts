@@ -38,6 +38,8 @@ import { crewmateName } from "./lights"
 import { BACK_LINES, PACE_NOT_NOW, PACE_YES, SEND_OFFS } from "./goalLines"
 import { secondNature } from "./longRun"
 import { CHEST_ART } from "./chestArt"
+import { allKnown } from "./intro"
+import { overheard, speaksAt } from "./talkative"
 import { chapterOpen, cluesFound, CLUES_TO_FINALE, labelFor, lookOf, type Course, type GoalId, type LocalDay, type StarLook, type Voyage } from "./voyage"
 
 export interface Scene {
@@ -45,6 +47,8 @@ export interface Scene {
   title: string
   /** Dialogue in order. Empty when dialogue is off. */
   lines: Line[]
+  /** Something from the next room, when the crew never stop talking. */
+  overheard?: Line[]
   /** Plain description of what changed aboard. Always present. */
   result: string
   /** Stars that landed with this action, in order. */
@@ -100,7 +104,11 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const hadDone = new Set(before.completed.map((c) => c.occurrence))
   const newStars = after.stars.filter((s) => !hadStars.has(s.source))
   const newDone = after.completed.filter((c) => !hadDone.has(c.occurrence))
-  const lines: Line[] = []
+  // One exchange to an entry. A story is what the player opened or chose, so it's told at every level that talks.
+  const said: Array<{ lines: Line[]; story: boolean }> = []
+  const tell = (lines: Line[], story = false) => {
+    if (lines.length) said.push({ lines, story })
+  }
   const results: string[] = []
   let title = ""
 
@@ -109,28 +117,28 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     const goal = after.goals.find((g) => g.id === c.goal)
     const company = c.goal === COMPANY_GOAL
     title = `${company ? COMPANY_LABEL : goal ? labelFor(goal) : String(c.goal)} · logged`
-    if (company) lines.push(...speak([...COMPANY_DONE[(timesDone(after, c.goal) - 1) % COMPANY_DONE.length]], prefs))
-    else lines.push(...doneLines(c.goal, prefs, timesDone(after, c.goal)))
+    if (company) tell(speak([...COMPANY_DONE[(timesDone(after, c.goal) - 1) % COMPANY_DONE.length]], prefs))
+    else tell(doneLines(c.goal, prefs, timesDone(after, c.goal)))
     results.push(company ? "Today’s Company star lands on the chart. It’s yours whatever the answer." : resultFor(c.goal))
     const pace = paceOn(after)
     const nudge = c.goal === COMPANY_GOAL ? null : paceLine(pace.tier, after.completed.length - 1)
-    if (nudge) lines.push(...speak([nudge], prefs))
+    if (nudge) tell(speak([nudge], prefs))
     const was = slippers(before)
     const now = slippers(after)
-    if (c.goal === "bed" && !everDone(before, "bed")) lines.push(...speak(DISCOVERIES.firstSlipper, prefs))
+    if (c.goal === "bed" && !everDone(before, "bed")) tell(speak(DISCOVERIES.firstSlipper, prefs))
     if (c.goal === "work" && !everDone(before, "work")) {
-      lines.push(...speak(DISCOVERIES.secondSlipper, prefs))
+      tell(speak(DISCOVERIES.secondSlipper, prefs))
       if (now.found === 2 && was.found < 2) results.push("Both slippers have been found.")
     }
     if (now.flower && !was.flower) {
-      lines.push(...speak(DISCOVERIES.flower, prefs))
+      tell(speak(DISCOVERIES.flower, prefs))
       if (c.goal !== "greeting") results.push("Dan’s flower has found its slipper.")
     }
   } else if (after.steps.length > before.steps.length) {
     const key = after.steps.find((k) => !before.steps.includes(k))!
     const goalId = key.slice(11).split(":")[0] // "YYYY-MM-DD:goal:step"
     title = `${key.slice(12 + goalId.length)} · one step`
-    lines.push(...stepLines(goalId, prefs))
+    tell(stepLines(goalId, prefs))
     results.push(
       newStars.length
         ? "One small job done. Its star lands on the chart."
@@ -141,17 +149,17 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const reached = progress(after).milestones > progress(before).milestones
   if (reached) {
     const n = progress(after).milestones
-    lines.push(...speak(MILESTONE_LINES, prefs))
-    if (!standalone) lines.push(...speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
+    tell(speak(MILESTONE_LINES, prefs))
+    if (!standalone) tell(speak(n === 1 ? FIRST_REWARD_LINES : LATER_REWARD_LINES[(n - 2) % LATER_REWARD_LINES.length], prefs))
     results.push(standalone ? "Your stars have drawn together, and a cluster joins the chart." : "A star cluster joins the chart. Practice reward · 1 demo token · no value.")
-    if (after.course === null) lines.push(...speak(COURSE_OFFER, prefs))
+    if (after.course === null) tell(speak(COURSE_OFFER, prefs))
   }
 
   // On a low day it waits on the shelf without anybody making a thing of it.
   const treasure = standalone && (newDone.length || !lowToday(after)) ? newTreasure(before, after) : undefined
   if (treasure) {
     if (!title) title = "Something has turned up"
-    lines.push(...speak([treasure.found], prefs))
+    tell(speak([treasure.found], prefs))
     results.push(`A treasure has turned up for your shelf: ${treasure.name.charAt(0).toLowerCase()}${treasure.name.slice(1)}.`)
   }
 
@@ -161,19 +169,19 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (formed.length) {
     const c = formed[formed.length - 1]
     const clusters = c.stars.filter((s) => lookOf(s) === "cluster").length
-    lines.push(...speak([...FORMING_LINES[(c.number - 1) % FORMING_LINES.length]], prefs))
+    tell(speak([...FORMING_LINES[(c.number - 1) % FORMING_LINES.length]], prefs))
     results.push(`Your last ${clusters} star clusters have joined into a constellation of your own, to remind you of the effort and the intention in them. It hangs in the control room window, and the cabin door starts a fresh chart. Every star is still yours, under “Your sky”.`)
   }
   const named = sky.find((c) => c.name && before.sky?.some((b) => b.until === c.until && !b.name))
   if (named) {
     title = named.title
-    lines.push(...speak([namedLine(named.title), ...named.told.story, ...(standalone ? [] : [huntHint(named).line])], prefs))
+    tell(speak([namedLine(named.title), ...named.told.story, ...(standalone ? [] : [huntHint(named).line])], prefs), true)
     results.push(`${named.title} is in your sky.${standalone ? "" : ` Its hint for the star hunt in Swarm Space: look for ${huntHint(named).figure}.`}`)
   }
   const lit = after.sky?.find((e) => e.light && before.sky?.some((b) => b.until === e.until && !b.light))
   if (lit?.light) {
     title = "A light, passed on"
-    lines.push(...speak([{ speaker: "Roger", text: "One lantern has left the ship. I have not asked where it is going. I would like that noted." }], prefs))
+    tell(speak([{ speaker: "Roger", text: "One lantern has left the ship. I have not asked where it is going. I would like that noted." }], prefs), true)
     results.push(`A small lantern is on its way to ${crewmateName(lit.light.to)}’s cabin with your line on it. That’s all it says.`)
   }
   const hung = after.lanterns?.find((l) => !before.lanterns?.some((b) => b.id === l.id))
@@ -191,7 +199,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (after.course && !before.course) {
     const option = COURSES[after.course]
     title = option.label
-    lines.push(...speak(option.chosen, prefs))
+    tell(speak(option.chosen, prefs), true)
     results.push(option.result, COURSE_EPILOGUE)
   }
 
@@ -199,14 +207,14 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   const answer = after.pace?.said?.at(-1)
   if (answer && (after.pace?.said?.length ?? 0) > (before.pace?.said?.length ?? 0)) {
     title = answer.yes ? "A new pace, from tomorrow" : "Not now"
-    lines.push(...speak([...(answer.yes ? PACE_YES : PACE_NOT_NOW)], prefs))
+    tell(speak([...(answer.yes ? PACE_YES : PACE_NOT_NOW)], prefs), true)
     results.push(answer.yes ? "Today stays as it is. If things get harder, the pace eases by itself." : "Everything stays as it is. Captain Otto won’t ask again for at least a month.")
   }
   const hadAside = new Set(before.aside)
   const aside = (after.aside ?? []).filter((a) => !hadAside.has(a))
   if (after.back && after.back !== before.back) {
     title = "Back aboard"
-    lines.push(...speak([...BACK_LINES], prefs))
+    tell(speak([...BACK_LINES], prefs), true)
     results.push(
       !after.goals.length
         ? "An empty list, for whatever you’d like on it. The old goals are resting, and any of them can come back."
@@ -216,7 +224,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     )
   } else if (aside.length && aside[0].why === "done") {
     title = `${labelFor(aside[0].goal)} · second nature`
-    lines.push(...speak([...SEND_OFFS[(secondNature(after).length - 1) % SEND_OFFS.length]], prefs))
+    tell(speak([...SEND_OFFS[(secondNature(after).length - 1) % SEND_OFFS.length]], prefs), true)
     results.push(`You’ve done it ${timesDone(after, aside[0].goal.id)} times, and it doesn’t need the list any more. Every star stays yours. If you’d like it back, it’s under “Off the list”.`)
   }
 
@@ -228,14 +236,14 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     const c = newChapters[0]
     const opening = chapterOpeningScene(c, prefs)
     title = opening.title
-    if (after.laterCourse === c && !before.laterCourse && before.course) lines.push(...speak(CHAPTERS[before.course].other.lines, prefs))
-    lines.push(...opening.lines)
+    if (after.laterCourse === c && !before.laterCourse && before.course) tell(speak(CHAPTERS[before.course].other.lines, prefs), true)
+    tell(opening.lines, true)
     results.push(opening.result)
     chapterArt = opening.art
   } else if (newQuests.length && !newDone.length) {
     const q = catalogueQuest(newQuests[0].id)!
     title = `${q.label} · on your list`
-    lines.push(...speak(q.accept, prefs))
+    tell(speak(q.accept, prefs), true)
     results.push(`Added to the end of today’s list. ${q.giver} will be glad of it whenever you get to it.`)
   }
   for (const c of ["tavern", "flower"] as const) {
@@ -245,7 +253,7 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
     results.push(progressText(CHAPTERS[c], now))
     if (now >= CLUES_TO_FINALE && was < CLUES_TO_FINALE) {
       title = c === "tavern" ? "The floorboard" : "The porthole garden"
-      lines.push(...finaleLines(c, prefs))
+      tell(finaleLines(c, prefs), true)
       results.push(CHAPTERS[c].finaleResult)
       chapterArt = SCENE_ART[c]
     }
@@ -254,14 +262,14 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   // ── Ship rooms: Botty's chest in the control room ──
   if (after.chestOpen && !before.chestOpen) {
     title = "Botty’s chest"
-    lines.push(...speak(CHEST.opening, prefs))
+    tell(speak(CHEST.opening, prefs), true)
     results.push(CHEST.openingResult)
     chapterArt = CHEST_ART.open
   }
 
   if (after.lastPage && !before.lastPage) {
     title = LAST_PAGE.title
-    lines.push(...speak(LAST_PAGE.lines, prefs))
+    tell(speak(LAST_PAGE.lines, prefs), true)
     results.push(LAST_PAGE.result)
     chapterArt = SCENE_ART.milestone
   }
@@ -271,12 +279,20 @@ export function responseFor(before: Voyage, after: Voyage, prefs: CrewPrefs = DE
   if (standalone && under > 0) results.push(`There were ${under} dubbloons under it. They’re in your sea chest.`)
 
   if (!title && !results.length) return null
+  // With only a few words, the crew say one thing: the story if there is one, or else the first reaction.
+  const stories = said.filter((x) => x.story)
+  const heard = speaksAt(prefs, "chatty") ? said : stories.length ? stories : said.slice(0, 1)
+  // Nobody chatters over a story, or on a day somebody has said is hard.
+  const more = speaksAt(prefs, "nonstop") && !stories.length && !lowToday(after) && (newDone.length > 0 || after.steps.length > before.steps.length)
+  // Nobody is overheard before they've been introduced.
+  const next = more ? overheard(after.completed.length + after.steps.length, (lines) => allKnown(after, lines)) : []
   // The first practice token gets the MTCG flight; later star clusters keep the bridge crew.
   const firstToken = !standalone && reached && progress(after).milestones === 1
   const art = chapterArt ?? (after.course && !before.course ? SCENE_ART[after.course] : undefined) ?? (firstToken ? SCENE_ART.token : reached ? SCENE_ART.milestone : undefined)
   return {
     title: title || "Ship’s log",
-    lines,
+    lines: heard.flatMap((x) => x.lines),
+    ...(next.length ? { overheard: next } : {}),
     result: results.join(" "),
     stars: newStars.map(lookOf),
     reward: reached,

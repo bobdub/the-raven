@@ -6,6 +6,7 @@
  * Nothing is sent, and no name typed here is kept.
  */
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
+import { Unasked } from "./CrewLine"
 import {
   DANGER,
   EVERY_HELPER,
@@ -248,7 +249,7 @@ export function Helpers(props: Props) {
   return (
     <section aria-labelledby="raven-helpers" className="raven-panel__card">
       <h3 id="raven-helpers">Helping somebody new</h3>
-      <Says lines={HELPER_LINES} motion={motion} label="What the crew say about it" />
+      <Unasked><Says lines={HELPER_LINES} motion={motion} label="What the crew say about it" /></Unasked>
       <p>Three ways to look after a friend who’s new here or on Swarm Space. Do one, or all of them. Each has a practice of about four minutes, then a guide to keep.</p>
       {HELPERS.map((h) => {
         const up = isUp(book, h.id)

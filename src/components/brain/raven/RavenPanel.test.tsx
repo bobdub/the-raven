@@ -378,11 +378,28 @@ describe("Voyage 1 play", () => {
   it("turns crew dialogue off and still says what changed", async () => {
     const user = userEvent.setup()
     render(<Harness />)
-    await user.click(screen.getByRole("button", { name: "Crew dialogue on" }))
+    await user.click(screen.getByRole("button", { name: "Only if I ask" }))
     await user.click(screen.getByRole("button", { name: "Get out of bed" }))
     const scene = screen.getByRole("region", { name: "Get out of bed · logged" })
     expect(within(scene).queryByText("Log the distance.")).toBeNull()
     expect(within(scene).getByText(/Under the bunk there is one slipper/)).toBeInTheDocument()
+  })
+
+  it("still answers when somebody talks to the crew at “Only if I ask”", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole("button", { name: "Only if I ask" }))
+    await user.click(screen.getByRole("button", { name: "Talk to Mike" }))
+    const scene = screen.getByRole("region", { name: "Talking with Mike" })
+    expect(within(scene).getByRole("list", { name: "What the crew says" })).toBeInTheDocument()
+  })
+
+  it("lets you overhear the next room at “Never stop”", async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole("button", { name: "Never stop" }))
+    await user.click(screen.getByRole("button", { name: "Get out of bed" }))
+    expect(screen.getByRole("list", { name: "What you overhear" })).toBeInTheDocument()
   })
 
   it("resets the voyage only after a second, explicit confirmation", async () => {
@@ -425,19 +442,19 @@ describe("cabin extras", () => {
     const summaries = ["Star chart", "Slippers and clues", "Look around", "Talk to the crew", "Settings", "Reset"]
     for (const s of summaries) expect(screen.getByText(s, { selector: "summary" })).toBeInTheDocument()
     expect(screen.queryByText(/1 star: 1 green/)).toBeNull()
-    expect(screen.queryByRole("button", { name: /Crew dialogue/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Only if I ask" })).toBeNull()
 
     await user.click(screen.getByText("Star chart", { selector: "summary" }))
     expect(screen.getByText(/1 star: 1 green/)).toBeInTheDocument()
 
     await user.click(screen.getByText("Settings", { selector: "summary" }))
-    expect(screen.getByRole("button", { name: /Crew dialogue/ })).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: "Only if I ask" })).toBeInTheDocument()
     expect(screen.queryByText(/1 star: 1 green/)).toBeNull()
     expect(screen.queryByRole("button", { name: "Reset my voyage" })).toBeNull()
 
     await user.click(screen.getByText("Reset", { selector: "summary" }))
     expect(screen.getByRole("button", { name: "Reset my voyage" })).toBeInTheDocument()
-    expect(screen.queryByRole("button", { name: /Crew dialogue/ })).toBeNull()
+    expect(screen.queryByRole("button", { name: "Only if I ask" })).toBeNull()
   })
 })
 

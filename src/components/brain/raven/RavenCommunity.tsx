@@ -6,6 +6,7 @@
  * place while they are in the other tab. It earns nothing, and can be taken off.
  */
 import { useState, type ReactNode } from "react"
+import { Unasked } from "./CrewLine"
 import { COMMUNITY, COMMUNITY_LINES, JOINED_LINES, type CommunityId, type CommunityStep } from "../../../lib/raven/community"
 import { CopyWords } from "./RavenHost"
 import { Says } from "./RavenPaths"
@@ -23,7 +24,7 @@ export function Community({ done, onDone, onFriend, onGroups, bold, motion }: { 
   return (
     <section aria-labelledby="raven-community" className="raven-panel__card">
       <h3 id="raven-community">Join the Swarm community</h3>
-      <Says lines={COMMUNITY_LINES} motion={motion} label="What the crew say about the community" />
+      <Unasked><Says lines={COMMUNITY_LINES} motion={motion} label="What the crew say about the community" /></Unasked>
       <p>Six steps, from making an account to finding your people. You can go by yourself. Stop after any of them, and your place is kept here.</p>
       {COMMUNITY.map((s: CommunityStep & { id: CommunityId }, i) => {
         const ticked = done.includes(s.id)
@@ -77,7 +78,7 @@ export function Community({ done, onDone, onFriend, onGroups, bold, motion }: { 
           <p>
             <strong>You’re part of it.</strong> The steps stay here if you want them again.
           </p>
-          <Says lines={JOINED_LINES} motion={motion} label="What the crew say now you’ve joined" />
+          <Unasked reply><Says lines={JOINED_LINES} motion={motion} label="What the crew say now you’ve joined" /></Unasked>
         </div>
       )}
       <div className="raven-panel__row">

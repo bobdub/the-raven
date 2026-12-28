@@ -196,6 +196,7 @@ All of this is in the app now and can be changed or dropped without harming a sa
 | Episode quests and quizzes: 18 quests, 54 questions, every answer, and the ticket stubs. The short story at the top of each comes from the episode’s own description; the scenes, what changes aboard and the jokes are new. Death is talked about and never speaks | `episodeLines.ts` |
 | Stories by fans that bobdub has said yes to, each with its writer’s name. So far there is only the app’s own example, “The Extra Door” | `community/` |
 | Life aboard: the small scenes between the crew | `shipLife.ts` |
+| 48 short exchanges overheard from the next room, when the crew are set to “Never stop” | `talkative.ts` |
 | Join the crew: Captain Otto as the friend in the practice visit, the crew’s small scenes before, during and after it, Mike asking how the real one went, and Dan and Roger at the door of a very friendly group. The made-up people in that group aren’t from the show | `visitLines.ts`, `lessons.ts` |
 | The guide to the Swarm community: Roger counting the people in the harbour, and Bob walking across both lists | `community.ts` |
 | Helping somebody new: the crew on the three empty seats, Robert pretending to be new without his spectacles, Lord Edworthy pretending to be new as Steve, and the one teabag. Jules and Ash are made up, and aren’t from the show | `helpers.ts` |

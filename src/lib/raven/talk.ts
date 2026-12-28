@@ -91,7 +91,7 @@ const TALK: Record<CrewId, Talk> = {
   ],
   roger: (v) => [
     [{ speaker: "Roger", text: `Current heading: ${v.course === "tavern" ? "the tavern, via cat" : v.course === "flower" ? "the flowering porthole" : "the kitchen"}. Estimated arrival: whenever you like.` }],
-    [{ speaker: "Roger", text: "If you’d like me to be quiet, turn off crew dialogue in the log settings. I will still log the distance. Silently." }],
+    [{ speaker: "Roger", text: "If you’d like me to be quiet, choose “Only if I ask” in the settings. I will still log the distance. Silently." }],
     [{ speaker: "Roger", text: "Searches in progress: one wallet. Searches completed: none. Morale: unaffected." }],
   ],
   robert: (v) => [
