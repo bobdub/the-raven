@@ -208,7 +208,7 @@ export function RavenPanel({ voyage, onAction: rawAction, layout = "log", storag
     // The opening scene is about the bunk and the first job, so it waits on My voyage.
     if (met && !opened.current) {
       opened.current = true
-      if (app && (!mine || page === "join" || page === "wallet" || low)) scene.clear()
+      if (app && (!mine || page === "join" || page === "wallet" || low || introducing(voyage))) scene.clear()
     }
     wasMet.current = met
   }) // eslint-disable-line react-hooks/exhaustive-deps

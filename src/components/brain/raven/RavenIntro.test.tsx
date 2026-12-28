@@ -42,6 +42,7 @@ describe("Captain Otto showing somebody round", () => {
     expect(screen.getByRole("heading", { name: "Captain Otto" })).toBeInTheDocument()
     expect(screen.getByText("Find a local helpline")).toBeInTheDocument()
     for (const gone of ["Bob", "Around the ship", "Not sure where to start?"]) expect(screen.queryByText(gone, { selector: "h3, summary" })).toBeNull()
+    expect(document.getElementById("raven-scene")).toBeNull()
     await press("Get out of bed")
     expect(speaking()).toEqual(new Set(["Captain Otto", "Bob"]))
     expect(now.stars).toHaveLength(1)
