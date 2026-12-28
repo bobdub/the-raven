@@ -3,6 +3,8 @@
  * read against what is behind it, at WCAG AA (4.5 to 1, or 3 to 1 for large
  * words and stars). The first skin's pages really are light. Choosing one in
  * Settings changes the page at once, and it is still there after a reload.
+ * Mood lights at the top of the ship does the same, by mood, on a phone and with
+ * 200% text on a small one.
  * Everything folded away is opened first.
  * Runs without 3D, where the pages are the whole screen.
  * Against `npx vite preview --port 4173`.
@@ -73,7 +75,7 @@ async function walk(browser, skin, errors) {
     }
     const { bad, light } = await page.evaluate(faint)
     check(`${skin}, ${where}: every word stands out${bad.length ? `\n        ${bad.join("\n        ")}` : ""}`, !bad.length)
-    if (skin !== "lamplight") check(`${skin}, ${where}: the page is light`, light)
+    if (skin !== "lamplight" && skin !== "rosewood") check(`${skin}, ${where}: the page is light`, light)
   }
   const title = (name) => page.getByRole("heading", { name })
   await page.goto(`${BASE}/`)
@@ -93,6 +95,8 @@ async function walk(browser, skin, errors) {
     await turnPage(page, tab)
     await look(tab, nav)
   }
+  await press("Mood lights")
+  await look("Mood lights", page.getByRole("group", { name: "What mood would you like the ship in?" }))
   await page.goto(`${BASE}/raven`)
   await look("/raven", title("Ship log"))
   await page.close()
@@ -125,10 +129,48 @@ async function choose(browser) {
   await page.close()
 }
 
+/** The same choice from the top of any page. */
+async function moods(browser, size, viewport, large) {
+  const page = await browser.newPage({ viewport, reducedMotion: "reduce" })
+  page.setDefaultTimeout(15000)
+  await page.addInitScript(() => localStorage.setItem("raven.adult", "yes"))
+  const button = (name) => page.getByRole("button", { name })
+  const worn = () => page.evaluate(() => document.documentElement.dataset.ravenSkin)
+  await page.goto(`${BASE}/`)
+  if (large) await page.addStyleTag({ content: "html { font-size: 200% !important }" })
+  await button("Step aboard").click()
+  await lookRoundMyVoyage(page)
+  await button("Straight to my day").click()
+  const menu = page.getByRole("group", { name: "What mood would you like the ship in?" })
+  for (const tab of ["Care", "Today"]) {
+    await turnPage(page, tab)
+    await button("Mood lights").click()
+    check(`${size}: Mood lights opens on ${tab}`, await menu.isVisible())
+    await page.keyboard.press("Escape")
+    check(`${size}: Escape closes it, stays aboard and keeps the place`, !(await menu.count()) && (await page.evaluate(() => document.activeElement.textContent)) === "Mood lights")
+  }
+  await button("Mood lights").click()
+  const seen = []
+  for (const choice of await menu.locator("button[aria-pressed]").all()) {
+    await choice.click()
+    seen.push(await worn())
+    const cut = await menu.evaluate((m) => m.scrollWidth > m.clientWidth || [...m.querySelectorAll("button")].some((b) => b.scrollWidth > b.clientWidth) || m.getBoundingClientRect().left < 0 || m.getBoundingClientRect().right > innerWidth)
+    check(`${size}, ${seen.at(-1)}: the menu fits`, !cut)
+  }
+  check(`${size}: every mood has its own look, and the menu stays open to try them`, new Set(seen).size === 5 && (await menu.isVisible()))
+  await button("Done").click()
+  check(`${size}: Done closes it`, !(await menu.count()))
+  await button("Mood lights").click()
+  await page.mouse.click(5, viewport.height - 5)
+  check(`${size}: so does pressing somewhere else`, !(await menu.count()))
+  check(`${size}: the page fits the width`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.close()
+}
+
 ;(async () => {
   const browser = await chromium.launch({ args: ["--disable-gpu", "--disable-3d-apis"] })
   const errors = []
-  await Promise.all([...["morning", "lamplight", "garden", "sea"].map((s) => walk(browser, s, errors)), choose(browser)])
+  await Promise.all([...["morning", "rosewood", "lamplight", "garden", "sea"].map((s) => walk(browser, s, errors)), choose(browser), moods(browser, "phone", { width: 390, height: 844 }), moods(browser, "small phone, large text", { width: 320, height: 568 }, true)])
   check("no page errors", errors.length === 0)
   console.log(`\n${failed} failed`, errors)
   await browser.close()

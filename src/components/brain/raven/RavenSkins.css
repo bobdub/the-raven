@@ -79,6 +79,52 @@
   --raven-pad-line: #96764a;
 }
 
+/* Burgundy and pastels: the middle one, between Morning and Lamplight. */
+:root[data-raven-skin="rosewood"] {
+  --raven-bg: #ecd3d3;
+  --raven-card: #fbf1ee;
+  --raven-card-top: #fef8f5;
+  --raven-edge: #d3a7ac;
+  --raven-line: #8f5662;
+  --raven-soft: #f4dedd;
+  --raven-soft-2: #ebc8ca;
+  --raven-on: #f3bcc4;
+  --raven-ink: #34141d;
+  --raven-muted: #663f49;
+  --raven-amber: #7a2039;
+  --raven-accent: #17623d;
+  --raven-focus: #17498a;
+  --raven-bar-app: #6f2439;
+  --raven-well: #f6e6e3;
+  --raven-outside: #d9b3bb;
+  --raven-dawn-glow: #ffd3ae;
+  --raven-dawn-1: #b58cb8;
+  --raven-dawn-2: #e4b3c0;
+  --raven-dawn-3: #f8dccb;
+  --raven-star-green: #1a7a42;
+  --raven-star-gold: #8f6000;
+  --raven-star-day: #865500;
+  --raven-veil: rgba(236, 211, 211, 0.94);
+  --raven-sheet: rgba(251, 241, 238, 0.93);
+  --raven-log: rgba(236, 211, 211, 0.98);
+  --raven-bar: rgba(104, 32, 52, 0.96);
+  --raven-pad: rgba(251, 241, 238, 0.88);
+  --raven-pad-line: #8f5662;
+}
+/* Its strip and its menu are the burgundy, so what's on them is pale. */
+:root[data-raven-skin="rosewood"] :is(.raven-aboard__strip, .raven-app__bar) {
+  --raven-ink: #fff1ee;
+  --raven-muted: #f3cfd0;
+  --raven-amber: #ffd2c4;
+  --raven-line: #c98a98;
+  --raven-edge: #a85a6e;
+  --raven-soft: #8a3a50;
+  --raven-soft-2: #9a4a60;
+  --raven-on: #a8566c;
+  --raven-card: #5f1d30;
+  --raven-focus: #ffe0a8;
+}
+
 /* The first colours The Raven had: dark plates and amber lamps. */
 :root[data-raven-skin="lamplight"] {
   color-scheme: dark;
@@ -211,4 +257,21 @@
   --raven-bar: rgba(247, 253, 250, 0.96);
   --raven-pad: rgba(247, 253, 250, 0.88);
   --raven-pad-line: #5b8573;
+}
+
+/* Mood lights: the button in the strip at the top of the ship, and what it opens. */
+.raven-mood { container-type: inline-size; box-sizing: border-box; position: absolute; z-index: 40; top: 100%; right: 0.75rem; width: min(21rem, calc(100% - 1.5rem)); max-height: min(34rem, 75vh); overflow: auto; overscroll-behavior: contain; padding: 0.75rem; border: 1px solid var(--raven-line); border-radius: 0.75rem; background: var(--raven-card); color: var(--raven-ink); box-shadow: 0 0.5rem 1.5rem rgba(20, 10, 10, 0.35); font: 1rem/1.4 system-ui, sans-serif; }
+.raven-mood p { margin: 0 0 0.5rem; }
+.raven-mood__note { font-size: 0.875rem; color: var(--raven-muted); }
+.raven-mood button { box-sizing: border-box; width: 100%; min-height: 3rem; margin: 0 0 0.375rem; padding: 0.375rem 0.5rem; display: flex; align-items: center; gap: 0.75rem; border: 1px solid var(--raven-line); border-radius: 0.5rem; background: var(--raven-soft); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.raven-mood button[aria-pressed="true"] { background: var(--raven-on); border-color: var(--raven-amber); box-shadow: inset 0 0 0 1px var(--raven-amber); }
+.raven-mood button:focus-visible { outline: 3px solid var(--raven-focus); outline-offset: 2px; }
+.raven-mood button > span:last-child { min-width: 0; }
+.raven-mood strong, .raven-mood__name { display: block; }
+.raven-mood__name { font-size: 0.875rem; color: var(--raven-muted); }
+.raven-mood .raven-skins__swatch { width: 2.25rem; height: 2.25rem; }
+.raven-mood .raven-mood__done { justify-content: center; margin: 0.25rem 0 0; }
+/* Large text on a small phone: the words need the room. */
+@container (max-width: 12rem) {
+  .raven-mood .raven-skins__swatch { display: none; }
 }

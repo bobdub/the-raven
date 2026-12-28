@@ -757,8 +757,10 @@ bobdub, 26 December 2026: “Death and Storyella should be between bob and Roger
 Two people's comments, passed on by bobdub: the app was too dark, not inviting and not a pleasant place to be, and the ship could have different skins. bobdub asked for a lighter, airier feeling, perhaps based on the ship in Swarm Space.
 
 - **What came from that ship:** her big openings to the sky, honey-coloured beams and pale timber. She is brown herself, so the light comes from her windows by day rather than from her paint. Nothing in Swarm Space was changed.
-- **Four skins:** Morning, which everybody starts with, Lamplight, which is close to how she looked before, Memory Garden and Sea of Green. They are in Settings, change straight away, and are kept with the other switches in `prefs.ts`, never in the save. They are free and earned by nothing.
-- **To add one:** colours for the rooms, sky and meadow in `skins.ts`, colours for the pages in `RavenSkins.css`, and a picture for arriving without 3D (`arrive-<id>.webp`).
+- **Five skins:** Morning, which everybody starts with, Rosewood, Lamplight, which is close to how she looked before, Memory Garden and Sea of Green. They are in Settings, change straight away, and are kept with the other switches in `prefs.ts`, never in the save. They are free and earned by nothing.
+- **Rosewood** (a user's idea, passed on by bobdub, 28 December 2026: “maybe a middle path, with a dark ship, a ship with lighter colours like burgundy and some pastels, and a bright cheery ship”). Burgundy timbers, pinks and a sunset. Lamplight is the dark one and Morning the bright one.
+- **Mood lights** (the same user: “a mood button?”). A button beside “Leave the ship”, on every page, asks “What mood would you like the ship in?” and lists the skins by mood. bobdub had also asked where skins are changed. It is not the mood check-in on the Care page: neither affects the other, and nothing about it is kept with the voyage.
+- **To add one:** a name, a mood and colours for the rooms, sky and meadow in `skins.ts`, colours for the pages in `RavenSkins.css`, and a picture for arriving without 3D (`arrive-<id>.webp`).
 - **The rooms** share their daylight, sky and glass roof (`RavenLight.tsx`). The tavern stays an evening pub in every skin. Films still play on a dark page.
 - **Not changed:** the crew's own portraits and the art pack's scenes, which are dark pictures.
 - **Checks:** `node scripts/skins-check.cjs` measures every word on every page in every skin, on a new save. Only Chromium has been tested.

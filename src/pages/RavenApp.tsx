@@ -13,6 +13,7 @@ import { lazy, Suspense, useEffect, useState } from "react"
 import { RavenArrival } from "../components/brain/raven/RavenArrival"
 import { RavenPanel, RealHelp } from "../components/brain/raven/RavenPanel"
 import { useWaitingParcel } from "../components/brain/raven/RavenFriends"
+import { MoodLights } from "../components/brain/raven/RavenSkinPicker"
 import { SceneBoundary } from "../components/brain/raven/RavenWalk"
 import { ShipLogNotices } from "../components/brain/raven/ShipLogNotices"
 import { catchParcel } from "../lib/raven/friends"
@@ -105,9 +106,12 @@ function Pages({ log, onLeave, ashore, crashed }: { log: ShipLog; onLeave: () =>
         <h1 ref={title} tabIndex={-1}>
           The Raven
         </h1>
-        <button type="button" onClick={onLeave}>
-          Leave the ship
-        </button>
+        <div className="raven-app__ways">
+          <MoodLights />
+          <button type="button" onClick={onLeave}>
+            Leave the ship
+          </button>
+        </div>
         {crashed && <p role="alert">The 3D ship stopped working on this device. Everything is here without it, with the same stars.</p>}
         <ShipLogNotices log={log} />
       </div>
