@@ -309,7 +309,7 @@ export function lookAt(target: LookTarget, v: Voyage, prefs: CrewPrefs = DEFAULT
       }
     }
     case "intercom":
-      return { text: "There are two screens over your bunk. The big one plays Dude, Where’s My Wallet? episodes. The small one is the intercom: it shows whoever has your next job, and pressing it lets you talk to them.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
+      return { text: "There are two screens in here. The big one, by your bunk, plays Dude, Where’s My Wallet? episodes. The small one, over the desk, is the intercom: it shows whoever has your next job, and pressing it lets you talk to them.", lines: say([{ speaker: "Roger", text: "This is the intercom. I am also the intercom." }]) }
     case "floorboard": {
       if (!chapterOpen(v, "tavern")) return { text: "Oak boards, a good many of them, worn pale in front of the hearth. They look like boards.", lines: say([{ speaker: "Bob", text: "That one’s the warmest. I’ve tried them all." }]) }
       const n = cluesFound(v, "tavern").length
